@@ -1,10 +1,12 @@
-// Cozy HQ backend: gathers usage from every enabled provider's usage source,
+// Cozy RPG backend (a fork of Cozy HQ): reads the rpg.actor party from public
+// AT Protocol data (no sign-in), and gathers usage from every enabled provider's usage source,
 // tech headlines for the office TV, the weather outside the windows, what
 // threads did last (for office small talk) and, optionally, the Work
 // Dashboard inbox.
 import { type BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
-import { rpcContract, type InboxItem, type Story, type UsageCard, type Weather } from "./contract.ts";
+import { rpcContract, type InboxItem, type Party, type Story, type UsageCard, type Weather } from "./contract.ts";
+import { fetchItems, fetchMutualActors, fetchProfile, fetchSprite, isDid, normalizeIdentifier, resolveDid, type Fetcher } from "./office/rpg/atproto.ts";
 import { recapLine, weatherKindOf } from "./office/chatter.ts";
 import {
   decodeFeedBytes,
@@ -134,7 +136,7 @@ async function fetchJson(url: string, signal: AbortSignal, headers?: Record<stri
 }
 
 /** News sites see who's asking, as with any feed reader. */
-const NEWS_HEADERS = { "user-agent": "Cozy HQ (bb plugin; +https://github.com/alexkli/bb-plugin-cozy-hq)" };
+const NEWS_HEADERS = { "user-agent": "Cozy RPG (bb plugin; a fork of https://github.com/alexkli/bb-plugin-cozy-hq)" };
 const MAX_FEED_BYTES = 2_000_000;
 
 /** A feed's text, read up to 2 MB. */
@@ -203,7 +205,7 @@ export default async function plugin(bb: BbPluginApi) {
     buddy: {
       type: "boolean",
       label: "Office buddy",
-      description: "A little agent from the office strolls in a corner of bb wherever you are (drag it anywhere). Click it to open Cozy HQ.",
+      description: "A little agent from the office strolls in a corner of bb wherever you are (drag it anywhere). Click it to open Cozy RPG.",
       default: true,
     },
     inbox: {
@@ -225,6 +227,23 @@ export default async function plugin(bb: BbPluginApi) {
       label: "Weather place",
       description: "A city (\"Basel\") or latitude,longitude (\"47.56,7.59\") for the weather. Empty: your approximate location from your IP address.",
       default: "",
+    },
+    rpgHandle: {
+      type: "string",
+      label: "Your rpg.actor handle",
+      description:
+        "Your AT Protocol handle (\"alice.bsky.social\") or DID. You appear as your rpg.actor character, with what it has equipped. Read from public records; you never sign in.",
+      default: "",
+      experimental_schema: z.string().refine((v) => v.trim() === "" || normalizeIdentifier(v) !== null, "Use a handle like alice.bsky.social, or a DID."),
+    },
+    rpgCrew: {
+      type: "select",
+      label: "Who plays your threads",
+      description:
+        "Mutuals: threads are played by the rpg.actor characters of people you follow who follow you back (public follows of the handle above). Generic: the built-in adventurers.",
+      options: ["mutuals", "generic"],
+      experimental_optionLabels: { mutuals: "Mutuals' characters", generic: "Generic adventurers" },
+      default: "mutuals",
     },
     workTalk: {
       type: "boolean",
@@ -650,6 +669,91 @@ export default async function plugin(bb: BbPluginApi) {
     }
   }
 
+  // ---------------------------------------------------------------- the party (rpg.actor)
+  // Public reads only: the handle's DID, its character and mutuals, and walk
+  // sheets as people come into view. Nothing is written and nobody signs in.
+  const fetcher: Fetcher = (url, init) => fetch(url, init);
+  const PARTY_TTL = 30 * 60_000;
+  const SPRITE_TTL = 6 * 60 * 60_000;
+  let partyCache: { key: string; at: number; value: Party } | null = null;
+  let partyInflight: { key: string; promise: Promise<Party> } | null = null;
+  const spriteCache = new Map<string, { at: number; png: string | null }>();
+  const spriteInflight = new Map<string, Promise<string | null>>();
+
+  /** A walk sheet as base64 (cached; one fetch at a time per character). */
+  function readSprite(did: string): Promise<string | null> {
+    const hit = spriteCache.get(did);
+    if (hit && Date.now() - hit.at < (hit.png === null ? 10 * 60_000 : SPRITE_TTL)) return Promise.resolve(hit.png);
+    const running = spriteInflight.get(did);
+    if (running) return running;
+    const promise = fetchSprite(fetcher, did, AbortSignal.timeout(20_000))
+      .then((bytes) => {
+        const png = bytes ? Buffer.from(bytes).toString("base64") : null;
+        if (spriteCache.size > 300) spriteCache.clear();
+        spriteCache.set(did, { at: Date.now(), png });
+        return png;
+      })
+      .finally(() => spriteInflight.delete(did));
+    spriteInflight.set(did, promise);
+    return promise;
+  }
+
+  async function loadParty(handle: string, crew: Party["crew"]): Promise<Party> {
+    const empty: Party = { handle, crew, you: null, mutuals: [], error: null };
+    if (!handle) return empty;
+    const id = normalizeIdentifier(handle);
+    if (!id) return { ...empty, error: "That isn't a handle or a DID." };
+    const signal = AbortSignal.timeout(40_000);
+    const did = await resolveDid(fetcher, id, signal);
+    if (!did) return { ...empty, error: `Couldn't find @${id}.` };
+    const [profile, sprite, items, mutuals] = await Promise.all([
+      fetchProfile(fetcher, did, signal),
+      readSprite(did).then(
+        (png) => ({ known: true, has: png !== null }),
+        () => ({ known: false, has: false }),
+      ),
+      fetchItems(fetcher, did, signal).catch(() => []),
+      fetchMutualActors(fetcher, did, signal).catch((cause) => {
+        bb.log.warn(`party: mutuals of ${did} failed: ${String(cause)}`);
+        return [];
+      }),
+    ]);
+    return {
+      handle,
+      crew,
+      you: { ...profile, hasSprite: sprite.has, items },
+      mutuals,
+      error: !sprite.known
+        ? "Couldn't reach rpg.actor for your sprite; trying again later."
+        : sprite.has
+          ? null
+          : `@${profile.handle} has no rpg.actor sprite yet: make one at rpg.actor.`,
+    };
+  }
+
+  async function readParty(force: boolean): Promise<Party> {
+    const { rpgHandle, rpgCrew } = await settings.get();
+    const crew: Party["crew"] = rpgCrew === "generic" ? "generic" : "mutuals";
+    const key = rpgHandle.trim();
+    if (!force && partyCache && partyCache.key === key && Date.now() - partyCache.at < PARTY_TTL) return { ...partyCache.value, crew };
+    if (partyInflight?.key === key) return { ...(await partyInflight.promise), crew };
+    const promise = loadParty(key, crew)
+      .then((value) => {
+        partyCache = { key, at: Date.now(), value };
+        return value;
+      })
+      .catch((cause): Party => {
+        // Not kept: the next poll asks again.
+        bb.log.warn(`party lookup failed: ${String(cause)}`);
+        return partyCache?.key === key ? partyCache.value : { handle: key, crew, you: null, mutuals: [], error: "Couldn't reach the network to look that up." };
+      })
+      .finally(() => {
+        if (partyInflight?.promise === promise) partyInflight = null;
+      });
+    partyInflight = { key, promise };
+    return { ...(await promise), crew };
+  }
+
   bb.rpc.register(rpcContract, {
     threadInfo: async ({ threadIds, pendingIds }) => {
       const models: Record<string, string> = {};
@@ -669,6 +773,22 @@ export default async function plugin(bb: BbPluginApi) {
         }),
       );
       return { models, interactions };
+    },
+    party: ({ force }) => readParty(force),
+    setParty: async ({ handle, crew }) => {
+      const tidy = handle.trim();
+      if (tidy && !normalizeIdentifier(tidy)) return { handle: tidy, crew, you: null, mutuals: [], error: "That isn't a handle or a DID." };
+      await settings.experimental_set({ rpgHandle: tidy, rpgCrew: crew });
+      return readParty(false);
+    },
+    sprite: async ({ did }) => {
+      if (!isDid(did)) return { png: null };
+      try {
+        return { png: await readSprite(did) };
+      } catch (cause) {
+        bb.log.warn(`sprite of ${did} failed: ${String(cause)}`);
+        return { png: spriteCache.get(did)?.png ?? null };
+      }
     },
     setBuddy: async ({ on }) => {
       await settings.experimental_set({ buddy: on });

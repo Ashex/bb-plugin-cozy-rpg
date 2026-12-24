@@ -69,7 +69,50 @@ export const weatherSchema = z.object({
 });
 export type Weather = z.infer<typeof weatherSchema>;
 
+/** Who plays your threads: the office's own figures, or your mutuals' rpg.actor characters. */
+export const crewModeSchema = z.enum(["generic", "mutuals"]);
+export type CrewMode = z.infer<typeof crewModeSchema>;
+
+export const partyMemberSchema = z.object({
+  did: z.string(),
+  handle: z.string(),
+  displayName: z.string(),
+});
+export type PartyMemberInfo = z.infer<typeof partyMemberSchema>;
+
+export const partySchema = z.object({
+  /** The handle (or DID) in the settings; empty when none is set. */
+  handle: z.string(),
+  crew: crewModeSchema,
+  /** Your character, once the handle resolves. */
+  you: partyMemberSchema
+    .extend({
+      hasSprite: z.boolean(),
+      /** What the character holds (equipment.rpg.item records, as rpg.actor indexes them). */
+      items: z.array(z.object({ title: z.string(), category: z.string(), description: z.string() })),
+    })
+    .nullable(),
+  /** Mutuals with an rpg.actor sprite (listed whatever `crew` says, so the settings can count them). */
+  mutuals: z.array(partyMemberSchema),
+  /** What went wrong, in words for the settings ("No such handle"). */
+  error: z.string().nullable(),
+});
+export type Party = z.infer<typeof partySchema>;
+
 export const rpcContract = defineRpcContract({
+  party: {
+    input: z.object({ force: z.boolean() }),
+    output: partySchema,
+  },
+  setParty: {
+    input: z.object({ handle: z.string().max(300), crew: crewModeSchema }),
+    output: partySchema,
+  },
+  /** Someone's rpg.actor walk sheet (a PNG, base64), read without signing in; null when they have none. */
+  sprite: {
+    input: z.object({ did: z.string().max(300) }),
+    output: z.object({ png: z.string().nullable() }),
+  },
   threadInfo: {
     input: z.object({
       threadIds: z.array(z.string()).max(300),

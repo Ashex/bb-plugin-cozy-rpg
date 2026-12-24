@@ -1,5 +1,12 @@
 # Attribution
 
+Cozy RPG is a fork of [Cozy HQ](https://github.com/alexkli/bb-plugin-cozy-hq)
+by Alexander Klimetschek, used under the MIT License (see [LICENSE](LICENSE)).
+
+Characters drawn from [rpg.actor](https://rpg.actor) are fetched at run time
+from each player's public `actor.rpg.sprite` record; they belong to their
+players and are not part of this repository.
+
 Cozy HQ's desks, PCs, chairs, plants, bookshelves, sofas and a few wall pieces
 are furniture sprites from [Pixel Agents](https://github.com/pixel-agents-hq/pixel-agents)
 by Pablo De Lucca, used under the MIT License. The source PNGs and their license

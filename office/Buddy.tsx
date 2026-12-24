@@ -4,7 +4,9 @@
 // through the office. Click it to open Cozy HQ; drag it anywhere.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { charSprite, lookFor, CHAR_W, CHAR_H, type CharPose, type Expression } from "./characters.ts";
+import { lookFor, CHAR_W, CHAR_H, type CharPose, type Expression } from "./characters.ts";
+import { drawFigure, figureSprite } from "./rpg/figure.ts";
+import { actorOf, partyVersion } from "./rpg/party.ts";
 import { moodOf, topicOf, visibleThreads, waitKindOf, WAIT_LABEL, type ThreadLike } from "./model.ts";
 import { themeById } from "./themes/index.ts";
 
@@ -132,7 +134,7 @@ export function Buddy(props: Props) {
     const base = lookFor(current.id, current.projectHue);
     const theme = themeById(scenery);
     const dressed = theme.look ? theme.look(base, current.id) : base;
-    const look = dressed.key === base.key && theme.look ? { ...dressed, key: `${base.key}|${theme.id}` } : dressed;
+    const outfit = dressed.key === base.key && theme.look ? { ...dressed, key: `${base.key}|${theme.id}` } : dressed;
     const emblem = topicOf(current.displayTitle);
     const mood = moodOf(current);
     const waiting = badge !== null;
@@ -176,10 +178,12 @@ export function Buddy(props: Props) {
         facing = st.dir > 0 ? "right" : "left";
         pose = (`walk${Math.floor(st.walked / 3) % 4}` as CharPose);
       }
-      const sprite = charSprite({ look, facing, pose, expr, emblem });
+      // Played by a party member's rpg.actor character, like in the office.
+      const actor = actorOf(current.id);
+      const sprite = figureSprite({ look: actor ? { ...outfit, actor } : outfit, facing, pose, expr, emblem });
       const px = Math.round(st.x);
       const bob = bubble ? Math.round(Math.abs(Math.sin(st.t * 3)) * 2) : 0;
-      const picture = `${px}|${facing}|${pose}|${expr}|${bob}`;
+      const picture = `${px}|${facing}|${pose}|${expr}|${bob}|${partyVersion()}`;
       if (picture === drawn) return;
       drawn = picture;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -187,7 +191,10 @@ export function Buddy(props: Props) {
       // Shadow
       ctx.fillStyle = "rgba(0,0,0,0.18)";
       ctx.fillRect((px + 5) * S, (TOP + CHAR_H - 1) * S, 10 * S, 2 * S);
-      ctx.drawImage(sprite, px * S, TOP * S, CHAR_W * S, CHAR_H * S);
+      ctx.save();
+      ctx.scale(S, S);
+      drawFigure(ctx, sprite, px, TOP);
+      ctx.restore();
       if (bubble) {
         // How many threads have news for you since you last looked.
         const wide = bubble.text.length > 1 ? 3 : 0;
@@ -258,7 +265,7 @@ export function Buddy(props: Props) {
       }}
       role="button"
       tabIndex={0}
-      aria-label={`Open Cozy HQ. ${current.displayTitle}${kind ? `: ${WAIT_LABEL[kind]}` : ""}`}
+      aria-label={`Open Cozy RPG. ${current.displayTitle}${kind ? `: ${WAIT_LABEL[kind]}` : ""}`}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") props.onOpen();
       }}
@@ -270,7 +277,7 @@ export function Buddy(props: Props) {
           <span>
             {here ? "This thread in the office · " : ""}
             {count > 0 ? `${count} ${count === 1 ? "update" : "updates"} since you last looked` : kind ? WAIT_LABEL[kind] : moodOf(current) === "working" ? "Working" : "Hanging out"} · open
-            Cozy HQ
+            Cozy RPG
           </span>
         </span>
       ) : null}

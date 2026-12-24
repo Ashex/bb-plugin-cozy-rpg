@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import type { InboxItem, Story, UsageCard, Weather, WeatherKind } from "../contract.ts";
+import type { CrewMode, InboxItem, Party, Story, UsageCard, Weather, WeatherKind } from "../contract.ts";
 import { openLine, pickTopic, replyLine, type TalkContext, type Talker } from "./chatter.ts";
 import { lookFor } from "./characters.ts";
 import { buildLayout, layoutSize, MIN_H_WIDE, MIN_W_WIDE, PORTRAIT_MIN_H, PORTRAIT_W, type Layout, type PokeKind, type Rect } from "./layout.ts";
@@ -39,6 +39,8 @@ import { chairToneFor } from "./desks.ts";
 import { relabel, withPets, type Theme, type ThemeLabels } from "./theme.ts";
 import { THEMES, themeById } from "./themes/index.ts";
 import { readYou, withPronouns, type You } from "./you.ts";
+import { PartyRow } from "./rpg/PartySettings.tsx";
+import { keepCast, memberOf } from "./rpg/party.ts";
 import { LookEditor, YouRow } from "./YouSettings.tsx";
 import { Cabinet } from "./arcade/Cabinet.tsx";
 import { agentRect, Guide, guideSteps } from "./Guide.tsx";
@@ -116,6 +118,9 @@ export interface OfficeProps {
   onRefreshUsage: () => void;
   buddyOn: boolean;
   onBuddy: (on: boolean) => void;
+  /** Your rpg.actor party (null until it's known), and saving the handle and who plays your threads. */
+  party: Party | null;
+  onParty: (handle: string, crew: CrewMode) => Promise<void>;
 }
 
 interface SoundPrefs {
@@ -260,6 +265,9 @@ function fitPanel(cssW: number, cssH: number, min = { w: MIN_W_WIDE, h: MIN_H_WI
 function isCrisp(f: Fit): boolean {
   return Math.abs(f.s - f.k) < 1e-6;
 }
+
+/** The office is painted at this many pixels per native pixel (see office/rpg/figure.ts). */
+const SUPERSAMPLE = 2;
 
 /** Scene frames a second: plenty for pixel art that steps a pixel at a time. */
 const FPS = 24;
@@ -428,7 +436,7 @@ export function OfficeView(input: OfficeProps) {
   }, [arcadeOpen, world]);
 
   // The scenery: the same office dressed as another place, with its own floor plan.
-  const [sceneryId, setSceneryId] = useState(() => readJson(`${storageKey}:scenery`, { id: "classic" }).id);
+  const [sceneryId, setSceneryId] = useState(() => readJson(`${storageKey}:scenery`, { id: "guild" }).id);
   useEffect(() => writeJson(`${storageKey}:scenery`, { id: sceneryId }), [sceneryId, storageKey]);
   const theme = themeById(debug.scenery ?? sceneryId);
   // You, the boss: your look and pronouns, kept per browser like the scenery.
@@ -496,6 +504,10 @@ export function OfficeView(input: OfficeProps) {
     const list = visibleThreads(threads) as OfficeThread[];
     return debug.demo ? withDemoMoods(list) : list;
   }, [threads, debug.demo]);
+  // Party members whose thread is gone are free to play another.
+  useEffect(() => {
+    if (!props.loading) keepCast(visible.map((t) => t.id));
+  }, [visible, props.loading]);
   // Desk rows follow the head count (rounded up to whole rows), so a few
   // threads don't sit in a sea of empty desks.
   const headcount = props.loading ? 8 : Math.ceil(Math.max(4, visible.length) / 4) * 4;
@@ -779,10 +791,15 @@ export function OfficeView(input: OfficeProps) {
       const L = world.layout;
       const f = fitRef.current;
       if (!L || !f) return;
-      if (native.width !== L.W || native.height !== L.H) {
-        native.width = L.W;
-        native.height = L.H;
+      // Painted at SUPERSAMPLE times the native resolution, so rpg.actor sprites
+      // (twice as detailed as the office's own) keep every pixel; everything
+      // else is drawn in native pixels as before, each one SUPERSAMPLE wide.
+      if (native.width !== L.W * SUPERSAMPLE || native.height !== L.H * SUPERSAMPLE) {
+        native.width = L.W * SUPERSAMPLE;
+        native.height = L.H * SUPERSAMPLE;
       }
+      ctx.setTransform(SUPERSAMPLE, 0, 0, SUPERSAMPLE, 0, 0);
+      ctx.imageSmoothingEnabled = false;
       world.update(step);
       const dbgEvent = debugRef.current.event;
       if (dbgEvent && !world.eventActive && ts - forcedAt > 5000 && (EVENT_KINDS as string[]).includes(dbgEvent)) {
@@ -834,10 +851,11 @@ export function OfficeView(input: OfficeProps) {
         walkways: walkwaysRef.current,
         ...seasonsFor(dbg.season, date),
       });
-      // At whole device pixels per pixel the page scales it up crisply (CSS
-      // pixelated) for free; otherwise draw it k times bigger for the browser
+      // The canvas has whole device pixels per native pixel when the panel
+      // fits that way (crisp, and at 2 or more the rpg.actor sprites show
+      // their full detail); otherwise it's the next size up for the browser
       // to shrink smoothly.
-      const k = isCrisp(f) ? 1 : f.k;
+      const k = f.k;
       const bw = L.W * k;
       const bh = L.H * k;
       if (canvas.width !== bw || canvas.height !== bh) {
@@ -1064,6 +1082,8 @@ export function OfficeView(input: OfficeProps) {
         const activity = world.activityOf(t.id);
         const when = ago(Date.now() - t.updatedAt);
         const family = familyLine(t, visible, named);
+        // Whose rpg.actor character this is, when a party member plays the thread.
+        const player = memberOf(t.id);
         return (
           <>
             <div className="chq-tip-title">
@@ -1081,6 +1101,7 @@ export function OfficeView(input: OfficeProps) {
               {when === "just now" ? "" : " ago"}
             </div>
             {family ? <div className="chq-tip-hint">{family}</div> : null}
+            {player ? <div className="chq-tip-hint">Played by {player.displayName} (@{player.handle})</div> : null}
           </>
         );
       }
@@ -1269,6 +1290,8 @@ export function OfficeView(input: OfficeProps) {
                   }}
                   buddyOn={props.buddyOn}
                   onBuddy={props.onBuddy}
+                  party={props.party}
+                  onParty={props.onParty}
                   onClose={() => setSettingsOpen(false)}
                 />
               ) : null}
@@ -2026,6 +2049,8 @@ function SettingsPanel(props: {
   onClose: () => void;
   buddyOn: boolean;
   onBuddy: (on: boolean) => void;
+  party: Party | null;
+  onParty: (handle: string, crew: CrewMode) => Promise<void>;
 }) {
   const { prefs } = props;
   const ref = useRef<HTMLDivElement>(null);
@@ -2037,9 +2062,12 @@ function SettingsPanel(props: {
       }
     };
     window.addEventListener("keydown", onKey);
-    ref.current?.querySelector<HTMLElement>("button")?.focus();
     return () => window.removeEventListener("keydown", onKey);
   }, [props]);
+  // Focus once, on opening: the panel re-renders with the office, and the handle field must keep its caret.
+  useEffect(() => {
+    ref.current?.querySelector<HTMLElement>("button")?.focus();
+  }, []);
   return (
     <div className="chq-sound chq-settings" ref={ref} role="dialog" aria-label="Settings">
       <div className="chq-settings-head">
@@ -2093,6 +2121,8 @@ function SettingsPanel(props: {
       </label>
       <div className="chq-settings-label">You</div>
       <YouRow you={props.you} theme={props.scenery} onChange={props.onYou} onCustomize={props.onCustomize} />
+      <div className="chq-settings-label">Party · rpg.actor</div>
+      <PartyRow party={props.party} onSave={props.onParty} />
       <div className="chq-settings-label">Scenery</div>
       <div className="chq-scenery-list" role="radiogroup" aria-label="Scenery">
         {THEMES.map((t) => (

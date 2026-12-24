@@ -2,8 +2,10 @@
 // button to customize) and the look editor it opens, with a big live preview
 // of you as the current scenery dresses you, front and back.
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { CHAR_H, CHAR_W, charSprite, type Expression, type Wear } from "./characters.ts";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { CHAR_H, CHAR_W, type Expression, type Wear } from "./characters.ts";
+import { drawFigure, figureSprite, isActorSprite } from "./rpg/figure.ts";
+import { onPartyChange, partyVersion, youActor } from "./rpg/party.ts";
 import type { Facing } from "./layout.ts";
 import type { Theme } from "./theme.ts";
 import {
@@ -26,9 +28,13 @@ import {
   youEmblem,
   type You,
 } from "./you.ts";
-import { ctx2d } from "./pixel.ts";
 
 type Update = (update: (you: You) => You) => void;
+
+/** Re-render when the party or one of its sheets changes. */
+export function usePartyVersion(): number {
+  return useSyncExternalStore(onPartyChange, partyVersion, partyVersion);
+}
 
 /** Blinks now and then, like the office. */
 function useBlink(): boolean {
@@ -51,25 +57,23 @@ function useBlink(): boolean {
 function YouPreview(props: { you: You; theme: Theme; facing: Facing; scale: number; blink: boolean; label: string }) {
   const { you, theme, facing, scale, blink } = props;
   const ref = useRef<HTMLCanvasElement>(null);
-  const native = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = CHAR_W;
-    c.height = CHAR_H;
-    return c;
-  }, []);
+  const version = usePartyVersion();
   useEffect(() => {
     const out = ref.current?.getContext("2d");
-    const ctx = ctx2d(native);
-    if (!out || !ctx) return;
-    const look = dressYou(you, theme);
+    if (!out) return;
+    const actor = youActor();
+    const dressed = dressYou(you, theme);
+    const look = actor ? { ...dressed, actor } : dressed;
     const expr: Expression = blink ? "blink" : "open";
-    ctx.clearRect(0, 0, CHAR_W, CHAR_H);
-    ctx.drawImage(charSprite({ look, facing, pose: "stand", expr, emblem: facing === "back" ? null : youEmblem(you) }), 0, 0);
-    theme.dressVisitor?.(ctx, { x: 0, y: 0, facing, pose: "stand", kind: "boss", look }, 0);
-    out.imageSmoothingEnabled = false;
+    const sprite = figureSprite({ look, facing, pose: "stand", expr, emblem: facing === "back" ? null : youEmblem(you) });
+    out.setTransform(1, 0, 0, 1, 0, 0);
     out.clearRect(0, 0, CHAR_W * scale, CHAR_H * scale);
-    out.drawImage(native, 0, 0, CHAR_W * scale, CHAR_H * scale);
-  }, [you, theme, facing, scale, blink, native]);
+    out.imageSmoothingEnabled = false;
+    out.setTransform(scale, 0, 0, scale, 0, 0);
+    drawFigure(out, sprite, 0, 0);
+    // Your rpg.actor character wears their own things.
+    if (!isActorSprite(sprite)) theme.dressVisitor?.(out, { x: 0, y: 0, facing, pose: "stand", kind: "boss", look }, 0);
+  }, [you, theme, facing, scale, blink, version]);
   return <canvas ref={ref} className="chq-you-preview" width={CHAR_W * scale} height={CHAR_H * scale} role="img" aria-label={props.label} />;
 }
 

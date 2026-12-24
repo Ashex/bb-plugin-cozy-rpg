@@ -1,15 +1,15 @@
 ---
-name: cozy-hq
-description: What the Cozy HQ office panel shows and how to configure it. Use when the user asks about the Cozy HQ office, why a character sits somewhere, its usage pinboard, office TV channels, or its sounds.
+name: cozy-rpg
+description: What the Cozy RPG guild hall panel shows and how to configure it. Use when the user asks about the Cozy RPG office or guild hall, their rpg.actor character or party, why a character sits somewhere, its usage pinboard, TV channels, or its sounds.
 ---
 
-# Cozy HQ
+# Cozy RPG
 
-Cozy HQ is a full-screen pixel-art office in the bb sidebar (the **Cozy HQ**
-destination, route `/plugins/cozy-hq/office`). Every active, visible thread is
+Cozy RPG is a full-screen pixel-art office in the bb sidebar (the **Cozy RPG**
+destination, route `/plugins/cozy-rpg/office`). Every active, visible thread is
 one character; archived and hidden threads are not shown. **Mod+Shift+H**
 opens the office from anywhere and, pressed again, goes back to where you were
-(command `plugin:cozy-hq/toggle-office`, rebindable in Settings → Keyboard).
+(command `plugin:cozy-rpg/toggle-office`, rebindable in Settings → Keyboard).
 For the office in its own window in the bb desktop app: **Mod+Shift+N**
 (File → New Window), then Mod+Shift+H in it; plugins can't open bb windows,
 so the new-window button in the office's title bar only shows these steps. Sound plays only from an office on screen:
@@ -82,7 +82,7 @@ already working when you last looked don't glow.
 The office keeps living while you're elsewhere in bb and remembers what each
 thread was doing when you last looked; coming back, only threads whose state
 changed since then walk to their new place. The office buddy's bubble and
-the number on the Cozy HQ rail icon both count threads with news since you
+the number on the Cozy RPG rail icon both count threads with news since you
 last looked at the office (yellow when one waits on you, red for an error).
 Inside a thread, the buddy is that thread's own figure from the office.
 
@@ -129,7 +129,7 @@ Click a character or a tag to open its thread, the door or an empty desk for a
 new thread, the reception bell for the first thread waiting, the calendar to
 start an office event, and the `?` sticky note for the legend (its first
 note, **Take the tour**, starts the guided tour that also opens by itself the
-first time someone opens Cozy HQ). In your office,
+first time someone opens Cozy RPG). In your office,
 the putting green (where the room has space) sends you over to putt: in the
 hole, lipped out, short, or under the desk, where the dog fetches the ball;
 the paper-ball hoop is a shot from your chair; the Newton's cradle clacks. The
@@ -183,3 +183,28 @@ News, Lobsters, Techmeme, The Verge and Ars Technica taking turns, each
 headline labeled with its source) or `custom`, which reads the RSS or Atom
 feed at the `https://` address in `newsFeed`. Headlines refresh at most every
 20 minutes; when a source fails, the TV keeps its last headlines.
+
+## The party (rpg.actor)
+
+Cozy RPG is a fork of Cozy HQ that casts the office with [rpg.actor](https://rpg.actor)
+characters, an AT Protocol sprite registry. Everything is read from public
+data; nobody signs in and nothing is written.
+
+- **You**: set your AT Protocol handle (or DID) under the gear → **Party ·
+  rpg.actor**, or with `bb settings` (`rpgHandle`). You are drawn from your
+  `actor.rpg.sprite` walk sheet, with whatever you have equipped composed in;
+  the settings also list what the character carries (`equipment.rpg.item`).
+  Without a handle, or without a sprite, you are the built-in figure from
+  **You → Customize**.
+- **Your threads** (`rpgCrew`): `mutuals` casts each thread as a mutual's
+  character: people the handle follows who follow back and have an rpg.actor
+  sprite. One character plays one thread (the same one every time); with more
+  threads than mutuals the rest are generic adventurers. `generic` uses the
+  built-in figures for every thread. Hover someone to see who plays them.
+- **Where it comes from**: the handle resolves through the public Bluesky
+  AppView (`public.api.bsky.app`) or the handle's own domain; follows and
+  relationships come from the same AppView; the sprite list, walk sheets and
+  inventories from `rpg.actor`'s public API. The plugin's server fetches them
+  (cached: the party for 30 minutes, sheets for 6 hours).
+- **Adventurers' Guild** is the scenery made for it (the default); the party
+  shows in every scenery.

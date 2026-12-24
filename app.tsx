@@ -1,4 +1,5 @@
-// Cozy HQ: a pixel-art office where every BB thread is a little worker.
+// Cozy RPG (a fork of Cozy HQ): a pixel-art guild hall where every BB thread is
+// an adventurer, played by rpg.actor characters read from public AT Protocol data.
 import "./app.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -12,7 +13,8 @@ import {
   useSidebarThreadDraftIds,
   type BbNavigate,
 } from "@get-bb/plugin-sdk/app";
-import type { InboxItem, RpcContract, Story, UsageCard, Weather } from "./contract.ts";
+import type { CrewMode, InboxItem, Party, RpcContract, Story, UsageCard, Weather } from "./contract.ts";
+import { setParty, setSheetLoader } from "./office/rpg/party.ts";
 import { lookKey, OfficeView, type OfficeThread } from "./office/OfficeView.tsx";
 import { NewWindowButton } from "./office/NewWindow.tsx";
 import { Buddy, freshSince, newsLevel, readLook } from "./office/Buddy.tsx";
@@ -119,12 +121,48 @@ function useBuddySetting(): [boolean, (on: boolean) => void] {
   return [on, set];
 }
 
+/** A walk sheet's bytes, through the plugin's server (which reads it from rpg.actor without signing in). */
+function bytesOf(base64: string): Uint8Array {
+  const bin = atob(base64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+/**
+ * Your rpg.actor party: you as your character, your threads played by your
+ * mutuals' characters (or the built-in figures). Keeps the office's party
+ * (office/rpg/party.ts) in step with the settings.
+ */
+function useParty(): [Party | null, (handle: string, crew: CrewMode) => Promise<void>] {
+  const rpc = useRpc<RpcContract>();
+  const { values } = useSettings();
+  const [party, setPartyInfo] = useState<Party | null>(null);
+  useEffect(() => {
+    setSheetLoader((did) => rpc.call("sprite", { did }).then((r) => (r.png ? bytesOf(r.png) : null)));
+  }, [rpc]);
+  // Again when the settings change elsewhere (bb's settings page).
+  const settingsKey = `${values?.rpgHandle}|${values?.rpgCrew}`;
+  const poll = useCallback(() => {
+    void settingsKey;
+    rpc.call("party", { force: false }).then(setPartyInfo, () => undefined);
+  }, [rpc, settingsKey]);
+  usePoll(poll, 30 * 60_000);
+  useEffect(() => {
+    if (!party) return;
+    setParty(party.you?.hasSprite ? party.you.did : null, party.crew === "mutuals" ? party.mutuals : []);
+  }, [party]);
+  const save = useCallback((handle: string, crew: CrewMode) => rpc.call("setParty", { handle, crew }).then(setPartyInfo), [rpc]);
+  return [party, save];
+}
+
 function OfficePanel() {
   const pluginId = experimental_usePluginId();
   const navigate = useBbNavigate();
   const rpc = useRpc<RpcContract>();
   const { threads, loading } = useOfficeThreads(true);
   const [buddyOn, setBuddyOn] = useBuddySetting();
+  const [party, saveParty] = useParty();
 
   const [usage, setUsage] = useState<{ cards: UsageCard[]; updatedAt: number } | null>(null);
   const [usageLoading, setUsageLoading] = useState(false);
@@ -197,6 +235,8 @@ function OfficePanel() {
       onRefreshUsage={() => loadUsage(true)}
       buddyOn={buddyOn}
       onBuddy={setBuddyOn}
+      party={party}
+      onParty={saveParty}
     />
   );
 }
@@ -273,6 +313,8 @@ function BuddyOverlay() {
   const navigate = useBbNavigate();
   const { threads, loading } = useOfficeThreads(false);
   const [buddyOn] = useBuddySetting();
+  // The buddy is played by the same character as in the office.
+  useParty();
   const path = usePathname();
   const onOffice = path.startsWith(`/plugins/${pluginId}/office`);
   const currentId = useMemo(() => (onOffice ? null : threadOnPage(threads, path)), [threads, path, onOffice]);
@@ -322,8 +364,8 @@ function useNewsBadge() {
 export default definePluginApp((app) => {
   app.slots.navPanel({
     id: "office",
-    title: "Cozy HQ",
-    icon: "cozy-hq/office",
+    title: "Cozy RPG",
+    icon: "cozy-rpg/office",
     path: "office",
     component: OfficePanel,
     headerContent: NewWindowButton,
@@ -332,7 +374,7 @@ export default definePluginApp((app) => {
   app.slots.experimental_appOverlay({ id: "buddy", component: BuddyOverlay });
   app.commands.register({
     id: "toggle-office",
-    title: "Cozy HQ: show the office, or go back",
+    title: "Cozy RPG: show the guild hall, or go back",
     // H for HQ. bb binds no Mod+Shift+H; rebind it in Settings → Keyboard.
     defaultShortcut: { key: "h", mod: true, shift: true },
     run: toggleOffice,

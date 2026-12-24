@@ -52,6 +52,12 @@ export interface Look {
   wear?: readonly Wear[];
   /** You picked the shirt's color yourself: a scenery's outfit extras stay off it. */
   ownShirt?: boolean;
+  /**
+   * The DID of the rpg.actor character who plays this figure (office/rpg):
+   * drawn from their walk sheet once it has loaded, by `figureSprite`. The
+   * rest of the look is the stand-in until then, and for `charSprite`.
+   */
+  actor?: string;
 }
 
 /** You wear something at your neck: a scenery's lei or lanyard would hide it. */

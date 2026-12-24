@@ -1362,3 +1362,27 @@
   border-radius: 4px;
   font: 600 11px/1.4 ui-monospace, monospace;
 }
+
+/* The party (rpg.actor): your handle, what your character carries, who plays your threads. */
+.chq-party { display: grid; gap: 5px; }
+.chq-party-form { display: grid; grid-template-columns: 1fr auto; gap: 5px; }
+.chq-party-input {
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid #c9bda9;
+  border-radius: 5px;
+  background: #fffaf0;
+  color: #2a1e2e;
+  font: 700 11px/1.2 var(--chq-mono);
+}
+.chq-party-input:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.chq-party .chq-you-more:disabled { opacity: 0.5; cursor: default; }
+.chq-you-sub.is-warn { opacity: 1; color: #8a3b1c; }
+.chq-party-items { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; padding: 0; list-style: none; }
+.chq-party-items li {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #efe3c8;
+  color: #4a3a2a;
+  font: 700 9px/1.3 var(--chq-mono);
+}

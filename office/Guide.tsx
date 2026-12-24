@@ -38,7 +38,7 @@ export function guideSteps(L: Layout, theme: Theme, named: Theme, agent: Rect | 
   const base: GuideStep[] = [
     {
       id: "welcome",
-      title: "Welcome to Cozy HQ",
+      title: "Welcome to Cozy RPG",
       text: "Every thread you have in bb is a little worker in this office, and where they are tells you what they're doing. A quick tour?",
       rects: [],
     },

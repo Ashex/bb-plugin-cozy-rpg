@@ -34,6 +34,8 @@ import { drawPixelText, pixelTextWidth } from "./pixelfont.ts";
 import type { SoundName } from "./sound.ts";
 import { CLASSIC } from "./themes/classic.ts";
 import { withPets, type Call, type GatherCue, type GatherSpot, type Gathering, type Light, type PaintInfo, type SceneryActions, type SceneryClickable, type Theme, type VisitorKind } from "./theme.ts";
+import { drawFigure, figureSprite, isActorSprite, resOf, sameRes } from "./rpg/figure.ts";
+import { actorOf, youActor } from "./rpg/party.ts";
 import { DEFAULT_YOU, dressYou, withPronouns, youEmblem, youLook, type You } from "./you.ts";
 import {
   drawAccessory,
@@ -623,6 +625,22 @@ export class World {
       const l = fn(base, id);
       return l.key === base.key ? { ...l, key: `${base.key}|${this.theme.id}` } : l;
     });
+  }
+
+  /** The look to draw a thread's figure with: played by a party member's rpg.actor character, if there is a party. */
+  private castLook(base: Look, id: string): Look {
+    const look = this.lookOf(base, id);
+    const actor = actorOf(id);
+    if (!actor) return look;
+    return this.dressed(`cast|${actor}|${look.key}`, () => ({ ...look, actor }));
+  }
+
+  /** You, as your own rpg.actor character when you have one. */
+  private youLookNow(): Look {
+    const look = this.npcLookOf("boss");
+    const actor = youActor();
+    if (!actor) return look;
+    return this.dressed(`cast|${actor}|${look.key}`, () => ({ ...look, actor }));
   }
 
   private npcLookOf(kind: VisitorKind): Look {
@@ -4354,7 +4372,9 @@ export class World {
       const p = this.theme.pose({ kind: "agent", id: a.id, seed: a.seed, x: a.x, y: a.y, spot, pose, expr, facing }, this.info);
       if (p) ({ pose, expr, facing = facing } = p);
     }
-    let sprite = charSprite({ look: this.lookOf(a.thread.look, a.id), facing, pose, expr, emblem: a.thread.emblem, seated: onChair });
+    let sprite = figureSprite({ look: this.castLook(a.thread.look, a.id), facing, pose, expr, emblem: a.thread.emblem, seated: onChair });
+    // An rpg.actor character wears their own things: the office's extras (drawn for its own figures) stay off.
+    const actor = isActorSprite(sprite);
     let y = this.drawY(a);
     const s = a.spot;
     const settled = this.settled(a);
@@ -4377,19 +4397,19 @@ export class World {
     }
     const glow = this.glowOf(a);
     if (glow) this.drawGlow(ctx, a, glow, sprite, y, seated === true);
-    ctx.drawImage(sprite, Math.round(a.x - ANCHOR_X), Math.round(y - ANCHOR_Y));
+    drawFigure(ctx, sprite, Math.round(a.x - ANCHOR_X), Math.round(y - ANCHOR_Y));
     if (glow) this.drawSparkles(ctx, a, glow, y);
-    if (this.theme.dress && m?.phase !== "zap") {
+    if (this.theme.dress && m?.phase !== "zap" && !actor) {
       const seatedNow = onChair === true || (settled && s !== null && SEATED_KINDS.has(s.kind));
       this.theme.dress(ctx, { x: Math.round(a.x - ANCHOR_X), y: Math.round(y - ANCHOR_Y), facing, pose, seed: a.seed, seated: seatedNow, look: this.lookOf(a.thread.look, a.id), spot: settled && s ? s.id : null, id: a.id }, this.time);
     }
-    if (a.thread.family) drawLanyard(ctx, Math.round(a.x - ANCHOR_X), Math.round(y - ANCHOR_Y), facing, pose, a.thread.family);
-    if (a.thread.isPinned) {
+    if (a.thread.family && !actor) drawLanyard(ctx, Math.round(a.x - ANCHOR_X), Math.round(y - ANCHOR_Y), facing, pose, a.thread.family);
+    if (a.thread.isPinned && !actor) {
       ctx.fillStyle = "#ffd84a";
       ctx.fillRect(Math.round(a.x + 2), Math.round(y - ANCHOR_Y + 15), 2, 2);
     }
-    if (settled && s?.kind === "desk" && a.thread.visionPro) this.drawVisionPro(ctx, a, y, facing);
-    if (settled && s?.kind === "event" && this.event?.kind === "lunch" && pose === "cup" && facing === "front") {
+    if (settled && s?.kind === "desk" && a.thread.visionPro && !actor) this.drawVisionPro(ctx, a, y, facing);
+    if (settled && s?.kind === "event" && this.event?.kind === "lunch" && pose === "cup" && facing === "front" && !actor) {
       this.drawFoodInHand(ctx, Math.round(a.x) + 1, Math.round(y) - 13, (this.event.lunchboxes ?? []).includes(s.id) ? null : (this.event.food ?? "pizza"));
     }
     if (settled && s?.kind === "event" && this.event) {
@@ -4492,7 +4512,7 @@ export class World {
       ctx.fillRect(x - 5, fy - 2, 11, 4);
     }
     ctx.globalAlpha = 0.82 + 0.18 * breath;
-    ctx.drawImage(this.rimOf(sprite, glow), Math.round(a.x - ANCHOR_X) - RIM, Math.round(y - ANCHOR_Y) - RIM);
+    drawFigure(ctx, this.rimOf(sprite, glow), Math.round(a.x - ANCHOR_X), Math.round(y - ANCHOR_Y) + RIM);
     ctx.restore();
   }
 
@@ -4528,12 +4548,14 @@ export class World {
     if (!byGlow) this.rims.set(sprite, (byGlow = new Map()));
     const hit = byGlow.get(glow);
     if (hit) return hit;
+    // The rim is as wide in office pixels whatever the sprite's resolution.
+    const k = resOf(sprite);
     const grown = (ring: readonly (readonly [number, number])[], color: string) => {
-      const c = document.createElement("canvas");
-      c.width = sprite.width + RIM * 2;
-      c.height = sprite.height + RIM * 2;
+      const c = sameRes(document.createElement("canvas"), sprite);
+      c.width = sprite.width + RIM * 2 * k;
+      c.height = sprite.height + RIM * 2 * k;
       const x = ctx2d(c);
-      for (const [dx, dy] of ring) x.drawImage(sprite, RIM + dx, RIM + dy);
+      for (const [dx, dy] of ring) x.drawImage(sprite, (RIM + dx) * k, (RIM + dy) * k);
       x.globalCompositeOperation = "source-in";
       x.fillStyle = color;
       x.fillRect(0, 0, c.width, c.height);
@@ -4555,7 +4577,7 @@ export class World {
   private xray(sprite: HTMLCanvasElement): HTMLCanvasElement {
     const hit = this.xrays.get(sprite);
     if (hit) return hit;
-    const c = document.createElement("canvas");
+    const c = sameRes(document.createElement("canvas"), sprite);
     c.width = sprite.width;
     c.height = sprite.height;
     const x = ctx2d(c);
@@ -4564,7 +4586,11 @@ export class World {
     x.fillStyle = "#2f55d4";
     x.fillRect(0, 0, c.width, c.height);
     x.globalCompositeOperation = "source-over";
-    x.drawImage(skeletonSprite(), 0, 0);
+    // The skeleton is the office figure's: scaled to the sprite, bottom center.
+    const k = resOf(sprite);
+    const bones = skeletonSprite();
+    x.imageSmoothingEnabled = false;
+    x.drawImage(bones, (c.width - bones.width * k) / 2, c.height - bones.height * k, bones.width * k, bones.height * k);
     this.xrays.set(sprite, c);
     return c;
   }
@@ -4579,7 +4605,7 @@ export class World {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(-Math.PI / 2);
-    ctx.drawImage(sprite, -10, -14);
+    drawFigure(ctx, sprite, -10, -14);
     ctx.restore();
     // Head is on the left: stars go round above it.
     const hx = x - 8;
@@ -4796,8 +4822,8 @@ export class World {
     }
     const fancy = !this.bossAt && !(shot && shot.phase !== "rest") && this.theme.pose?.({ kind: "boss", id: "boss", seed: 0, x, y, spot: null, pose, expr, facing }, this.info);
     if (fancy) ({ pose, expr, facing = facing } = fancy);
-    const look = this.npcLookOf("boss");
-    const sprite = charSprite({ look, facing, pose, expr, emblem: facing === "back" ? null : youEmblem(this.you) });
+    const look = this.youLookNow();
+    const sprite = figureSprite({ look, facing, pose, expr, emblem: facing === "back" ? null : youEmblem(this.you) });
     const phase = this.bossAt?.path.length === 0 ? this.visit?.phase : undefined;
     // At the arcade: leaning into the game and bobbing along, or jumping for joy after a win.
     const hop = phase === "won" ? Math.round(Math.abs(Math.sin(t * 7)) * 3) : phase === "play" ? Math.floor(t * 3) % 2 : 0;
@@ -4809,8 +4835,8 @@ export class World {
     const sx = Math.round(x - ANCHOR_X + lean);
     const sy = Math.round(y - ANCHOR_Y - hop);
     this.drifted(ctx, this.driftFor("boss", "boss", 0, x, y), x, y - 14, () => {
-      ctx.drawImage(sprite, sx, sy);
-      this.theme.dressVisitor?.(ctx, { x: sx, y: sy, facing, pose, kind: "boss", look }, t);
+      drawFigure(ctx, sprite, sx, sy);
+      if (!isActorSprite(sprite)) this.theme.dressVisitor?.(ctx, { x: sx, y: sy, facing, pose, kind: "boss", look }, t);
     });
     if (phase === "lost") drawRainCloud(ctx, Math.round(x + 3), Math.round(y - ANCHOR_Y - 9 + (Math.floor(t * 2) % 2)));
   }

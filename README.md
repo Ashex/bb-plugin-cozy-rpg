@@ -1,3 +1,42 @@
+# Cozy RPG
+
+A fork of [Cozy HQ](https://github.com/alexkli/bb-plugin-cozy-hq) (by Alexander
+Klimetschek, MIT) that turns the office into an adventurers' guild cast with
+[rpg.actor](https://rpg.actor) characters, the AT Protocol's RPG sprite
+registry.
+
+- **You are your rpg.actor character.** Set your handle under the gear →
+  *Party · rpg.actor* and the guildmaster is drawn from your `actor.rpg.sprite`
+  walk sheet, with whatever you have equipped. The settings list what the
+  character carries.
+- **Your threads are your party.** Each thread is played by a mutual's
+  character (people you follow who follow you back and have a sprite), or by
+  generic adventurers: your pick. One character per thread; hover to see who.
+- **No sign-in.** Handles, follows, sprites and inventories are public AT
+  Protocol data, read from `public.api.bsky.app` and `rpg.actor`. Nothing is
+  written anywhere.
+- **Adventurers' Guild**, a new scenery: half-timbered walls, flagstones,
+  lanterns, a quest board and an arcane vault. The party shows in all of Cozy
+  HQ's other sceneries too.
+
+rpg.actor frames are 48×48, twice the detail of the office's own figures, so
+the scene is painted at twice its native resolution and every sprite pixel is
+kept (`office/rpg/figure.ts`).
+
+```sh
+npm ci
+npm run typecheck && npm test
+npm run preview   # then open preview/index.html?scenery=guild&actor=<handle>
+bb plugin install .   # from a checkout (not yet tried on a live bb)
+```
+
+Preview parameters added by this fork: `actor=<handle>` (you), `crew=mutuals|generic`,
+`cast=<n>` (n characters from the registry stand in as mutuals).
+
+Everything below is Cozy HQ's own README; it all still applies.
+
+---
+
 # Cozy HQ
 
 A cozy pixel-art office for [bb](https://getbb.app). Every thread is a little

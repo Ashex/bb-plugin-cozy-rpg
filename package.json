@@ -1,23 +1,20 @@
 {
-  "name": "bb-plugin-cozy-hq",
-  "version": "1.0.2",
-  "description": "Watch every bb thread as a pixel-art worker in a live office: busy at desks, planning at the whiteboard, or waiting on you. Switch between 13 sceneries with their own floor plans, pets, festivals, and sound, or follow unread threads with a corner buddy. A wall pinboard shows provider usage next to a live office TV with tech headlines and your local weather. Optional weather and news channels query Open-Meteo, geojs.io, and your chosen RSS feed.",
+  "name": "bb-plugin-cozy-rpg",
+  "version": "0.1.0",
+  "description": "Watch every bb thread as an adventurer in a pixel-art guild hall. You are your rpg.actor character, with what it has equipped; your threads are played by your mutuals' rpg.actor characters or by generic adventurers. Sprites, inventories and the social graph are read from public AT Protocol data (rpg.actor and the Bluesky AppView): no sign-in. A fork of Cozy HQ: its sceneries, usage pinboard, TV, weather and buddy are all still there.",
   "keywords": [
     "bb-plugin",
     "pixel-art",
-    "office",
+    "rpg",
+    "atproto",
+    "rpg.actor",
     "threads",
-    "home",
-    "usage"
+    "home"
   ],
   "license": "MIT",
   "author": {
     "name": "Alexander Klimetschek",
     "url": "https://github.com/alexkli"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/alexkli/bb-plugin-cozy-hq.git"
   },
   "type": "module",
   "engines": {
@@ -31,8 +28,8 @@
     "preview": "deno bundle --quiet --config preview/deno.json --platform=browser --format=iife -o preview/dist/main.js preview/main.tsx"
   },
   "bb": {
-    "name": "Cozy HQ",
-    "description": "Watch every bb thread as a pixel-art worker in a live office: busy at desks, planning at the whiteboard, or waiting on you. Switch between 13 sceneries with their own floor plans, pets, festivals, and sound, or follow unread threads with a corner buddy. A wall pinboard shows provider usage next to a live office TV with tech headlines and your local weather. Optional weather and news channels query Open-Meteo, geojs.io, and your chosen RSS feed.",
+    "name": "Cozy RPG",
+    "description": "Watch every bb thread as an adventurer in a pixel-art guild hall. You are your rpg.actor character, with what it has equipped; your threads are played by your mutuals' rpg.actor characters or by generic adventurers. Sprites, inventories and the social graph are read from public AT Protocol data (rpg.actor and the Bluesky AppView): no sign-in. A fork of Cozy HQ: its sceneries, usage pinboard, TV, weather and buddy are all still there.",
     "branding": {
       "icon": "./assets/icon.svg",
       "experimental_icons": {
@@ -50,14 +47,7 @@
     "secondaryCategories": [
       "themes-and-appearance"
     ],
-    "screenshots": [
-      "./docs/office.png",
-      "./docs/redwoods.png",
-      "./docs/neon-night.png",
-      "./docs/lair.png",
-      "./docs/beach.png",
-      "./docs/sceneries.png"
-    ]
+    "screenshots": []
   },
   "dependencies": {
     "zod": "^4.6.5"
@@ -88,5 +78,10 @@
     "tailwind-merge": "^3.7.0",
     "typescript": "^5.7.0",
     "vaul": "^1.1.2"
-  }
+  },
+  "contributors": [
+    {
+      "name": "Evelyn"
+    }
+  ]
 }

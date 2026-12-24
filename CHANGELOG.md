@@ -1,5 +1,14 @@
 # Changelog
 
+## Cozy RPG 0.1.0 (unreleased)
+
+Forked from Cozy HQ 1.0.2.
+
+- **rpg.actor party**: you are drawn as your rpg.actor character (set your AT Protocol handle in the settings), and each thread is played by a mutual's character or by a generic adventurer. Public data only, no sign-in.
+- **Adventurers' Guild**: a new scenery, and the default.
+- **Twice the resolution**: the scene is painted at 2× so 48×48 rpg.actor frames keep every pixel next to the office's 20×28 figures.
+- Settings: `rpgHandle`, `rpgCrew`.
+
 ## 1.0.2 (2026-12-04)
 
 - **Author name in the marketplace listing**: `package.json` gives the author as an object, so the BB Community marketplace shows "Alexander Klimetschek" instead of the GitHub login.
