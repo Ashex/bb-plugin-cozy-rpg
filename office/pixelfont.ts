@@ -1,4 +1,5 @@
 // A tiny 3×5 pixel font for in-scene labels (calendar, light board, signs).
+// A few glyphs need a fourth column: five rows of whatever width they have.
 
 const GLYPHS: Record<string, string> = {
   "0": "111101101101111",
@@ -38,14 +39,20 @@ const GLYPHS: Record<string, string> = {
   X: "101101010101101",
   Z: "111001010100111",
   "-": "000000111000000",
+  "—": "00000000111100000000",
+  "&": "01001010010110100101",
   ":": "000010000010000",
   ".": "000000000000010",
+  ",": "000000000010100",
+  "/": "001001010100100",
   "'": "010010000000000",
   "+": "000010111010000",
   "!": "010010010000010",
   "?": "111001010000010",
   " ": "000000000000000",
 };
+
+const glyph = (ch: string): string => GLYPHS[ch] ?? GLYPHS["?"]!;
 
 /** Draw text at (x, y) top-left; `s` scales each font pixel. Returns the width. */
 export function drawPixelText(
@@ -59,15 +66,18 @@ export function drawPixelText(
   ctx.fillStyle = color;
   let cx = x;
   for (const ch of text.toUpperCase()) {
-    const g = GLYPHS[ch] ?? GLYPHS["?"]!;
-    for (let i = 0; i < 15; i++) {
-      if (g[i] === "1") ctx.fillRect(cx + (i % 3) * s, y + Math.floor(i / 3) * s, s, s);
+    const g = glyph(ch);
+    const w = g.length / 5;
+    for (let i = 0; i < g.length; i++) {
+      if (g[i] === "1") ctx.fillRect(cx + (i % w) * s, y + Math.floor(i / w) * s, s, s);
     }
-    cx += 4 * s;
+    cx += (w + 1) * s;
   }
   return cx - x - s;
 }
 
 export function pixelTextWidth(text: string, s = 1): number {
-  return text.length * 4 * s - s;
+  let w = -1;
+  for (const ch of text.toUpperCase()) w += glyph(ch).length / 5 + 1;
+  return w * s;
 }

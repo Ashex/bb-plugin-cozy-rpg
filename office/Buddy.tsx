@@ -8,15 +8,16 @@ import { lookFor, CHAR_W, CHAR_H, type CharPose, type Expression } from "./chara
 import { drawFigure, figureSprite } from "./rpg/figure.ts";
 import { actorOf, partyVersion } from "./rpg/party.ts";
 import { moodOf, topicOf, visibleThreads, waitKindOf, WAIT_LABEL, type ThreadLike } from "./model.ts";
+import { relabel } from "./theme.ts";
 import { themeById } from "./themes/index.ts";
 
 /** The scenery picked in the office (the buddy dresses the same). */
 function readScenery(storageKey: string): string {
   try {
     const raw = window.localStorage.getItem(`${storageKey}:scenery`);
-    return raw ? String((JSON.parse(raw) as { id?: unknown }).id ?? "classic") : "classic";
+    return raw ? String((JSON.parse(raw) as { id?: unknown }).id ?? "guild") : "guild";
   } catch {
-    return "classic";
+    return "guild";
   }
 }
 
@@ -68,10 +69,19 @@ export function newsLevel(fresh: ThreadLike[]): "needs-you" | "error" | "done" {
   return "done";
 }
 
-/** The bubble's color for that news. */
-function bubbleColor(fresh: BuddyThread[]): string {
+interface BadgePalette {
+  fill: string;
+  hi: string;
+  lo: string;
+  ink: string;
+}
+
+/** 32-bit RPG quest jewel badge colors for that news level. */
+function badgePalette(fresh: BuddyThread[]): BadgePalette {
   const level = newsLevel(fresh);
-  return level === "needs-you" ? "#ffcf4a" : level === "error" ? "#ff9a9a" : "#7be08f";
+  if (level === "needs-you") return { fill: "#f0be42", hi: "#fff1a8", lo: "#bd8324", ink: "#181028" };
+  if (level === "error") return { fill: "#c93549", hi: "#f26b6e", lo: "#8e1f3a", ink: "#fff9eb" };
+  return { fill: "#2ca36e", hi: "#6ce0a0", lo: "#1c6e54", ink: "#fff9eb" };
 }
 
 export function Buddy(props: Props) {
@@ -90,7 +100,7 @@ export function Buddy(props: Props) {
   // Show off the ones with news; otherwise anyone.
   const order = fresh.length > 0 ? fresh : visible;
   const count = fresh.length;
-  const badge = count > 0 ? { text: count > 9 ? "9+" : String(count), color: bubbleColor(fresh) } : null;
+  const badge = count > 0 ? { text: count > 9 ? "9+" : String(count), ...badgePalette(fresh) } : null;
   const [index, setIndex] = useState(0);
   const here = props.currentId ? visible.find((t) => t.id === props.currentId) : undefined;
   const current = here ?? (order.length > 0 ? order[index % order.length]! : null);
@@ -180,7 +190,7 @@ export function Buddy(props: Props) {
       }
       // Played by a party member's rpg.actor character, like in the office.
       const actor = actorOf(current.id);
-      const sprite = figureSprite({ look: actor ? { ...outfit, actor } : outfit, facing, pose, expr, emblem });
+      const sprite = figureSprite({ look: actor ? { ...outfit, actor } : outfit, facing, pose, expr, emblem }, theme.figure);
       const px = Math.round(st.x);
       const bob = bubble ? Math.round(Math.abs(Math.sin(st.t * 3)) * 2) : 0;
       const picture = `${px}|${facing}|${pose}|${expr}|${bob}|${partyVersion()}`;
@@ -188,33 +198,53 @@ export function Buddy(props: Props) {
       drawn = picture;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.imageSmoothingEnabled = false;
-      // Shadow
-      ctx.fillStyle = "rgba(0,0,0,0.18)";
+      // Shadow (hue-shifted midnight indigo-plum, never pure black)
+      ctx.fillStyle = "rgba(24, 16, 40, 0.28)";
       ctx.fillRect((px + 5) * S, (TOP + CHAR_H - 1) * S, 10 * S, 2 * S);
       ctx.save();
       ctx.scale(S, S);
       drawFigure(ctx, sprite, px, TOP);
       ctx.restore();
       if (bubble) {
-        // How many threads have news for you since you last looked.
+        // 32-bit RPG quest jewel badge: bevelled gold/crimson/emerald emblem with #181028 outline.
         const wide = bubble.text.length > 1 ? 3 : 0;
+        const bw = 9 + wide;
+        const bh = 8;
         const bx = (px + 12) * S;
-        const by = (1 - bob / S) * S;
-        ctx.fillStyle = "#2a1e2e";
-        ctx.fillRect(bx - S, by - S, (11 + wide) * S, 10 * S);
-        ctx.fillRect(bx, by + 9 * S, 3 * S, 2 * S);
-        ctx.fillStyle = bubble.color;
-        ctx.fillRect(bx, by, (9 + wide) * S, 8 * S);
-        ctx.fillStyle = "#2a1e2e";
+        const by = Math.round((1 - bob / S) * S);
+        // Outer midnight indigo-plum silhouette with notched pixel corners
+        ctx.fillStyle = "#181028";
+        ctx.fillRect(bx, by - S, bw * S, (bh + 2) * S);
+        ctx.fillRect(bx - S, by, (bw + 2) * S, bh * S);
+        // Bevelled speech pointer tail
+        ctx.fillRect(bx + S, by + (bh + 1) * S, 3 * S, S);
+        ctx.fillRect(bx + S, by + (bh + 2) * S, 2 * S, S);
+        // Jewel body fill
+        ctx.fillStyle = bubble.fill;
+        ctx.fillRect(bx, by, bw * S, bh * S);
+        ctx.fillRect(bx + S, by + bh * S, 2 * S, S);
+        // Top & left specular bevel highlight
+        ctx.fillStyle = bubble.hi;
+        ctx.fillRect(bx, by, (bw - 1) * S, S);
+        ctx.fillRect(bx, by, S, (bh - 1) * S);
+        // Bottom & right shade bevel
+        ctx.fillStyle = bubble.lo;
+        ctx.fillRect(bx + S, by + (bh - 1) * S, (bw - 1) * S, S);
+        ctx.fillRect(bx + (bw - 1) * S, by + S, S, (bh - 1) * S);
+        // Crisp specular corner glint pixel
+        ctx.fillStyle = "#fff9eb";
+        ctx.fillRect(bx + S, by + S, S, S);
+        // Badge numeral
+        ctx.fillStyle = bubble.ink;
         ctx.font = `bold ${6 * S}px ui-monospace, Menlo, monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(bubble.text, bx + (4.5 + wide / 2) * S, by + 4.3 * S);
+        ctx.fillText(bubble.text, bx + (bw / 2) * S, by + (bh / 2 + 0.35) * S);
       }
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [current, props.hidden, badge?.text, badge?.color, scenery]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current, props.hidden, badge?.text, badge?.fill, scenery]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (props.hidden || !current) return null;
   const kind = waitKindOf(current);
@@ -275,7 +305,7 @@ export function Buddy(props: Props) {
         <span className="chq-buddy-tip">
           <b>{current.displayTitle}</b>
           <span>
-            {here ? "This thread in the office · " : ""}
+            {here ? relabel(themeById(scenery), "This thread in the office · ") : ""}
             {count > 0 ? `${count} ${count === 1 ? "update" : "updates"} since you last looked` : kind ? WAIT_LABEL[kind] : moodOf(current) === "working" ? "Working" : "Hanging out"} · open
             Cozy RPG
           </span>

@@ -161,7 +161,7 @@ with the same spot kinds and ids:
 | `buildGames`, `buildLibrary`, `buildGarden` | games room (darts, ping-pong, arcade), reading nook, garden |
 | `buildArcade(b, x, y, path)`, `arcadeFromAbove(b, x, top, hallY)` | the office's one arcade cabinet (null if it has one): the games room makes it, else `buildLounge` puts it by the piano or fish tank (pass `arcade` false when a games room comes later); for a place of your own, build it before the lounge |
 | `buildServerRoom(b, r)` | glass server room (the shock gag and the technician need it); keep an aisle beside it |
-| `utilities(b, H, x, hallY)` | cooler, printer and bin along the bottom edge |
+| `utilities(b, H, x, hallY, aisleX?)` | cooler, printer and bin along the bottom edge; `aisleX`: an aisle clear down to the bottom edge, when a kitchen or desks stand between them and the hallway |
 | `finish(b, W, H, portrait, segments, net, parts)` | the back wall (pinboard, calendar, status board, door at `parts.doorX`, "?" note, windows, clock), entrance, patrol; returns the Layout |
 
 `buildWide` and `buildPortrait` are the classic plans: copy one as a starting

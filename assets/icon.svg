@@ -1,1 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 4l9 6.5"/><path d="M5 9v11h14V9"/><rect x="8" y="12" width="3" height="3" rx="0.5"/><rect x="13" y="12" width="3" height="3" rx="0.5"/><path d="M10.5 20v-2.5a1.5 1.5 0 0 1 3 0V20"/><path d="M16.5 4.5V3"/><path d="M16.5 3h1.5"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!--
+    Cozy RPG — Starlight Bazaar & Crystal Guild Crest (24x24 icon, 0.5/int grid, live area 2.5..21.5)
+    #arch-canopy:
+      - Pennant crown: spire (12,2.5..4.5), solid guild banner (12,2.5)->(16.5,3.5)->(12,4.5)
+      - Bazaar pavilion roof: pitched eaves (2.5,8) to peak (12,4.5) to (21.5,8)
+      - Scalloped valance & central guild arch (>= 2 units clear below roof):
+          left scallop (4,11.5) Q(5.5,13) (7.5,11.5)
+          central archway (7.5,11.5) Q(12,8.5) (16.5,11.5) [apex y=10]
+          right scallop (16.5,11.5) Q(18.5,13) (20,11.5)
+      - Twin pavilion gate pillars: x=5 and x=19, y=12.5..21.5
+    #starlight-crystal:
+      - Crisp open Phantasy Star crystal diamond at (12,15.5), rx=3, ry=3
+    #plaza-base:
+      - Bazaar stone plaza step at y=21.5 spanning x=2.5..21.5
+  -->
+  <g id="arch-canopy">
+    <path d="M12 4.5V2.5"/>
+    <path d="M12 2.5L16.5 3.5L12 4.5Z" fill="currentColor" stroke="none"/>
+    <path d="M2.5 8L12 4.5L21.5 8"/>
+    <path d="M4 11.5Q5.5 13 7.5 11.5Q12 8.5 16.5 11.5Q18.5 13 20 11.5"/>
+    <path d="M5 12.5V21.5"/>
+    <path d="M19 12.5V21.5"/>
+  </g>
+  <g id="starlight-crystal">
+    <path d="M12 12.5L15 15.5L12 18.5L9 15.5Z"/>
+  </g>
+  <g id="plaza-base">
+    <path d="M2.5 21.5H21.5"/>
+  </g>
+</svg>

@@ -7,7 +7,7 @@ import { CHAR_H, CHAR_W, type Expression, type Wear } from "./characters.ts";
 import { drawFigure, figureSprite, isActorSprite } from "./rpg/figure.ts";
 import { onPartyChange, partyVersion, youActor } from "./rpg/party.ts";
 import type { Facing } from "./layout.ts";
-import type { Theme } from "./theme.ts";
+import { relabel, type Theme } from "./theme.ts";
 import {
   ACCENTS,
   DEFAULT_YOU,
@@ -65,7 +65,7 @@ function YouPreview(props: { you: You; theme: Theme; facing: Facing; scale: numb
     const dressed = dressYou(you, theme);
     const look = actor ? { ...dressed, actor } : dressed;
     const expr: Expression = blink ? "blink" : "open";
-    const sprite = figureSprite({ look, facing, pose: "stand", expr, emblem: facing === "back" ? null : youEmblem(you) });
+    const sprite = figureSprite({ look, facing, pose: "stand", expr, emblem: facing === "back" ? null : youEmblem(you) }, theme.figure);
     out.setTransform(1, 0, 0, 1, 0, 0);
     out.clearRect(0, 0, CHAR_W * scale, CHAR_H * scale);
     out.imageSmoothingEnabled = false;
@@ -131,7 +131,7 @@ export function YouRow(props: { you: You; theme: Theme; onChange: Update; onCust
   const blink = useBlink();
   return (
     <div className="chq-you-row">
-      <YouPreview you={props.you} theme={props.theme} facing="front" scale={2} blink={blink} label="How you look in the office" />
+      <YouPreview you={props.you} theme={props.theme} facing="front" scale={2} blink={blink} label={relabel(props.theme, "How you look in the office")} />
       <div className="chq-you-who">
         <Choices label="Figure" value={props.you.figure} options={FIGURES} onPick={(f) => props.onChange((y) => withFigure(y, f))} />
         <button type="button" className="chq-you-more" onClick={props.onCustomize}>

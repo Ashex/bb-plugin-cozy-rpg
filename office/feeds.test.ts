@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decodeEntities, decodeFeedBytes, feedUrl, interleave, newsSourceOf, parseFeed } from "./feeds.ts";
+import { decodeEntities, decodeFeedBytes, feedUrl, interleave, newsSourceOf, parseFeed, standardReaderStories } from "./feeds.ts";
 
 test("RSS 2.0: titles, links, dates and the feed's name", () => {
   const feed = parseFeed(
@@ -132,9 +132,81 @@ test("a mix takes turns between sources and skips repeated links", () => {
   assert.deepEqual(interleave([], 5), []);
 });
 
-test("settings: unknown sources fall back to Hacker News, custom feeds must be https", () => {
+const doc = {
+  uri: "at://did:plc:abc/site.standard.document/1",
+  title: "I don't think I want to be rich",
+  canonicalUrl: "https://www.example.com/a/1",
+  publishedAt: "2026-12-23T23:06:01.000Z",
+  publicationName: "Brittany Ellich",
+  publicationOwnerHandle: "brittanyellich.com",
+  recommendCount: 6,
+  commentCount: 15,
+};
+
+test("Standard Reader: a document becomes a story", () => {
+  assert.deepEqual(standardReaderStories([doc]), [
+    {
+      id: "standard:at://did:plc:abc/site.standard.document/1",
+      title: "I don't think I want to be rich",
+      url: "https://www.example.com/a/1",
+      site: "example.com",
+      score: 6,
+      comments: 15,
+      by: "brittanyellich.com",
+      source: "Standard",
+      at: Date.UTC(2026, 11, 23, 23, 6, 1),
+    },
+  ]);
+});
+
+test("Standard Reader: documents without a title or a web link are skipped", () => {
+  const bad = [undefined, null, "", "not a url", "/a/1", "javascript:alert(1)", "file:///etc/passwd", "at://did:plc:abc/x/1"];
+  const stories = standardReaderStories([
+    ...bad.map((canonicalUrl) => ({ ...doc, canonicalUrl })),
+    { ...doc, title: " \n " },
+    { ...doc, title: null },
+    { ...doc, title: "Still here", canonicalUrl: "http://example.com" },
+  ]);
+  assert.deepEqual(stories.map((s) => [s.title, s.url]), [["Still here", "http://example.com/"]]);
+});
+
+test("Standard Reader: missing details are null or fall back, zero counts stay", () => {
+  const [bare, nulls, zero] = standardReaderStories([
+    { title: "Bare", canonicalUrl: "https://example.com/bare" },
+    { ...doc, publishedAt: null, recommendCount: null, commentCount: null, publicationOwnerHandle: " ", publicationName: " The Paper " },
+    { ...doc, publishedAt: "someday", recommendCount: 0, commentCount: 0 },
+  ]);
+  assert.deepEqual(bare, {
+    id: "standard:https://example.com/bare",
+    title: "Bare",
+    url: "https://example.com/bare",
+    site: "example.com",
+    score: null,
+    comments: null,
+    by: "",
+    source: "Standard",
+    at: null,
+  });
+  assert.deepEqual([nulls!.score, nulls!.comments, nulls!.at, nulls!.by], [null, null, null, "The Paper"]);
+  assert.deepEqual([zero!.score, zero!.comments, zero!.at], [0, 0, null]);
+});
+
+test("Standard Reader: titles are tidied and cut, skipped documents don't use up the limit", () => {
+  const [long, spaced] = standardReaderStories([
+    { ...doc, title: "x".repeat(400) },
+    { ...doc, title: "  Two\n  lines " },
+  ]);
+  assert.equal(long!.title, `${"x".repeat(299)}…`);
+  assert.equal(spaced!.title, "Two lines");
+  assert.equal(standardReaderStories([{ ...doc, title: "" }, doc, doc, doc], 2).length, 2);
+});
+
+test("settings: unknown sources fall back to Standard Reader, custom feeds must be https", () => {
   assert.equal(newsSourceOf("lobsters"), "lobsters");
-  assert.equal(newsSourceOf("myspace"), "hn");
+  assert.equal(newsSourceOf("hn"), "hn");
+  assert.equal(newsSourceOf("standard"), "standard");
+  assert.equal(newsSourceOf("myspace"), "standard");
+  assert.equal(newsSourceOf(""), "standard");
   assert.equal(feedUrl(" https://example.com/feed.xml ")?.href, "https://example.com/feed.xml");
   assert.equal(feedUrl("http://example.com/feed.xml"), null);
   assert.equal(feedUrl("file:///etc/passwd"), null);

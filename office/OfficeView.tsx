@@ -36,7 +36,7 @@ import { familiesOf, subagentsOf } from "./subagents.ts";
 import { learnWalkways, walkwaysOf } from "./walkways.ts";
 import { World, type Hit, type LabelAnchor, type SeenState, type SpeechBubble, type Talk, type WorldThread } from "./world.ts";
 import { chairToneFor } from "./desks.ts";
-import { relabel, withPets, type Theme, type ThemeLabels } from "./theme.ts";
+import { relabel, withPets, type Theme } from "./theme.ts";
 import { THEMES, themeById } from "./themes/index.ts";
 import { readYou, withPronouns, type You } from "./you.ts";
 import { PartyRow } from "./rpg/PartySettings.tsx";
@@ -44,6 +44,7 @@ import { keepCast, memberOf } from "./rpg/party.ts";
 import { LookEditor, YouRow } from "./YouSettings.tsx";
 import { Cabinet } from "./arcade/Cabinet.tsx";
 import { agentRect, Guide, guideSteps } from "./Guide.tsx";
+import { RpgCorners, RpgPointer } from "./RpgChrome.tsx";
 import { AudioLead } from "./audioLead.ts";
 
 export const TOPIC_EMOJI: Record<Topic, string> = {
@@ -255,7 +256,7 @@ function fitPanel(cssW: number, cssH: number, min = { w: MIN_W_WIDE, h: MIN_H_WI
   const devH = Math.max(1, cssH * dpr);
   // Tall panels (a phone held upright) get the stacked portrait office.
   const portrait = devW < devH * 0.82;
-  const sMax = portrait ? Math.min(devW / PORTRAIT_W, devH / PORTRAIT_MIN_H) : Math.min(devW / Math.max(MIN_W_WIDE, min.w), devH / Math.max(MIN_H_WIDE, min.h));
+  const sMax = portrait ? Math.min(devW / PORTRAIT_W, devH / PORTRAIT_MIN_H) : Math.min(devW / Math.max(1, min.w), devH / Math.max(1, min.h));
   const whole = Math.floor(sMax);
   const s = whole >= 1 && whole >= sMax * 0.85 ? whole : Math.max(0.5, sMax);
   return { s, k: Math.max(1, Math.ceil(s - 1e-6)), W: Math.floor(devW / s), H: Math.floor(devH / s), dpr };
@@ -513,7 +514,7 @@ export function OfficeView(input: OfficeProps) {
   const headcount = props.loading ? 8 : Math.ceil(Math.max(4, visible.length) / 4) * 4;
   useEffect(() => {
     if (!fit) return;
-    const size = layoutSize(fit.W, fit.H);
+    const size = layoutSize(fit.W, fit.H, theme.minSize);
     const L = theme.layout?.(size.W, size.H, { threads: headcount, portrait: size.portrait }) ?? buildLayout(fit.W, fit.H, { threads: headcount });
     world.setTheme(theme, false);
     world.setLayout(L, `${theme.id}:${fit.W}x${fit.H}:${headcount}`);
@@ -1122,11 +1123,11 @@ export function OfficeView(input: OfficeProps) {
         );
       }
       case "desk":
-        return <div className="chq-tip-hint">Empty desk · start a new thread</div>;
+        return <div className="chq-tip-hint">{relabel(named, "Empty desk · start a new thread")}</div>;
       case "door":
         return (
           <div className="chq-tip-hint">
-            New thread{overflow > 0 ? ` · ${overflow} more ${overflow === 1 ? "thread is" : "threads are"} out of the office` : ""}
+            New thread{overflow > 0 ? relabel(named, ` · ${overflow} more ${overflow === 1 ? "thread is" : "threads are"} out of the office`) : ""}
           </div>
         );
       case "legend":
@@ -1151,7 +1152,7 @@ export function OfficeView(input: OfficeProps) {
         return <div className="chq-tip-hint">{named.labels?.npc?.dog ?? withPets(relabel(named, "{dog}, the office dog · pet"), named)}</div>;
       case "egg": {
         const left = world.eggsLeft();
-        return <div className="chq-tip-hint">An Easter egg! {left === 1 ? "The last one" : `${left} hidden around the office`}</div>;
+        return <div className="chq-tip-hint">{relabel(named, `An Easter egg! ${left === 1 ? "The last one" : `${left} hidden around the office`}`)}</div>;
       }
       case "npc":
         return (
@@ -1199,16 +1200,19 @@ export function OfficeView(input: OfficeProps) {
       case "scenery":
         return <div className="chq-tip-hint">{hover.hover}</div>;
     }
-  }, [hover, byId, visible, world, prefs, overflow, waiting, now, counts, officeEvent, weatherLine, theme, you.pronouns]);
+  }, [hover, byId, visible, world, prefs, overflow, waiting, now, counts, officeEvent, weatherLine, theme, named, you.pronouns]);
 
   const W = (layout?.W ?? MIN_W_WIDE) * scale;
   const H = (layout?.H ?? MIN_H_WIDE) * scale;
   const stageStyle = { width: W, height: H, "--s": `${scale}px` } as CSSProperties;
   const box = (r: Rect): CSSProperties => ({ left: r.x * scale, top: r.y * scale, width: r.w * scale, height: r.h * scale });
   const crisp = fit ? isCrisp(fit) : false;
+  const legendW = Math.min(535, Math.max(240, W - 20));
+  const legendLeft = layout ? Math.max(10, Math.min(layout.wall.legendNote.x * scale, W - legendW - 10)) : 10;
+  const legendTop = layout ? Math.min((layout.wall.legendNote.y + layout.wall.legendNote.h + 4) * scale, Math.max(10, H - 140)) : 48;
 
   return (
-    <div className={`chq-root${targets ? " is-targets" : ""}`}>
+    <div className={`chq-root${targets ? " is-targets" : ""}${layout?.portrait ? " is-portrait" : ""}`}>
       <div className="chq-stage" ref={stageRef}>
         <div className="chq-scene" style={stageStyle}>
           <canvas
@@ -1218,7 +1222,11 @@ export function OfficeView(input: OfficeProps) {
             onPointerMove={onMove}
             onPointerLeave={onLeave}
             onClick={onClick}
-            aria-label="Pixel office: each character is one of your threads"
+            aria-label={
+              named.id === "guild"
+                ? "Starlight Bazaar: each adventurer is one of your threads"
+                : relabel(named, "Pixel office: each character is one of your threads")
+            }
             role="img"
           />
           {layout ? (
@@ -1240,7 +1248,7 @@ export function OfficeView(input: OfficeProps) {
                 now={now}
                 weather={tvWeather}
                 weatherLine={weatherLine}
-                labels={theme.labels}
+                theme={named}
                 festival={festival}
                 channel={channel}
                 tick={tvTick}
@@ -1276,6 +1284,7 @@ export function OfficeView(input: OfficeProps) {
                     setLookOpen(true);
                   }}
                   scenery={theme}
+                  named={named}
                   onScenery={(id) => {
                     setSceneryId(id);
                     play("chime");
@@ -1303,7 +1312,7 @@ export function OfficeView(input: OfficeProps) {
                     play("click");
                     openGuide(1);
                   }}
-                  style={{ left: layout.wall.legendNote.x * scale, top: (layout.wall.legendNote.y + layout.wall.legendNote.h + 4) * scale }}
+                  style={{ left: legendLeft, top: legendTop }}
                   onClose={() => setLegendOpen(false)}
                 />
               ) : null}
@@ -1323,9 +1332,9 @@ export function OfficeView(input: OfficeProps) {
                 setLabelsOn((on) => !on);
               }}
             >
-              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden>
-                <path d="M1.5 2.5v5l7 7 6-6-7-7h-5z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                <circle cx="5" cy="6" r="1.3" fill="currentColor" />
+              <svg className="chq-hud-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M2 3.25V7.5L8.25 13.75L13.75 8.25L7.5 2H3.25A1.25 1.25 0 0 0 2 3.25Z" />
+                <circle cx="5.25" cy="5.25" r="1.1" fill="currentColor" stroke="none" />
               </svg>
               <span>Names</span>
             </button>
@@ -1343,19 +1352,16 @@ export function OfficeView(input: OfficeProps) {
                 setSettingsOpen((o) => !o);
               }}
             >
-              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden>
-                <path
-                  d="M6.6 1h2.8l.4 1.9 1.3.6 1.7-1 2 2-1 1.7.5 1.3 1.9.4v2.8l-1.9.4-.5 1.3 1 1.7-2 2-1.7-1-1.3.5-.4 1.9H6.6l-.4-1.9-1.3-.5-1.7 1-2-2 1-1.7-.5-1.3L0 9.4V6.6l1.9-.4.5-1.3-1-1.7 2-2 1.7 1 1.3-.6z"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.4"
-                  strokeLinejoin="round"
-                />
-                <circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+              <svg className="chq-gear-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <g className="chq-gear-rotor">
+                  <circle cx="8" cy="8" r="4.15" />
+                  <path d="M8 1.65V3.45M8 12.55V14.35M1.65 8H3.45M12.55 8H14.35M3.51 3.51L4.78 4.78M11.22 11.22L12.49 12.49M12.49 3.51L11.22 4.78M4.78 11.22L3.51 12.49" />
+                  <path d="M8 6.15L9.45 8L8 9.85L6.55 8Z" fill="currentColor" stroke="none" />
+                </g>
               </svg>
             </button>
           ) : null}
-          {tooltip && tipPos ? (
+          {tooltip && tipPos && !legendOpen && !settingsOpen ? (
             <div
               className={`chq-tip${tipPos.y * scale < 96 ? " is-below" : ""}`}
               style={{ left: Math.min(Math.max(tipPos.x * scale, 130), W - 130), top: tipPos.y * scale + (tipPos.y * scale < 96 ? 18 : 0) }}
@@ -1370,6 +1376,7 @@ export function OfficeView(input: OfficeProps) {
               scale={scale}
               width={W}
               height={H}
+              theme={named}
               onStep={(i) => {
                 play("click");
                 setGuideAt(i);
@@ -1380,10 +1387,18 @@ export function OfficeView(input: OfficeProps) {
               }}
             />
           ) : null}
-          {props.loading ? <div className="chq-loading">Opening the office…</div> : null}
+          {props.loading ? (
+            <div className="chq-loading" role="status" aria-live="polite">
+              <StarlightEmblem />
+              <span>Opening the Starlight Bazaar…</span>
+            </div>
+          ) : null}
           {!props.loading && visible.length === 0 ? (
             <div className="chq-empty">
-              The office is empty. <button onClick={props.onNewThread}>Start a thread</button>
+              <StarlightEmblem />
+              <span>
+                The bazaar is quiet. <button type="button" onClick={props.onNewThread}>Post a new quest</button>
+              </span>
             </div>
           ) : null}
         </div>
@@ -1422,7 +1437,7 @@ interface TagBox {
   ay: number;
 }
 
-const TAG_H = 16;
+const TAG_H = 18;
 const TAG_GAP = 3;
 
 const MOOD_ICON: Partial<Record<Mood, string>> = { working: "▸", planning: "✎", idle: "~" };
@@ -1561,26 +1576,47 @@ function pokeTip(kind: PokeKind, waiting: OfficeThread[], counts: Record<Mood, O
   return POKE_TIP[kind];
 }
 
+// -------------------------------------------------------------- shared RPG SVGs
+
+/** Breathing faceted Starlight Crystal emblem for loading & empty plaques. */
+function StarlightEmblem() {
+  return (
+    <svg className="chq-starlight-emblem" viewBox="0 0 24 24" width="20" height="20" aria-hidden>
+      <g className="chq-emblem-ring">
+        <circle cx="12" cy="12" r="9.5" fill="none" stroke="rgba(232, 201, 120, 0.6)" strokeWidth="1.2" strokeDasharray="3.2 2.8" />
+      </g>
+      <g className="chq-emblem-core">
+        <path d="M12 3.5L17.6 12L12 20.5L6.4 12Z" fill="#36c9e8" stroke="#fff1a8" strokeWidth="1.35" strokeLinejoin="round" />
+        <path d="M12 3.5L17.6 12L12 11.6Z" fill="#8cf7ff" />
+        <path d="M12 11.6L17.6 12L12 20.5Z" fill="#1c7eb8" />
+        <path d="M12 8.2L13.9 12L12 15.8L10.1 12Z" fill="#e8ffff" />
+      </g>
+    </svg>
+  );
+}
+
 // -------------------------------------------------------------- legend
 
 const LEGEND: { title: string; text: string; color: string; icon: string }[] = [
-  { title: "At a desk", text: "Working on it", color: "#cdeefd", icon: "⌨" },
-  { title: "Helpers in caps", text: "Its subagents lending a hand", color: "#d9f7c9", icon: "+" },
-  { title: "Meeting room", text: "Planning", color: "#e8dcff", icon: "✎" },
-  { title: "Waiting room · hand up", text: "Question or approval for you", color: "#cdeefd", icon: "?" },
-  { title: "Meeting room · blueprint", text: "Plan ready for your review", color: "#e8dcff", icon: "▤" },
-  { title: "Your office", text: "You're drafting a prompt for it", color: "#f1ece2", icon: "✎" },
-  { title: "Waiting room · page ✓", text: "Done, not read yet", color: "#d9f7c9", icon: "✓" },
-  { title: "Waiting room · rain cloud", text: "Hit an error", color: "#ffd6e5", icon: "☁" },
-  { title: "Desk & chair", text: "Desk = model, chair = provider", color: "#ffe9c7", icon: "◧" },
-  { title: "Name tags", text: "Solid = unread, outlined = read", color: "#fff3a3", icon: "▸" },
-  { title: "A soft glow", text: "Warm = finished, not opened yet; cool = at work since you last looked", color: "#ffe9c7", icon: "✧" },
-  { title: "Shirt badge", text: "What the thread is about", color: "#d9f7c9", icon: "★" },
-  { title: "Matching lanyards", text: "A thread and its child threads", color: "#e8dcff", icon: "∪" },
-  { title: "Kitchen · cooler", text: "Idle under 20 min", color: "#ffe9c7", icon: "☕" },
-  { title: "Lounge", text: "Idle a while", color: "#fff3a3", icon: "♪" },
-  { title: "Beanbag", text: "Idle 8 hours+", color: "#cdeefd", icon: "z" },
+  { title: "At a desk", text: "Working on it", color: "#f9efd6", icon: "⌨" },
+  { title: "Helpers in caps", text: "Its subagents lending a hand", color: "#f3ebd0", icon: "+" },
+  { title: "Meeting room", text: "Planning", color: "#f6ebdb", icon: "✎" },
+  { title: "Waiting room · hand up", text: "Question or approval for you", color: "#fbf1d4", icon: "?" },
+  { title: "Meeting room · blueprint", text: "Plan ready for your review", color: "#f4e8ce", icon: "▤" },
+  { title: "Your office", text: "You're drafting a prompt for it", color: "#f7ecd5", icon: "✎" },
+  { title: "Waiting room · page ✓", text: "Done, not read yet", color: "#f2ebd2", icon: "✓" },
+  { title: "Waiting room · rain cloud", text: "Hit an error", color: "#f9e7d6", icon: "☁" },
+  { title: "Desk & chair", text: "Desk = model, chair = provider", color: "#faf0d4", icon: "◧" },
+  { title: "Name tags", text: "Solid = unread, outlined = read", color: "#fbf1d4", icon: "▸" },
+  { title: "A soft glow", text: "Warm = finished, not opened yet; cool = at work since you last looked", color: "#f8ebd0", icon: "✧" },
+  { title: "Shirt badge", text: "What the thread is about", color: "#f3ebd0", icon: "★" },
+  { title: "Matching lanyards", text: "A thread and its child threads", color: "#f6ebdb", icon: "∪" },
+  { title: "Kitchen · cooler", text: "Idle under 20 min", color: "#faf0d4", icon: "☕" },
+  { title: "Lounge", text: "Idle a while", color: "#fbf1d4", icon: "♪" },
+  { title: "Beanbag", text: "Idle 8 hours+", color: "#f4e8ce", icon: "z" },
 ];
+
+const SEAL_COLORS = ["#c93549", "#2e64c8", "#2ca36e", "#f0be42", "#7a44b8"];
 
 /** An agent for the tour to point at: someone at work, else anyone settled in. */
 function guideAgent(world: World, visible: OfficeThread[]): Rect | null {
@@ -1603,18 +1639,25 @@ function LegendNotes(props: { style: CSSProperties; theme: Theme; onClose: () =>
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [props]);
+  const legendIcon = (icon: string) =>
+    props.theme.id === "guild" ? (icon === "⌨" ? "✦" : icon === "☕" ? "⚗" : icon) : icon;
   return (
     <div className="chq-legend-pop" style={props.style} role="dialog" aria-label="What everyone is doing" onClick={props.onClose}>
+      <RpgCorners />
+      <div className="chq-legend-head">
+        <b>GUILD COMPENDIUM</b>
+        <span>Esc to close</span>
+      </div>
       <button
         type="button"
         className="chq-legend-note chq-legend-tour"
-        style={{ transform: "rotate(-1.2deg)" }}
+        style={{ "--note-rot": "-0.6deg", animationDelay: "0ms" } as CSSProperties}
         onClick={(e) => {
           e.stopPropagation();
           props.onTour();
         }}
       >
-        <i className="chq-pushpin" style={{ background: "#e5484d" }} />
+        <i className="chq-pushpin" style={{ background: "#c93549" }} />
         <span className="chq-legend-icon" aria-hidden>
           ▸
         </span>
@@ -1625,11 +1668,17 @@ function LegendNotes(props: { style: CSSProperties; theme: Theme; onClose: () =>
         <div
           key={n.title}
           className="chq-legend-note"
-          style={{ background: n.color, transform: `rotate(${((hash(n.title) % 5) - 2) * 1.1}deg)`, animationDelay: `${i * 35}ms` }}
+          style={
+            {
+              background: n.color,
+              "--note-rot": `${((hash(n.title) % 5) - 2) * 0.65}deg`,
+              animationDelay: `${Math.min(i + 1, 9) * 30}ms`,
+            } as CSSProperties
+          }
         >
-          <i className="chq-pushpin" style={{ background: ["#e5484d", "#3e8ed0", "#30a46c", "#f5a524", "#8e4ec6"][i % 5] }} />
+          <i className="chq-pushpin" style={{ background: SEAL_COLORS[i % SEAL_COLORS.length] }} />
           <span className="chq-legend-icon" aria-hidden>
-            {n.icon}
+            {legendIcon(n.icon)}
           </span>
           <b>{relabel(props.theme, n.title)}</b>
           <span>{relabel(props.theme, n.text)}</span>
@@ -1652,7 +1701,7 @@ function resetText(iso: string | null): string | null {
   return `${Math.round(h / 24)}d`;
 }
 
-const NOTE_COLORS = ["#fff3a3", "#cdeefd", "#ffd6e5", "#d9f7c9", "#e8dcff"];
+const NOTE_COLORS = ["#fbf1d4", "#f5e7c2", "#f9edd0", "#f2e2b8", "#f7e9c7"];
 
 function Pinboard(props: {
   style: CSSProperties;
@@ -1666,29 +1715,32 @@ function Pinboard(props: {
   return (
     <div className="chq-pinboard" style={{ ...props.style, filter: `brightness(${dim})` }}>
       <div className="chq-pin-head">
-        <span>USAGE</span>
+        <span>BOUNTIES</span>
         <button type="button" onClick={props.onRefresh} aria-label="Refresh usage" className={props.loading ? "is-spin" : ""}>
-          ↻
+          <svg viewBox="0 0 12 12" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M9.8 6A3.8 3.8 0 1 1 8.7 3.3" />
+            <path d="M9.8 1.9V3.9H7.8" />
+          </svg>
         </button>
       </div>
       <div className={`chq-notes n${Math.min(cards.length, 6)}`}>
         {cards.length === 0 ? (
-          <div className="chq-note" style={{ background: NOTE_COLORS[0], transform: "rotate(-1.5deg)" }}>
+          <div className="chq-note" style={{ background: NOTE_COLORS[0], "--note-rot": "-1deg" } as CSSProperties}>
             <div className="chq-note-title">{props.loading || !props.usage ? "Checking quotas…" : "No usage sources"}</div>
           </div>
         ) : (
           cards.slice(0, 6).map((c, i) => {
             const worst = Math.max(0, ...c.windows.map((w) => w.usedPercent));
             const tone = c.status !== "ok" ? "off" : worst >= 90 ? "hot" : worst >= 70 ? "warm" : "ok";
-            const rot = ((hash(c.id) % 5) - 2) * 0.8;
+            const rot = ((hash(c.id) % 5) - 2) * 0.6;
             return (
               <div
                 key={c.id}
                 className={`chq-note tone-${tone}`}
-                style={{ background: NOTE_COLORS[i % NOTE_COLORS.length], transform: `rotate(${rot}deg)` }}
+                style={{ background: NOTE_COLORS[i % NOTE_COLORS.length], "--note-rot": `${rot}deg` } as CSSProperties}
                 title={`${c.providers.join(" + ")}${c.plan ? ` · ${c.plan}` : ""}`}
               >
-                <i className="chq-pushpin" style={{ background: ["#e5484d", "#3e8ed0", "#30a46c", "#f5a524", "#8e4ec6"][hash(c.id) % 5] }} />
+                <i className="chq-pushpin" style={{ background: SEAL_COLORS[hash(c.id) % SEAL_COLORS.length] }} />
                 <div className="chq-note-title">
                   {c.title}
                   {c.providers.length > 1 ? <span className="chq-note-more"> +{c.providers.length - 1}</span> : null}
@@ -1707,7 +1759,7 @@ function Pinboard(props: {
                         </div>
                         <div className="chq-bar">
                           <i
-                            style={{ width: `${Math.min(100, w.usedPercent)}%` }}
+                            style={{ transform: `scaleX(${Math.max(0, Math.min(1, w.usedPercent / 100))})` }}
                             className={w.usedPercent >= 90 ? "hot" : w.usedPercent >= 70 ? "warm" : ""}
                           />
                         </div>
@@ -1784,7 +1836,7 @@ function Tv(props: {
   weather: TvWeather;
   /** "Rainy · 14°C · Basel" */
   weatherLine: string;
-  labels?: ThemeLabels;
+  theme: Theme;
   festival: string | null;
   /** Stories stepped with the arrows (negative: back). */
   step: number;
@@ -1800,20 +1852,24 @@ function Tv(props: {
   // arrows step through the stories (without flipping the channel).
   const auto = Math.floor(props.tick / TV_STORIES);
   const ch = channels[(props.channel + auto) % channels.length]!;
+  const chLabel = `CH${channels.indexOf(ch) + 1}/${channels.length}`;
   const item = mod((props.tick % TV_STORIES) + props.step, 1_000_000);
   const [static_, setStatic] = useState(false);
   const key = `${ch}-${props.channel}`;
   useEffect(() => {
     setStatic(true);
-    const id = window.setTimeout(() => setStatic(false), 260);
+    const id = window.setTimeout(() => setStatic(false), 180);
     return () => window.clearTimeout(id);
   }, [key]);
   const clock = props.now.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const labels = props.theme.labels;
+  const say = (text: string) => relabel(props.theme, text);
   const top = (logo: string, tone: string, right: ReactNode, showClock = true) => (
     <div className="chq-tv-top">
       <span className={`chq-tv-logo ${tone}`}>{logo}</span>
       <span className="chq-tv-clock">{showClock ? clock : ""}</span>
       {right}
+      <span className="chq-tv-ch">{chLabel}</span>
     </div>
   );
 
@@ -1823,7 +1879,8 @@ function Tv(props: {
     const c = props.counts;
     const special = props.special && item % 2 === 0 ? props.special : null;
     const e = special ? undefined : recent[item % Math.max(1, recent.length)];
-    const headline = special ?? (e ? eventText(e) : { tag: "LIVE", text: c.working.length ? "Agents hard at work. Coffee machine at full capacity." : "All quiet at HQ. Perfect time for a new idea." });
+    const rawHeadline = special ?? (e ? eventText(e) : { tag: "LIVE", text: c.working.length ? "Agents hard at work. Coffee machine at full capacity." : "All quiet at HQ. Perfect time for a new idea." });
+    const headline = special ? rawHeadline : { tag: rawHeadline.tag, text: say(rawHeadline.text) };
     const need = c["needs-you"].length + c.error.length;
     const stats: [number, string, string][] = [
       [need, "need you", "need"],
@@ -1833,7 +1890,7 @@ function Tv(props: {
     ];
     body = (
       <>
-        {top(props.labels?.tvNews ?? "HQ NEWS", "", <span className="chq-tv-live">● LIVE</span>)}
+        {top(labels?.tvNews ?? "HQ NEWS", "", <span className="chq-tv-live">● LIVE</span>)}
         <div className="chq-tv-body">
           <button
             type="button"
@@ -1862,8 +1919,10 @@ function Tv(props: {
           </div>
         </div>
         <div className="chq-tv-ticker">
-          <i>HQ</i>
-          <span>{recent.slice(0, 6).map((ev) => eventText(ev).text).join("  ·  ") || "Have a lovely day at the office"} ·&nbsp;</span>
+          <i>{say("HQ")}</i>
+          <div className="chq-tv-track">
+            <span>{recent.slice(0, 6).map((ev) => say(eventText(ev).text)).join("  ·  ") || say("Have a lovely day at the office")} ·&nbsp;</span>
+          </div>
         </div>
       </>
     );
@@ -1871,7 +1930,7 @@ function Tv(props: {
     const date = props.now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
     body = (
       <>
-        {top(props.labels?.tvWeather ?? "HQ WEATHER", "weather", null, false)}
+        {top(labels?.tvWeather ?? "HQ WEATHER", "weather", null, false)}
         <div className="chq-tv-weather">
           <div className="chq-tv-sky">
             <span className="chq-tv-icon">{WEATHER_ICON[props.weather]}</span>
@@ -1887,7 +1946,9 @@ function Tv(props: {
         </div>
         <div className="chq-tv-ticker">
           <i>TODAY</i>
-          <span>{props.special ? props.special.text : props.festival ? `It's ${props.festival} season at the office` : "Forecast: a good day to ship something"} ·&nbsp;</span>
+          <div className="chq-tv-track">
+            <span>{props.special ? props.special.text : props.festival ? say(`It's ${props.festival} season at the office`) : say("Forecast: a good day to ship something")} ·&nbsp;</span>
+          </div>
         </div>
       </>
     );
@@ -1922,7 +1983,9 @@ function Tv(props: {
         </button>
         <div className="chq-tv-ticker">
           <i>{badge}</i>
-          <span className="static">{[s.comments === null ? "" : `${s.comments} comments`, s.site].filter(Boolean).join(" · ")}</span>
+          <div className="chq-tv-track">
+            <span className="static">{[s.comments === null ? "" : `${s.comments} comments`, s.site].filter(Boolean).join(" · ")}</span>
+          </div>
         </div>
       </>
     );
@@ -1944,25 +2007,56 @@ function Tv(props: {
         </button>
         <div className="chq-tv-ticker">
           <i>{it.author ?? "NEW"}</i>
-          <span className="static">
-            {[it.context].filter(Boolean).join(" · ")} · {ago(Date.now() - Date.parse(it.updatedAt))}
-          </span>
+          <div className="chq-tv-track">
+            <span className="static">
+              {[it.context].filter(Boolean).join(" · ")} · {ago(Date.now() - Date.parse(it.updatedAt))}
+            </span>
+          </div>
         </div>
       </>
     );
   }
 
   return (
-    <div className={`chq-tv chq-ch-${ch} chq-wx-${props.weather}`} style={props.style} onClick={props.onNext} role="group" aria-label="Office TV">
+    <div
+      className={`chq-tv chq-ch-${ch} chq-wx-${props.weather}`}
+      style={props.style}
+      onClick={props.onNext}
+      tabIndex={0}
+      role="group"
+      aria-label={
+        props.theme.id === "guild"
+          ? "Scrying mirror — press Enter to change channel, Left or Right arrows to browse stories"
+          : `${say("Office TV")} — press Enter to change channel, Left or Right arrows to browse stories`
+      }
+      onKeyDown={(ev) => {
+        if (ev.key === "ArrowLeft" && ch !== "office") {
+          ev.preventDefault();
+          props.onStep(-1);
+          return;
+        }
+        if (ev.key === "ArrowRight" && ch !== "office") {
+          ev.preventDefault();
+          props.onStep(1);
+          return;
+        }
+        if (ev.target === ev.currentTarget && (ev.key === "Enter" || ev.key === " ")) {
+          ev.preventDefault();
+          props.onNext();
+        }
+      }}
+    >
       <div className="chq-tv-bg" />
-      <div className="chq-tv-screen" key={key}>
-        {body}
+      <div className="chq-tv-stage">
+        <div className="chq-tv-flipper" key={key}>
+          <div className="chq-tv-screen">
+            {body}
+          </div>
+          <div className="chq-tv-sheen" aria-hidden />
+        </div>
       </div>
       <div className="chq-tv-scan" />
       {static_ ? <div className="chq-tv-static" /> : null}
-      <div className="chq-tv-ch">
-        CH{channels.indexOf(ch) + 1}/{channels.length}
-      </div>
       {ch === "office" ? null : (
         <div className="chq-tv-nav">
           {([[-1, "‹", "Previous story"], [1, "›", "Next story"]] as const).map(([d, glyph, label]) => (
@@ -2043,6 +2137,7 @@ function SettingsPanel(props: {
   onYou: (update: (you: You) => You) => void;
   onCustomize: () => void;
   scenery: Theme;
+  named: Theme;
   onScenery: (id: string) => void;
   onChange: (p: SoundPrefs) => void;
   onTest: () => void;
@@ -2054,6 +2149,14 @@ function SettingsPanel(props: {
 }) {
   const { prefs } = props;
   const ref = useRef<HTMLDivElement>(null);
+  const sceneryRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const activeSceneryIdx = Math.max(0, THEMES.findIndex((t) => t.id === props.scenery.id));
+  const ambientDefault = "ping-pong, fish tank, coffee, roomba, typing";
+  const ambientRelabeled = relabel(props.named, ambientDefault);
+  const ambientHint =
+    props.named.id === "guild" && ambientRelabeled === ambientDefault
+      ? "tourney table, koi basin, apothecary, sweeper golem, scribes"
+      : ambientRelabeled;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -2070,75 +2173,95 @@ function SettingsPanel(props: {
   }, []);
   return (
     <div className="chq-sound chq-settings" ref={ref} role="dialog" aria-label="Settings">
+      <RpgCorners />
       <div className="chq-settings-head">
         <b>Settings</b>
         <button type="button" className="chq-sound-x" aria-label="Close" onClick={props.onClose}>
           ×
         </button>
       </div>
-      <div className="chq-settings-label">Sound</div>
-      <div className="chq-sound-row">
-        <button
-          type="button"
-          className={`chq-sound-toggle${prefs.on ? " is-on" : ""}`}
-          aria-pressed={prefs.on}
-          onClick={() => props.onChange({ ...prefs, on: !prefs.on })}
-        >
-          {prefs.on ? "🔊 Sound on" : "🔇 Sound off"}
-        </button>
-      </div>
-      <label className="chq-sound-vol">
-        <span>Volume</span>
-        <input
-          type="range"
-          min={0}
-          max={100}
-          step={1}
-          value={Math.round(prefs.volume * 100)}
-          disabled={!prefs.on}
-          onChange={(e) => props.onChange({ ...prefs, volume: Number(e.target.value) / 100 })}
-          aria-label="Volume"
-        />
-        <b>{Math.round(prefs.volume * 100)}</b>
-      </label>
-      <label className="chq-sound-amb">
-        <input
-          type="checkbox"
-          checked={prefs.ambient}
-          disabled={!prefs.on}
-          onChange={(e) => props.onChange({ ...prefs, ambient: e.target.checked })}
-        />
-        <span>Ambient sounds</span>
-        <small>ping-pong, fish tank, coffee, roomba, typing</small>
-      </label>
-      <button type="button" className="chq-sound-test" disabled={!prefs.on} onClick={props.onTest}>
-        ♪ Play a test sound
-      </button>
-      <label className="chq-sound-amb chq-buddy-opt">
-        <input type="checkbox" checked={props.buddyOn} onChange={(e) => props.onBuddy(e.target.checked)} />
-        <span>Office buddy</span>
-        <small>an agent strolls in a corner of bb wherever you are; click it to come back here</small>
-      </label>
-      <div className="chq-settings-label">You</div>
-      <YouRow you={props.you} theme={props.scenery} onChange={props.onYou} onCustomize={props.onCustomize} />
-      <div className="chq-settings-label">Party · rpg.actor</div>
-      <PartyRow party={props.party} onSave={props.onParty} />
-      <div className="chq-settings-label">Scenery</div>
-      <div className="chq-scenery-list" role="radiogroup" aria-label="Scenery">
-        {THEMES.map((t) => (
+      <div className="chq-settings-body">
+        <div className="chq-settings-label">Sound</div>
+        <div className="chq-sound-row">
           <button
-            key={t.id}
             type="button"
-            role="radio"
-            aria-checked={t.id === props.scenery.id}
-            className={`chq-scenery-item${t.id === props.scenery.id ? " is-current" : ""}`}
-            onClick={() => props.onScenery(t.id)}
+            className={`chq-sound-toggle${prefs.on ? " is-on" : ""}`}
+            aria-pressed={prefs.on}
+            onClick={() => props.onChange({ ...prefs, on: !prefs.on })}
           >
-            <i aria-hidden>{t.icon}</i>
-            <b>{t.name}</b>
-            <span>{t.blurb}</span>
+            {prefs.on ? "🔊 Sound on" : "🔇 Sound off"}
           </button>
-        ))}
+        </div>
+        <label className="chq-sound-vol">
+          <span>Volume</span>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={Math.round(prefs.volume * 100)}
+            disabled={!prefs.on}
+            onChange={(e) => props.onChange({ ...prefs, volume: Number(e.target.value) / 100 })}
+            aria-label="Volume"
+          />
+          <b>{Math.round(prefs.volume * 100)}</b>
+        </label>
+        <label className="chq-sound-amb">
+          <input
+            type="checkbox"
+            checked={prefs.ambient}
+            disabled={!prefs.on}
+            onChange={(e) => props.onChange({ ...prefs, ambient: e.target.checked })}
+          />
+          <span>Ambient sounds</span>
+          <small>{ambientHint}</small>
+        </label>
+        <button type="button" className="chq-sound-test" disabled={!prefs.on} onClick={props.onTest}>
+          ♪ Play a test sound
+        </button>
+        <label className="chq-sound-amb chq-buddy-opt">
+          <input type="checkbox" checked={props.buddyOn} onChange={(e) => props.onBuddy(e.target.checked)} />
+          <span>{relabel(props.named, "Office buddy")}</span>
+          <small>{relabel(props.named, "an agent strolls in a corner of bb wherever you are; click it to come back here")}</small>
+        </label>
+        <div className="chq-settings-label">You</div>
+        <YouRow you={props.you} theme={props.scenery} onChange={props.onYou} onCustomize={props.onCustomize} />
+        <div className="chq-settings-label">Party · rpg.actor</div>
+        <PartyRow party={props.party} onSave={props.onParty} />
+        <div className="chq-settings-label">Scenery</div>
+        <div className="chq-scenery-list" role="radiogroup" aria-label="Scenery">
+          {THEMES.map((t, i) => (
+            <button
+              key={t.id}
+              ref={(el) => {
+                sceneryRefs.current[i] = el;
+              }}
+              type="button"
+              role="radio"
+              tabIndex={i === activeSceneryIdx ? 0 : -1}
+              aria-checked={t.id === props.scenery.id}
+              className={`chq-scenery-item${t.id === props.scenery.id ? " is-current" : ""}`}
+              onClick={() => props.onScenery(t.id)}
+              onKeyDown={(e) => {
+                let nextIdx: number | null = null;
+                if (e.key === "ArrowDown" || e.key === "ArrowRight") nextIdx = (i + 1) % THEMES.length;
+                else if (e.key === "ArrowUp" || e.key === "ArrowLeft") nextIdx = (i - 1 + THEMES.length) % THEMES.length;
+                else if (e.key === "Home") nextIdx = 0;
+                else if (e.key === "End") nextIdx = THEMES.length - 1;
+                if (nextIdx === null) return;
+                e.preventDefault();
+                const next = THEMES[nextIdx]!;
+                props.onScenery(next.id);
+                sceneryRefs.current[nextIdx]?.focus();
+              }}
+            >
+              <RpgPointer />
+              <i aria-hidden>{t.icon}</i>
+              <b>{t.name}</b>
+              <span>{t.blurb}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

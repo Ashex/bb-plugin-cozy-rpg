@@ -8,7 +8,6 @@ import {
   ANCHOR_X,
   ANCHOR_Y,
   catSprite,
-  charSprite,
   dogSprite,
   kidSprite,
   npcLook,
@@ -23,17 +22,17 @@ import {
   type Look,
 } from "./characters.ts";
 import { Crew, drawLanyard, type DeskWork } from "./crew.ts";
-import { learnWalkways, walkwaysOf } from "./walkways.ts";
+import { learnWalkways, obstaclesOf, through, walkwaysOf } from "./walkways.ts";
 import { buildProps, paintBackground, roombaSprite, speakerSprite, type Prop } from "./furniture.ts";
 import type { Facing, Green, Layout, Point, PokeKind, Rect, Spot } from "./layout.ts";
 import { waitsForYou, type DeskStyle, type Mood, type WaitKind } from "./model.ts";
 import { highlightOf, keepsStarted, startsWork, type Highlight } from "./highlight.ts";
 import { chairCanvas, deskCanvas, screenFor, type ChairTone } from "./desks.ts";
-import { ctx2d, hash, mix, rng } from "./pixel.ts";
+import { ctx2d, drawScaled, hash, mix, rng } from "./pixel.ts";
 import { drawPixelText, pixelTextWidth } from "./pixelfont.ts";
 import type { SoundName } from "./sound.ts";
 import { CLASSIC } from "./themes/classic.ts";
-import { withPets, type Call, type GatherCue, type GatherSpot, type Gathering, type Light, type PaintInfo, type SceneryActions, type SceneryClickable, type Theme, type VisitorKind } from "./theme.ts";
+import { withPets, type Call, type GatherCue, type GatherSpot, type Gathering, type Light, type PaintInfo, type PropExtrasState, type SceneryActions, type SceneryClickable, type Theme, type VisitorKind } from "./theme.ts";
 import { drawFigure, figureSprite, isActorSprite, resOf, sameRes } from "./rpg/figure.ts";
 import { actorOf, youActor } from "./rpg/party.ts";
 import { DEFAULT_YOU, dressYou, withPronouns, youEmblem, youLook, type You } from "./you.ts";
@@ -3383,11 +3382,15 @@ export class World {
     const outside = (x: number) => x < r.x - 2 || x > r.x + r.w + 2;
     const ways: Point[] = [];
     for (const ax of L.net.aisles) if (outside(ax)) for (const hy of L.net.halls) ways.push({ x: ax, y: hy });
-    const cooler = L.byId.get("cooler");
-    if (cooler && outside(cooler.x)) ways.push({ x: cooler.x, y: cooler.path[0]!.y });
+    // The way to the cooler: straight down to it, or down an aisle beside it.
+    const down = L.byId.get("cooler")?.path[0];
+    if (down && outside(down.x)) ways.push({ x: down.x, y: down.y });
     if (ways.length === 0) return null;
+    // Not down through the kitchen counter, if there's another way.
+    const solid = obstaclesOf(L.net) ?? [];
+    const open = ways.filter((p) => !solid.some((q) => through(p, { x: p.x, y: sy }, q, 0)));
     const cost = (p: Point) => Math.abs(p.x - cx) + Math.abs(p.y - sy) * 0.6;
-    const way = ways.reduce((b, p) => (cost(p) < cost(b) ? p : b));
+    const way = (open.length > 0 ? open : ways).reduce((b, p) => (cost(p) < cost(b) ? p : b));
     const x = way.x < r.x ? r.x + 14 : r.x + r.w - 14;
     return { id, kind: "huddle", group: "lounge", x, y: sy, facing: "back", pose: "stand", activity, path: [{ x: way.x, y: way.y, c: true }, { x: way.x, y: sy }, { x, y: sy }] };
   }
@@ -3566,7 +3569,7 @@ export class World {
     const cooler = L.byId.get("cooler");
     if (cooler && L.pokeables.some((p) => p.id === "printer")) {
       const px = cooler.x + 29;
-      machines.push({ job: { kind: "printer", facing: "back" }, stop: [{ x: px, y: cooler.path[0]!.y, c: true }, { x: px, y: cooler.y }] });
+      machines.push({ job: { kind: "printer", facing: "back" }, stop: [...(cooler.path.length > 2 ? cooler.path.slice(0, -1) : cooler.path), { x: px, y: cooler.y }] });
     }
     if (machines.length > 0) options.push(machines[Math.floor(this.rand() * machines.length)]!);
     out.push(...this.shuffled(options).slice(0, Math.max(1, 3 - out.length - (this.rand() < 0.5 ? 1 : 0))));
@@ -3919,7 +3922,7 @@ export class World {
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, L.W, L.H);
     this.drawSky(ctx, env);
-    ctx.drawImage(this.bg, 0, 0);
+    ctx.drawImage(this.bg, 0, 0, L.W, L.H);
     const info = this.paintInfo(env);
     this.info = info;
     this.theme.underlay?.(ctx, L, info);
@@ -3942,6 +3945,8 @@ export class World {
     for (const a of this.agents.values()) {
       if (a.spot?.kind === "desk" && a.path.length === 0) atDesk.set(Number(a.spot.id.slice(5)), a);
     }
+    let extrasState: PropExtrasState | null = null;
+    const getExtrasState = (): PropExtrasState => (extrasState ??= this.buildPropExtrasState());
     for (const p of this.props) {
       if (this.season === "holidays" && p.id === this.bossPlantId) {
         // Your office plant makes way for a decorated tree.
@@ -3951,8 +3956,8 @@ export class World {
       items.push({
         z: p.z,
         draw: () => {
-          ctx.drawImage(p.canvas, p.x, p.y);
-          this.drawPropExtras(ctx, p, env);
+          drawScaled(ctx, p.canvas, p.x, p.y);
+          this.drawPropExtras(ctx, p, env, getExtrasState);
         },
       });
     }
@@ -3979,11 +3984,11 @@ export class World {
       const scr = this.dressed(`screen|${style}|${d.side}|${d.index % 9}|${vision}`, () => th.screen?.(style, d.side, d.index, vision, () => screenFor(style, d.side, d.index, vision)) ?? screenFor(style, d.side, d.index, vision));
       const seated = atDesk.get(d.index);
       const plant = hash(`desk-plant-${d.index}`) % 3 === 0 ? hash(`plant-kind-${d.index}`) : -1;
-      items.push({ z: d.y + 26, draw: () => ctx.drawImage(desk, d.x, d.y) });
+      items.push({ z: d.y + 26, draw: () => drawScaled(ctx, desk, d.x, d.y) });
       items.push({
         z: d.y + 26.5,
         draw: () => {
-          ctx.drawImage(scr.canvas, d.pcX + scr.dx, d.pcY + scr.dy);
+          drawScaled(ctx, scr.canvas, d.pcX + scr.dx, d.pcY + scr.dy);
           for (const r of scr.screens) {
             const box = { x: d.pcX + scr.dx + r.x, y: d.pcY + scr.dy + r.y, w: r.w, h: r.h };
             if (this.brokenDesk === d.index) this.drawBrokenScreen(ctx, box, d.index);
@@ -3995,10 +4000,10 @@ export class World {
           }
         },
       });
-      items.push({ z: d.side === "north" ? d.spot.y - 1 : d.spot.y + 2, draw: () => ctx.drawImage(chair, d.chairX, d.chairY) });
+      items.push({ z: d.side === "north" ? d.spot.y - 1 : d.spot.y + 2, draw: () => drawScaled(ctx, chair, d.chairX, d.chairY) });
     }
     for (const a of this.agents.values()) items.push({ z: a.y + 0.5, draw: () => this.drawAgent(ctx, a) });
-    items.push(...this.crew.items(ctx, this.time, this.dressHelper));
+    items.push(...this.crew.items(ctx, this.time, this.dressHelper, this.theme));
     items.push({ z: (this.bossAt ?? L.boss.seat).y + 0.5, draw: () => this.drawBoss(ctx) });
     const green = L.boss.toys?.green;
     if (green) items.push({ z: green.cup.y + 0.3, draw: () => this.drawFlag(ctx, green) });
@@ -4012,7 +4017,7 @@ export class World {
     if (this.theme.decor) items.push(...this.theme.decor(ctx, L, info));
     const r = this.roomba;
     const robot = this.dressed("roomba", () => this.theme.roomba?.(roombaSprite) ?? roombaSprite());
-    items.push({ z: r.y + 0.2, draw: () => ctx.drawImage(robot, Math.round(r.x - 8), Math.round(r.y - 6)) });
+    items.push({ z: r.y + 0.2, draw: () => drawScaled(ctx, robot, Math.round(r.x - 8), Math.round(r.y - 6)) });
     items.push({ z: this.cat.y + (this.cat.state === "ride" ? 3.5 : 0.3), draw: () => this.drawCat(ctx) });
     items.push({ z: this.dog.y + 0.3, draw: () => this.drawDog(ctx) });
     if (L.pingpong) items.push({ z: L.pingpong.y + 6, draw: () => this.drawBall(ctx) });
@@ -4097,7 +4102,49 @@ export class World {
     ctx.restore();
   }
 
-  private drawPropExtras(ctx: CanvasRenderingContext2D, p: Prop, env: Env): void {
+  private buildPropExtrasState(): PropExtrasState {
+    const t = this.time;
+    const animLeft = (kind: string) => Math.max(0, (this.anim.get(kind) ?? 0) - t);
+    let around = 0;
+    const seated: { x: number; facing: Facing; seed: number }[] = [];
+    let presenting = false;
+    let bossGuest = false;
+    for (const a of this.agents.values()) {
+      if (!this.settled(a)) continue;
+      const kind = a.spot?.kind;
+      if (kind === "meeting-seat" || kind === "present" || kind === "whiteboard") {
+        around++;
+        if (kind === "meeting-seat") seated.push({ x: a.x, facing: a.spot!.facing, seed: a.seed });
+        else if (kind === "present" && a.thread.waitKind === "plan") presenting = true;
+      } else if (kind === "boss-guest") {
+        bossGuest = true;
+      }
+    }
+    return {
+      t,
+      animLeft,
+      serverBusy: animLeft("server") > 0,
+      meeting: { around, seated, presenting },
+      whiteboardPlan: presenting,
+      bossGuest,
+    };
+  }
+
+  private drawPropExtras(ctx: CanvasRenderingContext2D, p: Prop, env: Env, getState?: () => PropExtrasState): void {
+    if (this.theme.propExtras) {
+      const k = resOf(p.canvas);
+      const w = Math.round(p.canvas.width / k);
+      const h = Math.round(p.canvas.height / k);
+      if (
+        this.theme.propExtras(
+          ctx,
+          { id: p.id, kind: p.kind, x: p.x, y: p.y, w, h, variant: p.variant },
+          getState ? getState() : this.buildPropExtrasState(),
+        )
+      ) {
+        return;
+      }
+    }
     const L = this.L!;
     const t = this.time;
     const on = (id: string) => (this.anim.get(id) ?? 0) > t;
@@ -4141,7 +4188,7 @@ export class World {
         this.drawRack(ctx, p);
         break;
       case "kitchen-counter": {
-        const w = p.canvas.width - 2;
+        const w = Math.round(p.canvas.width / resOf(p.canvas)) - 2;
         if (on("kettle")) {
           ctx.fillStyle = "#ffcf4a";
           ctx.fillRect(p.x + 34, p.y + 13, 2, 1);
@@ -4229,7 +4276,7 @@ export class World {
         break;
       case "boss-desk":
         if ([...this.agents.values()].some((a) => this.settled(a) && a.spot?.kind === "boss-guest")) {
-          const cx = p.x + Math.round((p.canvas.width - 2) / 2);
+          const cx = p.x + Math.round((p.canvas.width / resOf(p.canvas) - 2) / 2);
           for (const [dx, rot] of [[-12, 0], [2, 1]] as const) {
             ctx.fillStyle = OUTLINE;
             ctx.fillRect(cx + dx - 1, p.y + 3 + rot, 11, 9);
@@ -4372,7 +4419,7 @@ export class World {
       const p = this.theme.pose({ kind: "agent", id: a.id, seed: a.seed, x: a.x, y: a.y, spot, pose, expr, facing }, this.info);
       if (p) ({ pose, expr, facing = facing } = p);
     }
-    let sprite = figureSprite({ look: this.castLook(a.thread.look, a.id), facing, pose, expr, emblem: a.thread.emblem, seated: onChair });
+    let sprite = figureSprite({ look: this.castLook(a.thread.look, a.id), facing, pose, expr, emblem: a.thread.emblem, seated: onChair }, this.theme.figure);
     // An rpg.actor character wears their own things: the office's extras (drawn for its own figures) stay off.
     const actor = isActorSprite(sprite);
     let y = this.drawY(a);
@@ -4408,7 +4455,7 @@ export class World {
       ctx.fillStyle = "#ffd84a";
       ctx.fillRect(Math.round(a.x + 2), Math.round(y - ANCHOR_Y + 15), 2, 2);
     }
-    if (settled && s?.kind === "desk" && a.thread.visionPro && !actor) this.drawVisionPro(ctx, a, y, facing);
+    if (settled && s?.kind === "desk" && a.thread.visionPro && !actor && this.theme.resolution !== 2) this.drawVisionPro(ctx, a, y, facing);
     if (settled && s?.kind === "event" && this.event?.kind === "lunch" && pose === "cup" && facing === "front" && !actor) {
       this.drawFoodInHand(ctx, Math.round(a.x) + 1, Math.round(y) - 13, (this.event.lunchboxes ?? []).includes(s.id) ? null : (this.event.food ?? "pizza"));
     }
@@ -4736,7 +4783,7 @@ export class World {
     // Glow
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    const cx = p.x + p.canvas.width / 2;
+    const cx = p.x + p.canvas.width / resOf(p.canvas) / 2;
     const g = ctx.createRadialGradient(cx, p.y + 16, 0, cx, p.y + 16, 18);
     const tint = p.kind === "ai-rack" ? "140,90,255" : "60,190,255";
     g.addColorStop(0, `rgba(${tint},${busy ? 0.32 : 0.14})`);
@@ -4823,7 +4870,7 @@ export class World {
     const fancy = !this.bossAt && !(shot && shot.phase !== "rest") && this.theme.pose?.({ kind: "boss", id: "boss", seed: 0, x, y, spot: null, pose, expr, facing }, this.info);
     if (fancy) ({ pose, expr, facing = facing } = fancy);
     const look = this.youLookNow();
-    const sprite = figureSprite({ look, facing, pose, expr, emblem: facing === "back" ? null : youEmblem(this.you) });
+    const sprite = figureSprite({ look, facing, pose, expr, emblem: facing === "back" ? null : youEmblem(this.you) }, this.theme.figure);
     const phase = this.bossAt?.path.length === 0 ? this.visit?.phase : undefined;
     // At the arcade: leaning into the game and bobbing along, or jumping for joy after a win.
     const hop = phase === "won" ? Math.round(Math.abs(Math.sin(t * 7)) * 3) : phase === "play" ? Math.floor(t * 3) % 2 : 0;
@@ -4963,7 +5010,7 @@ export class World {
               : "draw1";
     }
     const emblem = n.kind === "guard" ? "badge" : n.kind === "technician" ? "wrench" : n.kind === "delivery" ? "food" : "broom";
-    const sprite = charSprite({ look: n.look, facing, pose, expr: Math.floor(t * 10) % 37 === 0 ? "blink" : "open", emblem });
+    const sprite = figureSprite({ look: n.look, facing, pose, expr: Math.floor(t * 10) % 37 === 0 ? "blink" : "open", emblem }, this.theme.figure);
     const x = Math.round(n.x);
     const y = Math.round(n.y);
     if (n.kind === "technician") {
@@ -4976,8 +5023,8 @@ export class World {
     ctx.fillStyle = "rgba(40,20,30,0.18)";
     ctx.fillRect(Math.round(n.x - 5), Math.round(n.y - 1), 10, 2);
     if (climb > 0) {
-      ctx.drawImage(sprite, x - ANCHOR_X, y - climb - ANCHOR_Y);
-      this.theme.dressVisitor?.(ctx, { x: x - ANCHOR_X, y: y - climb - ANCHOR_Y, facing, pose, kind: n.kind }, t);
+      drawFigure(ctx, sprite, x - ANCHOR_X, y - climb - ANCHOR_Y);
+      if (!isActorSprite(sprite)) this.theme.dressVisitor?.(ctx, { x: x - ANCHOR_X, y: y - climb - ANCHOR_Y, facing, pose, kind: n.kind }, t);
       return;
     }
     if (n.kind === "janitor") {
@@ -5004,8 +5051,8 @@ export class World {
       ctx.fillRect(x - 12, y - 1, 2, 1);
       ctx.fillRect(x - 7, y - 1, 2, 1);
     }
-    ctx.drawImage(sprite, x - ANCHOR_X, y - ANCHOR_Y);
-    this.theme.dressVisitor?.(ctx, { x: x - ANCHOR_X, y: y - ANCHOR_Y, facing, pose, kind: n.kind }, t);
+    drawFigure(ctx, sprite, x - ANCHOR_X, y - ANCHOR_Y);
+    if (!isActorSprite(sprite)) this.theme.dressVisitor?.(ctx, { x: x - ANCHOR_X, y: y - ANCHOR_Y, facing, pose, kind: n.kind }, t);
     if (n.kind === "delivery") {
       // The order, carried in front until it's on the table.
       const ev = this.event;
@@ -5068,7 +5115,7 @@ export class World {
     ctx.fillStyle = "rgba(40,20,30,0.16)";
     ctx.fillRect(Math.round(d.x - 7), Math.round(d.y - 1), 14, 2);
     const dog = this.dressed(`pet|dog|${pose}|${facing}|${blink}`, () => this.theme.pet?.("dog", pose, facing, blink, () => dogSprite(pose, facing, blink)) ?? dogSprite(pose, facing, blink));
-    this.drifted(ctx, this.driftFor("dog", "dog", 0, d.x, d.y), d.x, d.y - 7, () => ctx.drawImage(dog, Math.round(d.x - 10), Math.round(d.y - 14)));
+    this.drifted(ctx, this.driftFor("dog", "dog", 0, d.x, d.y), d.x, d.y - 7, () => drawScaled(ctx, dog, Math.round(d.x - 10), Math.round(d.y - 14)));
     if (this.golf?.fetch?.step === 2) {
       // Your golf ball, in its mouth.
       const mx = Math.round(d.x + (facing === "left" ? -9 : 8));
@@ -5399,7 +5446,7 @@ export class World {
     ctx.fillStyle = "rgba(40,20,30,0.16)";
     ctx.fillRect(Math.round(c.x - 6), Math.round(c.y - 1), 12, 2);
     const cat = this.dressed(`pet|cat|${pose}|${c.facing}|${blink}`, () => this.theme.pet?.("cat", pose, c.facing, blink, () => catSprite(pose, c.facing, blink)) ?? catSprite(pose, c.facing, blink));
-    this.drifted(ctx, this.driftFor("cat", "cat", 0, c.x, c.y), c.x, c.y - 6, () => ctx.drawImage(cat, Math.round(c.x - 8), Math.round(c.y - 12)));
+    this.drifted(ctx, this.driftFor("cat", "cat", 0, c.x, c.y), c.x, c.y - 6, () => drawScaled(ctx, cat, Math.round(c.x - 8), Math.round(c.y - 12)));
     if (c.state === "loaf" && this.rand() < 0.01) {
       this.particles.push({ kind: "zzz", x: c.x + 4, y: c.y - 12, vx: 2, vy: -4, life: 0, max: 2, color: "#ffffff" });
     }
@@ -5624,25 +5671,27 @@ export class World {
     // A plan up for your review: written out neatly at the top left of the
     // board, above the heads of whoever is sketching.
     if ([...this.agents.values()].some((a) => this.settled(a) && a.spot?.kind === "present" && a.thread.waitKind === "plan")) {
-      const x = b.x + 6;
-      const y = b.y + 5;
-      ctx.fillStyle = "#fbfcfd";
-      ctx.fillRect(x - 2, y - 1, 32, 26);
-      drawPixelText(ctx, "PLAN", x, y, "#3e8ed0");
-      ctx.fillStyle = "#3e8ed0";
-      ctx.fillRect(x, y + 6, 17, 1);
-      const done = Math.floor(this.time / 2.5) % 5;
-      for (let i = 0; i < 4; i++) {
-        const ry = y + 9 + i * 4;
-        ctx.fillStyle = "#3a3046";
-        ctx.fillRect(x, ry, 3, 1);
-        ctx.fillRect(x, ry + 2, 3, 1);
-        ctx.fillRect(x, ry, 1, 3);
-        ctx.fillRect(x + 2, ry, 1, 3);
-        ctx.fillRect(x + 5, ry + 1, 12 + ((i * 5) % 7), 1);
-        if (i < done) {
-          ctx.fillStyle = "#30a46c";
-          ctx.fillRect(x + 1, ry + 1, 1, 1);
+      if (!this.theme.whiteboardPlan?.(ctx, b, this.info)) {
+        const x = b.x + 6;
+        const y = b.y + 5;
+        ctx.fillStyle = "#fbfcfd";
+        ctx.fillRect(x - 2, y - 1, 32, 26);
+        drawPixelText(ctx, "PLAN", x, y, "#3e8ed0");
+        ctx.fillStyle = "#3e8ed0";
+        ctx.fillRect(x, y + 6, 17, 1);
+        const done = Math.floor(this.time / 2.5) % 5;
+        for (let i = 0; i < 4; i++) {
+          const ry = y + 9 + i * 4;
+          ctx.fillStyle = "#3a3046";
+          ctx.fillRect(x, ry, 3, 1);
+          ctx.fillRect(x, ry + 2, 3, 1);
+          ctx.fillRect(x, ry, 1, 3);
+          ctx.fillRect(x + 2, ry, 1, 3);
+          ctx.fillRect(x + 5, ry + 1, 12 + ((i * 5) % 7), 1);
+          if (i < done) {
+            ctx.fillStyle = "#30a46c";
+            ctx.fillRect(x + 1, ry + 1, 1, 1);
+          }
         }
       }
     }
@@ -5947,7 +5996,7 @@ export class World {
     const t = this.time;
     const sprite = this.dressed("speaker", () => this.theme.speaker?.(speakerSprite) ?? speakerSprite());
     for (const s of this.L!.speakers) {
-      ctx.drawImage(sprite, s.x - 1, s.y - 1);
+      drawScaled(ctx, sprite, s.x - 1, s.y - 1);
       const cx = s.x + Math.floor(s.w / 2);
       if (env.soundOn) {
         if (env.soundPulse < 0.5) {

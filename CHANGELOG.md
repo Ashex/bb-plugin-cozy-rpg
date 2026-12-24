@@ -1,13 +1,20 @@
 # Changelog
 
-## Cozy RPG 0.1.0 (unreleased)
+## 0.7.0
 
-Forked from Cozy HQ 1.0.2.
+The first Cozy RPG release, built on Cozy HQ 1.0.2.
 
-- **rpg.actor party**: you are drawn as your rpg.actor character (set your AT Protocol handle in the settings), and each thread is played by a mutual's character or by a generic adventurer. Public data only, no sign-in.
-- **Adventurers' Guild**: a new scenery, and the default.
-- **Twice the resolution**: the scene is painted at 2× so 48×48 rpg.actor frames keep every pixel next to the office's 20×28 figures.
-- Settings: `rpgHandle`, `rpgCrew`.
+- **Starlight Bazaar**: a new 32-bit fantasy marketplace, and the default scenery. Striped craft stalls, the Starlight Aether Fountain, the Apothecary Tavern, the War-Table Pavilion, the Aether Crystal Vault and your Guildmaster Pavilion. All 13 Cozy HQ sceneries are still there.
+- **Your rpg.actor party**: set your AT Protocol handle and you appear as your rpg.actor character with what it has equipped. Mutuals' characters or the built-in adventurers play your threads. Public data only, no sign-in. Settings: `rpgHandle`, `rpgCrew`.
+- **Companions**: Boco the Chocobo, the Moogles Mog, Stiltz and Kupo, the Moogle Tent, Pippin the Carbuncle-Pup, Lyra the Astral Moon-Cat and the Clockwork Sweeper Golem. Click them, the wishing fountain, the crystal pylons and the merchants.
+- **Marketplace scale**: the bazaar's compact floor plan shows at 2× or 3× in most panels. The scene is painted at twice its native resolution, so 48×48 rpg.actor frames keep every pixel.
+- **Walks go round the furniture**: people step round sofas, tables and chairs instead of through them, in every scenery.
+- **Standard Reader (Trending)** is the TV's default news source. Every earlier source is still in the settings.
+- **JRPG interface**: gold-cornered windows for the settings, tour and legend, and a hero party card that tilts in 3D under the pointer.
+
+# Cozy HQ history
+
+Cozy RPG started from Cozy HQ 1.0.2. The versions below are Cozy HQ's own.
 
 ## 1.0.2 (2026-12-04)
 

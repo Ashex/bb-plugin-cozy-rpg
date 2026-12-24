@@ -128,9 +128,9 @@ function paddle(ctx: CanvasRenderingContext2D, x: number, y: number, color: stri
 
 export const RALLY: Game<RallyState> = {
   id: "rally",
-  name: "Desk Rally",
-  tag: "A paddle duel with the CPU",
-  goal: ["FIRST TO 5 POINTS", "WINS THE MATCH"],
+  name: "Rune Rally",
+  tag: "An aether duel with the golem",
+  goal: ["FIRST TO 5 POINTS", "WINS THE DUEL"],
   keys: "↑ ↓ move",
   init: initRally,
   step: stepRally,
@@ -164,7 +164,7 @@ export const RALLY: Game<RallyState> = {
     text(ctx, String(s.score), 4, 5, C.white);
     center(ctx, `HI ${Math.max(hi, s.score)}`, 5, C.yellow);
     text(ctx, "YOU", SW - 52, 5, C.blue);
-    text(ctx, "CPU", SW - 24, 5, C.pink);
+    text(ctx, "FOE", SW - 24, 5, C.pink);
   },
   icon(ctx, x, y) {
     ctx.fillStyle = C.blue;
@@ -174,6 +174,6 @@ export const RALLY: Game<RallyState> = {
     ctx.fillStyle = C.white;
     ctx.fillRect(x + 5, y + 5, 2, 2);
   },
-  cheer: "Game, set, match!",
-  sigh: (s) => (s.you >= WIN_POINTS - 1 ? "So close! Rematch!" : "That CPU must be cheating."),
+  cheer: "Rune Rally champion!",
+  sigh: (s) => (s.you >= WIN_POINTS - 1 ? "So close! Rematch the golem!" : "That golem must be enchanted."),
 };

@@ -1,14 +1,15 @@
 // Tools for scenery authors (office/themes/*.ts). Everything a theme needs to
 // draw lives here, so themes don't reach into the core modules directly.
 
-import { ANCHOR_X, ANCHOR_Y, CHAR_H, CHAR_W, OUTLINE, type Look } from "./characters.ts";
+import { ANCHOR_X, ANCHOR_Y, CHAR_H, CHAR_W, OUTLINE, type CharSpec, type Look } from "./characters.ts";
 import { CLASSIC_BACKGROUND, classicProp, pa, paRecolor } from "./furniture.ts";
 import type { Layout, Rect } from "./layout.ts";
-import { ctx2d, Grid, hash, hex, hsl, mix, parseColor, rng, shade, SpriteCache } from "./pixel.ts";
+import { ctx2d, drawScaled, Grid, hash, hex, hsl, markRes, mix, parseColor, resOf, rng, sameRes, shade, SpriteCache } from "./pixel.ts";
 import { drawPixelText, pixelTextWidth } from "./pixelfont.ts";
+import type { PropExtrasState } from "./theme.ts";
 
-export { ANCHOR_X, ANCHOR_Y, CHAR_H, CHAR_W, OUTLINE, CLASSIC_BACKGROUND, classicProp, pa, paRecolor, Grid, hash, hex, hsl, mix, parseColor, rng, shade, SpriteCache, drawPixelText, pixelTextWidth };
-export type { Look };
+export { ANCHOR_X, ANCHOR_Y, CHAR_H, CHAR_W, OUTLINE, CLASSIC_BACKGROUND, classicProp, pa, paRecolor, drawScaled, Grid, hash, hex, hsl, markRes, mix, parseColor, resOf, rng, sameRes, shade, SpriteCache, drawPixelText, pixelTextWidth };
+export type { CharSpec, Look, PropExtrasState };
 
 /** Fill a rectangle. */
 export function rect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string): void {
@@ -54,21 +55,24 @@ export function cached<T>(key: string, build: () => T): T {
 
 /** Run `fn` over every opaque pixel of a copy of `src`; return [r, g, b, a] to replace it. */
 export function mapPixels(src: HTMLCanvasElement, fn: (r: number, g: number, b: number, a: number, x: number, y: number) => [number, number, number, number]): HTMLCanvasElement {
-  return makeCanvas(src.width, src.height, (ctx) => {
-    ctx.drawImage(src, 0, 0);
-    const img = ctx.getImageData(0, 0, src.width, src.height);
-    const d = img.data;
-    for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] === 0) continue;
-      const p = (i / 4) | 0;
-      const out = fn(d[i]!, d[i + 1]!, d[i + 2]!, d[i + 3]!, p % src.width, (p / src.width) | 0);
-      d[i] = out[0];
-      d[i + 1] = out[1];
-      d[i + 2] = out[2];
-      d[i + 3] = out[3];
-    }
-    ctx.putImageData(img, 0, 0);
-  });
+  return sameRes(
+    makeCanvas(src.width, src.height, (ctx) => {
+      ctx.drawImage(src, 0, 0);
+      const img = ctx.getImageData(0, 0, src.width, src.height);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] === 0) continue;
+        const p = (i / 4) | 0;
+        const out = fn(d[i]!, d[i + 1]!, d[i + 2]!, d[i + 3]!, p % src.width, (p / src.width) | 0);
+        d[i] = out[0];
+        d[i + 1] = out[1];
+        d[i + 2] = out[2];
+        d[i + 3] = out[3];
+      }
+      ctx.putImageData(img, 0, 0);
+    }),
+    src,
+  );
 }
 
 /** Swap exact colors ("#rrggbb" → "#rrggbb"). */
@@ -112,16 +116,19 @@ export function edgeGlow(src: HTMLCanvasElement, color: string): HTMLCanvasEleme
   const h = src.height;
   const s = ctx2d(src).getImageData(0, 0, w, h).data;
   const on = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && s[(y * w + x) * 4 + 3]! > 0;
-  return makeCanvas(w + 2, h + 2, (ctx) => {
-    ctx.fillStyle = color;
-    for (let y = -1; y <= h; y++) {
-      for (let x = -1; x <= w; x++) {
-        if (on(x, y)) continue;
-        if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) ctx.fillRect(x + 1, y + 1, 1, 1);
+  return sameRes(
+    makeCanvas(w + 2, h + 2, (ctx) => {
+      ctx.fillStyle = color;
+      for (let y = -1; y <= h; y++) {
+        for (let x = -1; x <= w; x++) {
+          if (on(x, y)) continue;
+          if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) ctx.fillRect(x + 1, y + 1, 1, 1);
+        }
       }
-    }
-    ctx.drawImage(src, 1, 1);
-  });
+      ctx.drawImage(src, 1, 1);
+    }),
+    src,
+  );
 }
 
 /** Wear and dirt: darkened specks and the odd crack (`amount` 0..1). */

@@ -11,26 +11,24 @@
 
 import { CHAR_H, CHAR_W, charSprite, type CharPose, type CharSpec } from "../characters.ts";
 import type { Facing } from "../layout.ts";
-import { ctx2d } from "../pixel.ts";
+import { ctx2d, markRes, resOf, sameRes as copyRes } from "../pixel.ts";
 import { sheetOf, type Sheet } from "./party.ts";
 
-/** Sprite pixels per office pixel, for sprites made at more than the office's resolution. */
-const resolution = new WeakMap<HTMLCanvasElement, number>();
+export { resOf };
 
-export function resOf(sprite: HTMLCanvasElement): number {
-  return resolution.get(sprite) ?? 1;
-}
+/** Tracks canvases cut from rpg.actor sheets (distinct from 2× theme prop/backdrop sprites). */
+const actorSprites = new WeakSet<HTMLCanvasElement>();
 
-/** Say that a sprite derived from another (a glow rim, an x-ray) has its resolution. */
+/** Say that a sprite derived from another (a glow rim, an x-ray) has its resolution and actor tag. */
 export function sameRes<T extends HTMLCanvasElement>(derived: T, from: HTMLCanvasElement): T {
-  const k = resolution.get(from);
-  if (k) resolution.set(derived, k);
+  copyRes(derived, from);
+  if (actorSprites.has(from)) actorSprites.add(derived);
   return derived;
 }
 
 /** True for a sprite cut from an rpg.actor sheet (the built-in extras drawn on a figure don't fit it). */
 export function isActorSprite(sprite: HTMLCanvasElement): boolean {
-  return resolution.has(sprite);
+  return actorSprites.has(sprite);
 }
 
 /**
@@ -111,18 +109,21 @@ function actorFrame(sheet: Sheet, facing: Facing, pose: CharPose, seated: boolea
   } else {
     ctx.drawImage(sheet.image, col * fw, ROW[facing] * fh, fw, fh, 0, top + Math.round(dy * unit), fw, fh);
   }
-  resolution.set(c, k);
+  markRes(c, k);
+  actorSprites.add(c);
   cache.set(key, c);
   return c;
 }
 
 /**
  * The sprite for someone: their rpg.actor character when `look.actor` names
- * one and its sheet has loaded, else the office's own figure.
+ * one and its sheet has loaded (and `!spec.short`), else `fallback?.(spec)`
+ * (such as `theme.figure`), else the office's own `charSprite(spec)`.
+ * `isActorSprite` remains true strictly for `rpg.actor` frames.
  */
-export function figureSprite(spec: CharSpec): HTMLCanvasElement {
+export function figureSprite(spec: CharSpec, fallback?: (spec: CharSpec) => HTMLCanvasElement | null): HTMLCanvasElement {
   const did = spec.look.actor;
   const sheet = did ? sheetOf(did) : null;
-  if (!sheet || spec.short) return charSprite(spec);
+  if (!sheet || spec.short) return fallback?.(spec) ?? charSprite(spec);
   return actorFrame(sheet, spec.facing, spec.pose, spec.seated === true);
 }

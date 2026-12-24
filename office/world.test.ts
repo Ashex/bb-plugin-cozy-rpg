@@ -1,7 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { lookFor } from "./characters.ts";
-import { buildLayout } from "./layout.ts";
+import { buildLayout, layoutSize, type Layout, type Point, type Spot } from "./layout.ts";
+import { route } from "./life.ts";
+import { THEMES } from "./themes/index.ts";
+import { propFloor, through } from "./walkways.ts";
 import { World, type WorldThread } from "./world.ts";
 
 // Just enough of a canvas for the world to paint into nothing.
@@ -90,4 +93,37 @@ test("a show's spot can send them back another way: gliding fast along its point
   assert.ok(a.x - x0 > 32 * 0.25 * 1.4, "gliding faster than walking");
   for (let i = 0; i < 60 * 2; i++) world.update(1 / 60);
   assert.equal(a.glide, null);
+});
+
+test("to the server room, the printer and the coffee and cooler chats, nobody walks through the kitchen", () => {
+  const guild = THEMES.find((t) => t.id === "guild")!;
+  for (const [w, h] of [[540, 355], [666, 474], [720, 474], [390, 844]] as const) {
+    const size = layoutSize(w, h, guild.minSize);
+    for (const L of [guild.layout!(size.W, size.H, { threads: 12, portrait: size.portrait })!, buildLayout(w, h, { threads: 12 })]) {
+      const world = new World(() => {});
+      world.setLayout(L, "12");
+      const w1 = world as unknown as {
+        serverSpot(id: string, activity: string): Spot | null;
+        huddleSpots(kind: string, id: number, n: number, couch: Spot[]): Spot[] | null;
+        technicianJobs(): { job: { kind: string }; stop: Point[] }[];
+      };
+      const ways: [string, Point[]][] = [["the server room", w1.serverSpot("s", "")!.path]];
+      for (const kind of ["coffee", "cooler"]) for (const s of w1.huddleSpots(kind, 1, 3, []) ?? []) ways.push([s.id, s.path]);
+      for (let i = 0; i < 80; i++) for (const j of w1.technicianJobs()) if (j.job.kind !== "pc") ways.push([`the ${j.job.kind}`, j.stop]);
+      if (L.byId.has("cooler")) assert.ok(ways.some(([what]) => what === "the printer"), "the technician sometimes sees to the printer");
+      check(L, ways, `${w}×${h}`);
+    }
+  }
+  function check(L: Layout, ways: [string, Point[]][], at: string) {
+    const kinds = new Set(["kitchen-counter", "kitchen-island", "espresso", "fridge", "vending", "cooler", "printer", "bin"]);
+    const props = L.props.filter((p) => kinds.has(p.kind));
+    const desk = L.byId.get("desk-0")!;
+    for (const [what, target] of ways) {
+      let p: Point = desk;
+      for (const q of route({ x: desk.x, y: desk.y, path: [], approach: [...desk.path], facing: "front", walked: 0 }, L.net, target)) {
+        for (const f of props) assert.ok(!through(p, q, propFloor(f)!, 0), `${at}: the way to ${what} goes through the ${f.kind}`);
+        p = q;
+      }
+    }
+  }
 });

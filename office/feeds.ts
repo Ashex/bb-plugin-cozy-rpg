@@ -2,8 +2,12 @@
 // Atom reader for them. Pure (no DOM, no dependencies), so the server and
 // tests can use it.
 
-export const NEWS_SOURCE_IDS = ["hn", "lobsters", "techmeme", "verge", "ars", "dev", "slashdot", "github", "mix", "custom"] as const;
+import type { Story } from "../contract.ts";
+
+export const NEWS_SOURCE_IDS = ["standard", "hn", "lobsters", "techmeme", "verge", "ars", "dev", "slashdot", "github", "mix", "custom"] as const;
 export type NewsSourceId = (typeof NEWS_SOURCE_IDS)[number];
+
+export const DEFAULT_NEWS_SOURCE: NewsSourceId = "standard";
 
 export interface NewsSource {
   /** In the settings. */
@@ -15,6 +19,7 @@ export interface NewsSource {
 }
 
 export const NEWS_SOURCES: Record<NewsSourceId, NewsSource> = {
+  standard: { name: "Standard Reader (Trending)", tv: "Standard" },
   hn: { name: "Hacker News", tv: "HN" },
   lobsters: { name: "Lobsters", tv: "Lobsters" },
   techmeme: { name: "Techmeme", tv: "Techmeme", feed: "https://www.techmeme.com/feed.xml" },
@@ -33,9 +38,9 @@ export const MIX: readonly NewsSourceId[] = ["hn", "lobsters", "techmeme", "verg
 /** Headlines per source (and per mix) on the TV. */
 export const MAX_STORIES = 16;
 
-/** The picked source; anything unknown is Hacker News. */
+/** The picked source; anything unknown is the default, Standard Reader. */
 export function newsSourceOf(setting: string): NewsSourceId {
-  return (NEWS_SOURCE_IDS as readonly string[]).includes(setting) ? (setting as NewsSourceId) : "hn";
+  return (NEWS_SOURCE_IDS as readonly string[]).includes(setting) ? (setting as NewsSourceId) : DEFAULT_NEWS_SOURCE;
 }
 
 /** The custom feed setting as a URL: https only, anything else is no feed. */
@@ -139,15 +144,19 @@ function attrs(raw: string): Record<string, string> {
   return out;
 }
 
+/** A title on one line, at most 300 characters. */
+function tidyTitle(raw: string): string {
+  const s = raw.replace(/\s+/g, " ").trim();
+  return s.length > 300 ? `${s.slice(0, 299).trimEnd()}…` : s;
+}
+
 /** A title as plain text: Atom's html titles lose their markup, double-escaped references get decoded. */
 function titleText(m: RegExpExecArray | null): string | null {
   if (!m) return null;
   let s = decodeEntities(m[2]!);
   if (/\btype\s*=\s*["']x?html["']/i.test(m[1] ?? "")) s = decodeEntities(s.replace(/<[^>]*>/g, ""));
   else if (/&#(?:\d+|x[0-9a-f]+);/i.test(s)) s = decodeEntities(s);
-  s = s.replace(/\s+/g, " ").trim();
-  if (s.length > 300) s = `${s.slice(0, 299).trimEnd()}…`;
-  return s || null;
+  return tidyTitle(s) || null;
 }
 
 /** Atom's alternate link (an html one if there are several). */
@@ -162,7 +171,7 @@ function atomLink(block: string): string | null {
   return any;
 }
 
-function webLink(raw: string | null | undefined, base: string): string | null {
+function webLink(raw: string | null | undefined, base?: string): string | null {
   if (!raw?.trim()) return null;
   try {
     const u = new URL(raw.trim(), base);
@@ -204,6 +213,42 @@ export function parseFeed(xml: string, base: string, max = MAX_STORIES): Feed {
     items.push({ id: id ? decodeEntities(id).trim() || url : url, title, url, at: dateOf(block) });
   }
   return { title: titleText(TITLE.exec(first < 0 ? doc : doc.slice(0, first))), items };
+}
+
+/** What the office reads of a document in Standard Reader's getTrendingDocuments. */
+export interface StandardReaderDoc {
+  uri?: string | null;
+  title?: string | null;
+  canonicalUrl?: string | null;
+  publishedAt?: string | null;
+  publicationName?: string | null;
+  publicationOwnerHandle?: string | null;
+  recommendCount?: number | null;
+  commentCount?: number | null;
+}
+
+/** Standard Reader documents as stories; those without a title or a web link are skipped. */
+export function standardReaderStories(docs: readonly StandardReaderDoc[], max = MAX_STORIES): Story[] {
+  const stories: Story[] = [];
+  for (const it of docs) {
+    if (stories.length >= max) break;
+    const title = tidyTitle(it.title ?? "");
+    const url = webLink(it.canonicalUrl);
+    if (!title || !url) continue;
+    const at = Date.parse(it.publishedAt ?? "");
+    stories.push({
+      id: `standard:${it.uri || url}`,
+      title,
+      url,
+      site: siteOf(new URL(url)),
+      score: it.recommendCount ?? null,
+      comments: it.commentCount ?? null,
+      by: it.publicationOwnerHandle?.trim() || it.publicationName?.trim() || "",
+      source: NEWS_SOURCES.standard.tv,
+      at: Number.isFinite(at) ? at : null,
+    });
+  }
+  return stories;
 }
 
 /** Takes turns between the lists (a mix of sources), skipping links already in. */

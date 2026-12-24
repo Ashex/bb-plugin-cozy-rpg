@@ -13,5 +13,11 @@ by Pablo De Lucca, used under the MIT License. The source PNGs and their license
 are in [assets/pixel-agents](assets/pixel-agents); `scripts/embed-pixel-agents.py`
 packs them into `office/pixelAgents.generated.ts`.
 
+The Chocobo and Moogle frames come from sprite sheets ripped by **Crasher TN**
+(credited on the sheets as "Ripped by: Crasher TN"). `scripts/embed-critters.py`
+packs them into `office/themes/guild/critterSheets.generated.ts`. Chocobos and
+Moogles are Final Fantasy characters owned by Square Enix; this artwork is not
+covered by this repository's MIT License.
+
 Everything else (characters, the cat, the lounge furniture, the room, wall art
 and sounds) is drawn or synthesized by Cozy HQ's own code.

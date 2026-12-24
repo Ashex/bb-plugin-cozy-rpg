@@ -434,7 +434,9 @@ export function buildPods(b: Builder, r: Rect, acc: Access): void {
   const x0 = r.x + Math.floor((r.w - cols * 48) / 2);
   for (let row = 0; row < rows; row++) {
     const ry = r.y + row * POD_H;
-    if (row > 0) b.prop(`planter-pod-${b.pods.length}`, "planter", x0 + 4, ry - 12, ry + 2, cols * 48 - 8);
+    // Two lanes run between the pod rows, from the aisle to the farthest seat: the
+    // planter stands past the end of them (with the aisle on the left there's no room for one).
+    if (row > 0 && acc.aisleX >= x0 + cols * 48) b.prop(`planter-pod-${b.pods.length}`, "planter", x0 + 2, ry - 12, ry + 2, 20);
     const py = ry + 18;
     b.pods.push({ x: x0, y: ry, w: cols * 48, h: POD_H - 4 });
     for (let i = 0; i < cols; i++) {
@@ -498,6 +500,8 @@ export function buildMeeting(b: Builder, r: Rect, hallY: number): Rect {
     { x, y: laneY },
     { x, y },
   ];
+  /** Behind the chairs on the far side of the table, down the gap beside one and into it from the side. */
+  const pastChair = (x: number, y: number, laneY: number, tableY: number): Point[] => [...lane(x + 11, tableY - 1, laneY), { x, y }];
   const boardY = r.y + 50;
   for (const [i, k] of [0.3, 0.7].entries()) {
     const x = Math.round(board.x + boardW * k);
@@ -517,7 +521,7 @@ export function buildMeeting(b: Builder, r: Rect, hallY: number): Rect {
     const bottomY = tableY + 38;
     for (const [i, dx] of [12, 34, 56].entries()) {
       const x = tableX + dx;
-      b.spot({ id: `meet-t${i}`, kind: "meeting-seat", group: "meeting", x, y: topY, facing: "front", pose: "sit-front", path: lane(x, topY, tableY - 6), activity: "going through the plans" });
+      b.spot({ id: `meet-t${i}`, kind: "meeting-seat", group: "meeting", x, y: topY, facing: "front", pose: "sit-front", path: pastChair(x, topY, tableY - 21, tableY), activity: "going through the plans" });
       b.prop(`meet-chair-t${i}`, "meeting-chair-front", x - 8, topY - 24, topY - 1);
     }
     for (const [i, dx] of [12, 34, 56].entries()) {
@@ -546,7 +550,7 @@ export function buildMeeting(b: Builder, r: Rect, hallY: number): Rect {
 
 /** Your office; `keepOut`: where the scenery will put something of its own (your toys stay clear). */
 export function buildBoss(b: Builder, r: Rect, hallY: number, keepOut: Rect[] = []): Layout["boss"] {
-  const doorX = r.x + 16;
+  const doorX = r.x + 24;
   b.rooms.push({ kind: "boss", rect: r, walls: "wood", doorX, doorSide: "top" });
   const deskW = 60;
   const desk: Rect = { x: r.x + Math.round((r.w - deskW) / 2) + 8, y: r.y + Math.min(30, Math.round(r.h * 0.26)), w: deskW, h: 26 };
@@ -574,14 +578,17 @@ export function buildBoss(b: Builder, r: Rect, hallY: number, keepOut: Rect[] = 
   }
   b.prop("boss-shelf", "library-shelf", r.x + r.w - 38, r.y - 6, r.y + 24);
   b.poke("globe", "globe", { x: r.x + r.w - 38, y: r.y - 6, w: 32, h: 14 });
-  b.plant("LARGE_PLANT", r.x + 2, r.y + r.h - 58);
+  // In the corner by the door, its pot below the guests' lane.
+  b.plant("LARGE_PLANT", r.x + 2, Math.max(r.y + r.h - 58, lane - 34));
   if (r.w >= 150) b.plant("PLANT", r.x + r.w - 56, r.y - 6);
   const dogBed = { x: r.x + r.w - 20, y: r.y + r.h - 10 };
   b.prop("dog-bed", "dog-bed", dogBed.x - 12, dogBed.y - 8, dogBed.y - 6);
   b.prop("boss-glass", "glass-front", r.x, r.y + r.h - 10, r.y + r.h + 1, r.w);
-  b.prop("lamp", "lamp", r.x + 6, r.y + 4, r.y + 54);
-  b.poke("lamp", "lamp", { x: r.x + 6, y: r.y + 4, w: 16, h: 52 });
-  return bossToys(b, { room: r, seat, desk, dogBed, lamp: { x: r.x + 14, y: r.y + 6 } }, keepOut);
+  // In the corner beside the door, clear of the way in.
+  const lamp = { x: r.x + 2, y: r.y + 4 };
+  b.prop("lamp", "lamp", lamp.x, lamp.y, lamp.y + 50);
+  b.poke("lamp", "lamp", { x: lamp.x, y: lamp.y, w: 16, h: 52 });
+  return bossToys(b, { room: r, seat, desk, dogBed, lamp: { x: lamp.x + 8, y: lamp.y + 2 } }, keepOut);
 }
 
 // ------------------------------------------------------------------ your desk toys
@@ -772,11 +779,11 @@ export function bossToys(b: Builder, boss: Layout["boss"], keepOut: Rect[] = [])
   }
 
   // The hoop: by the right wall or left of the desk, near the height of the desk, clear of
-  // everything (your way to the green too, and its bin off your way out).
+  // everything (your way to the green and your way out too).
   let hoop: Point | null = null;
   const crosses = (route: Point[], q: Rect, up: number) =>
     route.some((a, i) => i > 0 && overlaps(q, { x: Math.min(a.x, route[i - 1]!.x), y: Math.min(a.y, route[i - 1]!.y) - up, w: Math.abs(a.x - route[i - 1]!.x) + 1, h: Math.abs(a.y - route[i - 1]!.y) + up + 1 }, 4));
-  const onRoute = (q: Rect) => (green !== null && crosses([seat, ...green.walk], q, 24)) || crosses(way?.slice(2) ?? [], base(q), 0);
+  const onRoute = (q: Rect) => (green !== null && crosses([seat, ...green.walk], q, 24)) || crosses(way?.slice(2) ?? [], q, 0);
   const spots: Rect[] = [];
   for (let y = desk.y; y + 30 <= r.y + r.h - 12; y += 2) spots.push({ x: r.x + r.w - 21, y, w: 16, h: 30 }, { x: desk.x - 30, y, w: 16, h: 30 });
   for (const q of spots) {
@@ -791,17 +798,25 @@ export function bossToys(b: Builder, boss: Layout["boss"], keepOut: Rect[] = [])
 
 export function buildWaiting(b: Builder, r: Rect, hallY: number): void {
   b.rooms.push({ kind: "waiting", rect: r });
-  const aisleX = r.x + 6;
+  const islandW = 84;
+  const cols = Math.max(1, Math.floor((r.w - 10) / islandW));
+  const x0 = r.x + Math.round((r.w - cols * islandW) / 2) + islandW / 2;
+  // Down the left side, clear of the first island's armchair.
+  const aisleX = Math.min(r.x + 6, Math.round(x0) - 44);
   // A small reception stand with a bell, top right.
   const recX = r.x + r.w - 38;
   b.prop("reception", "reception", recX, r.y + 2, r.y + 20);
   b.poke("bell", "bell", { x: recX, y: r.y - 4, w: 34, h: 24 });
+  /** Down the aisle and along a lane to x. */
+  const along = (x: number, laneY: number): Point[] => [{ x: aisleX, y: laneY }, { x, y: laneY }];
+  /** Along a lane to the end of a sofa, round it, and along its front to x: nobody climbs over a backrest. */
+  const round = (x: number, laneY: number, endX: number, frontY: number): Point[] => [...along(endX, laneY), { x: endX, y: frontY }, { x, y: frontY }];
   // Sofa islands: a lounge table with a sofa facing you, an armchair either
   // side and a sofa facing the table. Those facing you fill up first.
   const front: Spot[] = [];
   const sides: Spot[] = [];
   const backs: Spot[] = [];
-  const seat = (list: Spot[], id: string, x: number, y: number, facing: Facing, pose: Pose, laneY: number, lift: number) => {
+  const seat = (list: Spot[], id: string, x: number, y: number, facing: Facing, pose: Pose, way: Point[], lift: number) => {
     list.push({
         id,
         kind: "review",
@@ -810,14 +825,12 @@ export function buildWaiting(b: Builder, r: Rect, hallY: number): void {
         y,
         facing,
         pose,
-        path: [{ x: aisleX, y: hallY, c: true }, { x: aisleX, y: laneY }, { x, y: laneY }, { x, y }],
+        path: [{ x: aisleX, y: hallY, c: true }, ...way, { x, y }],
         activity: "waiting for you",
         lift,
       });
   };
-  const islandW = 84;
-  const cols = Math.max(1, Math.floor((r.w - 10) / islandW));
-  const x0 = r.x + Math.round((r.w - cols * islandW) / 2) + islandW / 2;
+  let lowest = r.y;
   for (let row = 0, cy = r.y + 50; cy + 30 <= r.y + r.h; row++, cy += 72) {
     for (let col = 0; col < cols; col++) {
       const cx = Math.round(x0 + col * islandW);
@@ -827,24 +840,28 @@ export function buildWaiting(b: Builder, r: Rect, hallY: number): void {
       b.prop(`wait-table-${id}`, "lounge-table", cx - 13, cy - 7, cy + 3);
       const ny = cy - 14;
       b.prop(`wait-sofa-n-${id}`, "waiting-sofa", cx - 21, ny - 19, ny - 2, 42);
-      seat(front, `wait-${id}-n0`, cx - 10, ny, "front", "sit-front", above, 4);
-      seat(front, `wait-${id}-n1`, cx + 10, ny, "front", "sit-front", above, 4);
+      // Both round the left end, between sofa and armchair: the right one is behind the reception.
+      seat(front, `wait-${id}-n0`, cx - 10, ny, "front", "sit-front", round(cx - 10, above, cx - 24, ny + 4), 4);
+      seat(front, `wait-${id}-n1`, cx + 10, ny, "front", "sit-front", round(cx + 10, above, cx - 24, ny + 4), 4);
       const sy = cy + 3;
-      b.prop(`wait-arm-w-${id}`, "waiting-armchair", cx - 41, sy - 18, sy - 1);
-      seat(sides, `wait-${id}-w`, cx - 32, sy, "right", "sit-front", below, 3);
-      b.prop(`wait-arm-e-${id}`, "waiting-armchair-left", cx + 25, sy - 18, sy - 1);
-      seat(sides, `wait-${id}-e`, cx + 32, sy, "left", "sit-front", below, 3);
+      b.prop(`wait-arm-w-${id}`, "waiting-armchair", cx - 42, sy - 18, sy - 1);
+      seat(sides, `wait-${id}-w`, cx - 32, sy, "right", "sit-front", along(cx - 32, below), 3);
+      b.prop(`wait-arm-e-${id}`, "waiting-armchair-left", cx + 26, sy - 18, sy - 1);
+      seat(sides, `wait-${id}-e`, cx + 32, sy, "left", "sit-front", along(cx + 32, below), 3);
       const by = cy + 22;
       b.prop(`wait-sofa-s-${id}`, "waiting-sofa-back", cx - 21, by - 11, by + 3, 42);
-      seat(backs, `wait-${id}-s0`, cx - 10, by, "back", "sit-back", below, 0);
-      seat(backs, `wait-${id}-s1`, cx + 10, by, "back", "sit-back", below, 0);
+      // Its back is toward you: in between table and sofa, and sit down from there.
+      seat(backs, `wait-${id}-s0`, cx - 10, by, "back", "sit-back", round(cx - 10, below, cx - 26, cy + 7), 0);
+      seat(backs, `wait-${id}-s1`, cx + 10, by, "back", "sit-back", round(cx + 10, below, cx + 26, cy + 7), 0);
+      lowest = below;
     }
   }
   if (front.length === 0) {
     // Too short for islands: one row of chairs.
     const y = Math.min(r.y + 36, r.y + r.h - 4);
+    const inFront = Math.min(r.y + r.h - 2, y + 6);
     for (let i = 0, x = r.x + 22; x <= recX - 8; i++, x += 22) {
-      seat(front, `wait-c-${i}`, x, y, "front", "sit-front", y - 22, 2);
+      seat(front, `wait-c-${i}`, x, y, "front", "sit-front", along(x, inFront), 2);
       b.prop(`wait-chair-${i}`, "waiting-chair", x - 8, y - 15, y - 2);
     }
   }
@@ -853,7 +870,8 @@ export function buildWaiting(b: Builder, r: Rect, hallY: number): void {
   b.seats.push(...front, ...sides, ...backs);
   b.plant("PLANT", recX - 18, r.y - 8);
   if (r.h > 90) {
-    b.plant("PLANT_2", r.x - 2, r.y + r.h - 32);
+    // In the corner, unless the lowest lane comes by there.
+    if (r.y + r.h - 14 > lowest) b.plant("PLANT_2", r.x - 2, r.y + r.h - 32);
     b.plant("LARGE_PLANT", r.x + r.w - 30, r.y + r.h - 46);
   }
 }
@@ -1100,12 +1118,15 @@ export function buildLibrary(b: Builder, r: Rect, acc: Access): void {
 
 // ------------------------------------------------------------------ templates
 
-/** The size a floor plan is laid out at for a panel (never below the minimums), and whether it's the stacked portrait plan. */
-export function layoutSize(Win: number, Hin: number): { W: number; H: number; portrait: boolean } {
+/**
+ * The size a floor plan is laid out at for a panel (never below the minimums), and whether
+ * it's the stacked portrait plan. `min`: a scenery's own smallest wide scene (`Theme.minSize`).
+ */
+export function layoutSize(Win: number, Hin: number, min?: { w: number; h: number }): { W: number; H: number; portrait: boolean } {
   const portrait = Win < Hin * 0.82;
   return portrait
     ? { W: Math.max(PORTRAIT_W, Math.floor(Win)), H: Math.max(PORTRAIT_MIN_H, Math.floor(Hin)), portrait }
-    : { W: Math.max(MIN_W_WIDE, Math.floor(Win)), H: Math.max(MIN_H_WIDE, Math.floor(Hin)), portrait };
+    : { W: Math.max(min?.w ?? MIN_W_WIDE, Math.floor(Win)), H: Math.max(min?.h ?? MIN_H_WIDE, Math.floor(Hin)), portrait };
 }
 
 export function buildLayout(Win: number, Hin: number, opts: LayoutOptions = {}): Layout {
@@ -1137,6 +1158,8 @@ export function finish(
     doorX: number;
     lamp: Point;
     wallTv?: Rect;
+    /** Center of the wall clock (default: at the start of the last wall segment). */
+    clockX?: number;
   },
 ): Layout {
   // Wall decorations across the segments.
@@ -1157,7 +1180,7 @@ export function finish(
     [legendNote.x - 4, door.x + door.w + 4],
   ];
   const clockSeg = segments[segments.length - 1]!;
-  const clock = { x: clockSeg.x0 + 20, y: 18, r: 9 };
+  const clock = { x: parts.clockX ?? clockSeg.x0 + 20, y: 18, r: 9 };
   busy.push([clock.x - 12, clock.x + 12]);
   if (parts.wallTv) busy.push([parts.wallTv.x - 18, parts.wallTv.x + parts.wallTv.w + 18]);
   for (const s of segments) {
@@ -1239,15 +1262,22 @@ export function finish(
   };
 }
 
-/** Water cooler, printer and bin along the bottom edge at x. */
-export function utilities(b: Builder, H: number, x: number, hallY: number): void {
+/**
+ * Water cooler, printer and bin along the bottom edge at x. `aisleX`: an aisle down to the
+ * bottom edge; people come that way and along in front of the three of them. Without it they
+ * come straight down from the hallway, so there must be nothing in between.
+ */
+export function utilities(b: Builder, H: number, x: number, hallY: number, aisleX?: number): void {
   b.prop("cooler", "cooler", x, H - 40, H - 5);
   b.poke("cooler", "cooler", { x, y: H - 40, w: 16, h: 36 });
   b.prop("printer", "printer", x + 22, H - 30, H - 4);
   b.poke("printer", "printer", { x: x + 22, y: H - 30, w: 30, h: 26 });
   b.prop("bin", "bin", x + 54, H - 18, H - 3);
   b.poke("bin", "bin", { x: x + 54, y: H - 18, w: 16, h: 16 });
-  b.spot({ id: "cooler", kind: "cooler", group: "break", x: x + 8, y: H - 2, facing: "back", pose: "cup", path: [{ x: x + 8, y: hallY, c: true }, { x: x + 8, y: H - 2 }], activity: "chatting at the water cooler" });
+  const downX = aisleX ?? x + 8;
+  const path: Point[] = [{ x: downX, y: hallY, c: true }, { x: downX, y: H - 2 }];
+  if (downX !== x + 8) path.push({ x: x + 8, y: H - 2 });
+  b.spot({ id: "cooler", kind: "cooler", group: "break", x: x + 8, y: H - 2, facing: "back", pose: "cup", path, activity: "chatting at the water cooler" });
 }
 
 export function buildWide(W: number, H: number, opts: LayoutOptions): Layout {
@@ -1338,7 +1368,7 @@ export function buildWide(W: number, H: number, opts: LayoutOptions): Layout {
   const underBoss = H - 6 - (bossRoom.y + bossRoom.h + 8);
 
   if (utilitiesAt !== null) {
-    utilities(b, H, utilitiesAt, hy);
+    utilities(b, H, utilitiesAt, hy, leftAcc.aisleX);
     const sh = Math.min(48, below.h - 4);
     if (!b.server && c1w - 80 >= 60) buildServerRoom(b, { x: c1x + 78, y: H - 4 - sh, w: c1w - 80, h: sh });
     else if (b.server) {
@@ -1371,7 +1401,8 @@ export function buildWide(W: number, H: number, opts: LayoutOptions): Layout {
   const loungeFree = loungeTop.y + loungeTop.h - (couch.y + couch.h + 6);
   const loungeFloor: Rect = { x: lounge.x + 16, y: couch.y + couch.h + 4, w: lounge.w - 32, h: Math.max(26, loungeFree) };
   const eventArea = loungeFree >= 70 || games === null ? loungeFloor : games;
-  b.plant("PLANT_2", a23 - 8, hy - 34);
+  // By the aisle, unless someone naps there.
+  if (!b.spots.some((s) => s.kind === "beanbag" && Math.abs(s.x - (a23 - 18)) < 30 && Math.abs(s.y - hy) < 40)) b.plant("PLANT_2", a23 - 26, hy - 34);
   return finish(b, W, H, false, segments, net, {
     meeting,
     whiteboard,
@@ -1483,7 +1514,8 @@ export function buildPortrait(W: number, H: number, opts: LayoutOptions): Layout
       }
     }
   }
-  utilities(b, H, x0 + 2, net.halls[net.halls.length - 1]!);
+  // Down between the waiting room and your office.
+  utilities(b, H, x0 + 2, net.halls[net.halls.length - 1]!, x0 + Math.round(innerW * 0.56));
   if (waiting) {
     const w0 = waiting as Rect;
     const top = w0.y + w0.h + 6;

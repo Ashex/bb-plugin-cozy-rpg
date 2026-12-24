@@ -1,20 +1,32 @@
 {
   "name": "bb-plugin-cozy-rpg",
-  "version": "0.1.0",
-  "description": "Watch every bb thread as an adventurer in a pixel-art guild hall. You are your rpg.actor character, with what it has equipped; your threads are played by your mutuals' rpg.actor characters or by generic adventurers. Sprites, inventories and the social graph are read from public AT Protocol data (rpg.actor and the Bluesky AppView): no sign-in. A fork of Cozy HQ: its sceneries, usage pinboard, TV, weather and buddy are all still there.",
+  "version": "0.7.0",
+  "description": "Watch every thread come alive in a 32-bit fantasy bazaar cast with rpg.actor sprites, Chocobos, Moogles, a usage board, and a TV.",
   "keywords": [
     "bb-plugin",
     "pixel-art",
     "rpg",
+    "fantasy",
     "atproto",
-    "rpg.actor",
+    "rpg-actor",
     "threads",
+    "marketplace",
     "home"
   ],
   "license": "MIT",
   "author": {
-    "name": "Alexander Klimetschek",
-    "url": "https://github.com/alexkli"
+    "name": "Evelyn",
+    "url": "https://github.com/Ashex"
+  },
+  "contributors": [
+    {
+      "name": "Alexander Klimetschek",
+      "url": "https://github.com/alexkli"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ashex/bb-plugin-cozy-rpg.git"
   },
   "type": "module",
   "engines": {
@@ -29,7 +41,7 @@
   },
   "bb": {
     "name": "Cozy RPG",
-    "description": "Watch every bb thread as an adventurer in a pixel-art guild hall. You are your rpg.actor character, with what it has equipped; your threads are played by your mutuals' rpg.actor characters or by generic adventurers. Sprites, inventories and the social graph are read from public AT Protocol data (rpg.actor and the Bluesky AppView): no sign-in. A fork of Cozy HQ: its sceneries, usage pinboard, TV, weather and buddy are all still there.",
+    "description": "Watch every thread come alive in a 32-bit fantasy bazaar cast with rpg.actor sprites, Chocobos, Moogles, a usage board, and a TV.",
     "branding": {
       "icon": "./assets/icon.svg",
       "experimental_icons": {
@@ -47,7 +59,11 @@
     "secondaryCategories": [
       "themes-and-appearance"
     ],
-    "screenshots": []
+    "screenshots": [
+      "./docs/starlight-bazaar-day.png",
+      "./docs/starlight-bazaar-night.png",
+      "./docs/starlight-bazaar-settings.png"
+    ]
   },
   "dependencies": {
     "zod": "^4.6.5"
@@ -78,10 +94,5 @@
     "tailwind-merge": "^3.7.0",
     "typescript": "^5.7.0",
     "vaul": "^1.1.2"
-  },
-  "contributors": [
-    {
-      "name": "Evelyn"
-    }
-  ]
+  }
 }

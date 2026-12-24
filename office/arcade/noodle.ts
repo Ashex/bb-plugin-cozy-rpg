@@ -160,9 +160,9 @@ function drawNoodle(ctx: CanvasRenderingContext2D, s: NoodleState): void {
 
 export const NOODLE: Game<NoodleState> = {
   id: "noodle",
-  name: "Noodle",
-  tag: "Slurp up the dumplings",
-  goal: ["EAT 20 DUMPLINGS", "DON'T BITE YOURSELF"],
+  name: "Ramen Quest",
+  tag: "Feast on tavern dumplings",
+  goal: ["FEAST ON 20 DUMPLINGS", "DON'T BITE YOUR TAIL"],
   keys: "←↑↓→ steer",
   init: initNoodle,
   step: stepNoodle,
@@ -196,6 +196,6 @@ export const NOODLE: Game<NoodleState> = {
     ctx.fillRect(x + 6, y + 3, 2, 5);
     ctx.drawImage(dumpling(), x + 7, y + 6);
   },
-  cheer: "Noodle champion!",
-  sigh: () => "Tied myself in knots…",
+  cheer: "Ramen Quest champion!",
+  sigh: () => "Tied my tail in knots…",
 };

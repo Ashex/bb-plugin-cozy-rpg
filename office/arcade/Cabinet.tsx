@@ -6,8 +6,9 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { GAMES } from "./games.ts";
-import { C, center, noInput, SH, SW, TICK, type Dir, type Game, type Key, type Play } from "./kit.ts";
+import { center, noInput, SH, SW, TICK, type Dir, type Game, type Key, type Play } from "./kit.ts";
 import { drawMenu, drawOver, drawPaused, drawTitle, menuRow } from "./screens.ts";
+import { RpgCorners } from "../RpgChrome.tsx";
 
 type Mode = "menu" | "title" | "play" | "over";
 
@@ -210,20 +211,63 @@ class Machine {
   }
 }
 
-/** The lit sign on top, its bulbs chasing round. */
+/** Faceted mini aether crystal flanking the Starlight Arcade marquee. */
+function drawCrystalGlyph(ctx: CanvasRenderingContext2D, cx: number, cy: number, phase: number): void {
+  const glint = phase === 0 ? "#e8ffff" : "#fff1a8";
+  const hi = phase === 0 ? "#8cf7ff" : "#f0be42";
+  const mid = "#36c9e8";
+  const lo = "#1c7eb8";
+  ctx.fillStyle = "#181028";
+  ctx.fillRect(cx - 1, cy - 4, 3, 9);
+  ctx.fillRect(cx - 2, cy - 3, 5, 7);
+  ctx.fillRect(cx - 3, cy - 1, 7, 3);
+  ctx.fillStyle = mid;
+  ctx.fillRect(cx, cy - 3, 1, 7);
+  ctx.fillRect(cx - 1, cy - 2, 3, 5);
+  ctx.fillRect(cx - 2, cy - 1, 5, 3);
+  ctx.fillStyle = hi;
+  ctx.fillRect(cx - 1, cy - 2, 2, 2);
+  ctx.fillRect(cx - 2, cy - 1, 1, 2);
+  ctx.fillStyle = lo;
+  ctx.fillRect(cx + 1, cy, 2, 1);
+  ctx.fillRect(cx, cy + 1, 2, 2);
+  ctx.fillStyle = glint;
+  ctx.fillRect(cx, cy - 2, 1, 2);
+}
+
+/** The lit Starlight Rune Shrine marquee on top, chasing gold & astral-cyan crystal lamps. */
 const MARQUEE_H = 18;
 function drawMarquee(ctx: CanvasRenderingContext2D, t: number): void {
-  ctx.fillStyle = "#ef6f9a";
+  // Deep royal sapphire-indigo field with subtle stepped horizon shading
+  ctx.fillStyle = "#181028";
   ctx.fillRect(0, 0, SW, MARQUEE_H);
-  ctx.fillStyle = "#ffd1e0";
-  ctx.fillRect(2, 3, SW - 4, MARQUEE_H - 6);
-  ctx.fillStyle = "#ef6f9a";
-  ctx.fillRect(3, 4, SW - 6, MARQUEE_H - 8);
-  center(ctx, "ARCADE", 4, C.yellow, 2);
-  const lit = Math.floor(t * 4) % 2;
-  for (let x = 4, i = 0; x < SW - 2; x += 8, i++) {
-    ctx.fillStyle = i % 2 === lit ? C.yellow : "#a8406a";
+  ctx.fillStyle = "#273775";
+  ctx.fillRect(1, 1, SW - 2, 7);
+  ctx.fillStyle = "#182150";
+  ctx.fillRect(1, 8, SW - 2, 5);
+  ctx.fillStyle = "#101538";
+  ctx.fillRect(1, 13, SW - 2, 4);
+  // Hammered gold inner bezel line
+  ctx.fillStyle = "#bd8324";
+  ctx.fillRect(2, 2, SW - 4, MARQUEE_H - 4);
+  ctx.fillStyle = "#182150";
+  ctx.fillRect(3, 3, SW - 6, MARQUEE_H - 6);
+  ctx.fillStyle = "#273775";
+  ctx.fillRect(3, 3, SW - 6, 4);
+  // Crisp title + flanking Phantasy Star aether crystals
+  center(ctx, "STARLIGHT ARCADE", 4, "#fff1a8", 2);
+  const pulse = Math.floor(t * 2.5) % 2;
+  drawCrystalGlyph(ctx, 9, 9, pulse);
+  drawCrystalGlyph(ctx, SW - 10, 9, 1 - pulse);
+  // Chasing gold & astral-cyan crystal lamps along top and bottom rails
+  const step = Math.floor(t * 4) % 4;
+  for (let x = 4, i = 0; x < SW - 4; x += 8, i++) {
+    const k = (i + step) % 4;
+    const topColor = k === 0 ? "#fff1a8" : k === 2 ? "#8cf7ff" : k === 1 ? "#f0be42" : "#273775";
+    const botColor = k === 2 ? "#fff1a8" : k === 0 ? "#8cf7ff" : k === 3 ? "#36c9e8" : "#182150";
+    ctx.fillStyle = topColor;
     ctx.fillRect(x, 1, 2, 1);
+    ctx.fillStyle = botColor;
     ctx.fillRect(SW - x - 2, MARQUEE_H - 2, 2, 1);
   }
 }
@@ -396,12 +440,13 @@ export function Cabinet(props: CabinetProps) {
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
-      aria-label="Arcade"
+      aria-label="Starlight Arcade"
       onKeyDown={onKeyDown}
       onKeyUp={onKeyUp}
     >
       <div className="chq-cab" style={{ "--k": `${scale}px` } as CSSProperties}>
-        <button type="button" className="chq-cab-x" aria-label="Close the arcade" title="Close (Esc)" onClick={props.onClose}>
+        <RpgCorners />
+        <button type="button" className="chq-cab-x" aria-label="Close the Starlight Arcade" title="Close (Esc)" onClick={props.onClose}>
           ✕
         </button>
         <canvas ref={marqueeRef} className="chq-cab-marquee" width={SW} height={MARQUEE_H} style={{ width: px(SW), height: px(MARQUEE_H) }} aria-hidden />

@@ -14,6 +14,35 @@ export function ctx2d(c: HTMLCanvasElement): CanvasRenderingContext2D {
   return c.getContext("2d", { willReadFrequently: true })!;
 }
 
+/** Sprite pixels per native office pixel (default 1; 2 for 32-bit sprites and rpg.actor sheets). */
+const spriteResolution = new WeakMap<HTMLCanvasElement, number>();
+
+/** Tag a sprite or backdrop canvas with its pixel density `k` (sprite px per native office px). */
+export function markRes<T extends HTMLCanvasElement>(canvas: T, k: number): T {
+  if (k > 0 && k !== 1) spriteResolution.set(canvas, k);
+  else spriteResolution.delete(canvas);
+  return canvas;
+}
+
+/** Pixel density of a canvas in sprite pixels per native office pixel (default 1). */
+export function resOf(sprite: HTMLCanvasElement): number {
+  return spriteResolution.get(sprite) ?? 1;
+}
+
+/** Copy the pixel density of `from` onto a derived canvas `derived`. */
+export function sameRes<T extends HTMLCanvasElement>(derived: T, from: HTMLCanvasElement): T {
+  const k = spriteResolution.get(from);
+  if (k) spriteResolution.set(derived, k);
+  return derived;
+}
+
+/** Draw a sprite at native office coordinates `(x, y)`, scaling by `resOf(sprite)`. */
+export function drawScaled(ctx: CanvasRenderingContext2D, sprite: HTMLCanvasElement, x: number, y: number): void {
+  const k = resOf(sprite);
+  if (k === 1) ctx.drawImage(sprite, x, y);
+  else ctx.drawImage(sprite, x, y, sprite.width / k, sprite.height / k);
+}
+
 export class Grid {
   readonly w: number;
   readonly h: number;

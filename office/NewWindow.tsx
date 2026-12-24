@@ -41,30 +41,37 @@ export function NewWindowButton() {
         ref={btn}
         type="button"
         className={`chq-newwin${at ? " is-open" : ""}`}
-        title="Open the office in a new window"
-        aria-label="Open the office in a new window"
+        title="Open Cozy RPG in a new window"
+        aria-label="Open Cozy RPG in a new window"
         aria-expanded={at !== null}
         onClick={toggle}
       >
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <rect x="3" y="5" width="14" height="14" rx="2" />
-          <path d="M3 9h14" />
-          <path d="M14 3h7v7" />
-          <path d="M21 3l-7 7" />
+        <svg className="chq-newwin-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <rect x="3" y="5.5" width="13.5" height="15" rx="2" />
+          <path d="M3 9.5h13.5" />
+          <g className="chq-newwin-arrow">
+            <path d="M14.5 3.5H20.5V9.5" />
+            <path d="M20.5 3.5L13.5 10.5" />
+          </g>
         </svg>
       </button>
       {at && (
-        <div ref={pop} className="chq-newwin-pop" role="dialog" aria-label="Open in a new window" style={{ top: at.top, right: at.right }}>
-          <b>The office in its own window</b>
+        <div ref={pop} className="chq-newwin-pop" role="dialog" aria-label="Open Cozy RPG in a new window" style={{ top: at.top, right: at.right }}>
+          <div className="chq-newwin-head">
+            <svg className="chq-newwin-gem" viewBox="0 0 12 12" width="12" height="12" aria-hidden>
+              <path d="M6 1L10 6L6 11L2 6Z" fill="currentColor" />
+            </svg>
+            <b>Cozy RPG in its own window</b>
+          </div>
           <ol>
             <li>
               Press <kbd>{keys("N")}</kbd> for a new bb window (File → New Window).
             </li>
             <li>
-              In it, press <kbd>{keys("H")}</kbd> to bring the office there.
+              In it, press <kbd>{keys("H")}</kbd> to summon Cozy RPG there.
             </li>
           </ol>
-          <p>bb doesn't let a plugin open a window itself, hence the two steps. Only the office you're looking at plays sound.</p>
+          <p>bb doesn't let a plugin open a window itself, hence the two steps. Only the Cozy RPG window you're looking at plays sound.</p>
         </div>
       )}
     </>

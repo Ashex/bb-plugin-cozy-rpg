@@ -5,9 +5,9 @@
 // office/themes/README.md for how to write one.
 
 import type { WeatherKind } from "../contract.ts";
-import type { CatPose, CharPose, DogPose, Expression, Look } from "./characters.ts";
+import type { CatPose, CharPose, CharSpec, DogPose, Expression, Look } from "./characters.ts";
 import type { ChairTone, Screen } from "./desks.ts";
-import type { Facing, Layout, LayoutOptions, PlantPlacement, Point, PokeKind, Pose, PropPlacement, Rect, Room, SpotKind } from "./layout.ts";
+import type { Facing, Layout, LayoutOptions, PlantPlacement, Point, PokeKind, Pose, PropKind, PropPlacement, Rect, Room, SpotKind } from "./layout.ts";
 import type { Drawable, Season } from "./life.ts";
 import type { DeskStyle } from "./model.ts";
 
@@ -63,6 +63,25 @@ export interface WallLightsInfo extends PaintInfo {
   party: boolean;
   /** The x of a dead bulb the technician is coming to fix (or null). */
   brokenBulbX: number | null;
+}
+
+/** Live state passed to `Theme.propExtras` when painting prop overlays. */
+export interface PropExtrasState {
+  t: number;
+  /** Seconds left on a poke animation (0 when inactive). */
+  animLeft(kind: string): number;
+  /** True when the server/vault rack is pulsing busy. */
+  serverBusy: boolean;
+  /** Agents settled around the meeting area (for meeting-table). */
+  meeting: {
+    around: number;
+    seated: { x: number; facing: Facing; seed: number }[];
+    presenting: boolean;
+  };
+  /** True when a plan is up for review on the whiteboard. */
+  whiteboardPlan: boolean;
+  /** True when a thread is drafting at the boss desk. */
+  bossGuest: boolean;
 }
 
 /** Something in the scenery to click (a campfire, a tree); `hover` is its tooltip. */
@@ -255,9 +274,18 @@ export interface Theme {
   layout?(W: number, H: number, opts: Required<Pick<LayoutOptions, "threads">> & { portrait: boolean }): Layout | null;
   /**
    * The smallest wide (not portrait) scene its floor plan is drawn for, in
-   * native pixels (default 600×300): the panel zooms out a little to give it that.
+   * native pixels (default 600×300). Larger, and the panel zooms out a little to
+   * give it that; more compact, and it zooms in closer.
    */
   minSize?: { w: number; h: number };
+  /**
+   * Backdrop pixel density in pixels per native office pixel (default 1).
+   * When set to 2, `paintBackground` allocates a 2× canvas with its transform
+   * scaled to native coordinates so background steps can paint at 2× (32-bit)
+   * detail (via `ctx.scale(0.5, 0.5)` or `drawScaled` with 2× canvases), and
+   * `world.ts` draws the backdrop into `(0, 0, L.W, L.H)`.
+   */
+  resolution?: number;
 
   // ------------------------------------------------------------ the backdrop (baked)
   background?: Partial<BackgroundSteps>;
@@ -331,8 +359,36 @@ export interface Theme {
   boardInk?: string[];
   /** Busy screens: the background and the code colors. */
   screenColors?: { bg: string; code: string[] };
+  /**
+   * Live overlay drawn on top of a depth-sorted prop (`meeting-table`,
+   * `ai-rack`, `server-rack`, `fridge`, `kitchen-counter`, `vending`,
+   * `printer`, `boss-desk`, etc.). `w` and `h` are the prop's logical size in
+   * native office pixels (`canvas.width / resOf(canvas)`). Return true when
+   * you drew the overlay (skipping the classic one); return false to let
+   * classic run.
+   */
+  propExtras?(
+    ctx: CanvasRenderingContext2D,
+    p: { id: string; kind: PropKind | "plant" | "decor"; x: number; y: number; w: number; h: number; variant?: number },
+    state: PropExtrasState,
+  ): boolean;
+  /**
+   * Plan review sheet pinned on the whiteboard while a thread presents a plan
+   * (`board` is `L.whiteboard`; the canvas is already clipped to the board
+   * interior and live strokes have been drawn in `boardInk`). Return true when
+   * you drew it (false: the classic white "PLAN" card).
+   */
+  whiteboardPlan?(ctx: CanvasRenderingContext2D, board: Rect, info: PaintInfo): boolean;
 
   // ------------------------------------------------------------ people
+  /**
+   * Custom figure sprite for non-rpg.actor characters (built-in adventurers,
+   * subagent helpers with `short: true`, boss fallback, and visitors). Return
+   * null to fall back to `charSprite(spec)`. May return a 2× (`40×56`) canvas
+   * tagged with `markRes(c, 2)` so `drawFigure` scales it into the exact 20×28
+   * logical footprint while keeping `isActorSprite` false.
+   */
+  figure?(spec: CharSpec): HTMLCanvasElement | null;
   /** Dress an agent for the scenery (same person: keep skin and hair, say). */
   look?(look: Look, threadId: string): Look;
   /**

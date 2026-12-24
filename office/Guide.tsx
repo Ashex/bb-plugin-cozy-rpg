@@ -8,6 +8,7 @@ import { useEffect, useMemo } from "react";
 import type { CSSProperties } from "react";
 import type { Layout, PokeKind, Rect } from "./layout.ts";
 import { relabel, withPets, type GuideStepId, type GuideStop, type Theme } from "./theme.ts";
+import { RpgCorners, RpgPointer } from "./RpgChrome.tsx";
 
 export interface GuideStep {
   id: GuideStepId;
@@ -19,7 +20,7 @@ export interface GuideStep {
 
 /** Where an agent stands: from its head anchor (see World.anchorOf). */
 export function agentRect(p: { x: number; y: number }): Rect {
-  return { x: p.x - 12, y: p.y - 2, w: 24, h: 34 };
+  return { x: p.x - 12, y: p.y - 11, w: 24, h: 43 };
 }
 
 const pad = (r: Rect, m = 3): Rect => ({ x: r.x - m, y: r.y - m, w: r.w + m * 2, h: r.h + m * 2 });
@@ -145,6 +146,8 @@ export function Guide(props: {
   scale: number;
   width: number;
   height: number;
+  /** Active scenery (for theme-appropriate dialog aria-label). */
+  theme?: Theme;
   onStep: (index: number) => void;
   onClose: () => void;
 }) {
@@ -179,20 +182,36 @@ export function Guide(props: {
   if (!step) return null;
   const first = index === 0;
   const last = index >= steps.length - 1;
-  // The note goes below what it points at when there's room, else above, else beside it.
-  const cardW = Math.min(320, width - 16);
-  const cardH = 150;
+  // The dialog goes below what it points at when there's room, else above, else beside it.
+  const cardW = Math.min(332, width - 16);
+  const cardH = 166;
   const u = union(holes);
   let card: CSSProperties;
-  if (!u) card = { left: (width - cardW) / 2, top: Math.max(8, (height - cardH) / 2) };
-  else {
+  let place: "is-center" | "is-below" | "is-above";
+  if (!u) {
+    card = { left: (width - cardW) / 2, top: Math.max(8, (height - cardH) / 2) };
+    place = "is-center";
+  } else {
     const cx = Math.min(Math.max(u.x + u.w / 2 - cardW / 2, 8), width - cardW - 8);
-    if (u.y + u.h + 12 + cardH <= height) card = { left: cx, top: u.y + u.h + 12 };
-    else if (u.y - 12 - cardH >= 0) card = { left: cx, top: u.y - 12 - cardH };
-    else card = { left: cx, top: Math.max(8, height - cardH - 8) };
+    if (u.y + u.h + 12 + cardH <= height) {
+      card = { left: cx, top: u.y + u.h + 12 };
+      place = "is-below";
+    } else if (u.y - 12 - cardH >= 0) {
+      card = { left: cx, top: u.y - 12 - cardH };
+      place = "is-above";
+    } else {
+      card = { left: cx, top: Math.max(8, height - cardH - 8) };
+      place = u.y + u.h / 2 < height / 2 ? "is-below" : "is-above";
+    }
   }
+  const ariaLabel =
+    props.theme?.id === "guild"
+      ? "Tour of the Starlight Bazaar"
+      : props.theme
+        ? relabel(props.theme, "Tour of the office")
+        : "Tour of the office";
   return (
-    <div className="chq-guide" role="dialog" aria-modal="true" aria-label="Tour of the office" onClick={(e) => e.stopPropagation()}>
+    <div className="chq-guide" role="dialog" aria-modal="true" aria-label={ariaLabel} onClick={(e) => e.stopPropagation()}>
       <svg className="chq-guide-dim" width={width} height={height} aria-hidden>
         <defs>
           <mask id="chq-guide-mask">
@@ -202,19 +221,21 @@ export function Guide(props: {
             ))}
           </mask>
         </defs>
-        <rect x="0" y="0" width={width} height={height} fill="rgba(18,12,28,0.62)" mask="url(#chq-guide-mask)" />
+        <rect x="0" y="0" width={width} height={height} fill="rgba(16, 12, 34, 0.66)" mask="url(#chq-guide-mask)" />
       </svg>
       {holes.map((h, i) => (
         <div key={i} className="chq-guide-ring" style={{ left: h.x - 2, top: h.y - 2, width: h.w + 4, height: h.h + 4 }} />
       ))}
-      <div className={`chq-guide-card${first ? " is-welcome" : ""}`} style={{ ...card, width: cardW }} key={step.id}>
-        <i className="chq-pushpin" />
-        {first ? null : (
-          <span className="chq-guide-count">
-            {index} / {steps.length - 1}
-          </span>
-        )}
-        <b>{step.title}</b>
+      <div className={`chq-guide-card ${place}${first ? " is-welcome" : ""}`} style={{ ...card, width: cardW }} key={step.id}>
+        <RpgCorners />
+        <div className="chq-guide-head">
+          <svg className="chq-guide-crest" viewBox="0 0 16 16" width="14" height="14" aria-hidden>
+            <path d="M8 1.5L13 8L8 14.5L3 8Z" fill="#36c9e8" stroke="#fff1a8" strokeWidth="1.2" strokeLinejoin="round" />
+            <path d="M8 4.6L10 8L8 11.4L6 8Z" fill="#e8ffff" />
+          </svg>
+          <b>{step.title}</b>
+          <span className="chq-guide-count">{first ? "GUILD TOUR" : `${index} / ${steps.length - 1}`}</span>
+        </div>
         <p>{step.text}</p>
         <div className="chq-guide-buttons">
           {first ? (
@@ -223,7 +244,8 @@ export function Guide(props: {
                 Not now
               </button>
               <button type="button" className="chq-guide-next" onClick={() => onStep(1)} autoFocus>
-                Show me around ▸
+                <RpgPointer />
+                <span>Show me around</span>
               </button>
             </>
           ) : (
@@ -237,7 +259,8 @@ export function Guide(props: {
                 </button>
               ) : null}
               <button type="button" className="chq-guide-next" onClick={() => (last ? onClose() : onStep(index + 1))} autoFocus>
-                {last ? "Done" : "Next ▸"}
+                <RpgPointer />
+                <span>{last ? "Begin" : "Next"}</span>
               </button>
             </>
           )}

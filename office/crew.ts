@@ -4,11 +4,12 @@
 // and walk back out when they're done. The world owns one Crew; where they
 // stand and how many come is decided in subagents.ts.
 
-import { ANCHOR_X, ANCHOR_Y, charSprite, lookFor, OUTLINE, type CharPose, type Expression, type Look } from "./characters.ts";
+import { ANCHOR_X, ANCHOR_Y, lookFor, OUTLINE, type CharPose, type Expression, type Look } from "./characters.ts";
 import type { Desk, Facing, Layout, Rect } from "./layout.ts";
 import { route, step, type Drawable, type Walker } from "./life.ts";
 import { Grid, hash, rng, shade, SpriteCache } from "./pixel.ts";
 import { drawPixelText, pixelTextWidth } from "./pixelfont.ts";
+import { drawFigure, figureSprite } from "./rpg/figure.ts";
 import { helperCount, helperSpots, lanyardOf, type HelperSpot } from "./subagents.ts";
 import { relabel, type Theme } from "./theme.ts";
 
@@ -236,16 +237,16 @@ export class Crew {
   }
 
   /** Helpers to draw, depth-sorted with everyone else. */
-  items(ctx: CanvasRenderingContext2D, now: number, dress: (look: Look, id: string) => Look): Drawable[] {
+  items(ctx: CanvasRenderingContext2D, now: number, dress: (look: Look, id: string) => Look, theme?: Theme): Drawable[] {
     const out: Drawable[] = [];
     for (const h of this.helpers.values()) {
       if (h.wait > 0) continue;
-      out.push({ z: h.y + 0.45, draw: () => this.drawHelper(ctx, h, now, dress) });
+      out.push({ z: h.y + 0.45, draw: () => this.drawHelper(ctx, h, now, dress, theme) });
     }
     return out;
   }
 
-  private drawHelper(ctx: CanvasRenderingContext2D, h: Helper, now: number, dress: (look: Look, id: string) => Look): void {
+  private drawHelper(ctx: CanvasRenderingContext2D, h: Helper, now: number, dress: (look: Look, id: string) => Look, theme?: Theme): void {
     const { pose, expr, facing, dip } = this.poseOf(h, now);
     // Dressed for the scenery like everyone, then a cap in their shirt's color: the thread's crew.
     const dressed = dress(h.look, h.key);
@@ -254,13 +255,16 @@ export class Crew {
       h.outfit = { ...dressed, hairStyle: "cap", accent: dressed.shirt, key: `${dressed.key}|crew` };
     }
     const look = h.outfit!;
-    const sprite = charSprite({ look, facing, pose, expr, short: true });
+    const sprite = figureSprite({ look, facing, pose, expr, short: true }, theme?.figure);
     const x = Math.round(h.x);
     const y = Math.round(h.y) + dip;
     ctx.fillStyle = "rgba(40,20,30,0.18)";
     ctx.fillRect(x - 4, Math.round(h.y) - 1, 8, 2);
-    ctx.drawImage(sprite, x - ANCHOR_X, y - ANCHOR_Y);
-    if (h.spot && h.act === "laptop" && this.say?.key !== h.key) drawLaptop(ctx, x, y, look.shirt);
+    drawFigure(ctx, sprite, x - ANCHOR_X, y - ANCHOR_Y);
+    if (h.spot && h.act === "laptop" && this.say?.key !== h.key) {
+      if (theme?.resolution === 2) drawGrimoire(ctx, x, y, look.shirt);
+      else drawLaptop(ctx, x, y, look.shirt);
+    }
   }
 
   /** Words and "+n" tags, drawn over everything. */
@@ -271,13 +275,14 @@ export class Crew {
       const named: Theme = { ...theme, labels: { ...theme.labels, words } };
       this.lines = LINES.map((l) => relabel(named, l));
     }
+    const hiRes = theme.resolution === 2;
     if (this.say) {
       const h = this.helpers.get(this.say.key);
-      if (h?.spot) bubble(ctx, this.say.text, Math.round(h.x), Math.round(h.y) - 23, true, this.L!.W);
+      if (h?.spot) bubble(ctx, this.say.text, Math.round(h.x), Math.round(h.y) - 23, true, this.L!.W, hiRes);
     }
     for (const { n, desk } of this.more.values()) {
       const at = this.tagAt(desk);
-      bubble(ctx, `+${n}`, at.x, at.y, false, this.L!.W);
+      bubble(ctx, `+${n}`, at.x, at.y, false, this.L!.W, hiRes);
     }
   }
 
@@ -353,8 +358,73 @@ function drawLaptop(ctx: CanvasRenderingContext2D, x: number, y: number, sticker
   ctx.fillRect(x - 1, y - 8, 2, 2);
 }
 
+/** A 2× illuminated rune grimoire / parchment folio held at the chest of a squire in 32-bit themes. */
+function drawGrimoire(ctx: CanvasRenderingContext2D, x: number, y: number, crest: string): void {
+  const bx = Math.round(x * 2) - 10;
+  const by = Math.round(y * 2) - 22;
+  ctx.save();
+  ctx.scale(0.5, 0.5);
+  // Deep midnight-indigo silhouette outline (never pure black).
+  ctx.fillStyle = "#181028";
+  ctx.fillRect(bx + 1, by, 18, 14);
+  ctx.fillRect(bx, by + 1, 20, 12);
+  // Fanned cream parchment page edges peeking along the top.
+  ctx.fillStyle = "#fbf1d4";
+  ctx.fillRect(bx + 2, by + 1, 7, 2);
+  ctx.fillRect(bx + 11, by + 1, 7, 2);
+  ctx.fillStyle = "#ebd8aa";
+  ctx.fillRect(bx + 2, by + 2, 16, 1);
+  ctx.fillStyle = "#c8b083";
+  ctx.fillRect(bx + 9, by + 1, 2, 2);
+  // Leather-bound grimoire covers facing you.
+  ctx.fillStyle = "#783c32";
+  ctx.fillRect(bx + 1, by + 3, 18, 10);
+  ctx.fillStyle = "#a35b43";
+  ctx.fillRect(bx + 2, by + 3, 16, 1);
+  ctx.fillStyle = "#52252a";
+  ctx.fillRect(bx + 1, by + 11, 18, 2);
+  ctx.fillRect(bx + 9, by + 3, 2, 10);
+  // Hammered-gold spine ribs and corner clasps.
+  ctx.fillStyle = "#f0be42";
+  ctx.fillRect(bx + 9, by + 5, 2, 1);
+  ctx.fillRect(bx + 9, by + 9, 2, 1);
+  ctx.fillRect(bx + 1, by + 3, 2, 2);
+  ctx.fillRect(bx + 17, by + 3, 2, 2);
+  ctx.fillStyle = "#fff1a8";
+  ctx.fillRect(bx + 1, by + 3, 1, 1);
+  ctx.fillRect(bx + 18, by + 3, 1, 1);
+  ctx.fillStyle = "#bd8324";
+  ctx.fillRect(bx + 1, by + 11, 2, 2);
+  ctx.fillRect(bx + 17, by + 11, 2, 2);
+  ctx.fillStyle = "#f0be42";
+  ctx.fillRect(bx + 1, by + 11, 1, 1);
+  ctx.fillRect(bx + 17, by + 11, 1, 1);
+  // Left cover: gold-framed guild crest in the thread's tunic color.
+  ctx.fillStyle = "#bd8324";
+  ctx.fillRect(bx + 3, by + 5, 4, 5);
+  ctx.fillStyle = "#f0be42";
+  ctx.fillRect(bx + 3, by + 5, 4, 1);
+  ctx.fillStyle = crest;
+  ctx.fillRect(bx + 4, by + 6, 2, 3);
+  ctx.fillStyle = "#fff1a8";
+  ctx.fillRect(bx + 4, by + 6, 1, 1);
+  // Right cover: glowing astral-cyan rune inscriptions.
+  ctx.fillStyle = "#8cf7ff";
+  ctx.fillRect(bx + 12, by + 5, 4, 1);
+  ctx.fillRect(bx + 12, by + 9, 4, 1);
+  ctx.fillStyle = "#36c9e8";
+  ctx.fillRect(bx + 13, by + 7, 3, 1);
+  ctx.fillStyle = "#fff1a8";
+  ctx.fillRect(bx + 12, by + 7, 1, 1);
+  ctx.restore();
+}
+
 /** A tiny pixel-font bubble (or tag) at (cx, bottom), kept inside a panel `width` wide. */
-function bubble(ctx: CanvasRenderingContext2D, text: string, cx: number, bottom: number, tail: boolean, width: number): void {
+function bubble(ctx: CanvasRenderingContext2D, text: string, cx: number, bottom: number, tail: boolean, width: number, hiRes = false): void {
+  if (hiRes) {
+    bubble2x(ctx, text, cx, bottom, tail, width);
+    return;
+  }
   const w = pixelTextWidth(text) + 4;
   const x = Math.max(2, Math.min(width - w - 2, Math.round(cx - w / 2)));
   const y = bottom - 9;
@@ -365,4 +435,70 @@ function bubble(ctx: CanvasRenderingContext2D, text: string, cx: number, bottom:
   ctx.fillRect(x, y, w, 9);
   if (tail) ctx.fillRect(cx, y + 9, 1, 2);
   drawPixelText(ctx, text, x + 2, y + 2, OUTLINE);
+}
+
+/** Crisp 2× RPG dialogue bubble (warm parchment) or squire count badge (royal indigo + hammered gold). */
+function bubble2x(ctx: CanvasRenderingContext2D, text: string, cx: number, bottom: number, tail: boolean, width: number): void {
+  const tw = Math.max(0, pixelTextWidth(text, 2));
+  const bw = tw + 12;
+  const bh = 20;
+  const x = Math.max(4, Math.min(width * 2 - bw - 4, Math.round(cx * 2 - bw / 2)));
+  const y = Math.round(bottom * 2) - bh;
+  const border = "#181028";
+  const goldHi = "#fff1a8";
+  const goldMid = "#f0be42";
+  const goldLo = "#bd8324";
+  const fill = tail ? "#fbf1d4" : "#182150";
+  const topBevel = tail ? "#fff9eb" : "#263475";
+  const botBevel = tail ? "#ebd8aa" : "#10173b";
+
+  ctx.save();
+  ctx.scale(0.5, 0.5);
+  // Chamfered 1-subpx dark outer border.
+  ctx.fillStyle = border;
+  ctx.fillRect(x + 1, y, bw - 2, bh);
+  ctx.fillRect(x, y + 1, bw, bh - 2);
+  // Hammered-gold inner rim with top-left specular gleam and bottom-right shade.
+  ctx.fillStyle = goldMid;
+  ctx.fillRect(x + 1, y + 1, bw - 2, bh - 2);
+  ctx.fillStyle = goldHi;
+  ctx.fillRect(x + 2, y + 1, bw - 4, 1);
+  ctx.fillStyle = goldLo;
+  ctx.fillRect(x + 2, y + bh - 2, bw - 4, 1);
+  ctx.fillRect(x + bw - 2, y + 2, 1, bh - 4);
+  // Corner gold rivets.
+  ctx.fillStyle = goldHi;
+  ctx.fillRect(x + 1, y + 1, 1, 1);
+  ctx.fillRect(x + bw - 2, y + 1, 1, 1);
+  ctx.fillRect(x + 1, y + bh - 2, 1, 1);
+  // Inner window body + subtle top/bottom bevel.
+  ctx.fillStyle = fill;
+  ctx.fillRect(x + 2, y + 2, bw - 4, bh - 4);
+  ctx.fillStyle = topBevel;
+  ctx.fillRect(x + 2, y + 2, bw - 4, 1);
+  ctx.fillStyle = botBevel;
+  ctx.fillRect(x + 2, y + bh - 3, bw - 4, 1);
+  // Pointed RPG speech tail for helper chatter.
+  if (tail) {
+    const tx = Math.max(x + 4, Math.min(x + bw - 5, Math.round(cx * 2)));
+    ctx.fillStyle = border;
+    ctx.fillRect(tx - 2, y + bh, 5, 1);
+    ctx.fillRect(tx - 1, y + bh + 1, 3, 1);
+    ctx.fillRect(tx, y + bh + 2, 1, 1);
+    ctx.fillStyle = fill;
+    ctx.fillRect(tx - 1, y + bh - 3, 3, 3);
+    ctx.fillStyle = botBevel;
+    ctx.fillRect(tx - 1, y + bh, 3, 1);
+    ctx.fillRect(tx, y + bh + 1, 1, 1);
+    ctx.fillStyle = fill;
+    ctx.fillRect(tx, y + bh, 1, 1);
+  }
+  // Crisp pixel text (warm gold-ivory with subtle drop shadow for +n; dark ink on parchment for chatter).
+  if (tail) {
+    drawPixelText(ctx, text, x + 6, y + 5, border, 2);
+  } else {
+    drawPixelText(ctx, text, x + 7, y + 6, "#10173b", 2);
+    drawPixelText(ctx, text, x + 6, y + 5, goldHi, 2);
+  }
+  ctx.restore();
 }

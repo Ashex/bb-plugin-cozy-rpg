@@ -148,8 +148,8 @@ weather.
   `provider-usage.v1` usage. Providers sharing a quota merge into one note.
   Click it (or its ↻) to refresh.
 - The TV rotates channels: HQ NEWS (thread events), TECH (tech headlines,
-  Hacker News unless `newsSource` picks another source; the channel names
-  it, e.g. "TECH ▸ LOBSTERS"), and INBOX (newest items from the Work
+  Standard Reader (Trending) unless `newsSource` picks another source; the
+  channel names it, e.g. "TECH ▸ LOBSTERS"), and INBOX (newest items from the Work
   Dashboard plugin, if installed). Click the TV to switch channels; click a
   headline to open it.
 - The TV announces a running office event on the HQ NEWS channel.
@@ -168,7 +168,7 @@ weather.
 
 ## Settings
 
-`bb plugin config cozy-hq` lists, all on by default: `techNews` (TECH
+`bb plugin config cozy-rpg` lists, all on by default: `techNews` (TECH
 channel), `inbox` (INBOX channel), `buddy` (the office buddy that strolls in a
 corner of bb; also toggled from the speaker controls), `weather` (live weather
 outside the windows) and `workTalk` (speech bubbles may quote what a thread
@@ -176,8 +176,9 @@ did last). `weatherPlace` sets the weather's place: a city or
 `latitude,longitude`; empty means your approximate location from your IP
 address (via geojs.io).
 
-`newsSource` picks the TECH channel's source: `hn` (Hacker News, the
-default), `lobsters`, `techmeme`, `verge` (The Verge), `ars` (Ars Technica),
+`newsSource` picks the TECH channel's source: `standard` (Standard
+Reader (Trending), `standard-reader.app`, the default), `hn` (Hacker News),
+`lobsters`, `techmeme`, `verge` (The Verge), `ars` (Ars Technica),
 `dev` (DEV Community), `slashdot`, `github` (the GitHub Blog), `mix` (Hacker
 News, Lobsters, Techmeme, The Verge and Ars Technica taking turns, each
 headline labeled with its source) or `custom`, which reads the RSS or Atom
@@ -206,5 +207,5 @@ data; nobody signs in and nothing is written.
   relationships come from the same AppView; the sprite list, walk sheets and
   inventories from `rpg.actor`'s public API. The plugin's server fetches them
   (cached: the party for 30 minutes, sheets for 6 hours).
-- **Adventurers' Guild** is the scenery made for it (the default); the party
+- **Starlight Bazaar** is the 32-bit fantasy marketplace scenery made for it (the default, featuring Boco the Chocobo, Mog/Stiltz/Kupo the Moogles, the Moogle Tent, Pippin, and Lyra); the party
   shows in every scenery.

@@ -7,11 +7,12 @@
     <style>
       html, body { margin: 0; background: #1b1820; color: #eee; font: 12px ui-monospace, Menlo, monospace; }
       #stage { position: relative; }
-      .cat { padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-      .cat figure { margin: 0; padding: 8px; background: #2a2531; border-radius: 6px; }
-      .cat figcaption { margin-top: 6px; opacity: 0.85; }
-      .cat .pair { display: flex; gap: 10px; align-items: flex-end; min-height: 40px; }
-      .cat canvas { image-rendering: pixelated; background: #3a3542; }
+      .cat { padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+      .cat figure { margin: 0; padding: 8px; background: #2a2531; border-radius: 6px; overflow: hidden; min-width: 0; }
+      .cat figcaption { margin-top: 6px; opacity: 0.85; word-break: break-word; }
+      .cat .pair { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; min-height: 40px; }
+      .cat .pair.is-stacked { flex-direction: column; align-items: flex-start; gap: 6px; }
+      .cat canvas { image-rendering: pixelated; background: #3a3542; max-width: 100%; height: auto; }
       h2 { margin: 16px 12px 4px; font-size: 14px; }
     </style>
   </head>

@@ -504,7 +504,7 @@ function addNooks(b: Builder, pending: Pending[]): Nook[] {
  * putting strip where they fit (bossToys). Reached from the hallway above.
  */
 function buildArmchair(b: Builder, r: Rect, hall: number): Layout["boss"] {
-  const doorX = r.x + 16;
+  const doorX = r.x + 24;
   b.rooms.push({ kind: "boss", rect: r, doorX, doorSide: "top" });
   const deskW = 60;
   const desk: Rect = { x: r.x + Math.round((r.w - deskW) / 2) + 8, y: r.y + Math.min(30, Math.round(r.h * 0.26)), w: deskW, h: 26 };
@@ -533,9 +533,9 @@ function buildArmchair(b: Builder, r: Rect, hall: number): Layout["boss"] {
   b.poke("globe", "globe", { x: r.x + r.w - 38, y: r.y - 4, w: 32, h: 14 });
   const dogBed = { x: r.x + r.w - 20, y: r.y + r.h - 10 };
   b.prop("dog-bed", "dog-bed", dogBed.x - 12, dogBed.y - 8, dogBed.y - 6);
-  b.prop("lamp", "lamp", r.x + 6, r.y + 2, r.y + 52);
-  b.poke("lamp", "lamp", { x: r.x + 6, y: r.y + 2, w: 16, h: 52 });
-  return bossToys(b, { room: r, seat, desk, dogBed, lamp: { x: r.x + 14, y: r.y + 4 } });
+  b.prop("lamp", "lamp", r.x + 2, r.y + 2, r.y + 52);
+  b.poke("lamp", "lamp", { x: r.x + 2, y: r.y + 2, w: 16, h: 52 });
+  return bossToys(b, { room: r, seat, desk, dogBed, lamp: { x: r.x + 10, y: r.y + 4 } });
 }
 
 // ------------------------------------------------------------------ out front

@@ -197,9 +197,9 @@ const STARS = Array.from({ length: 24 }, (_, i) => ({ x: (i * 67 + 13) % SW, y: 
 
 export const BUGS_GAME: Game<BugsState> = {
   id: "bugs",
-  name: "Bug Hunt",
+  name: "Slime Hunt",
   tag: "Zap the swarm before it lands",
-  goal: ["ZAP EVERY BUG", "DODGE THE GLITCHES"],
+  goal: ["ZAP EVERY SLIME", "DODGE THE HEX BOLTS"],
   keys: "← → move · space zap",
   init: initBugs,
   step: stepBugs,
@@ -250,6 +250,6 @@ export const BUGS_GAME: Game<BugsState> = {
   icon(ctx, x, y) {
     ctx.drawImage(bug(1, 0), x - 1, y);
   },
-  cheer: "All bugs squashed!",
-  sigh: () => "The bugs won this round…",
+  cheer: "All slimes vanquished!",
+  sigh: () => "The slime swarm won this round…",
 };

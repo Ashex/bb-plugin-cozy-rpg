@@ -5,7 +5,7 @@
 // Desks, PCs, chairs, plants and a few wall pieces are Pixel Agents sprites
 // (MIT, see ATTRIBUTION.md); everything else is drawn here.
 
-import { ctx2d, Grid, parseColor, shade, SpriteCache } from "./pixel.ts";
+import { ctx2d, Grid, markRes, parseColor, shade, SpriteCache } from "./pixel.ts";
 import { OUTLINE } from "./characters.ts";
 import type { Layout, PropKind, PropPlacement, Rect } from "./layout.ts";
 import type { BackgroundSteps, Theme } from "./theme.ts";
@@ -1149,10 +1149,12 @@ export const CLASSIC_BACKGROUND: BackgroundSteps = {
 
 /** Bake the walls, floors and wall-mounted fixtures. Window panes stay transparent. */
 export function paintBackground(L: Layout, theme?: Theme): HTMLCanvasElement {
+  const res = theme?.resolution ?? 1;
   const canvas = document.createElement("canvas");
-  canvas.width = L.W;
-  canvas.height = L.H;
+  canvas.width = Math.round(L.W * res);
+  canvas.height = Math.round(L.H * res);
   const ctx = ctx2d(canvas);
+  if (res !== 1) ctx.setTransform(res, 0, 0, res, 0, 0);
   ctx.imageSmoothingEnabled = false;
   const steps: BackgroundSteps = { ...CLASSIC_BACKGROUND, ...theme?.background };
   steps.floor(ctx, L);
@@ -1175,6 +1177,7 @@ export function paintBackground(L: Layout, theme?: Theme): HTMLCanvasElement {
   for (const p of L.wall.paintings) steps.painting(ctx, p);
   steps.clock(ctx, L.wall.clock);
   ctx.imageSmoothingEnabled = false;
+  if (res !== 1) markRes(canvas, res);
   return canvas;
 }
 

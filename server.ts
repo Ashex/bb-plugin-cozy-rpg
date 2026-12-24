@@ -10,6 +10,7 @@ import { fetchItems, fetchMutualActors, fetchProfile, fetchSprite, isDid, normal
 import { recapLine, weatherKindOf } from "./office/chatter.ts";
 import {
   decodeFeedBytes,
+  DEFAULT_NEWS_SOURCE,
   feedUrl,
   interleave,
   MAX_STORIES,
@@ -19,6 +20,7 @@ import {
   newsSourceOf,
   parseFeed,
   siteOf,
+  standardReaderStories,
   type NewsSourceId,
 } from "./office/feeds.ts";
 
@@ -117,6 +119,18 @@ const devItemSchema = z.looseObject({
   published_at: z.string().nullish(),
   user: z.looseObject({ username: z.string() }).optional(),
 });
+const standardReaderResponseSchema = z.looseObject({ items: z.array(z.unknown()) });
+// Only the title and link matter: an odd value elsewhere counts as missing.
+const standardReaderItemSchema = z.looseObject({
+  uri: z.string().nullish().catch(null),
+  title: z.string(),
+  canonicalUrl: z.string(),
+  publishedAt: z.string().nullish().catch(null),
+  publicationName: z.string().nullish().catch(null),
+  publicationOwnerHandle: z.string().nullish().catch(null),
+  recommendCount: z.number().nullish().catch(null),
+  commentCount: z.number().nullish().catch(null),
+});
 
 /** Only plain web links leave the server: anything else (javascript:, file:, …) is dropped. */
 function webUrl(raw: string | null | undefined): URL | null {
@@ -188,10 +202,10 @@ export default async function plugin(bb: BbPluginApi) {
       type: "select",
       label: "Tech news source",
       description:
-        "Where the TV's tech headlines come from. Mix takes turns between Hacker News, Lobsters, Techmeme, The Verge and Ars Technica. Custom feed reads the RSS or Atom feed below.",
+        "Where the TV's tech headlines come from. Standard Reader (Trending), the default, shows the documents trending on standard-reader.app. Mix takes turns between Hacker News, Lobsters, Techmeme, The Verge and Ars Technica. Custom feed reads the RSS or Atom feed below.",
       options: [...NEWS_SOURCE_IDS],
       experimental_optionLabels: Object.fromEntries(NEWS_SOURCE_IDS.map((id) => [id, NEWS_SOURCES[id].name])),
-      default: "hn",
+      default: DEFAULT_NEWS_SOURCE,
     },
     newsFeed: {
       type: "string",
@@ -374,6 +388,12 @@ export default async function plugin(bb: BbPluginApi) {
   }
 
   // ---------------------------------------------------------------- news
+  async function fetchStandardReader(signal: AbortSignal): Promise<Story[]> {
+    const url = `https://standard-reader.app/xrpc/app.standard-reader.getTrendingDocuments?limit=${MAX_STORIES}`;
+    const { items } = standardReaderResponseSchema.parse(await fetchJson(url, signal, NEWS_HEADERS));
+    return standardReaderStories(eachValid(items, standardReaderItemSchema));
+  }
+
   async function fetchHn(signal: AbortSignal): Promise<Story[]> {
     const ids = z
       .array(z.number())
@@ -497,7 +517,9 @@ export default async function plugin(bb: BbPluginApi) {
         const got = await fetchFeedStories(feed, id === "custom" ? null : tv, signal);
         next = { at: Date.now(), ok: true, name: got.name, stories: got.stories };
       } else {
-        const stories = await (id === "lobsters" ? fetchLobsters(signal) : id === "dev" ? fetchDev(signal) : fetchHn(signal));
+        const fetchStories =
+          id === "standard" ? fetchStandardReader : id === "lobsters" ? fetchLobsters : id === "dev" ? fetchDev : fetchHn;
+        const stories = await fetchStories(signal);
         next = { at: Date.now(), ok: true, name: tv, stories };
       }
       // An error page or an empty list is no reason to drop good headlines.

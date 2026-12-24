@@ -148,9 +148,9 @@ const letter = (color: string) =>
 
 export const INBOX: Game<InboxState> = {
   id: "inbox",
-  name: "Inbox Zero",
-  tag: "Knock out the unread mail",
-  goal: ["CLEAR EVERY LETTER", "DON'T DROP THE BALL"],
+  name: "Scroll Break",
+  tag: "Shatter the sealed missives",
+  goal: ["SHATTER EVERY MISSIVE", "DON'T DROP THE ORB"],
   keys: "← → move · space serve",
   init: initInbox,
   step: stepInbox,
@@ -195,9 +195,9 @@ export const INBOX: Game<InboxState> = {
     ctx.fillStyle = C.blue;
     ctx.fillRect(x + 2, y + 11, 8, 1);
   },
-  cheer: "Inbox zero!",
+  cheer: "Every seal shattered!",
   sigh: (s) => {
     const left = s.bricks.filter((b) => b === 1).length;
-    return left === 1 ? "One unread left. One!" : `Still ${left} unread…`;
+    return left === 1 ? "One sealed missive left. One!" : `Still ${left} sealed missives…`;
   },
 };

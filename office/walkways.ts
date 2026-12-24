@@ -6,7 +6,7 @@
 // other, and the shortest way over them is taken. It only ever uses ground
 // some route walks anyway, so it can't cut through walls or furniture.
 
-import type { Layout, Network, Point, Rect } from "./layout.ts";
+import type { Layout, Network, Point, PropPlacement, Rect } from "./layout.ts";
 
 interface Seg {
   a: Point;
@@ -26,6 +26,8 @@ interface Walkways {
   adj: Edge[][];
   halls: number[];
   walled: Rect[];
+  /** Furniture, plants and walls: what feet can't go through (see `solidFloor`). */
+  solid: Rect[];
 }
 
 const known = new WeakMap<Network, Walkways>();
@@ -36,6 +38,13 @@ const inside = (p: Point, r: Rect, m: number) => p.x > r.x + m && p.x < r.x + r.
 const dist = (p: Point, q: Point) => Math.hypot(q.x - p.x, q.y - p.y);
 /** How far along `s` a point on it lies (in px). */
 const param = (s: Seg, p: Point) => ((p.x - s.a.x) * (s.b.x - s.a.x) + (p.y - s.a.y) * (s.b.y - s.a.y)) / dist(s.a, s.b);
+/** Whether the straight way from `a` to `b` goes through `r` (more than `m` px into it). */
+export function through(a: Point, b: Point, r: Rect, m = 2): boolean {
+  if (Math.max(a.x, b.x) <= r.x + m || Math.min(a.x, b.x) >= r.x + r.w - m || Math.max(a.y, b.y) <= r.y + m || Math.min(a.y, b.y) >= r.y + r.h - m) return false;
+  const n = Math.max(2, Math.ceil(dist(a, b)));
+  for (let k = 0; k <= n; k++) if (inside({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n }, r, m)) return true;
+  return false;
+}
 const boxesApart = (s: Seg, t: Seg) =>
   Math.max(s.a.x, s.b.x) + EPS < Math.min(t.a.x, t.b.x) ||
   Math.max(t.a.x, t.b.x) + EPS < Math.min(s.a.x, s.b.x) ||
@@ -57,11 +66,6 @@ export function learnWalkways(L: Layout): void {
   // Things you can click (a cooler, a plant…): a lane that runs through one
   // isn't a way through for everyone else.
   const things = L.pokeables.map((p) => p.rect);
-  const through = (a: Point, b: Point, r: Rect) => {
-    const n = Math.max(2, Math.ceil(dist(a, b) / 2));
-    for (let k = 1; k < n; k++) if (inside({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n }, r, 2)) return true;
-    return false;
-  };
   for (const s of L.spots) {
     // Not through someone's seat (the last step), nor through a walled room:
     // nobody takes a shortcut through your office or the meeting room.
@@ -118,12 +122,12 @@ export function learnWalkways(L: Layout): void {
     for (let k = 1; k < out.length; k++) link(adj, out[k - 1]!.n, out[k]!.n, out[k]!.t - out[k - 1]!.t);
     return out;
   });
-  known.set(net, { segs, along, pts, ids, adj, halls: [...net.halls], walled });
+  known.set(net, { segs, along, pts, ids, adj, halls: [...net.halls], walled, solid: solidFloor(L) });
 }
 
 // ------------------------------------------------------------------ across open floor
 
-/** Furniture without a width of its own: about this wide (px). */
+/** Furniture without a width of its own: as wide as its sprite (px). */
 const PROP_W: Record<string, number> = {
   couch: 84,
   "coffee-table": 40,
@@ -139,7 +143,52 @@ const PROP_W: Record<string, number> = {
   "library-shelf": 32,
   "dog-bed": 26,
   armchair: 28,
+  "waiting-armchair": 18,
+  "waiting-armchair-left": 18,
+  "waiting-chair": 16,
+  "lounge-table": 28,
+  "library-table": 32,
+  "side-table": 16,
+  "meeting-chair-back": 16,
+  "meeting-chair-front": 16,
+  "guest-chair": 16,
+  "plan-rolls": 18,
+  bench: 36,
+  stool: 12,
+  "beanbag-blue": 26,
+  "beanbag-pink": 26,
+  espresso: 26,
+  cooler: 17,
+  bin: 16,
+  lamp: 16,
+  hoop: 16,
+  dartboard: 18,
+  pingpong: 76,
 };
+/** Sprites this much wider than the `w` they're placed with (their outline). */
+const OUTLINED = new Set<string>(["waiting-sofa", "waiting-sofa-back", "kitchen-counter", "kitchen-island", "boss-desk", "whiteboard"]);
+
+/** The floor a prop covers, from its sprite's top to its base (`z`); null for what lies flat, hangs on the wall or stands on something. */
+export function propFloor(p: PropPlacement): Rect | null {
+  if (p.z <= p.y + 2 || p.kind === "cradle") return null;
+  return { x: p.x, y: p.y, w: p.w !== undefined ? p.w + (OUTLINED.has(p.kind) ? 2 : 0) : (PROP_W[p.kind] ?? 32), h: p.z - p.y };
+}
+
+/** What nobody walks through: furniture, the pots of plants and the plan's walls (not the floor kept free around seats and clickables). */
+function solidFloor(L: Layout): Rect[] {
+  const out: Rect[] = [...(L.walls ?? [])];
+  for (const p of L.props) {
+    // A room's glass front spans its door; dogs and people step over a dog bed.
+    const r = p.kind === "glass-front" || p.kind === "dog-bed" ? null : propFloor(p);
+    if (r) out.push(r);
+  }
+  for (const p of L.plants) {
+    if (p.sprite === "HANGING_PLANT") continue;
+    const w = p.sprite === "LARGE_PLANT" ? 32 : 16;
+    out.push({ x: p.x + 3, y: p.z - 10, w: w - 6, h: 10 });
+  }
+  return out;
+}
 
 /** The longest cut across open floor (px). */
 const REACH = 150;
@@ -151,7 +200,10 @@ const CLEAR = 3;
 /** Where the floor is taken: furniture, desks, seats, fixtures, walled rooms and walls. */
 function takenFloor(L: Layout, walled: Rect[], walls: Rect[]): Rect[] {
   const out: Rect[] = [...walls, ...walled.map((r) => ({ x: r.x - 4, y: r.y - 4, w: r.w + 8, h: r.h + 8 }))];
-  for (const p of L.props) if (p.z > p.y + 2) out.push({ x: p.x, y: p.y, w: p.w ?? PROP_W[p.kind] ?? 32, h: p.z - p.y });
+  for (const p of L.props) {
+    const r = propFloor(p);
+    if (r) out.push(r);
+  }
   for (const p of L.plants) if (p.z > p.y + 2) out.push({ x: p.x, y: p.y, w: 20, h: p.z - p.y });
   for (const d of L.desks) out.push({ x: d.x - 2, y: d.y - 12, w: 52, h: 50 });
   // Where people sit or stand (their feet).
@@ -249,6 +301,11 @@ export function walkwaysOf(net: Network): readonly { a: Point; b: Point; across?
 /** The floor plan's walled rooms, or null when its walkways haven't been learned. */
 export function wallsOf(net: Network): readonly Rect[] | null {
   return known.get(net)?.walled ?? null;
+}
+
+/** The furniture, plants and walls standing on the floor plan, or null when its walkways haven't been learned. */
+export function obstaclesOf(net: Network): readonly Rect[] | null {
+  return known.get(net)?.solid ?? null;
 }
 
 /** Where two legs meet: crossing points and the ends of overlapping stretches. */

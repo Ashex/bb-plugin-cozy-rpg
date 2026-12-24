@@ -1,7 +1,7 @@
 // Office life beyond the threads: how anyone walks the hallways, and the
 // little office events (parties, cake, cornhole…) idle agents drop in on.
 
-import { shortestWay, wallsOf } from "./walkways.ts";
+import { obstaclesOf, shortestWay, through, wallsOf } from "./walkways.ts";
 import { connect, type Facing, type Network, type Point, type Rect, type Spot } from "./layout.ts";
 import { cornholeSprite } from "./furniture.ts";
 import { gift, roundTable, seasonalEventDecor, seasonalEventFloor, type Season } from "./seasons.ts";
@@ -52,7 +52,7 @@ export function route(w: Walker, net: Network, target: readonly Point[]): Point[
   const start = target[0];
   if (!start) return back;
   const plain = [...back, ...connect(net, hall, start), ...target.slice(1)];
-  return shortcut(w, shortestWay(net, w, plain) ?? plain, wallsOf(net));
+  return shortcut(w, shortestWay(net, w, plain) ?? plain, wallsOf(net), obstaclesOf(net) ?? []);
 }
 
 /**
@@ -63,11 +63,11 @@ export function route(w: Walker, net: Network, target: readonly Point[]): Point[
  * straight from the first leg to the end of the second: that stretch is all on
  * ground the route covered anyway, so it can't cut through a wall or furniture.
  */
-export function shortcut(from: Point, path: Point[], walls: readonly Rect[] | null = null): Point[] {
+export function shortcut(from: Point, path: Point[], walls: readonly Rect[] | null = null, furniture: readonly Rect[] = []): Point[] {
   let pts = [{ x: from.x, y: from.y }, ...path];
   for (let round = 0; round < 8; round++) {
     // Stepping across to a parallel walkway only where the walls are known.
-    const next = walls ? uturn(sameLine(pts), walls) : sameLine(pts);
+    const next = walls ? uturn(sameLine(pts), walls, furniture) : sameLine(pts);
     if (next.length === pts.length && next.every((p, k) => p === pts[k])) break;
     pts = next;
   }
@@ -92,15 +92,19 @@ function sameLine(pts: Point[]): Point[] {
   return pts;
 }
 
-/** Walkways closer than this have no room for furniture between them. */
+/** Step across between walkways no farther apart than this (px). */
 const UTURN_GAP = 24;
+/** Room kept from the end of a piece of furniture when stepping round it (px). */
+const AROUND = 3;
+/** How far back past the start of a walkway it may start stepping round (px). */
+const AROUND_BACK = 32;
 
 /**
  * Out along one walkway and back along a parallel one right next to it (along
  * the sofa to the aisle, a step over, and back along the hearth): step across
  * where the two run side by side instead of at the far end.
  */
-function uturn(pts: Point[], walls: readonly Rect[]): Point[] {
+function uturn(pts: Point[], walls: readonly Rect[], furniture: readonly Rect[]): Point[] {
   for (let i = 0; i < pts.length - 3; i++) {
     const a = pts[i]!;
     const b = pts[i + 1]!;
@@ -133,16 +137,35 @@ function uturn(pts: Point[], walls: readonly Rect[]): Point[] {
       const hi = Math.min(len, Math.max(along(c), along(d)));
       if (lo > hi) continue;
       const t = Math.max(lo, Math.min(hi, along(d)));
-      const x: Point = { x: a.x + ux * t, y: a.y + uy * t };
-      const y: Point = { x: x.x + uy * gap, y: x.y - ux * gap };
+      const over = (at: number): [Point, Point] => {
+        const p: Point = { x: a.x + ux * at, y: a.y + uy * at };
+        return [p, { x: p.x + uy * gap, y: p.y - ux * gap }];
+      };
+      let [x, y] = over(t);
       // Only straight on from a walk already heading that way (getting up from
-      // the sofa and on to the hearth, or the hearth and down into the seat):
-      // the floor plan doesn't say where the furniture is, so not just anywhere.
+      // the sofa and on to the hearth, or the hearth and down into the seat).
       const ahead = (p: Point | undefined, q: Point | undefined) =>
         !!p && !!q && Math.abs((q.x - p.x) * (y.y - x.y) - (q.y - p.y) * (y.x - x.x)) < 0.01 * Math.hypot(q.x - p.x, q.y - p.y) * Math.abs(gap) && (q.x - p.x) * (y.x - x.x) + (q.y - p.y) * (y.y - x.y) > 0;
       const fromLeg = t <= 0.5 && ahead(pts[i - 1], a);
       const intoLeg = Math.hypot(y.x - d.x, y.y - d.y) < 0.5 && ahead(d, pts[j + 2]);
       if (!fromLeg && !intoLeg) continue;
+      // Not over a counter, a table or the back of a chair: round the end of it that's the shorter way.
+      const blocked = (at: number) => furniture.some((r) => through(...over(at), r, 0));
+      if (blocked(t)) {
+        const ends = furniture.flatMap((r) => {
+          const corners = [r.x, r.x + r.w].flatMap((px) => [r.y, r.y + r.h].map((py) => along({ x: px, y: py })));
+          return [Math.min(...corners) - AROUND, Math.max(...corners) + AROUND];
+        });
+        // Along this walkway, or a few steps back past where the walk joined it.
+        const back = Math.max(-AROUND_BACK, Math.min(along(c), along(d)));
+        const total = (e: number) => Math.abs(e) + Math.abs(e - along(d));
+        let full = -Math.abs(gap);
+        for (let k = i; k <= j; k++) full += Math.hypot(pts[k + 1]!.x - pts[k]!.x, pts[k + 1]!.y - pts[k]!.y);
+        const free = (e: number) => !blocked(e) && (e >= 0 || !furniture.some((r) => through(a, over(e)[0], r, 0)));
+        const at = ends.filter((e) => e >= Math.min(lo, back) && e <= hi && total(e) < full && free(e)).sort((p, q) => total(p) - total(q))[0];
+        if (at === undefined) continue;
+        [x, y] = over(at);
+      }
       // Never across a wall: both sides in the same rooms.
       const into = (p: Point, r: Rect) => p.x >= r.x - 2 && p.x <= r.x + r.w + 2 && p.y >= r.y - 2 && p.y <= r.y + r.h + 2;
       if (walls.some((r) => into(x, r) || into(y, r))) continue;
@@ -240,6 +263,10 @@ export function besideSpot(s: Spot, dx = 0): Point[] {
   const p = s.path;
   if (p.length <= 2) return p.map((q, i) => (i === p.length - 1 ? { x: q.x + dx, y: q.y } : q));
   const lane = p[p.length - 2]!;
+  // Reached sideways from an aisle (the water cooler): along to it, not waiting back at the aisle.
+  if (lane.y === s.y && Math.abs(lane.x - s.x) > 30) return [...p.slice(0, -1), { x: s.x + dx, y: s.y }];
+  // Stepped into from the gap beside it (a chair behind the table): wait in the gap.
+  if (lane.y !== s.y && lane.x !== s.x) return p.slice(0, -1);
   return [...p.slice(0, -2), { x: lane.x + dx, y: lane.y }];
 }
 
