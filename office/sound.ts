@@ -10,6 +10,7 @@ export type SoundName =
   | "pingpong"
   | "meow"
   | "purr"
+  | "atmochi"
   | "bubble"
   | "coffee"
   | "roomba"
@@ -422,6 +423,14 @@ export class Sound {
       }
       case "purr":
         for (let i = 0; i < 6; i++) tone(60 + (i % 2) * 6, i * 0.11, 0.1, "sawtooth", 0.18);
+        break;
+      case "atmochi":
+        // Happy rising two-note pet chirp with a soft sparkle.
+        tone(660, 0, 0.085, "triangle", 0.16, 988);
+        tone(1320, 0, 0.06, "sine", 0.06, 1760);
+        tone(880, 0.075, 0.11, "triangle", 0.18, 1318);
+        tone(1760, 0.08, 0.13, "sine", 0.07, 2093);
+        tone(2637, 0.13, 0.16, "sine", 0.045);
         break;
       case "bubble":
         for (let i = 0; i < 4; i++) tone(500 + Math.random() * 500, i * 0.06, 0.06, "sine", 0.2, 1200 + Math.random() * 400);

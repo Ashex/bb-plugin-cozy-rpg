@@ -10,11 +10,14 @@
 
 export const RPG_ACTOR = "https://rpg.actor";
 export const APPVIEW = "https://public.api.bsky.app";
+export const PLC_DIRECTORY = "https://plc.directory";
+export const BSKY_CDN = "https://cdn.bsky.app";
+export const ATMOCHI_COLLECTION = "dev.arigonzalez.atmochi.pet";
 
 export type Fetcher = (url: string, init?: { signal?: AbortSignal; headers?: Record<string, string> }) => Promise<Response>;
 
 /** Who's asking, as the registry's guide asks of polite clients. */
-const HEADERS = { "user-agent": "Cozy RPG (bb plugin; reads public actor.rpg.* data)" };
+const HEADERS = { "user-agent": "Cozy RPG (bb plugin; reads public AT Protocol records)" };
 
 export interface ActorProfile {
   did: string;
@@ -210,4 +213,159 @@ export async function fetchItems(fetcher: Fetcher, did: string, signal?: AbortSi
     if (out.length >= 40) break;
   }
   return out;
+}
+
+// ---------------------------------------------------------------- atmochi.pet
+
+export interface AtmochiPet {
+  did: string;
+  handle: string;
+  name: string;
+  form: string;
+  color: string | null;
+  spriteCid: string | null;
+  animationSpeed: number;
+}
+
+const CID_RE = /^[a-zA-Z0-9]{10,120}$/;
+
+export function isCid(s: string): boolean {
+  return CID_RE.test(s);
+}
+
+/** True for loopback, private, link-local, or local-only hostnames/IPs. */
+function isPrivateOrLocalHost(hostname: string): boolean {
+  const h = hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal")) return true;
+  // IPv4 literals
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(h);
+  if (v4) {
+    const a = Number(v4[1]);
+    const b = Number(v4[2]);
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    return false;
+  }
+  // IPv6 literals (loopback, unspecified, link-local, unique-local, mapped v4)
+  if (h.includes(":")) {
+    if (h === "::" || h === "::1" || h.startsWith("fe80:") || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("::ffff:")) return true;
+  }
+  return false;
+}
+
+/** Validate an https:// public PDS origin/endpoint from a DID document. */
+function httpsEndpoint(raw: string): string | null {
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:" || u.username || u.password) return null;
+    if (isPrivateOrLocalHost(u.hostname)) return null;
+    return u.origin + u.pathname.replace(/\/+$/, "");
+  } catch {
+    return null;
+  }
+}
+
+/** Resolve a DID's Personal Data Server endpoint from its DID document. */
+export async function resolvePds(fetcher: Fetcher, did: string, signal?: AbortSignal): Promise<string | null> {
+  if (!isDid(did)) return null;
+  let docUrl: string;
+  if (did.startsWith("did:plc:")) {
+    docUrl = `${PLC_DIRECTORY}/${did}`;
+  } else if (did.startsWith("did:web:")) {
+    // Per the AT Protocol DID spec, only bare domain did:web identifiers are supported (no path segments).
+    const rawHost = did.slice("did:web:".length);
+    if (!rawHost || rawHost.includes(":")) return null;
+    let host: string;
+    try {
+      host = decodeURIComponent(rawHost).toLowerCase();
+    } catch {
+      return null;
+    }
+    if (!HANDLE_RE.test(host) || isPrivateOrLocalHost(host)) return null;
+    docUrl = `https://${host}/.well-known/did.json`;
+  } else {
+    return null;
+  }
+  try {
+    const doc = obj(await getJson(fetcher, docUrl, signal));
+    const services = Array.isArray(doc.service) ? doc.service : [];
+    for (const s of services) {
+      const o = obj(s);
+      if (o.id === "#atproto_pds" || o.type === "AtprotoPersonalDataServer") {
+        const endpoint = httpsEndpoint(str(o.serviceEndpoint));
+        if (endpoint) return endpoint;
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Fetch the user's `dev.arigonzalez.atmochi.pet` (`rkey: "self"`) record from
+ * their PDS. Returns null when the account has no atmochi or the PDS is unreachable.
+ */
+export async function fetchAtmochiPet(fetcher: Fetcher, did: string, handle: string, signal?: AbortSignal): Promise<AtmochiPet | null> {
+  if (!isDid(did)) return null;
+  const pds = await resolvePds(fetcher, did, signal);
+  if (!pds) return null;
+  const url = `${pds}/xrpc/com.atproto.repo.getRecord?repo=${encodeURIComponent(did)}&collection=${encodeURIComponent(ATMOCHI_COLLECTION)}&rkey=self`;
+  const res = await fetcher(url, { signal, headers: { accept: "application/json", ...HEADERS } });
+  if (res.status === 400 || res.status === 404) return null;
+  if (!res.ok) throw new Error(`atmochi pet: HTTP ${res.status}`);
+  const body = obj(await res.json());
+  const value = obj(body.value);
+  const name = str(value.name).trim().slice(0, 64);
+  if (!name) return null;
+  const form = str(value.form).trim().slice(0, 64) || "blob";
+  const colorRaw = str(value.color).trim().slice(0, 64);
+  const sheet = obj(value.spriteSheet);
+  const blob = obj(sheet.spriteSheet);
+  const ref = obj(blob.ref);
+  const rawCid = str(ref.$link).trim();
+  const spriteCid = isCid(rawCid) ? rawCid : null;
+  const rawSpeed = typeof sheet.animationSpeed === "number" && Number.isFinite(sheet.animationSpeed) ? sheet.animationSpeed : 200;
+  const animationSpeed = Math.max(50, Math.min(2000, Math.round(rawSpeed)));
+  return { did, handle, name, form, color: colorRaw || null, spriteCid, animationSpeed };
+}
+
+async function readPngSheet(res: Response): Promise<Uint8Array | null> {
+  if (!res.ok) return null;
+  const declared = Number(res.headers.get("content-length") ?? 0);
+  if (declared > MAX_SPRITE_BYTES) return null;
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (bytes.length > MAX_SPRITE_BYTES) return null;
+  const size = pngSize(bytes);
+  if (!size || size.w % 3 !== 0 || size.h % 4 !== 0 || size.w < 3 || size.h < 4 || size.w > 768 || size.h > 1024) return null;
+  return bytes;
+}
+
+/**
+ * Fetch an atmochi.pet sprite sheet PNG (3×4 walk sheet, typically 72×96 of 24×24 frames).
+ * Tries the user's PDS (`com.atproto.sync.getBlob`) first, then Bluesky's image CDN.
+ */
+export async function fetchAtmochiSprite(fetcher: Fetcher, did: string, cid: string, signal?: AbortSignal): Promise<Uint8Array | null> {
+  if (!isDid(did) || !isCid(cid)) return null;
+  const pds = await resolvePds(fetcher, did, signal);
+  if (pds) {
+    try {
+      const res = await fetcher(`${pds}/xrpc/com.atproto.sync.getBlob?did=${encodeURIComponent(did)}&cid=${encodeURIComponent(cid)}`, {
+        signal,
+        headers: { accept: "image/png", ...HEADERS },
+      });
+      const bytes = await readPngSheet(res);
+      if (bytes) return bytes;
+    } catch {
+      // Fall through to Bluesky's CDN.
+    }
+  }
+  const cdn = await fetcher(`${BSKY_CDN}/img/feed_fullsize/plain/${did}/${cid}@png`, {
+    signal,
+    headers: { accept: "image/png", ...HEADERS },
+  });
+  return readPngSheet(cdn);
 }

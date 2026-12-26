@@ -2,8 +2,29 @@
 // fetch: no test talks to the real one) and casting them as threads.
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import { APPVIEW, fetchFollowedBy, fetchItems, fetchMutualActors, fetchSprite, isDid, MAX_SPRITE_BYTES, normalizeIdentifier, pngSize, resolveDid, RPG_ACTOR, type Fetcher } from "./rpg/atproto.ts";
+import {
+  APPVIEW,
+  ATMOCHI_COLLECTION,
+  BSKY_CDN,
+  fetchAtmochiPet,
+  fetchAtmochiSprite,
+  fetchFollowedBy,
+  fetchItems,
+  fetchMutualActors,
+  fetchSprite,
+  isCid,
+  isDid,
+  MAX_SPRITE_BYTES,
+  normalizeIdentifier,
+  PLC_DIRECTORY,
+  pngSize,
+  resolveDid,
+  resolvePds,
+  RPG_ACTOR,
+  type Fetcher,
+} from "./rpg/atproto.ts";
 import { actorOf, keepCast, memberOf, resetParty, setParty, youActor } from "./rpg/party.ts";
+import { officePet, resetPet, setOfficePet } from "./rpg/pet.ts";
 
 const did = (n: number) => `did:plc:${n.toString(32).padStart(24, "a").replace(/[018 9]/g, "b")}`;
 const ME = did(1);
@@ -180,4 +201,131 @@ test("a new party recasts everyone", () => {
   assert.equal(actorOf("t1"), did(3));
   setParty(null, []);
   assert.equal(actorOf("t1"), null);
+});
+
+const SAMPLE_CID = "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku";
+const SAMPLE_PDS = "https://pds.example";
+
+test("CID validation accepts base32/base58 CIDs and rejects junk", () => {
+  assert.ok(isCid(SAMPLE_CID));
+  assert.ok(isCid("QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG"));
+  for (const bad of ["", "short", "../../etc/passwd", "cid with spaces", `${SAMPLE_CID}?x=1`]) {
+    assert.ok(!isCid(bad), bad);
+  }
+});
+
+test("resolvePds resolves did:plc and did:web and requires https", async () => {
+  const plc = canned({
+    [`${PLC_DIRECTORY}/${ME}`]: () => ({
+      service: [{ id: "#atproto_pds", type: "AtprotoPersonalDataServer", serviceEndpoint: `${SAMPLE_PDS}/` }],
+    }),
+  });
+  assert.equal(await resolvePds(plc.fetcher, ME), SAMPLE_PDS);
+
+  const web = canned({
+    "https://alice.example/.well-known/did.json": () => ({
+      service: [{ id: "#atproto_pds", serviceEndpoint: "https://web-pds.example" }],
+    }),
+  });
+  assert.equal(await resolvePds(web.fetcher, "did:web:alice.example"), "https://web-pds.example");
+
+  const insecure = canned({
+    [`${PLC_DIRECTORY}/${ME}`]: () => ({
+      service: [{ id: "#atproto_pds", serviceEndpoint: "http://localhost:2583" }],
+    }),
+  });
+  assert.equal(await resolvePds(insecure.fetcher, ME), null);
+
+  // Reject did:web with paths, backslashes, or local/private hosts.
+  const none = canned({});
+  for (const badDid of ["did:web:alice.example:users:alice", "did:web:alice.example:%2e%2e", "did:web:alice.example%5cevil.example", "did:web:localhost", "did:web:foo.local"]) {
+    assert.equal(await resolvePds(none.fetcher, badDid), null, badDid);
+  }
+  assert.deepEqual(none.asked, []);
+
+  // Reject private/loopback/link-local HTTPS serviceEndpoints.
+  for (const badEndpoint of ["https://127.0.0.1", "https://10.0.0.1", "https://192.168.1.1", "https://172.16.0.1", "https://169.254.169.254", "https://localhost", "https://[::1]"]) {
+    const priv = canned({
+      [`${PLC_DIRECTORY}/${ME}`]: () => ({
+        service: [{ id: "#atproto_pds", serviceEndpoint: badEndpoint }],
+      }),
+    });
+    assert.equal(await resolvePds(priv.fetcher, ME), null, badEndpoint);
+  }
+});
+
+test("fetchAtmochiPet reads dev.arigonzalez.atmochi.pet self record defensively", async () => {
+  const net = canned({
+    [`${PLC_DIRECTORY}/${ME}`]: () => ({
+      service: [{ id: "#atproto_pds", serviceEndpoint: SAMPLE_PDS }],
+    }),
+    [`${SAMPLE_PDS}/xrpc/com.atproto.repo.getRecord`]: (u) => {
+      assert.equal(u.searchParams.get("collection"), ATMOCHI_COLLECTION);
+      assert.equal(u.searchParams.get("rkey"), "self");
+      return {
+        value: {
+          name: "  Mochi  ",
+          form: "partypuff",
+          color: "lavender",
+          spriteSheet: {
+            spriteSheet: { $type: "blob", ref: { $link: SAMPLE_CID }, mimeType: "image/png" },
+            animationSpeed: 180,
+          },
+        },
+      };
+    },
+  });
+  assert.deepEqual(await fetchAtmochiPet(net.fetcher, ME, "alice.example"), {
+    did: ME,
+    handle: "alice.example",
+    name: "Mochi",
+    form: "partypuff",
+    color: "lavender",
+    spriteCid: SAMPLE_CID,
+    animationSpeed: 180,
+  });
+
+  const missing = canned({
+    [`${PLC_DIRECTORY}/${ME}`]: () => ({
+      service: [{ id: "#atproto_pds", serviceEndpoint: SAMPLE_PDS }],
+    }),
+    [`${SAMPLE_PDS}/xrpc/com.atproto.repo.getRecord`]: () => new Response("RecordNotFound", { status: 400 }),
+  });
+  assert.equal(await fetchAtmochiPet(missing.fetcher, ME, "alice.example"), null);
+});
+
+test("fetchAtmochiSprite tries PDS first, falls back to CDN, and validates PNG", async () => {
+  const fromPds = canned({
+    [`${PLC_DIRECTORY}/${ME}`]: () => ({
+      service: [{ id: "#atproto_pds", serviceEndpoint: SAMPLE_PDS }],
+    }),
+    [`${SAMPLE_PDS}/xrpc/com.atproto.sync.getBlob`]: () => new Response(png(72, 96) as BodyInit),
+  });
+  assert.equal((await fetchAtmochiSprite(fromPds.fetcher, ME, SAMPLE_CID))?.length, 33);
+  assert.equal(fromPds.asked.filter((u) => u.startsWith(BSKY_CDN)).length, 0);
+
+  const fallbackCdn = canned({
+    [`${PLC_DIRECTORY}/${ME}`]: () => ({
+      service: [{ id: "#atproto_pds", serviceEndpoint: SAMPLE_PDS }],
+    }),
+    [`${SAMPLE_PDS}/xrpc/com.atproto.sync.getBlob`]: () => new Response("gone", { status: 404 }),
+    [`${BSKY_CDN}/img/feed_fullsize/plain/`]: () => new Response(png(72, 96) as BodyInit),
+  });
+  assert.equal((await fetchAtmochiSprite(fallbackCdn.fetcher, ME, SAMPLE_CID))?.length, 33);
+  assert.equal(fallbackCdn.asked.filter((u) => u.startsWith(BSKY_CDN)).length, 1);
+
+  const none = canned({});
+  assert.equal(await fetchAtmochiSprite(none.fetcher, "bad-did", SAMPLE_CID), null);
+  assert.equal(await fetchAtmochiSprite(none.fetcher, ME, "../bad"), null);
+  assert.deepEqual(none.asked, []);
+});
+
+test("officePet state tracks set and reset", () => {
+  resetPet();
+  assert.equal(officePet(), null);
+  const pet = { did: ME, handle: "alice.example", name: "Mochi", form: "blob", color: "mint", spriteCid: SAMPLE_CID, animationSpeed: 200 };
+  setOfficePet(pet);
+  assert.deepEqual(officePet(), pet);
+  setOfficePet(null);
+  assert.equal(officePet(), null);
 });

@@ -13,13 +13,14 @@ const CREW: { id: CrewMode; label: string; hint: string }[] = [
 
 function statusOf(party: Party | null, busy: boolean): string {
   if (busy) return "Scrying the astral ledger…";
-  if (!party || !party.handle) return "Enter your handle to appear as your rpg.actor character. Public records only: no sign-in.";
+  if (!party || !party.handle) return "Enter your Atmosphere handle to link your rpg.actor character and atmochi.pet. Public records only: no sign-in.";
   if (party.error && !party.you) return party.error;
   const you = party.you;
   if (!you) return "";
   const n = party.mutuals.length;
   const crew = n === 0 ? "no mutuals with a sprite yet" : `${n} ${n === 1 ? "mutual" : "mutuals"} with a sprite`;
-  return `${party.error ?? `${you.displayName} (@${you.handle})`} · ${crew}`;
+  const pet = party.pet ? ` · pet: ${party.pet.name}` : "";
+  return `${party.error ?? `${you.displayName} (@${you.handle})`} · ${crew}${pet}`;
 }
 
 /** Classify rpg.actor equipment categories into jewel-coded RPG slot tones. */
@@ -96,7 +97,7 @@ export function PartyRow(props: { party: Party | null; onSave: (handle: string, 
                 <b className="chq-party-name">{party?.you?.displayName ?? "Guild Adventurer"}</b>
                 <span className="chq-party-badge">{crew === "mutuals" ? "PARTY" : "SOLO"}</span>
               </div>
-              <span className="chq-party-handle">{party?.you ? `@${party.you.handle}` : "Link an rpg.actor handle"}</span>
+              <span className="chq-party-handle">{party?.you ? `@${party.you.handle}` : "Link an Atmosphere handle"}</span>
               <div className="chq-party-stats">
                 <span>
                   <i>✦</i> {mutualCount} {mutualCount === 1 ? "ally" : "allies"}
@@ -104,6 +105,11 @@ export function PartyRow(props: { party: Party | null; onSave: (handle: string, 
                 <span>
                   <i>◈</i> {items.length} {items.length === 1 ? "item" : "items"}
                 </span>
+                {party?.pet ? (
+                  <span>
+                    <i>♥</i> {party.pet.name}
+                  </span>
+                ) : null}
               </div>
             </div>
           </div>
@@ -126,7 +132,7 @@ export function PartyRow(props: { party: Party | null; onSave: (handle: string, 
           autoCorrect="off"
           spellCheck={false}
           placeholder="you.bsky.social"
-          aria-label="Your AT Protocol handle"
+          aria-label="Your Atmosphere handle"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           // The office has keys of its own; typing here isn't for them.

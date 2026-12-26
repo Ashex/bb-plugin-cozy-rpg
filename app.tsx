@@ -15,6 +15,7 @@ import {
 } from "@get-bb/plugin-sdk/app";
 import type { CrewMode, InboxItem, Party, RpcContract, Story, UsageCard, Weather } from "./contract.ts";
 import { setParty, setSheetLoader } from "./office/rpg/party.ts";
+import { setOfficePet, setPetLoader } from "./office/rpg/pet.ts";
 import { lookKey, OfficeView, type OfficeThread } from "./office/OfficeView.tsx";
 import { NewWindowButton } from "./office/NewWindow.tsx";
 import { Buddy, freshSince, newsLevel, readLook } from "./office/Buddy.tsx";
@@ -140,6 +141,7 @@ function useParty(): [Party | null, (handle: string, crew: CrewMode) => Promise<
   const [party, setPartyInfo] = useState<Party | null>(null);
   useEffect(() => {
     setSheetLoader((did) => rpc.call("sprite", { did }).then((r) => (r.png ? bytesOf(r.png) : null)));
+    setPetLoader((did, cid) => rpc.call("petSprite", { did, cid }).then((r) => (r.png ? bytesOf(r.png) : null)));
   }, [rpc]);
   // Again when the settings change elsewhere (bb's settings page).
   const settingsKey = `${values?.rpgHandle}|${values?.rpgCrew}`;
@@ -151,6 +153,7 @@ function useParty(): [Party | null, (handle: string, crew: CrewMode) => Promise<
   useEffect(() => {
     if (!party) return;
     setParty(party.you?.hasSprite ? party.you.did : null, party.crew === "mutuals" ? party.mutuals : []);
+    setOfficePet(party.pet ?? null);
   }, [party]);
   const save = useCallback((handle: string, crew: CrewMode) => rpc.call("setParty", { handle, crew }).then(setPartyInfo), [rpc]);
   return [party, save];

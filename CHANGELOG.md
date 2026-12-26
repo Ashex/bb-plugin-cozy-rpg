@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- **Atmochi office pet**: if your Atmosphere handle's repo has a `dev.arigonzalez.atmochi.pet` (`self`) record, your pet now wanders your office and accepts pets (clicks) with hearts, a happy hop, and a custom two-note chirp (`atmochi`). Uses the pet's `3×4` walk sheet when available (cached by DID + CID), with a color-matched placeholder blob otherwise.
+- **Atmosphere handle label**: generalized the handle setting and party card copy from `rpg.actor` to Atmosphere so it covers both `rpg.actor` and `atmochi.pet`. Keeps existing `rpgHandle` and `rpgCrew` setting keys.
+- **Hardened ATProto PDS resolution**: `did:web:` rejects path segments, malformed encodings, and local/private hosts; `serviceEndpoint` requires public `https://` URLs with no embedded credentials; `fetchAtmochiPet` runs in parallel with the rest of the party lookup.
+
 ## 0.7.0
 
 The first Cozy RPG release, built on Cozy HQ 1.0.2.

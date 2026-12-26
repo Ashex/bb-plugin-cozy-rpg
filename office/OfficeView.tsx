@@ -941,6 +941,9 @@ export function OfficeView(input: OfficeProps) {
       case "dog":
         world.petDog();
         break;
+      case "atmochi":
+        world.petAtmochi();
+        break;
       case "egg":
         world.findOfficeEgg(hit.index);
         break;
@@ -1180,6 +1183,8 @@ export function OfficeView(input: OfficeProps) {
         );
       case "cat":
         return <div className="chq-tip-hint">{named.labels?.npc?.cat ?? withPets(relabel(named, "{cat}, the office cat · pet"), named)}</div>;
+      case "atmochi":
+        return <div className="chq-tip-hint">{hover.name} · atmochi.pet · pet</div>;
       case "tv":
         return <div className="chq-tip-hint">Change the channel</div>;
       case "speaker":
@@ -2226,7 +2231,7 @@ function SettingsPanel(props: {
         </label>
         <div className="chq-settings-label">You</div>
         <YouRow you={props.you} theme={props.scenery} onChange={props.onYou} onCustomize={props.onCustomize} />
-        <div className="chq-settings-label">Party · rpg.actor</div>
+        <div className="chq-settings-label">Atmosphere</div>
         <PartyRow party={props.party} onSave={props.onParty} />
         <div className="chq-settings-label">Scenery</div>
         <div className="chq-scenery-list" role="radiogroup" aria-label="Scenery">

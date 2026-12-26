@@ -80,6 +80,19 @@ export const partyMemberSchema = z.object({
 });
 export type PartyMemberInfo = z.infer<typeof partyMemberSchema>;
 
+/** Your atmochi.pet companion, read from `dev.arigonzalez.atmochi.pet` (rkey `self`). */
+export const petSchema = z.object({
+  did: z.string(),
+  handle: z.string(),
+  name: z.string(),
+  form: z.string(),
+  color: z.string().nullable(),
+  spriteCid: z.string().nullable(),
+  /** Milliseconds per walk animation frame (clamped 50..2000). */
+  animationSpeed: z.number(),
+});
+export type PartyPet = z.infer<typeof petSchema>;
+
 export const partySchema = z.object({
   /** The handle (or DID) in the settings; empty when none is set. */
   handle: z.string(),
@@ -94,6 +107,8 @@ export const partySchema = z.object({
     .nullable(),
   /** Mutuals with an rpg.actor sprite (listed whatever `crew` says, so the settings can count them). */
   mutuals: z.array(partyMemberSchema),
+  /** Your atmochi.pet companion, if the handle's repo has one. */
+  pet: petSchema.nullable().optional(),
   /** What went wrong, in words for the settings ("No such handle"). */
   error: z.string().nullable(),
 });
@@ -111,6 +126,11 @@ export const rpcContract = defineRpcContract({
   /** Someone's rpg.actor walk sheet (a PNG, base64), read without signing in; null when they have none. */
   sprite: {
     input: z.object({ did: z.string().max(300) }),
+    output: z.object({ png: z.string().nullable() }),
+  },
+  /** An atmochi.pet walk sheet (a PNG, base64), read without signing in; null when unavailable. */
+  petSprite: {
+    input: z.object({ did: z.string().max(300), cid: z.string().max(200) }),
     output: z.object({ png: z.string().nullable() }),
   },
   threadInfo: {

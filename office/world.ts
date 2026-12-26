@@ -35,6 +35,7 @@ import { CLASSIC } from "./themes/classic.ts";
 import { withPets, type Call, type GatherCue, type GatherSpot, type Gathering, type Light, type PaintInfo, type PropExtrasState, type SceneryActions, type SceneryClickable, type Theme, type VisitorKind } from "./theme.ts";
 import { drawFigure, figureSprite, isActorSprite, resOf, sameRes } from "./rpg/figure.ts";
 import { actorOf, youActor } from "./rpg/party.ts";
+import { officePet, petSheet } from "./rpg/pet.ts";
 import { DEFAULT_YOU, dressYou, withPronouns, youEmblem, youLook, type You } from "./you.ts";
 import {
   drawAccessory,
@@ -147,6 +148,7 @@ export type Hit =
   | { kind: "speaker" }
   | { kind: "cat" }
   | { kind: "dog" }
+  | { kind: "atmochi"; name: string; handle: string }
   | { kind: "pinboard" }
   | { kind: "npc"; who: NpcKind | "kid" }
   | { kind: "poke"; id: string; poke: PokeKind }
@@ -315,6 +317,19 @@ interface Cat {
   lastMeow: number;
 }
 
+interface AtmochiState {
+  x: number;
+  y: number;
+  tx: number;
+  ty: number;
+  state: "wander" | "idle";
+  until: number;
+  happyUntil: number;
+  facing: Facing;
+  step: number;
+  placed: boolean;
+}
+
 interface Roomba {
   active: boolean;
   x: number;
@@ -451,6 +466,7 @@ export class World {
   private particles: Particle[] = [];
   private cat: Cat;
   private dog: Dog;
+  private atmochi: AtmochiState = { x: 0, y: 0, tx: 0, ty: 0, state: "idle", until: 0, happyUntil: 0, facing: "front", step: 0, placed: false };
   private roomba: Roomba;
   private npcs: Npc[] = [];
   private kids: Kid[] = [];
@@ -775,6 +791,7 @@ export class World {
     this.eggs = eggSpots(L);
     this.eggsFound.clear();
     this.dogToBed(true);
+    this.placeAtmochi(true);
     for (const a of [...this.agents.values()]) {
       // On their way out: they're gone. Re-placing them would leave them with
       // no path, and a leaving agent with no path never reaches the door (an
@@ -1180,6 +1197,10 @@ export class World {
     }
     for (const k of this.kids) out.push({ hit: { kind: "npc", who: "kid" }, rect: { x: k.x - 6, y: k.y - KID_H, w: 13, h: KID_H + 2 } });
     out.push({ hit: { kind: "dog" }, rect: { x: this.dog.x - 10, y: this.dog.y - 15, w: 20, h: 17 } });
+    const pet = officePet();
+    if (pet && this.atmochi.placed) {
+      out.push({ hit: { kind: "atmochi", name: pet.name, handle: pet.handle }, rect: { x: this.atmochi.x - 12, y: this.atmochi.y - 20, w: 24, h: 22 } });
+    }
     out.push({ hit: { kind: "roomba" }, rect: { x: this.roomba.x - 8, y: this.roomba.y - 7, w: 17, h: 10 } });
     if (this.season === "easter") {
       for (const [i, p] of this.eggs.entries()) {
@@ -1309,6 +1330,17 @@ export class World {
     if (d.state === "walk" && d.path.length === 0) d.state = "sit";
     this.hearts(d.x, d.y - 16, 4);
     this.bark(false);
+  }
+
+  petAtmochi(): void {
+    if (!officePet() || !this.atmochi.placed) return;
+    const a = this.atmochi;
+    a.state = "idle";
+    a.facing = "front";
+    a.until = this.time + 3.5;
+    a.happyUntil = this.time + 2.5;
+    this.hearts(a.x, a.y - 18, 4);
+    this.emit("atmochi", false);
   }
 
   feedFish(): void {
@@ -1581,6 +1613,7 @@ export class World {
     }
     this.updateCat(dt);
     this.updateDog(dt);
+    this.updateAtmochi(dt);
     this.updateRoomba(dt);
     this.updateFish(dt);
     this.updatePingPong(dt);
@@ -1817,6 +1850,76 @@ export class World {
     const s = spots[Math.floor(this.rand() * spots.length)]!;
     this.cat.tx = s.x + (this.rand() - 0.5) * 16;
     this.cat.ty = s.y + (this.rand() - 0.5) * 8;
+  }
+
+  // ------------------------------------------------------------------ atmochi.pet
+
+  private atmochiBounds(): { x0: number; x1: number; y0: number; y1: number } {
+    const L = this.L!;
+    const room = L.boss.room;
+    const x0 = room.x + 14;
+    const x1 = Math.max(x0, room.x + room.w - 14);
+    const y1 = Math.max(room.y + 12, room.y + room.h - 8);
+    const y0 = Math.min(y1, Math.max(room.y + room.h - 26, L.boss.desk.y + 30));
+    return { x0, x1, y0, y1 };
+  }
+
+  private placeAtmochi(force = false): void {
+    if (!this.L || !officePet()) {
+      this.atmochi.placed = false;
+      return;
+    }
+    if (!force && this.atmochi.placed) return;
+    const b = this.atmochiBounds();
+    const x = b.x0 + (b.x1 - b.x0) * 0.35;
+    const y = (b.y0 + b.y1) / 2;
+    this.atmochi.x = x;
+    this.atmochi.y = y;
+    this.atmochi.tx = x;
+    this.atmochi.ty = y;
+    this.atmochi.state = "idle";
+    this.atmochi.facing = "front";
+    this.atmochi.until = this.time + 2 + this.rand() * 3;
+    this.atmochi.placed = true;
+  }
+
+  private pickAtmochiTarget(): void {
+    const b = this.atmochiBounds();
+    this.atmochi.tx = b.x0 + this.rand() * (b.x1 - b.x0);
+    this.atmochi.ty = b.y0 + this.rand() * (b.y1 - b.y0);
+  }
+
+  private updateAtmochi(dt: number): void {
+    const pet = officePet();
+    if (!pet || !this.L) {
+      this.atmochi.placed = false;
+      return;
+    }
+    if (!this.atmochi.placed) this.placeAtmochi(true);
+    const a = this.atmochi;
+    const t = this.time;
+    if (a.state === "wander") {
+      const dx = a.tx - a.x;
+      const dy = a.ty - a.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 1.2) {
+        a.state = "idle";
+        a.facing = "front";
+        a.until = t + 4 + this.rand() * 8;
+        return;
+      }
+      const s = Math.min(d, 10 * dt);
+      a.x += (dx / d) * s;
+      a.y += (dy / d) * s;
+      a.step += s;
+      if (Math.abs(dx) >= Math.abs(dy)) a.facing = dx < 0 ? "left" : "right";
+      else a.facing = dy < 0 ? "back" : "front";
+      return;
+    }
+    if (t >= a.until) {
+      this.pickAtmochiTarget();
+      a.state = "wander";
+    }
   }
 
   // ------------------------------------------------------------------ the dog
@@ -4020,6 +4123,7 @@ export class World {
     items.push({ z: r.y + 0.2, draw: () => drawScaled(ctx, robot, Math.round(r.x - 8), Math.round(r.y - 6)) });
     items.push({ z: this.cat.y + (this.cat.state === "ride" ? 3.5 : 0.3), draw: () => this.drawCat(ctx) });
     items.push({ z: this.dog.y + 0.3, draw: () => this.drawDog(ctx) });
+    if (officePet() && this.atmochi.placed) items.push({ z: this.atmochi.y + 0.3, draw: () => this.drawAtmochi(ctx) });
     if (L.pingpong) items.push({ z: L.pingpong.y + 6, draw: () => this.drawBall(ctx) });
     items.sort((p, q) => p.z - q.z);
     for (const it of items) it.draw();
@@ -5235,6 +5339,9 @@ export class World {
       case "cat":
         marker(this.cat.x, this.cat.y - 18 + bob);
         break;
+      case "atmochi":
+        marker(this.atmochi.x, this.atmochi.y - 22 + bob);
+        break;
       case "poke": {
         const p = L.pokeables.find((q) => q.id === h.id);
         if (p) marker(p.rect.x + p.rect.w / 2, Math.max(4, p.rect.y - 6) + bob);
@@ -5417,6 +5524,59 @@ export class World {
     if (you === "play" && Math.floor(t * 13) % 9 === 0) {
       ctx.fillStyle = "rgba(200,230,255,0.28)";
       ctx.fillRect(x, y, w, h);
+    }
+  }
+
+  private drawAtmochi(ctx: CanvasRenderingContext2D): void {
+    const pet = officePet();
+    if (!pet || !this.atmochi.placed) return;
+    const a = this.atmochi;
+    const t = this.time;
+    const happy = t < a.happyUntil;
+    const hop = happy ? Math.round(Math.abs(Math.sin(t * 12)) * 3) : 0;
+    ctx.fillStyle = "rgba(40,20,30,0.16)";
+    ctx.fillRect(Math.round(a.x - 8), Math.round(a.y - 1), 16, 2);
+    const sheet = petSheet();
+    if (sheet) {
+      const rows: Record<Facing, number> = { front: 0, left: 1, right: 2, back: 3 };
+      const walk = [0, 1, 2, 1];
+      const speedMs = pet.animationSpeed || 200;
+      const col = a.state === "wander" ? walk[Math.floor((t * 1000) / speedMs) % walk.length]! : 1;
+      const row = rows[a.facing];
+      const { frameW: fw, frameH: fh } = sheet;
+      // 1.5x the 12-unit base size (24px pet frame -> 18 native office pixels).
+      const scale = 18 / fh;
+      const dw = fw * scale;
+      const dh = fh * scale;
+      const prevSmooth = ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(sheet.image, col * fw, row * fh, fw, fh, Math.round(a.x - dw / 2), Math.round(a.y - dh - hop), dw, dh);
+      ctx.imageSmoothingEnabled = prevSmooth;
+      return;
+    }
+    // Placeholder blob when a pet has no spriteSheet yet (or while it loads).
+    const bodyColors: Record<string, string> = {
+      lavender: "#b79cf7",
+      mint: "#7be0c3",
+      peach: "#ffb08f",
+      sky: "#7fc8f8",
+      butter: "#ffe17d",
+      rose: "#ff9bb5",
+      ink: "#4b4e6d",
+    };
+    const body = bodyColors[pet.color ?? ""] ?? "#b79cf7";
+    const bx = Math.round(a.x - 8);
+    const by = Math.round(a.y - 12 - hop);
+    ctx.fillStyle = OUTLINE;
+    ctx.fillRect(bx + 2, by, 12, 12);
+    ctx.fillRect(bx, by + 2, 16, 8);
+    ctx.fillStyle = body;
+    ctx.fillRect(bx + 2, by + 2, 12, 8);
+    ctx.fillRect(bx + 3, by, 10, 12);
+    if (a.facing !== "back") {
+      ctx.fillStyle = OUTLINE;
+      ctx.fillRect(bx + 5, by + 4, 2, 2);
+      ctx.fillRect(bx + 9, by + 4, 2, 2);
     }
   }
 

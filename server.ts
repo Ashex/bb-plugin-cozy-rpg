@@ -6,7 +6,19 @@
 import { type BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
 import { rpcContract, type InboxItem, type Party, type Story, type UsageCard, type Weather } from "./contract.ts";
-import { fetchItems, fetchMutualActors, fetchProfile, fetchSprite, isDid, normalizeIdentifier, resolveDid, type Fetcher } from "./office/rpg/atproto.ts";
+import {
+  fetchAtmochiPet,
+  fetchAtmochiSprite,
+  fetchItems,
+  fetchMutualActors,
+  fetchProfile,
+  fetchSprite,
+  isCid,
+  isDid,
+  normalizeIdentifier,
+  resolveDid,
+  type Fetcher,
+} from "./office/rpg/atproto.ts";
 import { recapLine, weatherKindOf } from "./office/chatter.ts";
 import {
   decodeFeedBytes,
@@ -244,9 +256,9 @@ export default async function plugin(bb: BbPluginApi) {
     },
     rpgHandle: {
       type: "string",
-      label: "Your rpg.actor handle",
+      label: "Your Atmosphere handle",
       description:
-        "Your AT Protocol handle (\"alice.bsky.social\") or DID. You appear as your rpg.actor character, with what it has equipped. Read from public records; you never sign in.",
+        "Your AT Protocol handle (\"alice.bsky.social\") or DID. Links your rpg.actor character and your atmochi.pet office pet from public records; you never sign in.",
       default: "",
       experimental_schema: z.string().refine((v) => v.trim() === "" || normalizeIdentifier(v) !== null, "Use a handle like alice.bsky.social, or a DID."),
     },
@@ -701,6 +713,8 @@ export default async function plugin(bb: BbPluginApi) {
   let partyInflight: { key: string; promise: Promise<Party> } | null = null;
   const spriteCache = new Map<string, { at: number; png: string | null }>();
   const spriteInflight = new Map<string, Promise<string | null>>();
+  const petSpriteCache = new Map<string, { at: number; png: string | null }>();
+  const petSpriteInflight = new Map<string, Promise<string | null>>();
 
   /** A walk sheet as base64 (cached; one fetch at a time per character). */
   function readSprite(did: string): Promise<string | null> {
@@ -720,15 +734,34 @@ export default async function plugin(bb: BbPluginApi) {
     return promise;
   }
 
+  /** An atmochi.pet walk sheet as base64 (cached by DID + CID). */
+  function readPetSprite(did: string, cid: string): Promise<string | null> {
+    const key = `${did}|${cid}`;
+    const hit = petSpriteCache.get(key);
+    if (hit && Date.now() - hit.at < (hit.png === null ? 10 * 60_000 : SPRITE_TTL)) return Promise.resolve(hit.png);
+    const running = petSpriteInflight.get(key);
+    if (running) return running;
+    const promise = fetchAtmochiSprite(fetcher, did, cid, AbortSignal.timeout(20_000))
+      .then((bytes) => {
+        const png = bytes ? Buffer.from(bytes).toString("base64") : null;
+        if (petSpriteCache.size > 100) petSpriteCache.clear();
+        petSpriteCache.set(key, { at: Date.now(), png });
+        return png;
+      })
+      .finally(() => petSpriteInflight.delete(key));
+    petSpriteInflight.set(key, promise);
+    return promise;
+  }
+
   async function loadParty(handle: string, crew: Party["crew"]): Promise<Party> {
-    const empty: Party = { handle, crew, you: null, mutuals: [], error: null };
+    const empty: Party = { handle, crew, you: null, mutuals: [], pet: null, error: null };
     if (!handle) return empty;
     const id = normalizeIdentifier(handle);
     if (!id) return { ...empty, error: "That isn't a handle or a DID." };
     const signal = AbortSignal.timeout(40_000);
     const did = await resolveDid(fetcher, id, signal);
     if (!did) return { ...empty, error: `Couldn't find @${id}.` };
-    const [profile, sprite, items, mutuals] = await Promise.all([
+    const [profile, sprite, items, mutuals, petRecord] = await Promise.all([
       fetchProfile(fetcher, did, signal),
       readSprite(did).then(
         (png) => ({ known: true, has: png !== null }),
@@ -739,12 +772,18 @@ export default async function plugin(bb: BbPluginApi) {
         bb.log.warn(`party: mutuals of ${did} failed: ${String(cause)}`);
         return [];
       }),
+      fetchAtmochiPet(fetcher, did, did, signal).catch((cause) => {
+        bb.log.warn(`party: atmochi pet of ${did} failed: ${String(cause)}`);
+        return null;
+      }),
     ]);
+    const pet = petRecord ? { ...petRecord, handle: profile.handle } : null;
     return {
       handle,
       crew,
       you: { ...profile, hasSprite: sprite.has, items },
       mutuals,
+      pet,
       error: !sprite.known
         ? "Couldn't reach rpg.actor for your sprite; trying again later."
         : sprite.has
@@ -810,6 +849,15 @@ export default async function plugin(bb: BbPluginApi) {
       } catch (cause) {
         bb.log.warn(`sprite of ${did} failed: ${String(cause)}`);
         return { png: spriteCache.get(did)?.png ?? null };
+      }
+    },
+    petSprite: async ({ did, cid }) => {
+      if (!isDid(did) || !isCid(cid)) return { png: null };
+      try {
+        return { png: await readPetSprite(did, cid) };
+      } catch (cause) {
+        bb.log.warn(`petSprite of ${did} (${cid}) failed: ${String(cause)}`);
+        return { png: petSpriteCache.get(`${did}|${cid}`)?.png ?? null };
       }
     },
     setBuddy: async ({ on }) => {
