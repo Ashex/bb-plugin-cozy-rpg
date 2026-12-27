@@ -1,5 +1,5 @@
-// The user's atmochi.pet companion, in the browser: metadata and its decoded
-// walk sheet (3 columns × 4 rows, rows: down, left, right, up), cached by
+// atmochi.pet companions in the browser, the user's own and (on pet day) cast
+// mutuals': metadata and decoded walk sheets (3 columns × 4 rows, rows: down, left, right, up), cached by
 // DID + sprite CID so evolutions and outfit changes refresh automatically.
 
 import type { Sheet } from "./party.ts";

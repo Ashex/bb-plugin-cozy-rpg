@@ -226,7 +226,7 @@ It makes these outside requests. None needs an account or a key.
 | `public.api.bsky.app` | Your handle, profile, follows and mutuals | With `rpgHandle` set; cached 30 minutes |
 | Your handle's own domain | Finds your DID when the Bluesky AppView doesn't know the handle | Only as a fallback |
 | `rpg.actor` | The character list and sprites | With `rpgHandle` set; sprites cached 6 hours |
-| `plc.directory` (or a `did:web` account's domain) | Finds where an account's records are kept | For your atmochi.pet, and for cast mutuals on pet day; cached up to 6 hours |
+| `plc.directory` (or a `did:web` account's domain) | Finds where an account's records are kept | For your atmochi.pet, and for cast mutuals on pet day |
 | Those accounts' own data servers (PDS) | `atmochi.pet` records and walk sheets | The same; mutuals' records cached up to 6 hours, sheets 6 hours |
 | `cdn.bsky.app` | An atmochi walk sheet the data server doesn't give | Only as a fallback |
 | `standard-reader.app` | Trending headlines | With the default `newsSource`; at most every 20 minutes, or 5 after a failure |
