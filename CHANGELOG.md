@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
 - **Bring your pet to work day**: on Fridays (or the day you pick under **Atmosphere**, or `off`), every cast mutual with an atmochi.pet brings it in. It walks in by the door, keeps beside its owner from room to room, and can be hovered and petted. New setting: `petDay`.
 - **Pet day announcement**: once per local day, a banner with confetti and a fanfare; the TV's TODAY card names the day.
