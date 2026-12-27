@@ -331,3 +331,148 @@ test("a new floor plan leaves settled pets beside their owners, and an archived 
   resetParty();
   resetPet();
 });
+
+test("turned off elsewhere mid-walk, a pet trailing close behind takes its owner's very way", () => {
+  const guild = THEMES.find((t) => t.id === "guild")!;
+  const size = layoutSize(1080, 711, guild.minSize);
+  const L = guild.layout!(size.W, size.H, { threads: 8, portrait: size.portrait })!;
+  const { world, threads, w, apart } = petDayOffice(L, 1);
+  const send = (mood: WorldThread["mood"], spotId: string) => world.sync([{ ...threads[0]!, mood, spotId }], false);
+  const owner = w.agents.get("t0")!;
+  const pet = w.companionPets.get("t0")!;
+  send("needs-you", L.seats[0]!.id);
+  for (let i = 0; i < 24 * 30; i++) world.update(1 / 24);
+  // Off to your office; once the pet has dropped further back than the owner's lead (but close), turn them round.
+  send("drafting", "boss-guest-0");
+  for (let i = 0; i < 24 * 20 && !(owner.path.length > 0 && apart("t0") > 27 && apart("t0") < 39); i++) world.update(1 / 24);
+  assert.ok(owner.path.length > 0 && apart("t0") > 27 && apart("t0") < 39, `trailing ${apart("t0").toFixed(0)}px`);
+  send("idle", "coffee");
+  world.update(1 / 24);
+  assert.deepEqual(pet.path[0], { x: owner.x, y: owner.y });
+  assert.deepEqual(pet.path.slice(1, -1), owner.path.slice(0, -1));
+  let furthest = 0;
+  for (let i = 0; i < 24 * 40 && owner.path.length > 0; i++) {
+    world.update(1 / 24);
+    furthest = Math.max(furthest, apart("t0"));
+  }
+  assert.equal(owner.path.length, 0);
+  assert.ok(furthest <= 45, `strayed ${furthest.toFixed(0)}px after turning`);
+  assert.ok(apart("t0") <= 40, `${apart("t0").toFixed(0)}px behind as the owner arrived`);
+  for (let i = 0; i < 24 * 5; i++) world.update(1 / 24);
+  assert.ok(apart("t0") <= 28, `settled ${apart("t0").toFixed(0)}px away`);
+  resetParty();
+  resetPet();
+});
+
+/** One thread at its desk on pet day, its mutual's pet only just through the door and far from it. */
+function petAtTheDoor(L: Layout) {
+  resetParty();
+  resetPet();
+  const world = new World(() => {});
+  world.setLayout(L, "door");
+  const m = { did: testDid(2), handle: "m.example", displayName: "M" };
+  setParty(null, [m], 0);
+  setMutualPets({ [m.did]: { did: m.did, handle: m.handle, name: "Mochi", form: "blob", color: "mint", spriteCid: null, animationSpeed: 200 } });
+  world.sync([thread(0)], true);
+  world.setPetDay(true);
+  for (let i = 0; i < 24 * 2; i++) world.update(1 / 24);
+  const w = world as unknown as {
+    agents: Map<string, { x: number; y: number; path: Point[] }>;
+    companionPets: Map<string, { x: number; y: number; path: Point[]; state: string }>;
+    leavingPets: { x: number; y: number; path: Point[] }[];
+    particles: { kind: string }[];
+  };
+  return { world, w, owner: w.agents.get("t0")!, pet: w.companionPets.get("t0")! };
+}
+
+const bigPlan = (id: string) => {
+  const theme = THEMES.find((t) => t.id === id)!;
+  const size = layoutSize(1080, 711, theme.minSize);
+  return theme.layout!(size.W, size.H, { threads: 8, portrait: size.portrait })!;
+};
+
+test("a pet far from its owner goes by the walkways when they set off, never through a wall", () => {
+  // Two plans whose own walkways stay clear of their listed walls.
+  for (const id of ["guild", "cafe"]) {
+    const L = bigPlan(id);
+    const walls = L.walls!;
+    const { world, w, owner, pet } = petAtTheDoor(L);
+    assert.ok(pet.state === "follow" && Math.hypot(owner.x - pet.x, owner.y - pet.y) > 100);
+    world.sync([{ ...thread(0), mood: "needs-you", spotId: L.seats[0]!.id }], false);
+    let last = { x: pet.x, y: pet.y };
+    for (let i = 0; i < 24 * 60; i++) {
+      world.update(1 / 24);
+      // Not straight at them.
+      if (i === 0) assert.ok(pet.path.length > 0 && Math.hypot(pet.path[0]!.x - owner.x, pet.path[0]!.y - owner.y) > 40, id);
+      for (const wall of walls) assert.ok(!through(last, pet, wall, 0), `${id}: through a wall`);
+      last = { x: pet.x, y: pet.y };
+    }
+    assert.ok(Math.hypot(owner.x - pet.x, owner.y - pet.y) <= 28, `${id}: not there yet`);
+  }
+  resetParty();
+  resetPet();
+});
+
+test("pet day ending mid-route sends a pet out by the door from wherever it is", () => {
+  const L = bigPlan("guild");
+  const { world, w, owner, pet } = petAtTheDoor(L);
+  world.sync([{ ...thread(0), mood: "needs-you", spotId: L.seats[0]!.id }], false);
+  for (let i = 0; i < 24 * 4; i++) world.update(1 / 24);
+  assert.ok(owner.path.length > 0 && pet.path.length > 0, "both mid-route");
+  const at = { x: pet.x, y: pet.y };
+  world.setPetDay(false);
+  assert.equal(world.companionPetCount(), 0);
+  const leaving = w.leavingPets[0]!;
+  assert.deepEqual({ x: leaving.x, y: leaving.y }, at);
+  const end = leaving.path[leaving.path.length - 1]!;
+  assert.deepEqual({ x: end.x, y: end.y }, { x: L.entrance.x, y: L.entrance.y });
+  let last = at;
+  for (let i = 0; i < 24 * 60 && w.leavingPets.length > 0; i++) {
+    world.update(1 / 24);
+    // A step at a time, and not through anything.
+    assert.ok(Math.hypot(leaving.x - last.x, leaving.y - last.y) < 8);
+    for (const wall of L.walls!) assert.ok(!through(last, leaving, wall, 0), "through a wall");
+    last = { x: leaving.x, y: leaving.y };
+  }
+  assert.equal(w.leavingPets.length, 0);
+  assert.ok(Math.hypot(leaving.x - L.entrance.x, leaving.y - L.entrance.y) < 1);
+  resetParty();
+  resetPet();
+});
+
+test("a click goes to whoever is in front: a pet over its own owner, a character over a pet behind them", () => {
+  const { world, w, apart } = petDayOffice(buildLayout(900, 420, { threads: 8 }), 2);
+  const pet = w.companionPets.get("t0")!;
+  const other = w.agents.get("t1")!;
+  const targets = () => world.clickTargets();
+  const rectOf = (kind: "agent" | "atmochi", id: string) => targets().find((t) => t.hit.kind === kind && "id" in t.hit && t.hit.id === id)!.rect;
+  // Beside its owner and a little in front: where the two overlap, the pet.
+  assert.ok(apart("t0") <= 28);
+  const a = rectOf("agent", "t0");
+  const p = rectOf("atmochi", "t0");
+  const x = (Math.max(a.x, p.x) + Math.min(a.x + a.w, p.x + p.w)) / 2;
+  const y = (Math.max(a.y, p.y) + Math.min(a.y + a.h, p.y + p.h)) / 2;
+  assert.ok(x >= Math.max(a.x, p.x) && y >= Math.max(a.y, p.y), "they overlap");
+  assert.deepEqual(world.hitTest(x, y), targets().find((t) => t.hit.kind === "atmochi" && t.hit.id === "t0")!.hit);
+  // Behind someone else: that character, not the pet.
+  pet.x = other.x;
+  pet.y = other.y - 6;
+  assert.deepEqual(world.hitTest(other.x, other.y - 10), { kind: "agent", id: "t1" });
+  resetParty();
+  resetPet();
+});
+
+test("the pet day fanfare throws confetti, unless motion is unwanted", () => {
+  const { world, w } = petAtTheDoor(buildLayout(900, 420, { threads: 8 }));
+  const confetti = () => w.particles.filter((p) => p.kind === "confetti").length;
+  const sounds: string[] = [];
+  world.setEmit((s) => sounds.push(s));
+  const before = confetti();
+  world.celebratePetDay(false);
+  assert.equal(confetti(), before);
+  assert.deepEqual(sounds, ["fanfare"]);
+  world.celebratePetDay();
+  assert.ok(confetti() > before);
+  resetParty();
+  resetPet();
+});

@@ -34,8 +34,8 @@ import type { SoundName } from "./sound.ts";
 import { CLASSIC } from "./themes/classic.ts";
 import { withPets, type Call, type GatherCue, type GatherSpot, type Gathering, type Light, type PaintInfo, type PropExtrasState, type SceneryActions, type SceneryClickable, type Theme, type VisitorKind } from "./theme.ts";
 import { drawFigure, figureSprite, isActorSprite, resOf, sameRes } from "./rpg/figure.ts";
-import { actorOf, youActor, type Sheet } from "./rpg/party.ts";
-import { hasMutualPetEntry, mutualPetOf, officePet, petSheet, petSheetOf, type OfficePet } from "./rpg/pet.ts";
+import { actorOf, youActor } from "./rpg/party.ts";
+import { hasMutualPetEntry, mutualPetOf, officePet, petSheetOf, type OfficePet } from "./rpg/pet.ts";
 import { DEFAULT_YOU, dressYou, withPronouns, youEmblem, youLook, type You } from "./you.ts";
 import {
   drawAccessory,
@@ -458,6 +458,22 @@ const PET_RUN_SPEED = WALK_SPEED * RUN;
 /** How long a pet watches its owner set off before following (s), unless they're already this far ahead (px). */
 const PET_REACTION_LAG = 0.45;
 const PET_OWNER_LEAD = 26;
+/** Within this of its owner a pet takes their very way when they turn off elsewhere; beyond it, it hurries (px). */
+const PET_CLOSE_RANGE = 40;
+/** A settled pet this far from its place by the spot sets off for it again (px). */
+const PET_STRAYED = 24;
+/** With its owner settled and more than this left to go, a pet runs (px). */
+const PET_RUN_BEYOND = 64;
+/**
+ * Pacing a walking owner, by how much further the pet has to go than they do (px): under
+ * the first it waits, under the second it eases off, beyond the third it hurries.
+ */
+const PET_HOLD_BEHIND = 6;
+const PET_HEEL_BEHIND = 14;
+const PET_CATCH_UP_BEHIND = 32;
+/** The owner's speed, scaled: easing off on their heels, and hurrying after them. */
+const PET_HEEL_PACE = 0.65;
+const PET_HURRY_PACE = 1.15;
 /** How far to the side of its owner's feet a pet settles (px). */
 const PET_SIDE = 12;
 
@@ -1240,16 +1256,18 @@ export class World {
     const L = this.L;
     if (!L) return [];
     const out: ClickTarget[] = [];
-    const list = [...this.agents.values()].filter((a) => !a.leaving).sort((p, q) => q.y - p.y);
-    // Companion pets stand a little in front of their owners, so they come first.
-    for (const c of [...this.companionPets.values()].sort((p, q) => q.y - p.y)) {
-      if (c.state === "enter") continue;
-      out.push({ hit: { kind: "atmochi", name: c.pet.name, handle: c.pet.handle, id: c.threadId }, rect: { x: c.x - 8, y: c.y - 17, w: 17, h: 19 } });
-    }
-    for (const a of list) {
+    // People and the mutuals' pets together, front to back as they're drawn (`z` as in `render`).
+    const figures: (ClickTarget & { z: number })[] = [];
+    for (const a of this.agents.values()) {
+      if (a.leaving) continue;
       const top = this.headTop(a) - 2;
-      out.push({ hit: { kind: "agent", id: a.id }, rect: { x: this.drawX(a) - 8, y: top, w: 17, h: this.drawY(a) + 2 - top } });
+      figures.push({ z: a.y + 0.5, hit: { kind: "agent", id: a.id }, rect: { x: this.drawX(a) - 8, y: top, w: 17, h: this.drawY(a) + 2 - top } });
     }
+    for (const c of this.companionPets.values()) {
+      if (c.state === "enter") continue;
+      figures.push({ z: c.y + 0.3, hit: { kind: "atmochi", name: c.pet.name, handle: c.pet.handle, id: c.threadId }, rect: { x: c.x - 8, y: c.y - 17, w: 17, h: 19 } });
+    }
+    for (const { hit, rect } of figures.sort((p, q) => q.z - p.z)) out.push({ hit, rect });
     for (const h of this.crew.targets()) out.push({ hit: { kind: "helper", id: h.id, key: h.key }, rect: h.rect });
     for (const n of this.npcs) {
       const ny = n.y - this.climbOf(n);
@@ -2110,13 +2128,14 @@ export class World {
       const owner = this.agents.get(c.threadId);
       if (owner) this.followOwner(c, owner, dt);
     }
-    this.leavingPets = this.leavingPets.filter((c) => {
+    for (const c of this.leavingPets) {
       c.moving = true;
-      if (c.path.length > 0 && !step(c, dt, PET_RUN_SPEED)) return true;
-      this.doorOpenUntil = Math.max(this.doorOpenUntil, this.time + 1.2);
-      this.emit("door", true);
-      return false;
-    });
+      if (c.path.length === 0 || step(c, dt, PET_RUN_SPEED)) {
+        this.doorOpenUntil = Math.max(this.doorOpenUntil, this.time + 1.2);
+        this.emit("door", true);
+      }
+    }
+    this.leavingPets = this.leavingPets.filter((c) => c.path.length > 0);
   }
 
   private followOwner(c: CompanionPet, owner: Agent, dt: number): void {
@@ -2144,12 +2163,15 @@ export class World {
     const target = this.companionTargetFor(owner, c.side);
     const apart = Math.hypot(owner.x - c.x, owner.y - c.y);
     const spotChanged = target.spotId !== null && target.spotId !== c.targetSpotId;
-    if (spotChanged || (c.path.length === 0 && Math.hypot(target.anchor.x - c.x, target.anchor.y - c.y) > 24)) {
-      if (spotChanged && c.targetSpotId !== null && owner.path.length > 0 && apart < PET_OWNER_LEAD) {
-        // Beside them as they get up: they step out first, and it takes their very way, a step behind
-        // (a way of its own can be shorter and get it there before them).
-        c.wait = PET_REACTION_LAG;
+    if (spotChanged || (c.path.length === 0 && Math.hypot(target.anchor.x - c.x, target.anchor.y - c.y) > PET_STRAYED)) {
+      const turnedOff = spotChanged && c.targetSpotId !== null && owner.path.length > 0;
+      if (turnedOff && apart <= PET_CLOSE_RANGE) {
+        // Close behind (or beside) them: to where they are, then their very way. A way of its own
+        // could be another corridor, or shorter and get it there before them. Only when close:
+        // that first leg is a straight line.
         c.path = [{ x: owner.x, y: owner.y }, ...owner.path.slice(0, -1), target.anchor];
+        // Beside them as they get up: they step out first.
+        if (apart < PET_OWNER_LEAD) c.wait = PET_REACTION_LAG;
       } else c.path = route(c, this.L!.net, target.path);
       c.targetSpotId = target.spotId;
     }
@@ -2165,21 +2187,26 @@ export class World {
       this.fidget(c, owner);
       return;
     }
-    let speed = pathLength(c, c.path) > 64 ? PET_RUN_SPEED : PET_FOLLOW_SPEED;
-    if (owner.path.length > 0) {
-      // Paced by the owner while they walk: how much further the pet has to go than they do.
-      const behind = pathLength(c, c.path) - pathLength(owner, owner.path);
-      if (behind < 6 && apart < PET_OWNER_LEAD) {
-        // Never ahead of them into the next room.
-        c.facing = facingToward(c, owner);
-        return;
-      }
-      const theirs = this.agentMoveSpeed(owner);
-      // Far apart, its own way is shorter or longer than theirs: hurry either way.
-      speed = apart > 40 || behind > 32 ? Math.max(PET_FOLLOW_SPEED, theirs * 1.15) : behind < 14 ? theirs * 0.65 : theirs;
+    const speed = this.petPace(c, owner, apart);
+    if (speed === null) {
+      c.facing = facingToward(c, owner);
+      return;
     }
     c.moving = true;
     if (step(c, dt, speed)) c.facing = "front";
+  }
+
+  /** How fast a pet with somewhere to go moves now (px/s), or null to wait so as not to get ahead. */
+  private petPace(c: CompanionPet, owner: Agent, apart: number): number | null {
+    const left = pathLength(c, c.path);
+    if (owner.path.length === 0) return left > PET_RUN_BEYOND ? PET_RUN_SPEED : PET_FOLLOW_SPEED;
+    const behind = left - pathLength(owner, owner.path);
+    // Never ahead of them into the next room.
+    if (behind < PET_HOLD_BEHIND && apart < PET_OWNER_LEAD) return null;
+    const theirs = this.agentMoveSpeed(owner);
+    // Far apart, its own way is shorter or longer than theirs: hurry either way.
+    if (apart > PET_CLOSE_RANGE || behind > PET_CATCH_UP_BEHIND) return Math.max(PET_FOLLOW_SPEED, theirs * PET_HURRY_PACE);
+    return behind < PET_HEEL_BEHIND ? theirs * PET_HEEL_PACE : theirs;
   }
 
   /** A settled pet looks up at its owner now and then, or gives a little hop. */
@@ -4423,7 +4450,7 @@ export class World {
     for (const c of [...this.companionPets.values(), ...this.leavingPets]) {
       if (c.state === "enter") continue;
       const hopping = this.time < c.hopUntil;
-      items.push({ z: c.y + 0.3, draw: () => this.drawAtmochiSprite(ctx, c.pet, petSheetOf(c.pet), c.x, c.y - (hopping ? 2 : 0), c.facing, c.moving, c.happyUntil) });
+      items.push({ z: c.y + 0.3, draw: () => this.drawAtmochiSprite(ctx, c.pet, c.x, c.y - (hopping ? 2 : 0), c.facing, c.moving, c.happyUntil) });
     }
     if (L.pingpong) items.push({ z: L.pingpong.y + 6, draw: () => this.drawBall(ctx) });
     items.sort((p, q) => p.z - q.z);
@@ -5834,16 +5861,17 @@ export class World {
     const pet = officePet();
     if (!pet || !this.atmochi.placed) return;
     const a = this.atmochi;
-    this.drawAtmochiSprite(ctx, pet, petSheet(), a.x, a.y, a.facing, a.state === "wander", a.happyUntil);
+    this.drawAtmochiSprite(ctx, pet, a.x, a.y, a.facing, a.state === "wander", a.happyUntil);
   }
 
   /** Any atmochi.pet, yours or a mutual's, standing at (x, y). */
-  private drawAtmochiSprite(ctx: CanvasRenderingContext2D, pet: OfficePet, sheet: Sheet | null, x: number, y: number, facing: Facing, moving: boolean, happyUntil: number): void {
+  private drawAtmochiSprite(ctx: CanvasRenderingContext2D, pet: OfficePet, x: number, y: number, facing: Facing, moving: boolean, happyUntil: number): void {
     const t = this.time;
     const happy = t < happyUntil;
     const hop = happy ? Math.round(Math.abs(Math.sin(t * 12)) * 3) : 0;
     ctx.fillStyle = "rgba(40,20,30,0.16)";
     ctx.fillRect(Math.round(x - 8), Math.round(y - 1), 16, 2);
+    const sheet = petSheetOf(pet);
     if (sheet) {
       const rows: Record<Facing, number> = { front: 0, left: 1, right: 2, back: 3 };
       const walk = [0, 1, 2, 1];
