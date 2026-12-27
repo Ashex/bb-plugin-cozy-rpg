@@ -285,10 +285,17 @@ export async function resolvePds(fetcher: Fetcher, did: string, signal?: AbortSi
 /**
  * Fetch the user's `dev.arigonzalez.atmochi.pet` (`rkey: "self"`) record from
  * their PDS. Returns null when the account has no atmochi or the PDS is unreachable.
+ * Pass `pdsOverride` to reuse a cached PDS endpoint instead of re-resolving the DID doc.
  */
-export async function fetchAtmochiPet(fetcher: Fetcher, did: string, handle: string, signal?: AbortSignal): Promise<AtmochiPet | null> {
+export async function fetchAtmochiPet(
+  fetcher: Fetcher,
+  did: string,
+  handle: string,
+  signal?: AbortSignal,
+  pdsOverride?: string | null,
+): Promise<AtmochiPet | null> {
   if (!isDid(did)) return null;
-  const pds = await resolvePds(fetcher, did, signal);
+  const pds = pdsOverride !== undefined ? (pdsOverride ? httpsEndpoint(pdsOverride) : null) : await resolvePds(fetcher, did, signal);
   if (!pds) return null;
   const url = `${pds}/xrpc/com.atproto.repo.getRecord?repo=${encodeURIComponent(did)}&collection=${encodeURIComponent(ATMOCHI_COLLECTION)}&rkey=self`;
   const res = await fetcher(url, { signal, headers: { accept: "application/json", ...HEADERS } });
@@ -310,6 +317,56 @@ export async function fetchAtmochiPet(fetcher: Fetcher, did: string, handle: str
   return { did, handle, name, form, color: colorRaw || null, spriteCid, animationSpeed };
 }
 
+/**
+ * Fetch `atmochi.pet` records for multiple DIDs with bounded concurrency and per-DID
+ * timeouts so one slow or unreachable PDS never stalls the rest of the cast.
+ */
+export async function fetchAtmochiPetsBatch(
+  fetcher: Fetcher,
+  entries: readonly { did: string; handle: string; pds?: string | null }[],
+  options?: {
+    concurrency?: number;
+    perDidTimeoutMs?: number;
+    signal?: AbortSignal;
+    resolvePds?: (did: string, signal?: AbortSignal) => Promise<string | null>;
+    onItem?: (did: string, pet: AtmochiPet | null) => void;
+  },
+): Promise<Record<string, AtmochiPet | null>> {
+  const out: Record<string, AtmochiPet | null> = {};
+  if (entries.length === 0) return out;
+  const concurrency = Math.max(1, Math.min(options?.concurrency ?? 5, entries.length));
+  const perDidTimeoutMs = options?.perDidTimeoutMs ?? 6_000;
+  const parentSignal = options?.signal;
+  const pdsResolver = options?.resolvePds ?? ((did: string, sig?: AbortSignal) => resolvePds(fetcher, did, sig));
+  let cursor = 0;
+  const worker = async () => {
+    for (;;) {
+      const idx = cursor++;
+      if (idx >= entries.length) return;
+      const entry = entries[idx]!;
+      if (!isDid(entry.did)) {
+        out[entry.did] = null;
+        options?.onItem?.(entry.did, null);
+        continue;
+      }
+      const timeoutSig = AbortSignal.timeout(perDidTimeoutMs);
+      const sig = parentSignal ? AbortSignal.any([parentSignal, timeoutSig]) : timeoutSig;
+      let pet: AtmochiPet | null = null;
+      try {
+        const rawPds = entry.pds !== undefined ? entry.pds : await pdsResolver(entry.did, sig);
+        const pds = rawPds ? httpsEndpoint(rawPds) : null;
+        pet = pds ? await fetchAtmochiPet(fetcher, entry.did, entry.handle, sig, pds) : null;
+      } catch {
+        pet = null;
+      }
+      out[entry.did] = pet;
+      options?.onItem?.(entry.did, pet);
+    }
+  };
+  await Promise.all(Array.from({ length: concurrency }, () => worker()));
+  return out;
+}
+
 async function readPngSheet(res: Response): Promise<Uint8Array | null> {
   if (!res.ok) return null;
   const declared = Number(res.headers.get("content-length") ?? 0);
@@ -324,10 +381,17 @@ async function readPngSheet(res: Response): Promise<Uint8Array | null> {
 /**
  * Fetch an atmochi.pet sprite sheet PNG (3×4 walk sheet, typically 72×96 of 24×24 frames).
  * Tries the user's PDS (`com.atproto.sync.getBlob`) first, then Bluesky's image CDN.
+ * Pass `pdsOverride` to reuse a cached PDS endpoint instead of re-resolving the DID doc.
  */
-export async function fetchAtmochiSprite(fetcher: Fetcher, did: string, cid: string, signal?: AbortSignal): Promise<Uint8Array | null> {
+export async function fetchAtmochiSprite(
+  fetcher: Fetcher,
+  did: string,
+  cid: string,
+  signal?: AbortSignal,
+  pdsOverride?: string | null,
+): Promise<Uint8Array | null> {
   if (!isDid(did) || !isCid(cid)) return null;
-  const pds = await resolvePds(fetcher, did, signal);
+  const pds = pdsOverride !== undefined ? (pdsOverride ? httpsEndpoint(pdsOverride) : null) : await resolvePds(fetcher, did, signal);
   if (pds) {
     try {
       const res = await fetcher(`${pds}/xrpc/com.atproto.sync.getBlob?did=${encodeURIComponent(did)}&cid=${encodeURIComponent(cid)}`, {

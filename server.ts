@@ -5,7 +5,7 @@
 // Dashboard inbox.
 import { type BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
-import { rpcContract, usageMeasurementSchema, type InboxItem, type Party, type Story, type UsageCard, type Weather } from "./contract.ts";
+import { rpcContract, usageMeasurementSchema, type InboxItem, type Party, type PetDaySetting, type Story, type UsageCard, type Weather } from "./contract.ts";
 import {
   fetchAtmochiPet,
   fetchAtmochiSprite,
@@ -18,6 +18,9 @@ import {
   resolveDid,
   type Fetcher,
 } from "./office/rpg/atproto.ts";
+import { createMutualPetCache } from "./office/rpg/mutualPetCache.ts";
+import { DEFAULT_PET_DAY, PET_DAY_LABELS, PET_DAYS, petDayOf } from "./office/rpg/petDay.ts";
+import { createRotation } from "./office/rpg/rotation.ts";
 import { recapLine, weatherKindOf } from "./office/chatter.ts";
 import { usageCards, type UsageReading } from "./office/usage.ts";
 import {
@@ -250,6 +253,15 @@ export default async function plugin(bb: BbPluginApi) {
       options: ["mutuals", "generic"],
       experimental_optionLabels: { mutuals: "Mutuals' characters", generic: "Generic adventurers" },
       default: "mutuals",
+    },
+    petDay: {
+      type: "select",
+      label: "Bring your pet to work day",
+      description:
+        "On this day of the week, cast mutuals who have an atmochi.pet bring their companion into the office.",
+      options: [...PET_DAYS],
+      experimental_optionLabels: PET_DAY_LABELS,
+      default: DEFAULT_PET_DAY,
     },
     workTalk: {
       type: "boolean",
@@ -645,8 +657,15 @@ export default async function plugin(bb: BbPluginApi) {
   const fetcher: Fetcher = (url, init) => fetch(url, init);
   const PARTY_TTL = 30 * 60_000;
   const SPRITE_TTL = 6 * 60 * 60_000;
-  let partyCache: { key: string; at: number; value: Party } | null = null;
-  let partyInflight: { key: string; promise: Promise<Party> } | null = null;
+  /** What the network says about a handle; `readParty` adds the settings and the rotation clock. */
+  type PartyLookup = Omit<Party, "petDay" | "rotationEpoch" | "rotatedAt">;
+  let partyCache: { key: string; at: number; value: PartyLookup } | null = null;
+  let partyInflight: { key: string; promise: Promise<PartyLookup> } | null = null;
+  const rotation = createRotation(Date.now());
+  const mutualPets = createMutualPetCache({
+    fetcher,
+    handleOf: (did) => partyCache?.value.mutuals.find((m) => m.did === did)?.handle,
+  });
   const spriteCache = new Map<string, { at: number; png: string | null }>();
   const spriteInflight = new Map<string, Promise<string | null>>();
   const petSpriteCache = new Map<string, { at: number; png: string | null }>();
@@ -677,10 +696,13 @@ export default async function plugin(bb: BbPluginApi) {
     if (hit && Date.now() - hit.at < (hit.png === null ? 10 * 60_000 : SPRITE_TTL)) return Promise.resolve(hit.png);
     const running = petSpriteInflight.get(key);
     if (running) return running;
-    const promise = fetchAtmochiSprite(fetcher, did, cid, AbortSignal.timeout(20_000))
+    const promise = mutualPets
+      .readPds(did, AbortSignal.timeout(8_000))
+      .catch(() => null)
+      .then((pds) => fetchAtmochiSprite(fetcher, did, cid, AbortSignal.timeout(20_000), pds))
       .then((bytes) => {
         const png = bytes ? Buffer.from(bytes).toString("base64") : null;
-        if (petSpriteCache.size > 100) petSpriteCache.clear();
+        if (petSpriteCache.size > 300) petSpriteCache.clear();
         petSpriteCache.set(key, { at: Date.now(), png });
         return png;
       })
@@ -689,8 +711,21 @@ export default async function plugin(bb: BbPluginApi) {
     return promise;
   }
 
-  async function loadParty(handle: string, crew: Party["crew"]): Promise<Party> {
-    const empty: Party = { handle, crew, you: null, mutuals: [], pet: null, error: null };
+  /** Recheck mutuals and reread their pets when the cast rotates. */
+  function maybeRotate(): boolean {
+    if (!rotation.advance(Date.now())) return false;
+    // Expired, not dropped: it's still the fallback if the network is down.
+    if (partyCache) partyCache.at = 0;
+    mutualPets.reset();
+    return true;
+  }
+
+  function stampParty(value: PartyLookup, crew: Party["crew"], petDay: PetDaySetting): Party {
+    return { ...value, crew, petDay, rotationEpoch: rotation.epoch, rotatedAt: rotation.rotatedAt };
+  }
+
+  async function loadParty(handle: string, crew: Party["crew"]): Promise<PartyLookup> {
+    const empty: PartyLookup = { handle, crew, you: null, mutuals: [], pet: null, error: null };
     if (!handle) return empty;
     const id = normalizeIdentifier(handle);
     if (!id) return { ...empty, error: "That isn't a handle or a DID." };
@@ -728,17 +763,20 @@ export default async function plugin(bb: BbPluginApi) {
   }
 
   async function readParty(force: boolean): Promise<Party> {
-    const { rpgHandle, rpgCrew } = await settings.get();
+    const { rpgHandle, rpgCrew, petDay: rawPetDay } = await settings.get();
     const crew: Party["crew"] = rpgCrew === "generic" ? "generic" : "mutuals";
+    const petDay = petDayOf(rawPetDay);
+    const rotated = maybeRotate();
     const key = rpgHandle.trim();
-    if (!force && partyCache && partyCache.key === key && Date.now() - partyCache.at < PARTY_TTL) return { ...partyCache.value, crew };
-    if (partyInflight?.key === key) return { ...(await partyInflight.promise), crew };
+    if (!force && partyCache && partyCache.key === key && Date.now() - partyCache.at < PARTY_TTL) return stampParty(partyCache.value, crew, petDay);
+    // A lookup started before the rotation may hold the old mutuals: ask again.
+    if (!rotated && partyInflight?.key === key) return stampParty(await partyInflight.promise, crew, petDay);
     const promise = loadParty(key, crew)
       .then((value) => {
         partyCache = { key, at: Date.now(), value };
         return value;
       })
-      .catch((cause): Party => {
+      .catch((cause): PartyLookup => {
         // Not kept: the next poll asks again.
         bb.log.warn(`party lookup failed: ${String(cause)}`);
         return partyCache?.key === key ? partyCache.value : { handle: key, crew, you: null, mutuals: [], error: "Couldn't reach the network to look that up." };
@@ -747,7 +785,7 @@ export default async function plugin(bb: BbPluginApi) {
         if (partyInflight?.promise === promise) partyInflight = null;
       });
     partyInflight = { key, promise };
-    return { ...(await promise), crew };
+    return stampParty(await promise, crew, petDay);
   }
 
   bb.rpc.register(rpcContract, {
@@ -771,12 +809,16 @@ export default async function plugin(bb: BbPluginApi) {
       return { models, interactions };
     },
     party: ({ force }) => readParty(force),
-    setParty: async ({ handle, crew }) => {
+    setParty: async ({ handle, crew, petDay }) => {
       const tidy = handle.trim();
-      if (tidy && !normalizeIdentifier(tidy)) return { handle: tidy, crew, you: null, mutuals: [], error: "That isn't a handle or a DID." };
-      await settings.experimental_set({ rpgHandle: tidy, rpgCrew: crew });
+      if (tidy && !normalizeIdentifier(tidy)) {
+        const current = petDay ?? petDayOf((await settings.get()).petDay);
+        return stampParty({ handle: tidy, crew, you: null, mutuals: [], error: "That isn't a handle or a DID." }, crew, current);
+      }
+      await settings.experimental_set({ rpgHandle: tidy, rpgCrew: crew, ...(petDay !== undefined ? { petDay } : {}) });
       return readParty(false);
     },
+    mutualPets: async ({ dids }) => ({ pets: await mutualPets.readMutualPets(dids) }),
     sprite: async ({ did }) => {
       if (!isDid(did)) return { png: null };
       try {

@@ -7,6 +7,7 @@ import {
   ATMOCHI_COLLECTION,
   BSKY_CDN,
   fetchAtmochiPet,
+  fetchAtmochiPetsBatch,
   fetchAtmochiSprite,
   fetchFollowedBy,
   fetchMutualActors,
@@ -22,8 +23,9 @@ import {
   RPG_ACTOR,
   type Fetcher,
 } from "./rpg/atproto.ts";
-import { actorOf, keepCast, memberOf, resetParty, setParty, youActor } from "./rpg/party.ts";
-import { officePet, resetPet, setOfficePet } from "./rpg/pet.ts";
+import { actorOf, castDids, keepCast, memberOf, partyVersion, resetParty, setParty, youActor } from "./rpg/party.ts";
+import { clearMutualPets, hasMutualPetEntry, mutualPetOf, officePet, petVersion, resetPet, setMutualPets, setOfficePet } from "./rpg/pet.ts";
+import { DEFAULT_PET_DAY, isPetDay, localDateKey, petDayOf, petDayToAnnounce, resolvePetDay } from "./rpg/petDay.ts";
 
 const did = (n: number) => `did:plc:${n.toString(32).padStart(24, "a").replace(/[018 9]/g, "b")}`;
 const ME = did(1);
@@ -279,6 +281,25 @@ test("fetchAtmochiPet reads dev.arigonzalez.atmochi.pet self record defensively"
     [`${SAMPLE_PDS}/xrpc/com.atproto.repo.getRecord`]: () => new Response("RecordNotFound", { status: 400 }),
   });
   assert.equal(await fetchAtmochiPet(missing.fetcher, ME, "alice.example"), null);
+
+  // Defense-in-depth: insecure or private PDS overrides are rejected without issuing requests.
+  const none = canned({});
+  assert.equal(await fetchAtmochiPet(none.fetcher, ME, "alice.example", undefined, "http://127.0.0.1:2583"), null);
+  assert.equal(await fetchAtmochiPet(none.fetcher, ME, "alice.example", undefined, "https://169.254.169.254"), null);
+  assert.deepEqual(none.asked, []);
+  const rejected = await fetchAtmochiPetsBatch(none.fetcher, [
+    { did: did(2), handle: "m2.example", pds: "http://127.0.0.1:2583" },
+    { did: did(3), handle: "m3.example", pds: "https://169.254.169.254" },
+  ]);
+  assert.deepEqual(rejected, { [did(2)]: null, [did(3)]: null });
+  assert.deepEqual(none.asked, []);
+
+  // A sprite's rejected PDS is never asked either, nor re-resolved: only Bluesky's public CDN is.
+  for (const badPds of ["http://127.0.0.1:2583", "https://169.254.169.254"]) {
+    const cdnOnly = canned({ [`${BSKY_CDN}/`]: () => new Response(png(72, 96) as BodyInit) });
+    assert.equal((await fetchAtmochiSprite(cdnOnly.fetcher, ME, SAMPLE_CID, undefined, badPds))?.length, 33);
+    assert.deepEqual(cdnOnly.asked, [`${BSKY_CDN}/img/feed_fullsize/plain/${ME}/${SAMPLE_CID}@png`], badPds);
+  }
 });
 
 test("fetchAtmochiSprite tries PDS first, falls back to CDN, and validates PNG", async () => {
@@ -315,4 +336,117 @@ test("officePet state tracks set and reset", () => {
   assert.deepEqual(officePet(), pet);
   setOfficePet(null);
   assert.equal(officePet(), null);
+});
+
+test("petDay defaults to Friday, checks local weekdays, and handles midnight rollover", () => {
+  assert.equal(DEFAULT_PET_DAY, "fri");
+  assert.equal(petDayOf("tue"), "tue");
+  assert.equal(petDayOf("off"), "off");
+  assert.equal(petDayOf("bogus"), "fri");
+  assert.equal(petDayOf(undefined), "fri");
+
+  // 2026-12-24 is Thursday, 2026-12-25 is Friday in local time.
+  const thuNight = new Date(2026, 11, 24, 23, 59, 59);
+  const friMidnight = new Date(2026, 11, 25, 0, 0, 0);
+  assert.equal(isPetDay("fri", thuNight), false);
+  assert.equal(isPetDay("thu", thuNight), true);
+  assert.equal(isPetDay("fri", friMidnight), true);
+  assert.equal(isPetDay("off", friMidnight), false);
+  assert.equal(localDateKey(thuNight), "2026-12-24");
+  assert.equal(localDateKey(friMidnight), "2026-12-25");
+
+  // Unloaded party (null) must never trigger pet day prematurely, even on Friday.
+  assert.deepEqual(resolvePetDay(null, friMidnight), { today: false, mutualPets: false });
+  assert.deepEqual(resolvePetDay({ petDay: "off", crew: "mutuals" }, friMidnight), { today: false, mutualPets: false });
+  assert.deepEqual(resolvePetDay({ petDay: "fri", crew: "generic" }, friMidnight), { today: true, mutualPets: false });
+  assert.deepEqual(resolvePetDay({ petDay: "fri", crew: "mutuals" }, friMidnight), { today: true, mutualPets: true });
+});
+
+test("pet day is announced once per local day, and never before the party has loaded", () => {
+  const friday = new Date(2026, 11, 25, 9);
+  const nextFriday = new Date(2027, 0, 1, 9);
+  const party = { petDay: "fri" as const, crew: "mutuals" };
+  assert.equal(petDayToAnnounce(null, null, friday), null);
+  assert.equal(petDayToAnnounce(undefined, null, friday), null);
+  assert.equal(petDayToAnnounce(party, null, friday), "2026-12-25");
+  assert.equal(petDayToAnnounce(party, "2026-12-25", friday), null);
+  assert.equal(petDayToAnnounce(party, "2026-12-25", nextFriday), "2027-01-01");
+  // Crossing midnight into pet day with the office open.
+  assert.equal(petDayToAnnounce(party, null, new Date(2026, 11, 24, 23, 59, 59)), null);
+  assert.equal(petDayToAnnounce(party, null, new Date(2026, 11, 25, 0, 0, 0)), "2026-12-25");
+  // The day is announced with generic adventurers too; only the mutuals' pets need mutuals.
+  assert.equal(petDayToAnnounce({ petDay: "fri", crew: "generic" }, null, friday), "2026-12-25");
+  assert.equal(petDayToAnnounce({ petDay: "off", crew: "mutuals" }, null, friday), null);
+});
+
+test("rotationEpoch rotates active thread casting across mutuals and tracks castDids", () => {
+  const members = [member(2), member(3), member(4), member(5), member(6), member(7)];
+  setParty(ME, members, 0);
+  const v0 = partyVersion();
+  const epoch0 = ["t1", "t2", "t3", "t4"].map((id) => actorOf(id));
+  assert.equal(castDids().length, 4);
+  // Same epoch stays deterministic.
+  assert.deepEqual(["t1", "t2", "t3", "t4"].map((id) => actorOf(id)), epoch0);
+
+  // Advancing rotationEpoch clears the cast, bumps partyVersion, and changes at least one assignment.
+  setParty(ME, members, 1);
+  assert.ok(partyVersion() > v0);
+  assert.deepEqual(castDids(), []);
+  const epoch1 = ["t1", "t2", "t3", "t4"].map((id) => actorOf(id));
+  assert.equal(new Set(epoch1).size, 4);
+  assert.notDeepEqual(epoch1, epoch0);
+});
+
+test("mutual pet store caches hits and misses without touching boss officePet", () => {
+  resetPet();
+  const bossPet = { did: ME, handle: "me.example", name: "BossPuff", form: "blob", color: "butter", spriteCid: SAMPLE_CID, animationSpeed: 200 };
+  const m2Pet = { did: did(2), handle: "m2.example", name: "Boba", form: "cat", color: "lavender", spriteCid: SAMPLE_CID, animationSpeed: 180 };
+  setOfficePet(bossPet);
+  const vBefore = petVersion();
+  assert.equal(hasMutualPetEntry(did(2)), false);
+  assert.equal(mutualPetOf(did(2)), null);
+
+  setMutualPets({ [did(2)]: m2Pet, [did(3)]: null });
+  assert.ok(petVersion() > vBefore);
+  assert.equal(hasMutualPetEntry(did(2)), true);
+  assert.equal(hasMutualPetEntry(did(3)), true);
+  assert.deepEqual(mutualPetOf(did(2)), m2Pet);
+  assert.equal(mutualPetOf(did(3)), null);
+  assert.deepEqual(officePet(), bossPet);
+
+  clearMutualPets();
+  assert.equal(hasMutualPetEntry(did(2)), false);
+  assert.deepEqual(officePet(), bossPet);
+});
+
+test("fetchAtmochiPetsBatch bounds concurrency, tolerates per-DID failures, and reuses cached PDS", async () => {
+  let inFlight = 0;
+  let maxInFlight = 0;
+  const pdsLookups: string[] = [];
+  const entries = [2, 3, 4, 5, 6].map((n) => ({ did: did(n), handle: `m${n}.example` }));
+  const fetcher: Fetcher = async (url) => {
+    inFlight++;
+    maxInFlight = Math.max(maxInFlight, inFlight);
+    await new Promise((r) => setTimeout(r, 10));
+    inFlight--;
+    const u = new URL(url);
+    const repo = u.searchParams.get("repo");
+    if (repo === did(3)) return new Response("boom", { status: 500 });
+    if (repo === did(4)) return new Response("RecordNotFound", { status: 400 });
+    return Response.json({ value: { name: `Pet-${repo?.slice(-2)}`, form: "blob", color: "mint" } });
+  };
+  const res = await fetchAtmochiPetsBatch(fetcher, entries, {
+    concurrency: 2,
+    resolvePds: async (d) => {
+      pdsLookups.push(d);
+      return SAMPLE_PDS;
+    },
+  });
+  assert.ok(maxInFlight <= 2, `expected max concurrency <= 2, got ${maxInFlight}`);
+  assert.equal(pdsLookups.length, 5);
+  assert.ok(res[did(2)]?.name.startsWith("Pet-"));
+  assert.equal(res[did(3)], null);
+  assert.equal(res[did(4)], null);
+  assert.ok(res[did(5)]?.name.startsWith("Pet-"));
+  assert.ok(res[did(6)]?.name.startsWith("Pet-"));
 });

@@ -22,6 +22,7 @@ const asked = new Map<string, number>();
 const listeners = new Set<() => void>();
 let loader: PetSheetLoader | null = null;
 let current: OfficePet | null = null;
+const mutualPets = new Map<string, OfficePet | null>();
 let version = 0;
 
 const RETRY_MS = 5 * 60_000;
@@ -70,16 +71,20 @@ function request(did: string, cid: string): void {
     .catch(() => undefined);
 }
 
+function samePet(a: OfficePet | null | undefined, b: OfficePet | null | undefined): boolean {
+  return (
+    a?.did === b?.did &&
+    a?.name === b?.name &&
+    a?.form === b?.form &&
+    a?.color === b?.color &&
+    a?.spriteCid === b?.spriteCid &&
+    a?.animationSpeed === b?.animationSpeed &&
+    a?.handle === b?.handle
+  );
+}
+
 export function setOfficePet(pet: OfficePet | null): void {
-  const same =
-    current?.did === pet?.did &&
-    current?.name === pet?.name &&
-    current?.form === pet?.form &&
-    current?.color === pet?.color &&
-    current?.spriteCid === pet?.spriteCid &&
-    current?.animationSpeed === pet?.animationSpeed &&
-    current?.handle === pet?.handle;
-  if (same) return;
+  if (samePet(current, pet)) return;
   current = pet;
   if (pet?.spriteCid) request(pet.did, pet.spriteCid);
   changed();
@@ -89,15 +94,50 @@ export function officePet(): OfficePet | null {
   return current;
 }
 
-/** The active pet's decoded walk sheet, requesting it on first read; null until ready. */
-export function petSheet(): Sheet | null {
-  if (!current) return null;
-  const key = keyOf(current);
+/** Store companion atmochi.pet records for cast mutuals (null = checked, no pet). */
+export function setMutualPets(map: Record<string, OfficePet | null>): void {
+  let dirty = false;
+  for (const [did, pet] of Object.entries(map)) {
+    const prev = mutualPets.get(did);
+    if (!mutualPets.has(did) || !samePet(prev, pet)) {
+      mutualPets.set(did, pet);
+      dirty = true;
+    }
+    if (pet?.spriteCid) request(pet.did, pet.spriteCid);
+  }
+  if (dirty) changed();
+}
+
+/** True when `did` already has a cached result (pet or null) in the mutual pet store. */
+export function hasMutualPetEntry(did: string): boolean {
+  return mutualPets.has(did);
+}
+
+/** The companion atmochi.pet for a cast mutual DID, or null if none / not yet loaded. */
+export function mutualPetOf(did: string): OfficePet | null {
+  return mutualPets.get(did) ?? null;
+}
+
+/** Clear cached mutual pets (e.g. on rotation epoch change). */
+export function clearMutualPets(): void {
+  if (mutualPets.size === 0) return;
+  mutualPets.clear();
+  changed();
+}
+
+/** Decoded walk sheet for any atmochi.pet, requesting it on first read; null until ready. */
+export function petSheetOf(pet: OfficePet): Sheet | null {
+  const key = keyOf(pet);
   if (!key) return null;
   const hit = sheets.get(key);
   if (hit) return hit;
-  request(current.did, current.spriteCid!);
+  request(pet.did, pet.spriteCid!);
   return null;
+}
+
+/** The active boss pet's decoded walk sheet, requesting it on first read; null until ready. */
+export function petSheet(): Sheet | null {
+  return current ? petSheetOf(current) : null;
 }
 
 /** Put a decoded sheet in directly (preview, tests). */
@@ -110,6 +150,7 @@ export function putPetSheet(did: string, cid: string, sheet: Sheet): void {
 export function resetPet(): void {
   sheets.clear();
   asked.clear();
+  mutualPets.clear();
   current = null;
   loader = null;
   version++;

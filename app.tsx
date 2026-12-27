@@ -1,7 +1,7 @@
 // Cozy RPG (a fork of Cozy HQ): a pixel-art guild hall where every BB thread is
 // an adventurer, played by rpg.actor characters read from public AT Protocol data.
 import "./app.css";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   definePluginApp,
   experimental_usePluginId,
@@ -13,9 +13,11 @@ import {
   useSidebarThreadDraftIds,
   type BbNavigate,
 } from "@get-bb/plugin-sdk/app";
-import type { CrewMode, InboxItem, Party, RpcContract, Story, UsageCard, Weather } from "./contract.ts";
-import { setParty, setSheetLoader } from "./office/rpg/party.ts";
-import { setOfficePet, setPetLoader } from "./office/rpg/pet.ts";
+import type { CrewMode, InboxItem, Party, PetDaySetting, RpcContract, Story, UsageCard, Weather } from "./contract.ts";
+import { castDids, onCastChange, partyEpoch, setParty, setSheetLoader } from "./office/rpg/party.ts";
+import { clearMutualPets, hasMutualPetEntry, setMutualPets, setOfficePet, setPetLoader } from "./office/rpg/pet.ts";
+import { createMutualPetFetcher } from "./office/rpg/mutualPetFetch.ts";
+import { resolvePetDay } from "./office/rpg/petDay.ts";
 import { lookKey, OfficeView, type OfficeThread } from "./office/OfficeView.tsx";
 import { NewWindowButton } from "./office/NewWindow.tsx";
 import { Buddy, freshSince, newsLevel, readLook } from "./office/Buddy.tsx";
@@ -133,9 +135,9 @@ function bytesOf(base64: string): Uint8Array {
 /**
  * Your rpg.actor party: you as your character, your threads played by your
  * mutuals' characters (or the built-in figures). Keeps the office's party
- * (office/rpg/party.ts) in step with the settings.
+ * (office/rpg/party.ts) in step with the settings and the server's rotation epoch.
  */
-function useParty(): [Party | null, (handle: string, crew: CrewMode) => Promise<void>] {
+function useParty(): [Party | null, (handle: string, crew: CrewMode, petDay?: PetDaySetting) => Promise<void>] {
   const rpc = useRpc<RpcContract>();
   const { values } = useSettings();
   const [party, setPartyInfo] = useState<Party | null>(null);
@@ -144,7 +146,7 @@ function useParty(): [Party | null, (handle: string, crew: CrewMode) => Promise<
     setPetLoader((did, cid) => rpc.call("petSprite", { did, cid }).then((r) => (r.png ? bytesOf(r.png) : null)));
   }, [rpc]);
   // Again when the settings change elsewhere (bb's settings page).
-  const settingsKey = `${values?.rpgHandle}|${values?.rpgCrew}`;
+  const settingsKey = `${values?.rpgHandle}|${values?.rpgCrew}|${values?.petDay}`;
   const poll = useCallback(() => {
     void settingsKey;
     rpc.call("party", { force: false }).then(setPartyInfo, () => undefined);
@@ -152,11 +154,48 @@ function useParty(): [Party | null, (handle: string, crew: CrewMode) => Promise<
   usePoll(poll, 30 * 60_000);
   useEffect(() => {
     if (!party) return;
-    setParty(party.you?.hasSprite ? party.you.did : null, party.crew === "mutuals" ? party.mutuals : []);
+    // A rotation: read the pets again. Compared with the shared casting, not this
+    // hook's last party, as the office and the buddy each poll on their own.
+    if (party.rotationEpoch !== partyEpoch()) clearMutualPets();
+    setParty(party.you?.hasSprite ? party.you.did : null, party.crew === "mutuals" ? party.mutuals : [], party.rotationEpoch);
     setOfficePet(party.pet ?? null);
   }, [party]);
-  const save = useCallback((handle: string, crew: CrewMode) => rpc.call("setParty", { handle, crew }).then(setPartyInfo), [rpc]);
+  const save = useCallback(
+    (handle: string, crew: CrewMode, petDay?: PetDaySetting) => rpc.call("setParty", { handle, crew, petDay }).then(setPartyInfo),
+    [rpc],
+  );
   return [party, save];
+}
+
+/** Fetch atmochi.pet records for currently cast mutuals while Bring Your Pet to Work Day is on. */
+function useMutualPets(party: Party | null): void {
+  const rpc = useRpc<RpcContract>();
+  // Ticks each minute: pet day starts and ends at local midnight, and a lookup that failed is tried again.
+  const [minute, setMinute] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setMinute((m) => m + 1), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const active = resolvePetDay(party).mutualPets;
+  const activeRef = useRef(active);
+  activeRef.current = active;
+  const fetchMissing = useMemo(
+    () =>
+      createMutualPetFetcher({
+        active: () => activeRef.current,
+        epoch: partyEpoch,
+        castDids,
+        has: hasMutualPetEntry,
+        ask: (dids) => rpc.call("mutualPets", { dids }),
+        store: setMutualPets,
+      }),
+    [rpc],
+  );
+  useEffect(() => {
+    if (!active) return;
+    fetchMissing();
+    return onCastChange(fetchMissing);
+  }, [active, fetchMissing, party?.rotationEpoch, party?.mutuals, minute]);
 }
 
 function OfficePanel() {
@@ -166,6 +205,7 @@ function OfficePanel() {
   const { threads, loading } = useOfficeThreads(true);
   const [buddyOn, setBuddyOn] = useBuddySetting();
   const [party, saveParty] = useParty();
+  useMutualPets(party);
 
   const [usage, setUsage] = useState<{ cards: UsageCard[]; updatedAt: number } | null>(null);
   const [usageLoading, setUsageLoading] = useState(false);

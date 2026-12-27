@@ -31,6 +31,24 @@ let you: string | null = null;
 let crew: PartyMember[] = [];
 const cast = new Map<string, string>();
 let version = 0;
+const castListeners = new Set<() => void>();
+let castNotifyScheduled = false;
+let epoch = 0;
+
+function notifyCast(): void {
+  if (castNotifyScheduled || castListeners.size === 0) return;
+  castNotifyScheduled = true;
+  queueMicrotask(() => {
+    castNotifyScheduled = false;
+    for (const fn of castListeners) fn();
+  });
+}
+
+/** Notified (in a microtask) whenever the set of cast mutual DIDs changes. */
+export function onCastChange(fn: () => void): () => void {
+  castListeners.add(fn);
+  return () => castListeners.delete(fn);
+}
 
 /** Don't ask again for a sheet that failed to load for this long. */
 const RETRY_MS = 5 * 60_000;
@@ -93,16 +111,32 @@ export function putSheet(did: string, sheet: Sheet): void {
 /**
  * Who's in the party: `youDid` is your own character (null: the built-in
  * you), `members` the characters your threads are played by (empty: the
- * built-in workers).
+ * built-in workers), and `rotationEpoch` rotates thread-to-mutual casting.
  */
-export function setParty(youDid: string | null, members: PartyMember[]): void {
-  const same = you === youDid && crew.length === members.length && crew.every((m, i) => m.did === members[i]!.did);
+export function setParty(youDid: string | null, members: PartyMember[], rotationEpoch = 0): void {
+  const same =
+    you === youDid &&
+    epoch === rotationEpoch &&
+    crew.length === members.length &&
+    crew.every((m, i) => m.did === members[i]!.did);
   if (same) return;
   you = youDid;
   crew = members;
+  epoch = rotationEpoch;
   cast.clear();
   if (you) request(you);
   changed();
+  notifyCast();
+}
+
+/** The rotation epoch the current casting was made in. */
+export function partyEpoch(): number {
+  return epoch;
+}
+
+/** DIDs currently cast to live threads. */
+export function castDids(): string[] {
+  return [...new Set(cast.values())];
 }
 
 export function youActor(): string | null {
@@ -111,10 +145,10 @@ export function youActor(): string | null {
 
 /**
  * The party member who plays a thread, if any. Each thread ranks the members
- * its own way (by a hash of both, so the same thread gets the same character
- * every time) and takes the first one nobody else has. A character plays one
- * thread at a time: with more threads than members, the rest keep the
- * office's own figures.
+ * its own way (by a hash of thread, rotation epoch, and DID, so the same
+ * thread keeps its character within an epoch and rotates across epochs) and
+ * takes the first one nobody else has. A character plays one thread at a time:
+ * with more threads than members, the rest keep the office's own figures.
  */
 export function memberOf(threadId: string): PartyMember | null {
   if (crew.length === 0) return null;
@@ -123,9 +157,10 @@ export function memberOf(threadId: string): PartyMember | null {
   const taken = new Set(cast.values());
   const free = crew.filter((m) => !taken.has(m.did));
   if (free.length === 0) return null;
-  const rank = (m: PartyMember) => hash(`${threadId}|${m.did}`);
+  const rank = (m: PartyMember) => hash(`${threadId}|${epoch}|${m.did}`);
   const pick = free.reduce((best, m) => (rank(m) < rank(best) || (rank(m) === rank(best) && m.did < best.did) ? m : best));
   cast.set(threadId, pick.did);
+  notifyCast();
   return pick;
 }
 
@@ -141,7 +176,10 @@ export function keepCast(threadIds: Iterable<string>): void {
     cast.delete(id);
     freed = true;
   }
-  if (freed) changed();
+  if (freed) {
+    changed();
+    notifyCast();
+  }
 }
 
 export function actorOf(threadId: string): string | null {
@@ -155,6 +193,7 @@ export function resetParty(): void {
   cast.clear();
   you = null;
   crew = [];
+  epoch = 0;
   loader = null;
   version++;
 }

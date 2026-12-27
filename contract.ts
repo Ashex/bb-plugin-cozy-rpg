@@ -1,6 +1,7 @@
 // RPC contract shared by server.ts and the app (the app imports types only).
 import { defineRpcContract } from "@get-bb/plugin-sdk";
 import { z } from "zod";
+import { PET_DAYS } from "./office/rpg/petDay.ts";
 
 export const usageWindowSchema = z.object({
   label: z.string(),
@@ -95,6 +96,10 @@ export type Weather = z.infer<typeof weatherSchema>;
 export const crewModeSchema = z.enum(["generic", "mutuals"]);
 export type CrewMode = z.infer<typeof crewModeSchema>;
 
+/** Which weekday is "Bring your pet to work day" (or "off"). */
+export const petDaySchema = z.enum(PET_DAYS);
+export type PetDaySetting = z.infer<typeof petDaySchema>;
+
 export const partyMemberSchema = z.object({
   did: z.string(),
   handle: z.string(),
@@ -131,6 +136,12 @@ export const partySchema = z.object({
   pet: petSchema.nullable().optional(),
   /** What went wrong, in words for the settings ("No such handle"). */
   error: z.string().nullable(),
+  /** Which weekday is "Bring your pet to work day" (defaults to Friday). */
+  petDay: petDaySchema,
+  /** Server-anchored sprite rotation epoch (increments every 18 hours). */
+  rotationEpoch: z.number().int().nonnegative(),
+  /** Epoch ms when the last mutuals rotation happened. */
+  rotatedAt: z.number(),
 });
 export type Party = z.infer<typeof partySchema>;
 
@@ -140,8 +151,13 @@ export const rpcContract = defineRpcContract({
     output: partySchema,
   },
   setParty: {
-    input: z.object({ handle: z.string().max(300), crew: crewModeSchema }),
+    input: z.object({ handle: z.string().max(300), crew: crewModeSchema, petDay: petDaySchema.optional() }),
     output: partySchema,
+  },
+  /** Batch-lookup atmochi.pet records for cast mutuals (used on Bring Your Pet to Work Day). */
+  mutualPets: {
+    input: z.object({ dids: z.array(z.string().max(300)).max(60) }),
+    output: z.object({ pets: z.record(z.string(), petSchema.nullable()) }),
   },
   /** Someone's rpg.actor walk sheet (a PNG, base64), read without signing in; null when they have none. */
   sprite: {

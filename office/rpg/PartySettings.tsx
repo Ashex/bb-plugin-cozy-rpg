@@ -4,7 +4,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
-import type { CrewMode, Party } from "../../contract.ts";
+import type { CrewMode, Party, PetDaySetting } from "../../contract.ts";
+import { DEFAULT_PET_DAY, isPetDay, PET_DAY_LABELS, PET_DAY_SHORT, PET_DAYS } from "./petDay.ts";
 
 const CREW: { id: CrewMode; label: string; hint: string }[] = [
   { id: "mutuals", label: "Mutuals", hint: "threads are played by the rpg.actor characters of people you follow who follow you back" },
@@ -23,7 +24,7 @@ function statusOf(party: Party | null, busy: boolean): string {
   return `${party.error ?? `${you.displayName} (@${you.handle})`} · ${crew}${pet}`;
 }
 
-export function PartyRow(props: { party: Party | null; onSave: (handle: string, crew: CrewMode) => Promise<void> }) {
+export function PartyRow(props: { party: Party | null; onSave: (handle: string, crew: CrewMode, petDay?: PetDaySetting) => Promise<void> }) {
   const { party, onSave } = props;
   const saved = party?.handle ?? "";
   const [draft, setDraft] = useState(saved);
@@ -31,9 +32,11 @@ export function PartyRow(props: { party: Party | null; onSave: (handle: string, 
   const cardRef = useRef<HTMLDivElement>(null);
   useEffect(() => setDraft(saved), [saved]);
   const crew = party?.crew ?? "mutuals";
-  const save = (handle: string, mode: CrewMode) => {
+  const petDay = party?.petDay ?? DEFAULT_PET_DAY;
+  const petDayNow = party !== null && isPetDay(petDay);
+  const save = (handle: string, mode: CrewMode, nextPetDay?: PetDaySetting) => {
     setBusy(true);
-    onSave(handle.trim(), mode).then(
+    onSave(handle.trim(), mode, nextPetDay).then(
       () => setBusy(false),
       () => setBusy(false),
     );
@@ -138,6 +141,33 @@ export function PartyRow(props: { party: Party | null; onSave: (handle: string, 
             {c.label}
           </button>
         ))}
+      </div>
+      <div className="chq-pet-day-section">
+        <span className="chq-pet-day-label">Bring your pet to work day</span>
+        <div className="chq-you-chips chq-pet-day-chips" role="radiogroup" aria-label="Bring your pet to work day">
+          {PET_DAYS.map((d) => (
+            <button
+              key={d}
+              type="button"
+              role="radio"
+              aria-checked={d === petDay}
+              title={d === "off" ? "Turn off Bring Your Pet to Work Day" : `Mutuals bring their atmochi.pet every ${PET_DAY_LABELS[d]}`}
+              className={`chq-you-chip${d === petDay ? " is-on" : ""}`}
+              // Not before the saved settings are here: a save then would overwrite them.
+              disabled={busy || party === null}
+              onClick={() => d !== petDay && save(saved, crew, d)}
+            >
+              {PET_DAY_SHORT[d]}
+            </button>
+          ))}
+        </div>
+        <span className="chq-you-sub">
+          {petDay === "off"
+            ? "Mutuals' pets stay home (your own pet still visits)."
+            : petDayNow
+              ? "Today is Bring Your Pet to Work Day! Cast mutuals with an atmochi.pet bring them in."
+              : `Every ${PET_DAY_LABELS[petDay]}, cast mutuals with an atmochi.pet bring them in.`}
+        </span>
       </div>
     </div>
   );
