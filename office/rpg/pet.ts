@@ -23,6 +23,8 @@ const listeners = new Set<() => void>();
 let loader: PetSheetLoader | null = null;
 let current: OfficePet | null = null;
 const mutualPets = new Map<string, OfficePet | null>();
+/** Entries from before a rotation: still what's shown, but due to be read again. */
+const expired = new Set<string>();
 let version = 0;
 
 const RETRY_MS = 5 * 60_000;
@@ -94,10 +96,14 @@ export function officePet(): OfficePet | null {
   return current;
 }
 
-/** Store companion atmochi.pet records for cast mutuals (null = checked, no pet). */
+/**
+ * Store companion atmochi.pet records for cast mutuals (null = checked, no
+ * record). A DID that isn't in `map` keeps what it had.
+ */
 export function setMutualPets(map: Record<string, OfficePet | null>): void {
   let dirty = false;
   for (const [did, pet] of Object.entries(map)) {
+    expired.delete(did);
     const prev = mutualPets.get(did);
     if (!mutualPets.has(did) || !samePet(prev, pet)) {
       mutualPets.set(did, pet);
@@ -108,9 +114,9 @@ export function setMutualPets(map: Record<string, OfficePet | null>): void {
   if (dirty) changed();
 }
 
-/** True when `did` already has a cached result (pet or null) in the mutual pet store. */
+/** True when `did` has a current result (pet or null) in the mutual pet store, so needn't be asked about. */
 export function hasMutualPetEntry(did: string): boolean {
-  return mutualPets.has(did);
+  return mutualPets.has(did) && !expired.has(did);
 }
 
 /** The companion atmochi.pet for a cast mutual DID, or null if none / not yet loaded. */
@@ -118,11 +124,13 @@ export function mutualPetOf(did: string): OfficePet | null {
   return mutualPets.get(did) ?? null;
 }
 
-/** Clear cached mutual pets (e.g. on rotation epoch change). */
-export function clearMutualPets(): void {
-  if (mutualPets.size === 0) return;
-  mutualPets.clear();
-  changed();
+/**
+ * Mark every mutual's entry as due for another read (a rotation). The pets
+ * stay as they were until an answer replaces them, so a read that fails
+ * sends nobody home.
+ */
+export function expireMutualPets(): void {
+  for (const did of mutualPets.keys()) expired.add(did);
 }
 
 /** Decoded walk sheet for any atmochi.pet, requesting it on first read; null until ready. */
@@ -151,6 +159,7 @@ export function resetPet(): void {
   sheets.clear();
   asked.clear();
   mutualPets.clear();
+  expired.clear();
   current = null;
   loader = null;
   version++;

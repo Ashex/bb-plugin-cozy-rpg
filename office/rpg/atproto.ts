@@ -245,8 +245,20 @@ function httpsEndpoint(raw: string): string | null {
   }
 }
 
-/** Resolve a DID's Personal Data Server endpoint from its DID document. */
+/** Resolve a DID's Personal Data Server endpoint from its DID document; null when there's none to be had. */
 export async function resolvePds(fetcher: Fetcher, did: string, signal?: AbortSignal): Promise<string | null> {
+  try {
+    return await resolvePdsStrict(fetcher, did, signal);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * `resolvePds` for a caller that must tell "no PDS" from "couldn't find out":
+ * throws when the DID document can't be read.
+ */
+export async function resolvePdsStrict(fetcher: Fetcher, did: string, signal?: AbortSignal): Promise<string | null> {
   if (!isDid(did)) return null;
   let docUrl: string;
   if (did.startsWith("did:plc:")) {
@@ -266,20 +278,16 @@ export async function resolvePds(fetcher: Fetcher, did: string, signal?: AbortSi
   } else {
     return null;
   }
-  try {
-    const doc = obj(await getJson(fetcher, docUrl, signal));
-    const services = Array.isArray(doc.service) ? doc.service : [];
-    for (const s of services) {
-      const o = obj(s);
-      if (o.id === "#atproto_pds" || o.type === "AtprotoPersonalDataServer") {
-        const endpoint = httpsEndpoint(str(o.serviceEndpoint));
-        if (endpoint) return endpoint;
-      }
+  const doc = obj(await getJson(fetcher, docUrl, signal));
+  const services = Array.isArray(doc.service) ? doc.service : [];
+  for (const s of services) {
+    const o = obj(s);
+    if (o.id === "#atproto_pds" || o.type === "AtprotoPersonalDataServer") {
+      const endpoint = httpsEndpoint(str(o.serviceEndpoint));
+      if (endpoint) return endpoint;
     }
-    return null;
-  } catch {
-    return null;
   }
+  return null;
 }
 
 /**
@@ -317,9 +325,13 @@ export async function fetchAtmochiPet(
   return { did, handle, name, form, color: colorRaw || null, spriteCid, animationSpeed };
 }
 
+/** One account's read: its pet, null when it has none, undefined when the read failed and is worth trying again. */
+export type PetRead = AtmochiPet | null | undefined;
+
 /**
  * Fetch `atmochi.pet` records for multiple DIDs with bounded concurrency and per-DID
- * timeouts so one slow or unreachable PDS never stalls the rest of the cast.
+ * timeouts so one slow or unreachable PDS never stalls the rest of the cast. A DID
+ * whose read failed is left out of the result (`onItem` gets undefined for it).
  */
 export async function fetchAtmochiPetsBatch(
   fetcher: Fetcher,
@@ -328,8 +340,9 @@ export async function fetchAtmochiPetsBatch(
     concurrency?: number;
     perDidTimeoutMs?: number;
     signal?: AbortSignal;
+    /** Must throw when it can't find out (as `resolvePdsStrict` does), or a failure passes for "no pet". */
     resolvePds?: (did: string, signal?: AbortSignal) => Promise<string | null>;
-    onItem?: (did: string, pet: AtmochiPet | null) => void;
+    onItem?: (did: string, pet: PetRead) => void;
   },
 ): Promise<Record<string, AtmochiPet | null>> {
   const out: Record<string, AtmochiPet | null> = {};
@@ -337,7 +350,7 @@ export async function fetchAtmochiPetsBatch(
   const concurrency = Math.max(1, Math.min(options?.concurrency ?? 5, entries.length));
   const perDidTimeoutMs = options?.perDidTimeoutMs ?? 6_000;
   const parentSignal = options?.signal;
-  const pdsResolver = options?.resolvePds ?? ((did: string, sig?: AbortSignal) => resolvePds(fetcher, did, sig));
+  const pdsResolver = options?.resolvePds ?? ((did: string, sig?: AbortSignal) => resolvePdsStrict(fetcher, did, sig));
   let cursor = 0;
   const worker = async () => {
     for (;;) {
@@ -351,15 +364,15 @@ export async function fetchAtmochiPetsBatch(
       }
       const timeoutSig = AbortSignal.timeout(perDidTimeoutMs);
       const sig = parentSignal ? AbortSignal.any([parentSignal, timeoutSig]) : timeoutSig;
-      let pet: AtmochiPet | null = null;
+      let pet: PetRead;
       try {
         const rawPds = entry.pds !== undefined ? entry.pds : await pdsResolver(entry.did, sig);
         const pds = rawPds ? httpsEndpoint(rawPds) : null;
         pet = pds ? await fetchAtmochiPet(fetcher, entry.did, entry.handle, sig, pds) : null;
       } catch {
-        pet = null;
+        pet = undefined;
       }
-      out[entry.did] = pet;
+      if (pet !== undefined) out[entry.did] = pet;
       options?.onItem?.(entry.did, pet);
     }
   };

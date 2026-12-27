@@ -698,6 +698,7 @@ export default async function plugin(bb: BbPluginApi) {
     if (running) return running;
     const promise = mutualPets
       .readPds(did, AbortSignal.timeout(8_000))
+      // Can't find the PDS: Bluesky's CDN may still have the sheet.
       .catch(() => null)
       .then((pds) => fetchAtmochiSprite(fetcher, did, cid, AbortSignal.timeout(20_000), pds))
       .then((bytes) => {

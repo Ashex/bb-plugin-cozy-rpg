@@ -1,5 +1,7 @@
 // The browser's side of Bring Your Pet to Work Day: asking the server for the
-// atmochi.pets of whoever is cast, once per DID and rotation epoch.
+// atmochi.pets of whoever is cast, until each DID is answered, once per
+// rotation epoch. The server leaves out a DID it couldn't read, which is asked
+// again the next time round.
 
 import type { OfficePet } from "./pet.ts";
 

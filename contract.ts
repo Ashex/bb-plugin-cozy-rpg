@@ -154,7 +154,10 @@ export const rpcContract = defineRpcContract({
     input: z.object({ handle: z.string().max(300), crew: crewModeSchema, petDay: petDaySchema.optional() }),
     output: partySchema,
   },
-  /** Batch-lookup atmochi.pet records for cast mutuals (used on Bring Your Pet to Work Day). */
+  /**
+   * Batch-lookup atmochi.pet records for cast mutuals (used on Bring Your Pet to Work Day):
+   * a pet, or null for an account with no record. A DID whose read failed is left out.
+   */
   mutualPets: {
     input: z.object({ dids: z.array(z.string().max(300)).max(60) }),
     output: z.object({ pets: z.record(z.string(), petSchema.nullable()) }),

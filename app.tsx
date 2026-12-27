@@ -15,7 +15,7 @@ import {
 } from "@get-bb/plugin-sdk/app";
 import type { CrewMode, InboxItem, Party, PetDaySetting, RpcContract, Story, UsageCard, Weather } from "./contract.ts";
 import { castDids, onCastChange, partyEpoch, setParty, setSheetLoader } from "./office/rpg/party.ts";
-import { clearMutualPets, hasMutualPetEntry, setMutualPets, setOfficePet, setPetLoader } from "./office/rpg/pet.ts";
+import { expireMutualPets, hasMutualPetEntry, setMutualPets, setOfficePet, setPetLoader } from "./office/rpg/pet.ts";
 import { createMutualPetFetcher } from "./office/rpg/mutualPetFetch.ts";
 import { resolvePetDay } from "./office/rpg/petDay.ts";
 import { lookKey, OfficeView, type OfficeThread } from "./office/OfficeView.tsx";
@@ -156,7 +156,7 @@ function useParty(): [Party | null, (handle: string, crew: CrewMode, petDay?: Pe
     if (!party) return;
     // A rotation: read the pets again. Compared with the shared casting, not this
     // hook's last party, as the office and the buddy each poll on their own.
-    if (party.rotationEpoch !== partyEpoch()) clearMutualPets();
+    if (party.rotationEpoch !== partyEpoch()) expireMutualPets();
     setParty(party.you?.hasSprite ? party.you.did : null, party.crew === "mutuals" ? party.mutuals : [], party.rotationEpoch);
     setOfficePet(party.pet ?? null);
   }, [party]);

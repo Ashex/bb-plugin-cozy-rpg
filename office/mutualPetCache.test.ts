@@ -12,7 +12,8 @@ const PDS = "https://pds.example";
 
 /** PDS lookups answer at once; each getRecord waits for `answer`. */
 function held() {
-  const records: { repo: string; answer: (name: string | null) => void }[] = [];
+  /** `answer` takes a pet's name, null for no record, or an HTTP error status. */
+  const records: { repo: string; answer: (name: string | number | null) => void }[] = [];
   const asked: string[] = [];
   const fetcher: Fetcher = async (url) => {
     asked.push(url);
@@ -21,7 +22,14 @@ function held() {
     return new Promise<Response>((resolve) => {
       records.push({
         repo,
-        answer: (name) => resolve(name === null ? new Response("RecordNotFound", { status: 400 }) : Response.json({ value: { name } })),
+        answer: (name) =>
+          resolve(
+            typeof name === "number"
+              ? new Response("error", { status: name })
+              : name === null
+                ? new Response("RecordNotFound", { status: 400 })
+                : Response.json({ value: { name } }),
+          ),
       });
     });
   };
@@ -99,6 +107,47 @@ test("one PDS failing doesn't hold back the others", async () => {
   };
   const cache = createMutualPetCache({ fetcher, handleOf: () => undefined });
   const got = await cache.readMutualPets([A, B]);
-  assert.equal(got[A], null);
+  assert.ok(!(A in got));
   assert.equal(got[B]?.name, "Pebble");
+});
+
+test("a failed read is left out, kept for under a minute, then read again", async (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: 1_800_000_000_000 });
+  let up = false;
+  let asked = 0;
+  const fetcher: Fetcher = async (url) => {
+    asked++;
+    if (!up) throw new Error("no network yet");
+    if (url.startsWith(PLC_DIRECTORY)) return Response.json({ service: [{ id: "#atproto_pds", serviceEndpoint: PDS }] });
+    return new URL(url).searchParams.get("repo") === A ? Response.json({ value: { name: "Mochi" } }) : new Response("RecordNotFound", { status: 400 });
+  };
+  const cache = createMutualPetCache({ fetcher, handleOf: () => undefined });
+  assert.deepEqual(await cache.readMutualPets([A, B]), {});
+  // Within the failure's time it isn't read again, and still isn't called "no pet".
+  up = true;
+  const before = asked;
+  t.mock.timers.tick(30_000);
+  assert.deepEqual(await cache.readMutualPets([A, B]), {});
+  assert.equal(asked, before);
+  t.mock.timers.tick(30_000);
+  const got = await cache.readMutualPets([A, B]);
+  assert.equal(got[A]?.name, "Mochi");
+  // No record: a definite null, present, and kept for the hour.
+  assert.ok(B in got);
+  assert.equal(got[B], null);
+  const settled = asked;
+  t.mock.timers.tick(30 * 60_000);
+  assert.equal((await cache.readMutualPets([B]))[B], null);
+  assert.equal(asked, settled);
+});
+
+test("a caller sharing a read that fails gets no answer for it either", async () => {
+  const net = held();
+  const cache = createMutualPetCache({ fetcher: net.fetcher, handleOf: () => undefined });
+  const first = cache.readMutualPets([A]);
+  const second = cache.readMutualPets([A]);
+  await net.askedFor(1);
+  net.records[0]!.answer(500);
+  assert.deepEqual(await first, {});
+  assert.deepEqual(await second, {});
 });

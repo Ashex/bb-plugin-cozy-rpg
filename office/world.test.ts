@@ -4,7 +4,7 @@ import { lookFor } from "./characters.ts";
 import { buildLayout, layoutSize, type Layout, type Point, type Spot } from "./layout.ts";
 import { route } from "./life.ts";
 import { actorOf, resetParty, setParty } from "./rpg/party.ts";
-import { clearMutualPets, resetPet, setMutualPets } from "./rpg/pet.ts";
+import { expireMutualPets, resetPet, setMutualPets } from "./rpg/pet.ts";
 import { THEMES } from "./themes/index.ts";
 import { propFloor, through } from "./walkways.ts";
 import { World, type WorldThread } from "./world.ts";
@@ -304,7 +304,9 @@ test("a pet keeps near its owner all the way to the waiting room, your office an
 test("a pet stays put while its record is read again, and leaves when its mutual turns out to have none", () => {
   const { world, w } = petDayOffice(buildLayout(900, 420, { threads: 8 }), 1);
   const did = w.companionPets.get("t0")!.did;
-  clearMutualPets();
+  // A rotation, and a re-read that fails (the reply leaves the DID out): the pet stays.
+  expireMutualPets();
+  setMutualPets({});
   for (let i = 0; i < 24; i++) world.update(1 / 24);
   assert.equal(world.companionPetCount(), 1);
   setMutualPets({ [did]: null });

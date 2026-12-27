@@ -11,7 +11,8 @@ const pet = (name: string): OfficePet => ({ did: "did:plc:x", handle: "x.example
 function harness() {
   const state = { active: true, epoch: 1, cast: ["a", "b"] };
   const stored = new Map<string, OfficePet | null>();
-  const calls: { dids: string[]; answer: (name: string) => Promise<void>; fail: () => Promise<void> }[] = [];
+  /** `answer` names a pet for each DID asked, or for only those listed (the server leaves out failed reads). */
+  const calls: { dids: string[]; answer: (name: string, only?: string[]) => Promise<void>; fail: () => Promise<void> }[] = [];
   const settle = () => new Promise<void>((r) => setImmediate(r));
   const fetchMissing = createMutualPetFetcher({
     active: () => state.active,
@@ -22,8 +23,8 @@ function harness() {
       new Promise((resolve, reject) => {
         calls.push({
           dids,
-          answer: (name) => {
-            resolve({ pets: Object.fromEntries(dids.map((d) => [d, pet(name)])) });
+          answer: (name, only = dids) => {
+            resolve({ pets: Object.fromEntries(only.map((d) => [d, pet(name)])) });
             return settle();
           },
           fail: () => {
@@ -63,6 +64,21 @@ test("nothing is asked off pet day, and a failed request is asked again", async 
   await h.calls[0]!.fail();
   assert.equal(h.stored.size, 0);
   assert.equal(h.calls.length, 1);
+  h.fetchMissing();
+  assert.equal(h.calls.length, 2);
+});
+
+test("a DID the reply leaves out is asked for again the next time round", async () => {
+  const h = harness();
+  h.fetchMissing();
+  await h.calls[0]!.answer("Mochi", ["a"]);
+  assert.equal(h.stored.has("b"), false);
+  // Not at once: on the next tick.
+  assert.equal(h.calls.length, 1);
+  h.fetchMissing();
+  assert.deepEqual(h.calls[1]!.dids, ["b"]);
+  await h.calls[1]!.answer("Pebble");
+  assert.equal(h.stored.get("b")?.name, "Pebble");
   h.fetchMissing();
   assert.equal(h.calls.length, 2);
 });

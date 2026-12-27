@@ -20,11 +20,13 @@ import {
   pngSize,
   resolveDid,
   resolvePds,
+  resolvePdsStrict,
   RPG_ACTOR,
   type Fetcher,
 } from "./rpg/atproto.ts";
 import { actorOf, castDids, keepCast, memberOf, partyVersion, resetParty, setParty, youActor } from "./rpg/party.ts";
-import { clearMutualPets, hasMutualPetEntry, mutualPetOf, officePet, petVersion, resetPet, setMutualPets, setOfficePet } from "./rpg/pet.ts";
+import { expireMutualPets, hasMutualPetEntry, mutualPetOf, officePet, petVersion, resetPet, setMutualPets, setOfficePet } from "./rpg/pet.ts";
+import { createMutualPetCache } from "./rpg/mutualPetCache.ts";
 import { DEFAULT_PET_DAY, isPetDay, localDateKey, petDayOf, petDayToAnnounce, resolvePetDay } from "./rpg/petDay.ts";
 
 const did = (n: number) => `did:plc:${n.toString(32).padStart(24, "a").replace(/[018 9]/g, "b")}`;
@@ -414,12 +416,25 @@ test("mutual pet store caches hits and misses without touching boss officePet", 
   assert.equal(mutualPetOf(did(3)), null);
   assert.deepEqual(officePet(), bossPet);
 
-  clearMutualPets();
+  // A rotation: due for another read, but shown until an answer replaces it.
+  expireMutualPets();
   assert.equal(hasMutualPetEntry(did(2)), false);
+  assert.equal(hasMutualPetEntry(did(3)), false);
+  assert.deepEqual(mutualPetOf(did(2)), m2Pet);
   assert.deepEqual(officePet(), bossPet);
+  // A reply that leaves it out (a failed read) changes nothing; the same record again settles it.
+  setMutualPets({});
+  assert.equal(hasMutualPetEntry(did(2)), false);
+  assert.deepEqual(mutualPetOf(did(2)), m2Pet);
+  setMutualPets({ [did(2)]: m2Pet });
+  assert.equal(hasMutualPetEntry(did(2)), true);
+  expireMutualPets();
+  setMutualPets({ [did(2)]: null });
+  assert.equal(hasMutualPetEntry(did(2)), true);
+  assert.equal(mutualPetOf(did(2)), null);
 });
 
-test("fetchAtmochiPetsBatch bounds concurrency, tolerates per-DID failures, and reuses cached PDS", async () => {
+test("fetchAtmochiPetsBatch bounds concurrency and tolerates per-DID failures", async () => {
   let inFlight = 0;
   let maxInFlight = 0;
   const pdsLookups: string[] = [];
@@ -445,8 +460,41 @@ test("fetchAtmochiPetsBatch bounds concurrency, tolerates per-DID failures, and 
   assert.ok(maxInFlight <= 2, `expected max concurrency <= 2, got ${maxInFlight}`);
   assert.equal(pdsLookups.length, 5);
   assert.ok(res[did(2)]?.name.startsWith("Pet-"));
-  assert.equal(res[did(3)], null);
+  // A 500 is a failure, left out to be tried again; a missing record is a definite none.
+  assert.ok(!(did(3) in res));
   assert.equal(res[did(4)], null);
   assert.ok(res[did(5)]?.name.startsWith("Pet-"));
   assert.ok(res[did(6)]?.name.startsWith("Pet-"));
+});
+
+test("a second batch through the cache's resolver resolves no PDS again", async () => {
+  const lookups: string[] = [];
+  const net = canned({
+    [`${PLC_DIRECTORY}/`]: (u) => {
+      lookups.push(u.pathname.slice(1));
+      return { service: [{ id: "#atproto_pds", serviceEndpoint: SAMPLE_PDS }] };
+    },
+    [`${SAMPLE_PDS}/xrpc/com.atproto.repo.getRecord`]: () => ({ value: { name: "Mochi" } }),
+  });
+  const cache = createMutualPetCache({ fetcher: net.fetcher, handleOf: () => undefined });
+  const entries = [2, 3, 4].map((n) => ({ did: did(n), handle: `m${n}.example` }));
+  const options = { resolvePds: (d: string, signal?: AbortSignal) => cache.readPds(d, signal) };
+  await fetchAtmochiPetsBatch(net.fetcher, entries, options);
+  const second = await fetchAtmochiPetsBatch(net.fetcher, entries, options);
+  assert.equal(second[did(2)]?.name, "Mochi");
+  assert.deepEqual(lookups.sort(), entries.map((e) => e.did).sort());
+});
+
+test("a DID document that can't be read is a failure; one with no PDS is a definite none", async () => {
+  const down = canned({ [`${PLC_DIRECTORY}/`]: () => new Response("boom", { status: 503 }) });
+  await assert.rejects(resolvePdsStrict(down.fetcher, ME));
+  assert.equal(await resolvePds(down.fetcher, ME), null);
+  assert.deepEqual(await fetchAtmochiPetsBatch(down.fetcher, [{ did: ME, handle: "me.example" }]), {});
+  const bare = canned({ [`${PLC_DIRECTORY}/`]: () => ({ service: [] }) });
+  assert.equal(await resolvePdsStrict(bare.fetcher, ME), null);
+  assert.deepEqual(await fetchAtmochiPetsBatch(bare.fetcher, [{ did: ME, handle: "me.example" }]), { [ME]: null });
+  // Not a DID at all: none, and nothing asked.
+  const none = canned({});
+  assert.deepEqual(await fetchAtmochiPetsBatch(none.fetcher, [{ did: "nope", handle: "x" }]), { nope: null });
+  assert.deepEqual(none.asked, []);
 });
