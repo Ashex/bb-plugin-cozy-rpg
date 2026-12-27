@@ -27,7 +27,7 @@ import {
 import { actorOf, castDids, keepCast, memberOf, partyVersion, resetParty, setParty, youActor } from "./rpg/party.ts";
 import { expireMutualPets, hasMutualPetEntry, mutualPetOf, officePet, petVersion, resetPet, setMutualPets, setOfficePet } from "./rpg/pet.ts";
 import { createMutualPetCache } from "./rpg/mutualPetCache.ts";
-import { DEFAULT_PET_DAY, isPetDay, localDateKey, petDayOf, petDayToAnnounce, resolvePetDay } from "./rpg/petDay.ts";
+import { DEFAULT_PET_DAY, isPetDay, localDateKey, petDayChipTitle, petDayHint, petDayOf, petDayToAnnounce, resolvePetDay } from "./rpg/petDay.ts";
 
 const did = (n: number) => `did:plc:${n.toString(32).padStart(24, "a").replace(/[018 9]/g, "b")}`;
 const ME = did(1);
@@ -497,4 +497,15 @@ test("a DID document that can't be read is a failure; one with no PDS is a defin
   const none = canned({});
   assert.deepEqual(await fetchAtmochiPetsBatch(none.fetcher, [{ did: "nope", handle: "x" }]), { nope: null });
   assert.deepEqual(none.asked, []);
+});
+
+test("the pet day copy only promises mutuals' pets when mutuals play the threads", () => {
+  assert.equal(petDayHint("fri", "mutuals", false), "Every Friday, cast mutuals with an atmochi.pet bring them in.");
+  assert.equal(petDayHint("fri", "mutuals", true), "Today is Bring Your Pet to Work Day! Cast mutuals with an atmochi.pet bring them in.");
+  assert.equal(petDayHint("fri", "generic", false), "Every Friday is announced, but with generic adventurers no mutuals' pets come: pick Mutuals for that.");
+  assert.equal(petDayHint("fri", "generic", true), "Today is Bring Your Pet to Work Day! With generic adventurers no mutuals' pets come: pick Mutuals for that.");
+  assert.equal(petDayHint("off", "generic", false), petDayHint("off", "mutuals", false));
+  assert.equal(petDayChipTitle("tue", "mutuals"), "Mutuals bring their atmochi.pet every Tuesday");
+  assert.match(petDayChipTitle("tue", "generic"), /every Tuesday \(no mutuals' pets/);
+  assert.equal(petDayChipTitle("off", "generic"), "Turn off Bring Your Pet to Work Day");
 });

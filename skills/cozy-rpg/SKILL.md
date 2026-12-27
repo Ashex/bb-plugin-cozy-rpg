@@ -215,18 +215,23 @@ data; nobody signs in and nothing is written.
   thread. Hover someone to see who plays them.
 - **Rotation**: every 18 hours the mutuals are reread and threads are recast,
   so a thread keeps its character for that long and may get another after. The
-  office notices within 30 minutes.
+  office notices within 30 minutes. When a reread of the mutuals fails, the
+  ones from before stay and the settings say so.
 - **Bring Your Pet to Work Day** (`petDay`): on that day every cast mutual
   with a `dev.arigonzalez.atmochi.pet` (`self`) record brings their atmochi.
   It comes in by the door, keeps beside their character (following between
-  rooms, a step behind), shows its name and owner on hover, and can be clicked
+  rooms, a step behind, and running to catch up), shows its name and owner on
+  hover, and can be clicked
   (hearts, a hop, a chirp). It leaves by the door when the day ends, when its
   thread goes, or when the thread is recast. A banner with confetti and a
   fanfare announces the day once per local day, per browser; the fanfare
-  follows the sound setting and reduced motion drops the confetti. With
-  `rpgCrew generic` the day is announced but no mutuals' pets come. A pet
-  added while the office is open may not show until the next rotation. The
-  user's own atmochi stays in their office every day.
+  follows the sound setting (and, if the browser hasn't let audio start yet,
+  plays on the first click or key while the banner is up) and reduced motion
+  drops the confetti. With `rpgCrew generic` the day is announced but no
+  mutuals' pets come. A pet that couldn't be read (a data server down or
+  slow) is asked for again every minute; one added after the office found
+  none shows at the next rotation or reload. The user's own atmochi stays in
+  their office every day.
 - **Where it comes from**: the handle resolves through the public Bluesky
   AppView (`public.api.bsky.app`) or the handle's own domain; follows and
   relationships come from the same AppView; the sprite list and walk sheets

@@ -79,3 +79,19 @@ export function petDayToAnnounce(
   const key = localDateKey(date);
   return key === announced ? null : key;
 }
+
+/** The settings' line under the weekday picks: what happens, given who plays your threads. */
+export function petDayHint(setting: PetDaySetting, crew: "generic" | "mutuals", today: boolean): string {
+  if (setting === "off") return "Mutuals' pets stay home (your own pet still visits).";
+  const lead = today ? "Today is Bring Your Pet to Work Day!" : `Every ${PET_DAY_LABELS[setting]}`;
+  if (crew === "mutuals") return `${lead}${today ? " Cast" : ", cast"} mutuals with an atmochi.pet bring them in.`;
+  return `${lead}${today ? " With" : " is announced, but with"} generic adventurers no mutuals' pets come: pick Mutuals for that.`;
+}
+
+/** The tooltip on a weekday pick. */
+export function petDayChipTitle(day: PetDaySetting, crew: "generic" | "mutuals"): string {
+  if (day === "off") return "Turn off Bring Your Pet to Work Day";
+  return crew === "mutuals"
+    ? `Mutuals bring their atmochi.pet every ${PET_DAY_LABELS[day]}`
+    : `Announce Bring Your Pet to Work Day every ${PET_DAY_LABELS[day]} (no mutuals' pets with generic adventurers)`;
+}

@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import type { CrewMode, Party, PetDaySetting } from "../../contract.ts";
-import { DEFAULT_PET_DAY, isPetDay, PET_DAY_LABELS, PET_DAY_SHORT, PET_DAYS } from "./petDay.ts";
+import { DEFAULT_PET_DAY, isPetDay, PET_DAY_SHORT, PET_DAYS, petDayChipTitle, petDayHint } from "./petDay.ts";
 
 const CREW: { id: CrewMode; label: string; hint: string }[] = [
   { id: "mutuals", label: "Mutuals", hint: "threads are played by the rpg.actor characters of people you follow who follow you back" },
@@ -151,7 +151,7 @@ export function PartyRow(props: { party: Party | null; onSave: (handle: string, 
               type="button"
               role="radio"
               aria-checked={d === petDay}
-              title={d === "off" ? "Turn off Bring Your Pet to Work Day" : `Mutuals bring their atmochi.pet every ${PET_DAY_LABELS[d]}`}
+              title={petDayChipTitle(d, crew)}
               className={`chq-you-chip${d === petDay ? " is-on" : ""}`}
               // Not before the saved settings are here: a save then would overwrite them.
               disabled={busy || party === null}
@@ -161,13 +161,7 @@ export function PartyRow(props: { party: Party | null; onSave: (handle: string, 
             </button>
           ))}
         </div>
-        <span className="chq-you-sub">
-          {petDay === "off"
-            ? "Mutuals' pets stay home (your own pet still visits)."
-            : petDayNow
-              ? "Today is Bring Your Pet to Work Day! Cast mutuals with an atmochi.pet bring them in."
-              : `Every ${PET_DAY_LABELS[petDay]}, cast mutuals with an atmochi.pet bring them in.`}
-        </span>
+        <span className="chq-you-sub">{petDayHint(petDay, crew, petDayNow)}</span>
       </div>
     </div>
   );

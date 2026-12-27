@@ -5,6 +5,7 @@
 - **Bring your pet to work day**: on Fridays (or the day you pick under **Atmosphere**, or `off`), every cast mutual with an atmochi.pet brings it in. It walks in by the door, keeps beside its owner from room to room, and can be hovered and petted. New setting: `petDay`.
 - **Pet day announcement**: once per local day, a banner with confetti and a fanfare; the TV's TODAY card names the day.
 - **The cast rotates**: every 18 hours your mutuals are reread and your threads are recast, so different characters (and their pets) turn up.
+- **A failed reread keeps your party**: when your mutuals can't be checked again, the ones from before stay, and the settings say so, instead of the office turning generic.
 
 ## 0.8.1
 

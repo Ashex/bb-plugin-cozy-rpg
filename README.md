@@ -94,8 +94,11 @@ bb plugin config cozy-rpg set petDay fri        # sun … sat, or off
   thread, and built-in 32-bit adventurers play the rest. `generic` uses only
   the built-in adventurers.
 
+Hover someone to see who plays them. Everything is public, read-only data:
+there is no sign-in, and nothing is written.
+
 Every 18 hours the office rereads your mutuals and recasts your threads, so
-different people turn up.
+different people turn up. If that reread fails, the ones from before stay.
 
 ### Bring your pet to work day
 
@@ -104,11 +107,9 @@ On one day a week (**`petDay`**, Friday unless you pick another in
 atmochi.pet brings it in. The pet walks in by the door,
 keeps beside its owner wherever they go, and likes being clicked. A banner with
 confetti and a fanfare announces the day once, and the TV's TODAY card names
-it. When the day ends the pets head home. Your own atmochi stays in your office
-every day.
-
-Hover someone to see who plays them. Everything is public, read-only data:
-there is no sign-in, and nothing is written.
+it. When the day ends the pets head home. With `rpgCrew generic` the day is
+announced, but no mutuals are cast, so no pets come with it. Your own atmochi
+stays in your office every day.
 
 ## Who sits where
 
@@ -265,6 +266,7 @@ example `?scenery=guild&actor=alice.bsky.social&hour=23`:
 | `hour`, `weather`, `season`, `event`, `gag` | Time of day, weather, decorations, a gathering or a mishap |
 | `actor`, `crew` | You as that handle's character; `mutuals` or `generic` |
 | `cast` | That many characters from the registry stand in as mutuals |
+| `petday=1` | Today is Bring Your Pet to Work Day: every mutual brings a placeholder pet (made-up mutuals without `actor`) |
 | `news`, `labels=1`, `guide`, `catalog=1` | Other headlines (`mix`, `feed`), name tags, a tour step, every sprite |
 
 To write a scenery, read [office/themes/README.md](office/themes/README.md).
