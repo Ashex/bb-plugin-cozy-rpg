@@ -658,7 +658,8 @@ export default async function plugin(bb: BbPluginApi) {
   const PARTY_TTL = 30 * 60_000;
   const SPRITE_TTL = 6 * 60 * 60_000;
   /** What the network says about a handle; `readParty` adds the settings and the rotation clock. */
-  type PartyLookup = Omit<Party, "petDay" | "rotationEpoch" | "rotatedAt">;
+  type PartyLookup = Omit<Party, "crew" | "petDay" | "rotationEpoch" | "rotatedAt">;
+  const RECHECK_FAILED = "Couldn't recheck your mutuals; keeping the ones from before.";
   let partyCache: { key: string; at: number; value: PartyLookup } | null = null;
   let partyInflight: { key: string; promise: Promise<PartyLookup> } | null = null;
   const rotation = createRotation(Date.now());
@@ -725,15 +726,17 @@ export default async function plugin(bb: BbPluginApi) {
     return { ...value, crew, petDay, rotationEpoch: rotation.epoch, rotatedAt: rotation.rotatedAt };
   }
 
-  async function loadParty(handle: string, crew: Party["crew"]): Promise<PartyLookup> {
-    const empty: PartyLookup = { handle, crew, you: null, mutuals: [], pet: null, error: null };
+  async function loadParty(handle: string): Promise<PartyLookup> {
+    const empty: PartyLookup = { handle, you: null, mutuals: [], pet: null, error: null };
     if (!handle) return empty;
     const id = normalizeIdentifier(handle);
     if (!id) return { ...empty, error: "That isn't a handle or a DID." };
+    // The last lookup that found this handle: what a recheck falls back to when the network lets it down.
+    const before = partyCache?.key === handle && partyCache.value.you ? partyCache.value : null;
     const signal = AbortSignal.timeout(40_000);
     const did = await resolveDid(fetcher, id, signal);
-    if (!did) return { ...empty, error: `Couldn't find @${id}.` };
-    const [profile, sprite, mutuals, petRecord] = await Promise.all([
+    if (!did) return before ? { ...before, error: RECHECK_FAILED } : { ...empty, error: `Couldn't find @${id}.` };
+    const [profile, sprite, found, petRecord] = await Promise.all([
       fetchProfile(fetcher, did, signal),
       readSprite(did).then(
         (png) => ({ known: true, has: png !== null }),
@@ -741,7 +744,7 @@ export default async function plugin(bb: BbPluginApi) {
       ),
       fetchMutualActors(fetcher, did, signal).catch((cause) => {
         bb.log.warn(`party: mutuals of ${did} failed: ${String(cause)}`);
-        return [];
+        return null;
       }),
       fetchAtmochiPet(fetcher, did, did, signal).catch((cause) => {
         bb.log.warn(`party: atmochi pet of ${did} failed: ${String(cause)}`);
@@ -751,15 +754,16 @@ export default async function plugin(bb: BbPluginApi) {
     const pet = petRecord ? { ...petRecord, handle: profile.handle } : null;
     return {
       handle,
-      crew,
       you: { ...profile, hasSprite: sprite.has },
-      mutuals,
+      mutuals: found ?? before?.mutuals ?? [],
       pet,
       error: !sprite.known
         ? "Couldn't reach rpg.actor for your sprite; trying again later."
-        : sprite.has
-          ? null
-          : `@${profile.handle} has no rpg.actor sprite yet: make one at rpg.actor.`,
+        : !sprite.has
+          ? `@${profile.handle} has no rpg.actor sprite yet: make one at rpg.actor.`
+          : found === null && before
+            ? RECHECK_FAILED
+            : null,
     };
   }
 
@@ -772,15 +776,16 @@ export default async function plugin(bb: BbPluginApi) {
     if (!force && partyCache && partyCache.key === key && Date.now() - partyCache.at < PARTY_TTL) return stampParty(partyCache.value, crew, petDay);
     // A lookup started before the rotation may hold the old mutuals: ask again.
     if (!rotated && partyInflight?.key === key) return stampParty(await partyInflight.promise, crew, petDay);
-    const promise = loadParty(key, crew)
+    const promise: Promise<PartyLookup> = loadParty(key)
       .then((value) => {
-        partyCache = { key, at: Date.now(), value };
+        // Only the latest lookup is kept: one from before a rotation may answer after its successor.
+        if (partyInflight?.promise === promise) partyCache = { key, at: Date.now(), value };
         return value;
       })
       .catch((cause): PartyLookup => {
         // Not kept: the next poll asks again.
         bb.log.warn(`party lookup failed: ${String(cause)}`);
-        return partyCache?.key === key ? partyCache.value : { handle: key, crew, you: null, mutuals: [], error: "Couldn't reach the network to look that up." };
+        return partyCache?.key === key ? partyCache.value : { handle: key, you: null, mutuals: [], error: "Couldn't reach the network to look that up." };
       })
       .finally(() => {
         if (partyInflight?.promise === promise) partyInflight = null;
@@ -814,7 +819,7 @@ export default async function plugin(bb: BbPluginApi) {
       const tidy = handle.trim();
       if (tidy && !normalizeIdentifier(tidy)) {
         const current = petDay ?? petDayOf((await settings.get()).petDay);
-        return stampParty({ handle: tidy, crew, you: null, mutuals: [], error: "That isn't a handle or a DID." }, crew, current);
+        return stampParty({ handle: tidy, you: null, mutuals: [], error: "That isn't a handle or a DID." }, crew, current);
       }
       await settings.experimental_set({ rpgHandle: tidy, rpgCrew: crew, ...(petDay !== undefined ? { petDay } : {}) });
       return readParty(false);
