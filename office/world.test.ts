@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { lookFor } from "./characters.ts";
 import { buildLayout, layoutSize, type Layout, type Point, type Spot } from "./layout.ts";
 import { route } from "./life.ts";
+import { actorOf, resetParty, setParty } from "./rpg/party.ts";
+import { clearMutualPets, resetPet, setMutualPets } from "./rpg/pet.ts";
 import { THEMES } from "./themes/index.ts";
 import { propFloor, through } from "./walkways.ts";
 import { World, type WorldThread } from "./world.ts";
@@ -126,4 +128,204 @@ test("to the server room, the printer and the coffee and cooler chats, nobody wa
       }
     }
   }
+});
+
+const testDid = (n: number) => `did:plc:${n.toString(32).padStart(24, "a").replace(/[0189]/g, "b")}`;
+
+test("companion pets only spawn on pet day, follow their owner to pending-decision spots, and swap on rotation", () => {
+  resetParty();
+  resetPet();
+  const sounds: string[] = [];
+  const world = new World((s) => sounds.push(s));
+  world.setLayout(buildLayout(900, 420, { threads: 8 }), "8");
+
+  const m2 = { did: testDid(2), handle: "m2.example", displayName: "M2" };
+  const m3 = { did: testDid(3), handle: "m3.example", displayName: "M3" };
+  setParty(null, [m2], 0);
+  setMutualPets({
+    [m2.did]: { did: m2.did, handle: m2.handle, name: "Mochi", form: "blob", color: "lavender", spriteCid: null, animationSpeed: 200 },
+    [m3.did]: { did: m3.did, handle: m3.handle, name: "Pebble", form: "cat", color: "mint", spriteCid: null, animationSpeed: 200 },
+  });
+
+  world.sync([thread(0)], true);
+  // Non-pet day: no companion pets spawn.
+  world.setPetDay(false);
+  for (let i = 0; i < 60; i++) world.update(1 / 60);
+  assert.equal(world.companionPetCount(), 0);
+
+  // Enable pet day: Mochi enters through the door and settles near t0 at desk-0.
+  world.setPetDay(true);
+  for (let i = 0; i < 60 * 15; i++) world.update(1 / 60);
+  assert.equal(world.companionPetCount(), 1);
+  const w = world as unknown as {
+    agents: Map<string, { x: number; y: number }>;
+    companionPets: Map<string, { x: number; y: number; did: string }>;
+    leavingPets: { did: string }[];
+  };
+  const owner = w.agents.get("t0")!;
+  const pet = w.companionPets.get("t0")!;
+  assert.equal(pet.did, m2.did);
+  assert.ok(Math.hypot(owner.x - pet.x, owner.y - pet.y) <= 28, "pet settled near owner at desk");
+
+  // Owner runs to waiting room for a pending decision: pet follows and catches up nearby.
+  world.sync([{ ...thread(0), mood: "needs-you", spotId: "wait-0-0-n0" }], false);
+  for (let i = 0; i < 60 * 18; i++) world.update(1 / 60);
+  assert.ok(Math.hypot(owner.x - pet.x, owner.y - pet.y) <= 28, "pet followed owner to waiting room");
+
+  // Clicking the companion pet plays the atmochi sound, and celebratePetDay plays fanfare.
+  const hit = world.clickTargets().find((t) => t.hit.kind === "atmochi" && t.hit.id === "t0");
+  assert.ok(hit, "companion pet is clickable");
+  world.petAtmochi("t0");
+  assert.ok(sounds.includes("atmochi"));
+  world.celebratePetDay();
+  assert.ok(sounds.includes("fanfare"));
+
+  // Sprite rotation swaps t0 to m3: old pet leaves out the door, new pet enters and settles.
+  setParty(null, [m3], 1);
+  assert.equal(actorOf("t0"), m3.did);
+  world.update(1 / 60);
+  assert.equal(w.companionPets.get("t0")?.did, m3.did);
+  assert.ok(w.leavingPets.some((p) => p.did === m2.did), "rotated-out pet heads for the door");
+  for (let i = 0; i < 60 * 20; i++) world.update(1 / 60);
+  assert.equal(w.leavingPets.length, 0, "rotated-out pet exited");
+  assert.equal(w.companionPets.get("t0")?.did, m3.did);
+
+  // Turning pet day off sends companion pets out the door.
+  world.setPetDay(false);
+  assert.equal(world.companionPetCount(), 0);
+  assert.equal(w.leavingPets.length, 1);
+  for (let i = 0; i < 60 * 20; i++) world.update(1 / 60);
+  assert.equal(w.leavingPets.length, 0);
+
+  resetParty();
+  resetPet();
+});
+
+test("companion pets follow behind their owner instead of moving first when changing rooms", () => {
+  resetParty();
+  resetPet();
+  const world = new World(() => {});
+  world.setLayout(buildLayout(900, 420, { threads: 8 }), "8");
+
+  const m2 = { did: testDid(2), handle: "m2.example", displayName: "M2" };
+  setParty(null, [m2], 0);
+  setMutualPets({
+    [m2.did]: { did: m2.did, handle: m2.handle, name: "Mochi", form: "blob", color: "lavender", spriteCid: null, animationSpeed: 200 },
+  });
+
+  world.sync([{ ...thread(0), mood: "idle", spotId: "coffee" }], true);
+  world.setPetDay(true);
+  for (let i = 0; i < 60 * 15; i++) world.update(1 / 60);
+
+  const w = world as unknown as {
+    agents: Map<string, { x: number; y: number; path: Point[] }>;
+    companionPets: Map<string, { x: number; y: number; path: Point[]; moving: boolean }>;
+  };
+  const owner = w.agents.get("t0")!;
+  const pet = w.companionPets.get("t0")!;
+  const ownerStart = { x: owner.x, y: owner.y };
+  const petStart = { x: pet.x, y: pet.y };
+
+  // Owner strolls from coffee to couch-1: owner must step out first while pet waits briefly.
+  world.sync([{ ...thread(0), mood: "idle", spotId: "couch-1" }], false);
+  for (let i = 0; i < 15; i++) world.update(1 / 60); // 0.25s
+  const ownerMoved = Math.hypot(owner.x - ownerStart.x, owner.y - ownerStart.y);
+  const petMoved = Math.hypot(pet.x - petStart.x, pet.y - petStart.y);
+  assert.ok(ownerMoved > 4, `expected owner to start walking first, moved ${ownerMoved}`);
+  assert.equal(petMoved, 0, `expected pet to wait for owner to step out first, moved ${petMoved}`);
+
+  // Throughout the walk, the pet must not arrive before the owner.
+  let ownerArrivedAt = -1;
+  let petArrivedAt = -1;
+  for (let i = 0; i < 60 * 50; i++) {
+    if (ownerArrivedAt >= 0 && petArrivedAt >= 0) break;
+    world.update(1 / 60);
+    if (ownerArrivedAt < 0 && owner.path.length === 0) ownerArrivedAt = i;
+    if (petArrivedAt < 0 && pet.path.length === 0) petArrivedAt = i;
+  }
+  assert.ok(
+    ownerArrivedAt >= 0 && petArrivedAt >= 0,
+    `both owner and pet should arrive (ownerArrivedAt=${ownerArrivedAt}, petArrivedAt=${petArrivedAt}, ownerPath=${owner.path.length}, petPath=${pet.path.length})`,
+  );
+  assert.ok(petArrivedAt > ownerArrivedAt, `expected pet (${petArrivedAt}) to arrive after owner (${ownerArrivedAt})`);
+  assert.ok(Math.hypot(owner.x - pet.x, owner.y - pet.y) <= 28, "pet settles beside owner at couch");
+
+  resetParty();
+  resetPet();
+});
+
+/** A world with `n` threads at their desks, each played by a mutual with a pet, and all the pets in. */
+function petDayOffice(L: Layout, n: number) {
+  resetParty();
+  resetPet();
+  const world = new World(() => {});
+  world.setLayout(L, "petday");
+  const members = Array.from({ length: n }, (_, i) => ({ did: testDid(i + 2), handle: `m${i}.example`, displayName: `M${i}` }));
+  setParty(null, members, 0);
+  const petOf = (m: (typeof members)[number]) => ({ did: m.did, handle: m.handle, name: "Mochi", form: "blob", color: "mint", spriteCid: null, animationSpeed: 200 });
+  setMutualPets(Object.fromEntries(members.map((m) => [m.did, petOf(m)])));
+  const threads = Array.from({ length: n }, (_, i) => thread(i));
+  world.sync(threads, true);
+  world.setPetDay(true);
+  for (let i = 0; i < 24 * 30; i++) world.update(1 / 24);
+  const w = world as unknown as {
+    agents: Map<string, { x: number; y: number; path: Point[] }>;
+    companionPets: Map<string, { x: number; y: number; did: string; path: Point[] }>;
+  };
+  const apart = (id: string) => Math.hypot(w.agents.get(id)!.x - w.companionPets.get(id)!.x, w.agents.get(id)!.y - w.companionPets.get(id)!.y);
+  return { world, threads, w, apart };
+}
+
+test("a pet keeps near its owner all the way to the waiting room, your office and back, never through a wall", () => {
+  const guild = THEMES.find((t) => t.id === "guild")!;
+  const size = layoutSize(1080, 711, guild.minSize);
+  const L = guild.layout!(size.W, size.H, { threads: 8, portrait: size.portrait })!;
+  const { world, threads, w, apart } = petDayOffice(L, 3);
+  const walls = L.walls ?? [];
+  for (const spotId of [L.seats[0]!.id, "boss-guest-0", "desk-0"]) {
+    const mood = spotId === "desk-0" ? "working" : spotId === "boss-guest-0" ? "drafting" : "needs-you";
+    world.sync([{ ...threads[0]!, mood, spotId }, ...threads.slice(1)], false);
+    let last = { x: w.companionPets.get("t0")!.x, y: w.companionPets.get("t0")!.y };
+    let furthest = 0;
+    for (let i = 0; i < 24 * 25; i++) {
+      world.update(1 / 24);
+      const pet = w.companionPets.get("t0")!;
+      for (const wall of walls) assert.ok(!through(last, pet, wall, 0), `through a wall on the way to ${spotId}`);
+      last = { x: pet.x, y: pet.y };
+      furthest = Math.max(furthest, apart("t0"));
+    }
+    assert.ok(furthest <= 60, `strayed ${furthest.toFixed(0)}px on the way to ${spotId}`);
+    assert.ok(apart("t0") <= 28, `settled ${apart("t0").toFixed(0)}px away at ${spotId}`);
+  }
+  resetParty();
+  resetPet();
+});
+
+test("a pet stays put while its record is read again, and leaves when its mutual turns out to have none", () => {
+  const { world, w } = petDayOffice(buildLayout(900, 420, { threads: 8 }), 1);
+  const did = w.companionPets.get("t0")!.did;
+  clearMutualPets();
+  for (let i = 0; i < 24; i++) world.update(1 / 24);
+  assert.equal(world.companionPetCount(), 1);
+  setMutualPets({ [did]: null });
+  world.update(1 / 24);
+  assert.equal(world.companionPetCount(), 0);
+  resetParty();
+  resetPet();
+});
+
+test("a new floor plan leaves settled pets beside their owners, and an archived thread's pet leaves with it", () => {
+  const { world, threads, apart } = petDayOffice(buildLayout(900, 420, { threads: 8 }), 2);
+  world.setLayout(buildLayout(720, 420, { threads: 4 }), "4");
+  assert.equal(world.companionPetCount(), 2);
+  for (const t of threads) assert.ok(apart(t.id) <= 28, `${t.id}: ${apart(t.id).toFixed(0)}px`);
+  world.sync([threads[0]!], false);
+  world.update(1 / 24);
+  assert.equal(world.companionPetCount(), 1);
+  const leaving = () => (world as unknown as { leavingPets: unknown[] }).leavingPets.length;
+  assert.equal(leaving(), 1);
+  for (let i = 0; i < 24 * 30; i++) world.update(1 / 24);
+  assert.equal(leaving(), 0);
+  resetParty();
+  resetPet();
 });
