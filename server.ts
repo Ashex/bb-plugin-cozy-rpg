@@ -5,11 +5,10 @@
 // Dashboard inbox.
 import { type BbPluginApi } from "@get-bb/plugin-sdk";
 import { z } from "zod";
-import { rpcContract, type InboxItem, type Party, type Story, type UsageCard, type Weather } from "./contract.ts";
+import { rpcContract, usageMeasurementSchema, type InboxItem, type Party, type Story, type UsageCard, type Weather } from "./contract.ts";
 import {
   fetchAtmochiPet,
   fetchAtmochiSprite,
-  fetchItems,
   fetchMutualActors,
   fetchProfile,
   fetchSprite,
@@ -20,6 +19,7 @@ import {
   type Fetcher,
 } from "./office/rpg/atproto.ts";
 import { recapLine, weatherKindOf } from "./office/chatter.ts";
+import { usageCards, type UsageReading } from "./office/usage.ts";
 import {
   decodeFeedBytes,
   DEFAULT_NEWS_SOURCE,
@@ -51,26 +51,6 @@ const resourceListSchema = z.looseObject({
     }),
   ),
 });
-
-const measurementSchema = z.looseObject({
-  accountKey: z.string().nullish(),
-  usage: z.looseObject({
-    status: z.string(),
-    planLabel: z.string().nullish(),
-    message: z.string().nullish(),
-    windows: z
-      .array(
-        z.looseObject({
-          label: z.string(),
-          usedPercent: z.number(),
-          resetsAt: z.string().nullish(),
-          cost: z.looseObject({ usedUsdCents: z.number(), limitUsdCents: z.number() }).nullish(),
-        }),
-      )
-      .optional(),
-  }),
-});
-type Measurement = z.infer<typeof measurementSchema>;
 
 const dashboardSchema = z.looseObject({
   items: z.array(
@@ -284,13 +264,6 @@ export default async function plugin(bb: BbPluginApi) {
   let usageCache: { at: number; cards: UsageCard[] } | null = null;
   let usageInflight: Promise<UsageCard[]> | null = null;
 
-  interface Reading {
-    providerId: string;
-    label: string;
-    m: Measurement | null;
-    fallbackKey: string;
-  }
-
   async function collectUsage(force: boolean): Promise<UsageCard[]> {
     const signal = AbortSignal.timeout(40_000);
     const [providers, hosts, sources] = await Promise.all([
@@ -316,7 +289,7 @@ export default async function plugin(bb: BbPluginApi) {
           ),
       ),
     );
-    const jobs: Promise<Reading>[] = [];
+    const jobs: Promise<UsageReading>[] = [];
     for (const entry of lists) {
       if (!entry) continue;
       for (const r of entry.list.resources) {
@@ -330,14 +303,14 @@ export default async function plugin(bb: BbPluginApi) {
               pluginId: entry.pluginId,
               method: FETCH_METHOD,
               input: { resourceId: r.id, refresh: force },
-              outputSchema: measurementSchema,
+              outputSchema: usageMeasurementSchema,
               signal,
             })
             .then(
-              (m) => ({ providerId: r.providerId, label, m, fallbackKey }),
+              (measurement) => ({ providerId: r.providerId, label, measurement, fallbackKey }),
               (cause) => {
                 bb.log.warn(`usage fetch failed for ${entry.pluginId}: ${String(cause)}`);
-                return { providerId: r.providerId, label, m: null, fallbackKey };
+                return { providerId: r.providerId, label, measurement: null, fallbackKey };
               },
             ),
         );
@@ -345,44 +318,7 @@ export default async function plugin(bb: BbPluginApi) {
     }
     const results = await Promise.all(jobs);
     results.sort((a, b) => (order.get(a.providerId) ?? 99) - (order.get(b.providerId) ?? 99));
-
-    // One note per account: providers sharing a quota (same account key and
-    // the same readings) collapse into one.
-    const cards = new Map<string, UsageCard>();
-    for (const { label, m, fallbackKey } of results) {
-      const usage = m?.usage;
-      if (usage?.status === "not_installed") continue;
-      const windows = (usage?.windows ?? []).map((w) => ({
-        label: w.label,
-        usedPercent: Math.max(0, w.usedPercent),
-        resetsAt: w.resetsAt ?? null,
-        usedCents: w.cost?.usedUsdCents ?? null,
-        limitCents: w.cost?.limitUsdCents ?? null,
-      }));
-      const status: UsageCard["status"] =
-        usage === undefined || usage.status === "error" ? "error" : usage.status === "ok" ? "ok" : "signed-out";
-      const key = m?.accountKey ? `${m.accountKey}|${windows.map((w) => w.label).join(",")}` : fallbackKey;
-      const existing = cards.get(key);
-      if (existing) {
-        if (!existing.providers.includes(label)) existing.providers.push(label);
-        // Sources can be read moments apart; keep the higher reading.
-        existing.windows.forEach((w, i) => {
-          const other = windows[i];
-          if (other && other.usedPercent > w.usedPercent) existing.windows[i] = other;
-        });
-        continue;
-      }
-      cards.set(key, {
-        id: key,
-        title: label,
-        providers: [label],
-        plan: usage?.planLabel ?? null,
-        status,
-        message: status === "signed-out" ? "Not signed in" : status === "error" ? (usage?.message ?? "Usage unavailable") : null,
-        windows,
-      });
-    }
-    return [...cards.values()];
+    return usageCards(results);
   }
 
   async function readUsage(force: boolean): Promise<UsageCard[]> {
@@ -761,13 +697,12 @@ export default async function plugin(bb: BbPluginApi) {
     const signal = AbortSignal.timeout(40_000);
     const did = await resolveDid(fetcher, id, signal);
     if (!did) return { ...empty, error: `Couldn't find @${id}.` };
-    const [profile, sprite, items, mutuals, petRecord] = await Promise.all([
+    const [profile, sprite, mutuals, petRecord] = await Promise.all([
       fetchProfile(fetcher, did, signal),
       readSprite(did).then(
         (png) => ({ known: true, has: png !== null }),
         () => ({ known: false, has: false }),
       ),
-      fetchItems(fetcher, did, signal).catch(() => []),
       fetchMutualActors(fetcher, did, signal).catch((cause) => {
         bb.log.warn(`party: mutuals of ${did} failed: ${String(cause)}`);
         return [];
@@ -781,7 +716,7 @@ export default async function plugin(bb: BbPluginApi) {
     return {
       handle,
       crew,
-      you: { ...profile, hasSprite: sprite.has, items },
+      you: { ...profile, hasSprite: sprite.has },
       mutuals,
       pet,
       error: !sprite.known

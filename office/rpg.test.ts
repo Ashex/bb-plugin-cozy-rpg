@@ -9,7 +9,6 @@ import {
   fetchAtmochiPet,
   fetchAtmochiSprite,
   fetchFollowedBy,
-  fetchItems,
   fetchMutualActors,
   fetchSprite,
   isCid,
@@ -87,12 +86,10 @@ test("nothing that is read carries credentials", async () => {
     [`${APPVIEW}/xrpc/app.bsky.graph.getRelationships`]: () => ({ relationships: [] }),
     [`${RPG_ACTOR}/api/actors`]: () => ({ actors: [{ did: did(2), hasSprite: true }] }),
     [`${RPG_ACTOR}/api/sprite/normalized`]: () => new Response(png(144, 192) as BodyInit),
-    [`${RPG_ACTOR}/api/equipment`]: () => ({ items: {} }),
   });
   await fetchMutualActors(net.fetcher, ME);
   await fetchSprite(net.fetcher, ME);
-  await fetchItems(net.fetcher, ME);
-  assert.ok(net.asked.length >= 5);
+  assert.ok(net.asked.length >= 4);
   for (const h of net.headers) for (const name of Object.keys(h)) assert.ok(!/^(authorization|cookie|dpop)$/i.test(name), name);
 });
 
@@ -146,16 +143,6 @@ test("a sprite is a walk sheet or nothing", async () => {
   const none = canned({});
   assert.equal(await fetchSprite(none.fetcher, "../../etc/passwd"), null);
   assert.deepEqual(none.asked, []);
-});
-
-test("an inventory is read from the equipment index", async () => {
-  const net = canned({
-    [`${RPG_ACTOR}/api/equipment`]: () => ({ items: { a: { title: "Spear", category: "lefthand", description: "Pointy" }, b: { item: "bag_of_gold" }, c: { description: "nameless" }, d: "junk" } }),
-  });
-  assert.deepEqual(await fetchItems(net.fetcher, ME), [
-    { title: "Spear", category: "lefthand", description: "Pointy" },
-    { title: "bag_of_gold", category: "", description: "" },
-  ]);
 });
 
 const member = (n: number) => ({ did: did(n), handle: `m${n}.example`, displayName: `M${n}` });

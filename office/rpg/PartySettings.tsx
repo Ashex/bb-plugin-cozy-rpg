@@ -1,9 +1,9 @@
 // The party in the settings: your AT Protocol handle (you become your
-// rpg.actor character, with what it has equipped), what it carries, and who
-// plays your threads: your mutuals' characters or the office's own figures.
+// rpg.actor character, with what it has equipped) and who plays your threads:
+// your mutuals' characters or the office's own figures.
 
 import { useEffect, useRef, useState } from "react";
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import type { CrewMode, Party } from "../../contract.ts";
 
 const CREW: { id: CrewMode; label: string; hint: string }[] = [
@@ -23,15 +23,6 @@ function statusOf(party: Party | null, busy: boolean): string {
   return `${party.error ?? `${you.displayName} (@${you.handle})`} · ${crew}${pet}`;
 }
 
-/** Classify rpg.actor equipment categories into jewel-coded RPG slot tones. */
-function gearTone(category: string): "weapon" | "armor" | "arcane" | "relic" {
-  const c = category.toLowerCase();
-  if (/hand|weapon|sword|spear|bow|dagger|axe|staff|wand/.test(c)) return "weapon";
-  if (/body|armor|chest|cloak|cape|shield|boots|feet|legs/.test(c)) return "armor";
-  if (/head|hat|helm|crown|ring|amulet|neck|magic|spell/.test(c)) return "arcane";
-  return "relic";
-}
-
 export function PartyRow(props: { party: Party | null; onSave: (handle: string, crew: CrewMode) => Promise<void> }) {
   const { party, onSave } = props;
   const saved = party?.handle ?? "";
@@ -47,7 +38,6 @@ export function PartyRow(props: { party: Party | null; onSave: (handle: string, 
       () => setBusy(false),
     );
   };
-  const items = party?.you?.items ?? [];
   const linked = Boolean(party?.you);
   const mutualCount = party?.mutuals.length ?? 0;
 
@@ -102,9 +92,6 @@ export function PartyRow(props: { party: Party | null; onSave: (handle: string, 
                 <span>
                   <i>✦</i> {mutualCount} {mutualCount === 1 ? "ally" : "allies"}
                 </span>
-                <span>
-                  <i>◈</i> {items.length} {items.length === 1 ? "item" : "items"}
-                </span>
                 {party?.pet ? (
                   <span>
                     <i>♥</i> {party.pet.name}
@@ -145,22 +132,6 @@ export function PartyRow(props: { party: Party | null; onSave: (handle: string, 
       <span className={`chq-you-sub${party?.error ? " is-warn" : ""}`} aria-live="polite">
         {statusOf(party, busy)}
       </span>
-      {items.length > 0 ? (
-        <ul className="chq-party-items" aria-label="What your character carries">
-          {items.slice(0, 12).map((it, i) => (
-            <li
-              key={`${it.title}|${i}`}
-              className={`tone-${gearTone(it.category)}`}
-              style={{ "--stagger": `${Math.min(i, 8) * 30}ms` } as CSSProperties}
-              title={[it.category, it.description].filter(Boolean).join(" · ")}
-            >
-              <i aria-hidden />
-              <span>{it.title}</span>
-            </li>
-          ))}
-          {items.length > 12 ? <li className="tone-more">+{items.length - 12} more</li> : null}
-        </ul>
-      ) : null}
       <div className="chq-you-chips" role="radiogroup" aria-label="Who plays your threads">
         {CREW.map((c) => (
           <button key={c.id} type="button" role="radio" aria-checked={c.id === crew} title={c.hint} className={`chq-you-chip${c.id === crew ? " is-on" : ""}`} disabled={busy} onClick={() => c.id !== crew && save(saved, c.id)}>

@@ -145,8 +145,14 @@ weather.
 ## Pinboard, TV, sound
 
 - The pinboard shows one note per enabled provider account that publishes
-  `provider-usage.v1` usage. Providers sharing a quota merge into one note.
-  Click it (or its ↻) to refresh.
+  `provider-usage.v1` usage. Providers sharing a quota merge into one note,
+  and so does a quota read on several machines: a source that names no
+  account is recognized by its windows resetting at the same moments, one of
+  them off the quarter-hour (a weekly limit at midnight is every account's).
+  While another machine shows a provider's quota, a machine where it isn't
+  signed in adds no note; when none does, they share one. A machine where a
+  provider can't be read gets its note regardless. Click a note (or its ↻) to
+  refresh.
 - The TV rotates channels: HQ NEWS (thread events), TECH (tech headlines,
   Standard Reader (Trending) unless `newsSource` picks another source; the
   channel names it, e.g. "TECH ▸ LOBSTERS"), and INBOX (newest items from the Work
@@ -191,10 +197,9 @@ Cozy RPG is a fork of Cozy HQ that casts the office with [rpg.actor](https://rpg
 characters, an AT Protocol sprite registry. Everything is read from public
 data; nobody signs in and nothing is written.
 
-- **You**: set your AT Protocol handle (or DID) under the gear → **Party ·
-  rpg.actor**, or with `bb settings` (`rpgHandle`). You are drawn from your
-  `actor.rpg.sprite` walk sheet, with whatever you have equipped composed in;
-  the settings also list what the character carries (`equipment.rpg.item`).
+- **You**: set your AT Protocol handle (or DID) under the gear →
+  **Atmosphere**, or with `bb settings` (`rpgHandle`). You are drawn from your
+  `actor.rpg.sprite` walk sheet, with whatever you have equipped composed in.
   Without a handle, or without a sprite, you are the built-in figure from
   **You → Customize**.
 - **Your threads** (`rpgCrew`): `mutuals` casts each thread as a mutual's
@@ -204,8 +209,8 @@ data; nobody signs in and nothing is written.
   built-in figures for every thread. Hover someone to see who plays them.
 - **Where it comes from**: the handle resolves through the public Bluesky
   AppView (`public.api.bsky.app`) or the handle's own domain; follows and
-  relationships come from the same AppView; the sprite list, walk sheets and
-  inventories from `rpg.actor`'s public API. The plugin's server fetches them
+  relationships come from the same AppView; the sprite list and walk sheets
+  from `rpg.actor`'s public API. The plugin's server fetches them
   (cached: the party for 30 minutes, sheets for 6 hours).
 - **Starlight Bazaar** is the 32-bit fantasy marketplace scenery made for it (the default, featuring Boco the Chocobo, Mog/Stiltz/Kupo the Moogles, the Moogle Tent, Pippin, and Lyra); the party
   shows in every scenery.

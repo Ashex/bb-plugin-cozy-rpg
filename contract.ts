@@ -23,6 +23,28 @@ export const usageCardSchema = z.object({
 export type UsageCard = z.infer<typeof usageCardSchema>;
 export type UsageWindow = z.infer<typeof usageWindowSchema>;
 
+/** What a usage source answers about one of its resources (`provider-usage.v1.getResource`). */
+export const usageMeasurementSchema = z.looseObject({
+  /** What tells the source's accounts apart; null when it names none. */
+  accountKey: z.string().nullish(),
+  usage: z.looseObject({
+    status: z.string(),
+    planLabel: z.string().nullish(),
+    message: z.string().nullish(),
+    windows: z
+      .array(
+        z.looseObject({
+          label: z.string(),
+          usedPercent: z.number(),
+          resetsAt: z.string().nullish(),
+          cost: z.looseObject({ usedUsdCents: z.number(), limitUsdCents: z.number() }).nullish(),
+        }),
+      )
+      .optional(),
+  }),
+});
+export type UsageMeasurement = z.infer<typeof usageMeasurementSchema>;
+
 export const storySchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -101,8 +123,6 @@ export const partySchema = z.object({
   you: partyMemberSchema
     .extend({
       hasSprite: z.boolean(),
-      /** What the character holds (equipment.rpg.item records, as rpg.actor indexes them). */
-      items: z.array(z.object({ title: z.string(), category: z.string(), description: z.string() })),
     })
     .nullable(),
   /** Mutuals with an rpg.actor sprite (listed whatever `crew` says, so the settings can count them). */

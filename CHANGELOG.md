@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+
+- **One pinboard note per quota, across machines**: a provider read on several machines (Antigravity Provider + on each of yours) shows one note instead of one per machine. A usage source that names no account is recognized by its readings: the same windows resetting at the same moments, one of them off the quarter-hour. Accounts a source names keep a note each, whatever their windows do.
+- **No "Not signed in" beside a quota**: a machine where a provider isn't signed in adds no note while another machine shows that provider's quota; when none does, the machines share one note saying so. A machine where the provider can't be read still gets its note.
+- **Atmosphere card without the inventory**: the settings card for your rpg.actor character no longer counts its items or lists what it carries, and the equipment index is no longer requested from rpg.actor.
+
 ## 0.8.0
 
 - **Atmochi office pet**: if your Atmosphere handle's repo has a `dev.arigonzalez.atmochi.pet` (`self`) record, your pet now wanders your office and accepts pets (clicks) with hearts, a happy hop, and a custom two-note chirp (`atmochi`). Uses the pet's `3×4` walk sheet when available (cached by DID + CID), with a color-matched placeholder blob otherwise.

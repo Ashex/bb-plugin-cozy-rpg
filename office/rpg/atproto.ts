@@ -1,9 +1,9 @@
 // Reading rpg.actor characters off the AT Protocol network. Everything here
 // is a public, unauthenticated read: handles resolve through the public
-// Bluesky AppView (or the handle's own domain), sprites and inventories come
-// from the rpg.actor registry (https://rpg.actor/dev-guide), and the social
-// graph from the AppView's public graph endpoints. No session, no app
-// password, no OAuth: nothing is ever written.
+// Bluesky AppView (or the handle's own domain), sprites come from the rpg.actor
+// registry (https://rpg.actor/dev-guide), and the social graph from the
+// AppView's public graph endpoints. No session, no app password, no OAuth:
+// nothing is ever written.
 //
 // The functions take their `fetch`, so the server passes the real one and the
 // tests a canned one.
@@ -23,14 +23,6 @@ export interface ActorProfile {
   did: string;
   handle: string;
   displayName: string;
-}
-
-/** Something the character holds (an `equipment.rpg.item` record, as the registry indexes it). */
-export interface ActorItem {
-  title: string;
-  /** The slot or layer it belongs to ("tops", "righthand", …); empty when unknown. */
-  category: string;
-  description: string;
 }
 
 const DID_RE = /^did:(?:plc:[a-z2-7]{24}|web:[A-Za-z0-9.%:_-]{1,200})$/;
@@ -198,21 +190,6 @@ export async function fetchSprite(fetcher: Fetcher, did: string, signal?: AbortS
   // Three columns and four rows of whole frames, and not a poster.
   if (!size || size.w % 3 !== 0 || size.h % 4 !== 0 || size.w < 3 || size.h < 4 || size.w > 768 || size.h > 1024) return null;
   return bytes;
-}
-
-/** What the character holds, as the registry's equipment index lists it. */
-export async function fetchItems(fetcher: Fetcher, did: string, signal?: AbortSignal): Promise<ActorItem[]> {
-  if (!isDid(did)) return [];
-  const body = obj(await getJson(fetcher, `${RPG_ACTOR}/api/equipment?player=${encodeURIComponent(did)}`, signal));
-  const out: ActorItem[] = [];
-  for (const raw of Object.values(obj(body.items))) {
-    const o = obj(raw);
-    const title = str(o.title).trim() || str(o.item).trim();
-    if (!title) continue;
-    out.push({ title: title.slice(0, 80), category: str(o.category).slice(0, 40), description: str(o.description).trim().slice(0, 200) });
-    if (out.length >= 40) break;
-  }
-  return out;
 }
 
 // ---------------------------------------------------------------- atmochi.pet

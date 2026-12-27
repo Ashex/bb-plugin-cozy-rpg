@@ -15,7 +15,7 @@ needs you, by the hearth when it's idle. You are the Guildmaster.
 <table>
   <tr>
     <td width="50%"><img src="docs/starlight-bazaar-night.png" width="100%" alt="Starlight Bazaar at night, lit by lanterns, the fountain and the crystal vault"><br><sub>Starlight Bazaar at night</sub></td>
-    <td width="50%"><img src="docs/starlight-bazaar-settings.png" width="100%" alt="The settings open over the bazaar, with the hero party card, equipment and the scenery list"><br><sub>Settings Grimoire and 3D Hero Party Card</sub></td>
+    <td width="50%"><img src="docs/starlight-bazaar-settings.png" width="100%" alt="The settings open over the bazaar, with the hero party card and the scenery list"><br><sub>Settings Grimoire and 3D Hero Party Card</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="docs/starlight-bazaar-critters.png" width="100%" alt="Boco the Chocobo, the Moogle Tent and the Moogles Mog, Stiltz and Kupo, idle and after a click"><br><sub>Boco the Chocobo, the Moogles and the Moogle Tent, idle and clicked</sub></td>
@@ -77,7 +77,7 @@ held upright.
 ## Your rpg.actor party
 
 [rpg.actor](https://rpg.actor) is a registry of RPG characters on the AT
-Protocol. Open the gear at the top right → **Party · rpg.actor**, or use the
+Protocol. Open the gear at the top right → **Atmosphere**, or use the
 command line:
 
 ```sh
@@ -86,9 +86,8 @@ bb plugin config cozy-rpg set rpgCrew mutuals   # or generic
 ```
 
 - **`rpgHandle`** is your AT Protocol handle or DID. You appear as your
-  `actor.rpg.sprite` character with whatever it has equipped, and the settings
-  list what it carries. Without a handle or a sprite, you are the built-in
-  figure from **You → Customize…**.
+  `actor.rpg.sprite` character with whatever it has equipped. Without a handle
+  or a sprite, you are the built-in figure from **You → Customize…**.
 - **`rpgCrew`** decides who plays your threads. `mutuals` (the default) casts
   people you follow who follow you back and have a sprite. Each plays one
   thread, and built-in 32-bit adventurers play the rest. `generic` uses only
@@ -211,7 +210,7 @@ It makes these outside requests. None needs an account or a key.
 | --- | --- | --- |
 | `public.api.bsky.app` | Your handle, profile, follows and mutuals | With `rpgHandle` set; cached 30 minutes |
 | Your handle's own domain | Finds your DID when the Bluesky AppView doesn't know the handle | Only as a fallback |
-| `rpg.actor` | The character list, sprites and equipment | With `rpgHandle` set; sprites cached 6 hours |
+| `rpg.actor` | The character list and sprites | With `rpgHandle` set; sprites cached 6 hours |
 | `standard-reader.app` | Trending headlines | With the default `newsSource`; at most every 20 minutes, or 5 after a failure |
 | `api.open-meteo.com` | Weather, for a location rounded to about a kilometer | With `weather` on; at most every 15 minutes |
 | `get.geojs.io` | Your approximate location, from your IP address | With `weather` on and no `weatherPlace`; at most every 6 hours |

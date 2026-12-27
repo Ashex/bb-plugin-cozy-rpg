@@ -12,7 +12,7 @@ import { createRoot } from "react-dom/client";
 import { OfficeView } from "../office/OfficeView.tsx";
 import { showCatalog } from "./catalog.ts";
 import type { Party } from "../contract.ts";
-import { fetchAtmochiPet, fetchAtmochiSprite, fetchItems, fetchMutualActors, fetchProfile, fetchSprite, fetchSpriteActors, normalizeIdentifier, resolveDid, type Fetcher } from "../office/rpg/atproto.ts";
+import { fetchAtmochiPet, fetchAtmochiSprite, fetchMutualActors, fetchProfile, fetchSprite, fetchSpriteActors, normalizeIdentifier, resolveDid, type Fetcher } from "../office/rpg/atproto.ts";
 import { setParty, setSheetLoader } from "../office/rpg/party.ts";
 import { setOfficePet, setPetLoader } from "../office/rpg/pet.ts";
 
@@ -62,7 +62,7 @@ if (q.get("catalog") === "1") {
     const id = normalizeIdentifier(handle);
     const did = id ? await resolveDid(fetcher, id) : null;
     if (!did) return { handle, crew, you: null, mutuals: [], pet: null, error: handle ? `Couldn't find @${handle}.` : null };
-    const [profile, sprite, items, mutuals] = await Promise.all([fetchProfile(fetcher, did), fetchSprite(fetcher, did).catch(() => null), fetchItems(fetcher, did).catch(() => []), fetchMutualActors(fetcher, did).catch(() => [])]);
+    const [profile, sprite, mutuals] = await Promise.all([fetchProfile(fetcher, did), fetchSprite(fetcher, did).catch(() => null), fetchMutualActors(fetcher, did).catch(() => [])]);
     const pet = await fetchAtmochiPet(fetcher, did, profile.handle).catch(() => null);
     // For trying a full hall without the mutuals: any characters from the registry.
     const n = Number(q.get("cast") ?? 0);
@@ -72,7 +72,7 @@ if (q.get("catalog") === "1") {
       const picks = Array.from({ length: Math.min(n, all.length) }, (_, i) => all[(i * step + 3) % all.length]!);
       mutuals.splice(0, mutuals.length, ...picks.map((d, i) => ({ did: d, handle: `adventurer-${i + 1}.example`, displayName: `Adventurer ${i + 1}` })));
     }
-    return { handle, crew, you: { ...profile, hasSprite: sprite !== null, items }, mutuals, pet, error: sprite ? null : `@${profile.handle} has no rpg.actor sprite yet.` };
+    return { handle, crew, you: { ...profile, hasSprite: sprite !== null }, mutuals, pet, error: sprite ? null : `@${profile.handle} has no rpg.actor sprite yet.` };
   };
   const show = (party: Party | null) => {
     if (party) {
