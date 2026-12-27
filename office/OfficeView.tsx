@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import type { CrewMode, InboxItem, Party, Story, UsageCard, Weather, WeatherKind } from "../contract.ts";
+import type { CrewMode, InboxItem, Party, PetDaySetting, Story, UsageCard, Weather, WeatherKind } from "../contract.ts";
 import { openLine, pickTopic, replyLine, type TalkContext, type Talker } from "./chatter.ts";
 import { lookFor } from "./characters.ts";
 import { buildLayout, layoutSize, MIN_H_WIDE, MIN_W_WIDE, PORTRAIT_MIN_H, PORTRAIT_W, type Layout, type PokeKind, type Rect } from "./layout.ts";
@@ -41,6 +41,7 @@ import { THEMES, themeById } from "./themes/index.ts";
 import { readYou, withPronouns, type You } from "./you.ts";
 import { PartyRow } from "./rpg/PartySettings.tsx";
 import { keepCast, memberOf } from "./rpg/party.ts";
+import { petDayToAnnounce, resolvePetDay } from "./rpg/petDay.ts";
 import { LookEditor, YouRow } from "./YouSettings.tsx";
 import { Cabinet } from "./arcade/Cabinet.tsx";
 import { agentRect, Guide, guideSteps } from "./Guide.tsx";
@@ -121,7 +122,7 @@ export interface OfficeProps {
   onBuddy: (on: boolean) => void;
   /** Your rpg.actor party (null until it's known), and saving the handle and who plays your threads. */
   party: Party | null;
-  onParty: (handle: string, crew: CrewMode) => Promise<void>;
+  onParty: (handle: string, crew: CrewMode, petDay?: PetDaySetting) => Promise<void>;
 }
 
 interface SoundPrefs {
@@ -379,6 +380,8 @@ export function OfficeView(input: OfficeProps) {
       sound.dispose();
     };
   }, [sound]);
+  // Whether you can see the office right now (the announcement waits until you can).
+  const [inView, setInView] = useState(false);
   // Heard only while you can see it: not from a thread with the panel kept
   // mounted, and of offices open in several bb windows, the last one you looked at.
   useEffect(() => {
@@ -392,10 +395,14 @@ export function OfficeView(input: OfficeProps) {
       for (const e of entries) onScreen = e.isIntersecting;
       if (onScreen) lead.claim();
       else lead.tick();
+      setInView(visible());
     });
     seen.observe(stage);
     const claim = () => lead.claim();
-    const tick = () => lead.tick();
+    const tick = () => {
+      lead.tick();
+      setInView(visible());
+    };
     const id = window.setInterval(tick, 2_000);
     window.addEventListener("focus", claim);
     window.addEventListener("pointerdown", claim, true);
@@ -879,6 +886,34 @@ export function OfficeView(input: OfficeProps) {
     const id = window.setInterval(() => setNow(new Date()), 15_000);
     return () => window.clearInterval(id);
   }, []);
+
+  // ------------------------------------------------------------ Bring Your Pet to Work Day
+  // Nothing until the party has loaded: the saved weekday (or "off") comes with it.
+  const petDayToday = resolvePetDay(props.party, now).today;
+  const [petDayBanner, setPetDayBanner] = useState(false);
+  const [petCount, setPetCount] = useState(0);
+  // Also kept here, for a browser that won't store it.
+  const announcedPetDay = useRef("");
+  useEffect(() => {
+    // Left alone while the party loads again, so pets already in don't head out and back.
+    if (props.party) world.setPetDay(petDayToday);
+  }, [props.party, petDayToday, world]);
+  // Announced once a day, when the office is first seen on it (or at midnight with it open).
+  useEffect(() => {
+    if (!inView || !layout) return;
+    const key = `${storageKey}:pet-day-announced`;
+    const day = petDayToAnnounce(props.party, readJson(key, { date: announcedPetDay.current }).date, now);
+    if (day === null) return;
+    announcedPetDay.current = day;
+    writeJson(key, { date: day });
+    setPetDayBanner(true);
+    world.celebratePetDay(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }, [inView, layout, props.party, now, storageKey, world]);
+  useEffect(() => {
+    if (!petDayBanner) return;
+    const id = window.setTimeout(() => setPetDayBanner(false), 8_000);
+    return () => window.clearTimeout(id);
+  }, [petDayBanner]);
   useEffect(() => {
     const tv = window.setInterval(() => setTvTick((x) => x + 1), TV_STORY_MS);
     return () => window.clearInterval(tv);
@@ -942,7 +977,7 @@ export function OfficeView(input: OfficeProps) {
         world.petDog();
         break;
       case "atmochi":
-        world.petAtmochi();
+        world.petAtmochi(hit.id);
         break;
       case "egg":
         world.findOfficeEgg(hit.index);
@@ -1039,6 +1074,7 @@ export function OfficeView(input: OfficeProps) {
       setAnchors((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
       const said = world.speechBubbles();
       setSpeech((prev) => (JSON.stringify(prev) === JSON.stringify(said) ? prev : said));
+      setPetCount(world.companionPetCount());
     }, 250);
     return () => window.clearInterval(id);
   }, [world, labelsOn]);
@@ -1184,7 +1220,11 @@ export function OfficeView(input: OfficeProps) {
       case "cat":
         return <div className="chq-tip-hint">{named.labels?.npc?.cat ?? withPets(relabel(named, "{cat}, the office cat · pet"), named)}</div>;
       case "atmochi":
-        return <div className="chq-tip-hint">{hover.name} · atmochi.pet · pet</div>;
+        return (
+          <div className="chq-tip-hint">
+            {hover.name} · {hover.id === undefined ? "atmochi.pet" : `@${hover.handle}'s atmochi.pet`} · pet
+          </div>
+        );
       case "tv":
         return <div className="chq-tip-hint">Change the channel</div>;
       case "speaker":
@@ -1249,7 +1289,13 @@ export function OfficeView(input: OfficeProps) {
               />
               <Tv
                 style={box(layout.tvScreen)}
-                special={officeEvent ? { tag: "TODAY", text: relabel(named, officeEvent.tv) } : null}
+                special={
+                  officeEvent
+                    ? { tag: "TODAY", text: relabel(named, officeEvent.tv) }
+                    : petDayToday
+                      ? { tag: "TODAY", text: "Bring Your Pet to Work Day!" }
+                      : null
+                }
                 now={now}
                 weather={tvWeather}
                 weatherLine={weatherLine}
@@ -1278,6 +1324,20 @@ export function OfficeView(input: OfficeProps) {
                 onOpenUrl={props.onOpenUrl}
                 onOpenThread={props.onOpenThread}
               />
+              {petDayBanner && petDayToday ? (
+                <div className="chq-pet-day-banner" role="status" aria-live="polite">
+                  <span className="chq-pet-day-icon" aria-hidden>
+                    🐾
+                  </span>
+                  <div className="chq-pet-day-copy">
+                    <b>Bring Your Pet to Work Day!</b>
+                    <span>{petDayLine(petCount, props.party?.crew)}</span>
+                  </div>
+                  <button type="button" className="chq-pet-day-close" aria-label="Dismiss" onClick={() => setPetDayBanner(false)}>
+                    ×
+                  </button>
+                </div>
+              ) : null}
               {settingsOpen && lookOpen ? <LookEditor you={you} theme={theme} onChange={setYou} onClose={() => setLookOpen(false)} /> : null}
               {settingsOpen && !lookOpen ? (
                 <SettingsPanel
@@ -1827,6 +1887,12 @@ const WEATHER_TEXT: Record<TvWeather, string> = {
   night: "Clear night",
 };
 
+/** The announcement's second line: how many mutuals' pets are in, if any yet. */
+function petDayLine(pets: number, crew: CrewMode | undefined): string {
+  if (pets > 0) return `${pets} atmochi ${pets === 1 ? "pet has" : "pets have"} come to work.`;
+  return crew === "generic" ? "Give the office pets some love today." : "Mutuals with an atmochi.pet bring theirs in.";
+}
+
 function Tv(props: {
   style: CSSProperties;
   special: { tag: string; text: string } | null;
@@ -2150,7 +2216,7 @@ function SettingsPanel(props: {
   buddyOn: boolean;
   onBuddy: (on: boolean) => void;
   party: Party | null;
-  onParty: (handle: string, crew: CrewMode) => Promise<void>;
+  onParty: (handle: string, crew: CrewMode, petDay?: PetDaySetting) => Promise<void>;
 }) {
   const { prefs } = props;
   const ref = useRef<HTMLDivElement>(null);

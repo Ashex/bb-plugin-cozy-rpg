@@ -7,7 +7,8 @@
 // sprite, classic next to the scenery's), actor (an AT Protocol handle: you
 // as that rpg.actor character), crew (mutuals or generic: who plays the threads),
 // cast (a number: that many characters from the registry stand in as mutuals),
-// petday=1 (today is Bring Your Pet to Work Day; the stand-in mutuals get pets).
+// petday=1 (today is Bring Your Pet to Work Day: every mutual brings a blob
+// pet, and without `actor` made-up mutuals play the threads).
 import "../app.css";
 import { createRoot } from "react-dom/client";
 import { OfficeView } from "../office/OfficeView.tsx";
@@ -15,7 +16,7 @@ import { showCatalog } from "./catalog.ts";
 import type { Party, PetDaySetting } from "../contract.ts";
 import { fetchAtmochiPet, fetchAtmochiSprite, fetchMutualActors, fetchProfile, fetchSprite, fetchSpriteActors, normalizeIdentifier, resolveDid, type Fetcher } from "../office/rpg/atproto.ts";
 import { setParty, setSheetLoader } from "../office/rpg/party.ts";
-import { setOfficePet, setPetLoader } from "../office/rpg/pet.ts";
+import { setMutualPets, setOfficePet, setPetLoader } from "../office/rpg/pet.ts";
 import { DEFAULT_PET_DAY, PET_DAYS } from "../office/rpg/petDay.ts";
 
 const q = new URLSearchParams(location.search);
@@ -57,13 +58,22 @@ if (q.get("catalog") === "1") {
   const noop = () => undefined;
   // The party, read straight from the network here (in bb the plugin's server does it).
   const fetcher: Fetcher = (url, init) => fetch(url, { signal: init?.signal });
-  setSheetLoader((did) => fetchSprite(fetcher, did));
+  // The pet-day stand-ins are made up: no sheet to ask for.
+  setSheetLoader((did) => (standIns.some((m) => m.did === did) ? Promise.resolve(null) : fetchSprite(fetcher, did)));
   setPetLoader((did, cid) => fetchAtmochiSprite(fetcher, did, cid));
   const root = createRoot(stage);
   const todayWeekday = PET_DAYS[new Date().getDay() + 1] as PetDaySetting;
   const defaultPetDay: PetDaySetting = q.get("petday") === "1" ? todayWeekday : DEFAULT_PET_DAY;
   // What the plugin's server stamps on a party; the preview never rotates.
   const stamp = (petDay: PetDaySetting) => ({ petDay, rotationEpoch: 0, rotatedAt: Date.now() });
+  const onPetDay = q.get("petday") === "1";
+  // So the announcement shows on every load.
+  if (onPetDay) localStorage.removeItem(`${key}:pet-day-announced`);
+  const standIns = onPetDay ? ["Juniper", "Rowan", "Sorrel", "Tansy", "Yarrow", "Bramble"].map((name, i) => ({ did: `did:plc:${"abcdef"[i]!.repeat(24)}`, handle: `${name.toLowerCase()}.example`, displayName: name })) : [];
+  const giveBlobPets = (mutuals: Party["mutuals"]) => {
+    const colors = ["lavender", "mint", "peach", "sky", "butter", "rose"];
+    setMutualPets(Object.fromEntries(mutuals.map((m, i) => [m.did, { did: m.did, handle: m.handle, name: `${m.displayName}'s blob`, form: "blob", color: colors[i % colors.length]!, spriteCid: null, animationSpeed: 200 }])));
+  };
   const loadParty = async (handle: string, crew: Party["crew"], petDay: PetDaySetting = defaultPetDay): Promise<Party> => {
     const id = normalizeIdentifier(handle);
     const did = id ? await resolveDid(fetcher, id) : null;
@@ -84,6 +94,7 @@ if (q.get("catalog") === "1") {
     if (party) {
       setParty(party.you?.hasSprite ? party.you.did : null, party.crew === "mutuals" ? party.mutuals : []);
       setOfficePet(party.pet ?? null);
+      if (onPetDay) giveBlobPets(party.mutuals);
     }
     (window as unknown as { __party?: Party | null }).__party = party;
     render(party);
@@ -116,5 +127,5 @@ if (q.get("catalog") === "1") {
   render(null);
   const crew = q.get("crew") === "generic" ? "generic" : "mutuals";
   if (q.has("actor")) void onParty(q.get("actor")!, crew).catch(() => show({ handle: q.get("actor")!, crew, ...stamp(defaultPetDay), you: null, mutuals: [], error: "Couldn't reach the network." }));
-  else show({ handle: "", crew, ...stamp(defaultPetDay), you: null, mutuals: [], error: null });
+  else show({ handle: "", crew, ...stamp(defaultPetDay), you: null, mutuals: standIns, error: null });
 }
