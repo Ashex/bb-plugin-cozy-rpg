@@ -2127,8 +2127,9 @@ export class World {
       c.state = "follow";
       this.doorOpenUntil = Math.max(this.doorOpenUntil, this.time + 1.2);
     }
-    // A lantern walk or a maypole dance moves them without a path: go along beside them.
-    if (owner.path.length === 0 && owner.spot && Math.hypot(owner.x - owner.spot.x, owner.y - owner.spot.y) > 1) {
+    // A lantern walk or a maypole dance moves them off their spot without a path: once the
+    // pet has got there (by the walkways), it goes along beside them.
+    if (c.path.length === 0 && owner.path.length === 0 && owner.spot?.id === c.targetSpotId && Math.hypot(owner.x - owner.spot.x, owner.y - owner.spot.y) > 1) {
       const to = { x: owner.x + c.side, y: owner.y + 2 };
       const d = Math.hypot(to.x - c.x, to.y - c.y);
       if (d < 1) return;
