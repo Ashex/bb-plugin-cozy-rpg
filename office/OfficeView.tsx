@@ -886,6 +886,10 @@ export function OfficeView(input: OfficeProps) {
     const id = window.setInterval(() => setNow(new Date()), 15_000);
     return () => window.clearInterval(id);
   }, []);
+  useEffect(() => {
+    const tv = window.setInterval(() => setTvTick((x) => x + 1), TV_STORY_MS);
+    return () => window.clearInterval(tv);
+  }, [tvStep]);
 
   // ------------------------------------------------------------ Bring Your Pet to Work Day
   // Nothing until the party has loaded: the saved weekday (or "off") comes with it.
@@ -894,6 +898,8 @@ export function OfficeView(input: OfficeProps) {
   const [petCount, setPetCount] = useState(0);
   // Also kept here, for a browser that won't store it.
   const announcedPetDay = useRef("");
+  const petDayBannerUp = useRef(false);
+  petDayBannerUp.current = petDayBanner && petDayToday;
   useEffect(() => {
     // Left alone while the party loads again, so pets already in don't head out and back.
     if (props.party) world.setPetDay(petDayToday);
@@ -908,16 +914,14 @@ export function OfficeView(input: OfficeProps) {
     writeJson(key, { date: day });
     setPetDayBanner(true);
     world.celebratePetDay(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, [inView, layout, props.party, now, storageKey, world]);
+    // Nobody may have clicked yet: then the fanfare waits for that, while the banner is up.
+    sound.holdIfLocked("fanfare", () => petDayBannerUp.current);
+  }, [inView, layout, props.party, now, storageKey, world, sound]);
   useEffect(() => {
     if (!petDayBanner) return;
     const id = window.setTimeout(() => setPetDayBanner(false), 8_000);
     return () => window.clearTimeout(id);
   }, [petDayBanner]);
-  useEffect(() => {
-    const tv = window.setInterval(() => setTvTick((x) => x + 1), TV_STORY_MS);
-    return () => window.clearInterval(tv);
-  }, [tvStep]);
 
   // ------------------------------------------------------------ input
   const scale = fit ? fit.s / fit.dpr : 1; // CSS px per native px

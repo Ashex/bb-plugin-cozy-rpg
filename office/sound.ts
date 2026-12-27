@@ -110,6 +110,8 @@ export class Sound {
   private enabled = true;
   private ambient = true;
   private lastPlayed = new Map<SoundName, number>();
+  /** A sound that found the audio still locked, for the first unlock while it's still wanted. */
+  private held: { name: SoundName; wanted: () => boolean } | null = null;
   lastAt = -Infinity;
   /** Whether this office may be heard right now (on screen, the one you look at). */
   gate: () => boolean = () => true;
@@ -146,13 +148,31 @@ export class Sound {
       limiter.release.value = 0.2;
       this.master.connect(limiter).connect(this.ctx.destination);
     }
-    if (this.ctx.state === "suspended") void this.ctx.resume();
+    // Resuming stays pending until the browser allows it.
+    if (this.ctx.state === "suspended") void this.ctx.resume().then(() => this.playHeld(), () => undefined);
+    else this.playHeld();
+  }
+
+  /**
+   * After a `play` that mustn't be lost: if the browser hasn't let audio start yet
+   * (no click or key so far), play it on the first unlock, while `wanted` still says so.
+   */
+  holdIfLocked(name: SoundName, wanted: () => boolean): void {
+    if (this.ctx?.state !== "running") this.held = { name, wanted };
+  }
+
+  private playHeld(): void {
+    const held = this.held;
+    if (!held || this.ctx?.state !== "running") return;
+    this.held = null;
+    if (held.wanted()) this.play(held.name, false);
   }
 
   dispose(): void {
     void this.ctx?.close();
     this.ctx = null;
     this.master = null;
+    this.held = null;
   }
 
   /**
