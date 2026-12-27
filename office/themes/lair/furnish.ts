@@ -84,7 +84,16 @@ export function lairPlant(s: PlantPlacement["sprite"]): HTMLCanvasElement {
         // A potted palm: a ringed trunk, fronds fanning out.
         for (let y = 14; y < 38; y++) g.set(16 + Math.round(Math.sin(y * 0.25) * 1), y, y % 3 ? "#8a6a42" : "#6a4e30");
         for (let y = 14; y < 38; y++) g.set(17 + Math.round(Math.sin(y * 0.25) * 1), y, "#a8844e");
-        const fronds: [number, number][] = [[-12, 6], [-9, -2], [-3, -6], [4, -6], [10, -2], [13, 6], [7, 2], [-6, 2]];
+        const fronds: [number, number][] = [
+          [-12, 6],
+          [-9, -2],
+          [-3, -6],
+          [4, -6],
+          [10, -2],
+          [13, 6],
+          [7, 2],
+          [-6, 2],
+        ];
         for (const [dx, dy] of fronds) {
           const steps = 10;
           for (let i = 0; i <= steps; i++) {
@@ -118,7 +127,11 @@ export function lairPlant(s: PlantPlacement["sprite"]): HTMLCanvasElement {
     case "PLANT_2":
       return sprite("paradise", 16, 32, (g) => {
         // A bird of paradise: tall paddle leaves and an orange flower.
-        for (const [x, top] of [[5, 6], [8, 3], [11, 7]] as const) {
+        for (const [x, top] of [
+          [5, 6],
+          [8, 3],
+          [11, 7],
+        ] as const) {
           g.vline(x, top + 4, 22 - top - 4, C.leafLo);
           g.rect(x - 1, top, 3, 6, C.leaf).set(x - 1, top, C.leafHi);
         }

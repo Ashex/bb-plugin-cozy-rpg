@@ -207,7 +207,15 @@ function clickTub(P: Places, act: SceneryActions): string | null {
   const free = seats.filter((s) => act.near(s.x, s.y, 4).length === 0);
   if ((tub.g === null || tub.g.done) && free.length > 0) {
     const kind = act.night > 0.5 ? "soakNight" : Math.random() < 0.45 ? "duck" : "soak";
-    const spots: GatherSpot[] = free.map((s) => ({ x: s.x, y: s.y, facing: s.facing, pose: s.pose, activity: SKY.activity.soak, path: s.path.map((p) => ({ ...p })), lift: s.lift }));
+    const spots: GatherSpot[] = free.map((s) => ({
+      x: s.x,
+      y: s.y,
+      facing: s.facing,
+      pose: s.pose,
+      activity: SKY.activity.soak,
+      path: s.path.map((p) => ({ ...p })),
+      lift: s.lift,
+    }));
     const g = act.gather(spots, 15, cues(SKY[kind]), 1);
     if (g) {
       tub.g = g;
@@ -316,8 +324,24 @@ function clickScope(P: Places, act: SceneryActions, indoor: boolean): string | n
   if (!indoor && s && way && Math.abs(s.y - 1 - way.lane) <= 14) {
     const x = s.x - 9;
     const y = s.y - 1;
-    const spot: GatherSpot = { x, y, facing: "right", pose: "stand", activity: SKY.activity.look, path: [{ ...way.p0 }, { x: way.ax, y: way.lane }, { x, y: way.lane }, { x, y }] };
-    const g = act.gather([spot], 9.5, cues([[0.2, 0, pick(SKY.look)], [1.6, 0, line1, s1], [4.6, 0, line2, s2]]), 1);
+    const spot: GatherSpot = {
+      x,
+      y,
+      facing: "right",
+      pose: "stand",
+      activity: SKY.activity.look,
+      path: [{ ...way.p0 }, { x: way.ax, y: way.lane }, { x, y: way.lane }, { x, y }],
+    };
+    const g = act.gather(
+      [spot],
+      9.5,
+      cues([
+        [0.2, 0, pick(SKY.look)],
+        [1.6, 0, line1, s1],
+        [4.6, 0, line2, s2],
+      ]),
+      1,
+    );
     if (g) {
       look = { kind, t0: null, g, from, c };
       return "sky-scope";
@@ -360,7 +384,10 @@ function clickStair(P: Places, act: SceneryActions): string | null {
     if (who) act.say(who.id, pick(SKY.slinky), 2.6, 2.2);
     return "sky-slinky";
   }
-  const to = { x: Math.round(clamp(foot.x + dir * (50 + Math.random() * 50), 10, L.W - 10)), y: Math.round(clamp(foot.y + 8 + Math.random() * 30, foot.y + 4, L.H - 8)) };
+  const to = {
+    x: Math.round(clamp(foot.x + dir * (50 + Math.random() * 50), 10, L.W - 10)),
+    y: Math.round(clamp(foot.y + 8 + Math.random() * 30, foot.y + 4, L.H - 8)),
+  };
   stairShow = { kind: "plane", t0: t, dir: to.x >= foot.x ? 1 : -1, to };
   const who = act.near(to.x, to.y, 70)[0];
   if (who) act.say(who.id, pick(SKY.plane), 3.6, 3.3);
@@ -396,10 +423,28 @@ function fireworks(P: Places, t0: number, dur: number, heartAt: number): SkyEven
     const heart = Math.abs(at - heartAt) < 0.45 && !ev.bursts.some((b) => b.heart);
     if (wins && wins.length > 0 && (heart || i % 3 !== 2 || below.length === 0)) {
       const w = pick(wins);
-      ev.bursts.push({ at, x: w.x + 8 + Math.round(Math.random() * (w.w - 16)), y: w.y + 7 + Math.round(Math.random() * w.h * 0.3), r: heart ? 11 : 8 + Math.round(Math.random() * 5), color: heart ? "#ff5a7a" : color, heart, below: null, y0: w.y + w.h });
+      ev.bursts.push({
+        at,
+        x: w.x + 8 + Math.round(Math.random() * (w.w - 16)),
+        y: w.y + 7 + Math.round(Math.random() * w.h * 0.3),
+        r: heart ? 11 : 8 + Math.round(Math.random() * 5),
+        color: heart ? "#ff5a7a" : color,
+        heart,
+        below: null,
+        y0: w.y + w.h,
+      });
     } else if (below.length > 0) {
       const r = pick(below);
-      ev.bursts.push({ at, x: r.x + Math.round(Math.random() * r.w), y: r.y + Math.round(Math.random() * r.h), r: 5 + Math.round(Math.random() * 3), color, heart: false, below: r, y0: 0 });
+      ev.bursts.push({
+        at,
+        x: r.x + Math.round(Math.random() * r.w),
+        y: r.y + Math.round(Math.random() * r.h),
+        r: 5 + Math.round(Math.random() * 3),
+        color,
+        heart: false,
+        below: r,
+        y0: 0,
+      });
     }
   }
   return ev;
@@ -462,7 +507,14 @@ function clickGlass(P: Places, act: SceneryActions): string | null {
         const ev2 = L.eventArea;
         const spots: GatherSpot[] = [0, 1, 2].map((i) => {
           const x = ev2.x + 12 + i * 17;
-          return { x, y: way.lane, facing: "front", pose: "stand", activity: SKY.activity.fireworks, path: [{ ...way.p0 }, { x: way.ax, y: way.lane }, { x, y: way.lane }] };
+          return {
+            x,
+            y: way.lane,
+            facing: "front",
+            pose: "stand",
+            activity: SKY.activity.fireworks,
+            path: [{ ...way.p0 }, { x: way.ax, y: way.lane }, { x, y: way.lane }],
+          };
         });
         const g = act.gather(spots, 12, cues(SKY.fireworks), 1);
         watch = g ? { g, finale: false } : null;
@@ -554,7 +606,11 @@ const planeSprite = (flip: boolean, tilt: number) =>
     10,
     5,
     (g) => {
-      g.rect(0, tilt ? 1 : 0, 2, 1, "#ffffff").rect(1, 1, 4, 1, "#ffffff").rect(2, 2, 8, 1, "#ffffff").rect(1, 3, 4, 1, "#e6e9ee").rect(0, tilt ? 3 : 4, 2, 1, "#e6e9ee");
+      g.rect(0, tilt ? 1 : 0, 2, 1, "#ffffff")
+        .rect(1, 1, 4, 1, "#ffffff")
+        .rect(2, 2, 8, 1, "#ffffff")
+        .rect(1, 3, 4, 1, "#e6e9ee")
+        .rect(0, tilt ? 3 : 4, 2, 1, "#e6e9ee");
       g.rect(2, 2, 5, 1, "#c9ced6");
     },
     flip,
@@ -581,7 +637,11 @@ function topPerson(g: Grid, x: number, y: number, shirt: string, hair: string): 
 }
 
 const heart = (g: Grid, x: number, y: number, c: string) => {
-  g.set(x, y, c).set(x + 2, y, c).rect(x - 1, y + 1, 5, 1, c).rect(x, y + 2, 3, 1, c).set(x + 1, y + 3, c);
+  g.set(x, y, c)
+    .set(x + 2, y, c)
+    .rect(x - 1, y + 1, 5, 1, c)
+    .rect(x, y + 2, 3, 1, c)
+    .set(x + 1, y + 3, c);
 };
 
 /** Pixel maps: K hood, S slate, s light slate, W cream, b barring, Y yellow, E eye, k beak tip. */
@@ -662,11 +722,13 @@ function scene(g: Grid, kind: Sight, frame: number, night: boolean): void {
       const off = frame * 2;
       for (let c = 0; c < 4; c++) for (let r = 0; r < 3; r++) topPerson(g, 1 + c * 3 + off, 14 + r * 3, "#2f4f9a", "#f2c230");
       g.ellipse(24 + off, 21, 5, 3, "#4b4f57");
-      g.ellipse(22 + off, 17, 5, 4, "#e2483f").ellipse(28 + off, 18, 2.5, 2.5, "#e2483f").rect(20 + off, 15, 2, 1, "#ff9a8a");
+      g.ellipse(22 + off, 17, 5, 4, "#e2483f")
+        .ellipse(28 + off, 18, 2.5, 2.5, "#e2483f")
+        .rect(20 + off, 15, 2, 1, "#ff9a8a");
       for (const dx of [-4, 0, 4]) topPerson(g, 22 + dx + off, 22, "#f4f1ea", "#3a2a20");
       for (let i = 0; i < 16; i++) {
         const h = ih(i, frame + 7);
-        g.set(h % LENS, (h >>> 8) % 27 + 5, BURST_COLORS[(h >>> 16) % BURST_COLORS.length]!);
+        g.set(h % LENS, ((h >>> 8) % 27) + 5, BURST_COLORS[(h >>> 16) % BURST_COLORS.length]!);
       }
       break;
     }
@@ -715,10 +777,17 @@ function scene(g: Grid, kind: Sight, frame: number, night: boolean): void {
     case "waver": {
       // The tower across the way: one window, someone at their desk, waving.
       g.rect(0, 0, LENS, LENS, night ? "#1c2232" : "#7b93a8");
-      for (let y = 0; y < LENS; y += 9) for (let x = 0; x < LENS; x += 9) {
-        const lit = night && ih(x, y) % 3 === 0;
-        g.rect(x + 1, y + 1, 8, 8, night ? (lit ? "#e8c27a" : "#283048") : "#9db6cb").rect(x + 1, y + 1, 8, 2, night ? (lit ? "#f4d89a" : "#2e3754") : "#b8cddd");
-      }
+      for (let y = 0; y < LENS; y += 9)
+        for (let x = 0; x < LENS; x += 9) {
+          const lit = night && ih(x, y) % 3 === 0;
+          g.rect(x + 1, y + 1, 8, 8, night ? (lit ? "#e8c27a" : "#283048") : "#9db6cb").rect(
+            x + 1,
+            y + 1,
+            8,
+            2,
+            night ? (lit ? "#f4d89a" : "#2e3754") : "#b8cddd",
+          );
+        }
       g.rect(9, 9, 19, 19, "#3d4656");
       g.rect(10, 10, 17, 17, night ? "#f4e2b8" : "#e9e4da");
       g.rect(10, 23, 17, 2, "#8a6a4a").rect(19, 18, 6, 5, "#2a2f3a").rect(20, 19, 4, 3, "#9fd0ff");
@@ -742,7 +811,11 @@ function scene(g: Grid, kind: Sight, frame: number, night: boolean): void {
       g.ellipse(14, 14, 2.5, 2, "#d3c8a6").ellipse(22, 23, 3, 2.4, "#d3c8a6").ellipse(12, 22, 1.5, 1.5, "#d3c8a6").ellipse(23, 12, 1.2, 1.2, "#d3c8a6");
       if (frame > 0) {
         const x = 2 + frame * 9;
-        g.set(x, 19, "#1c1e23").set(x + 1, 20, "#1c1e23").set(x + 2, 19, "#1c1e23").set(x - 1, 18, "#1c1e23").set(x + 3, 18, "#1c1e23");
+        g.set(x, 19, "#1c1e23")
+          .set(x + 1, 20, "#1c1e23")
+          .set(x + 2, 19, "#1c1e23")
+          .set(x - 1, 18, "#1c1e23")
+          .set(x + 3, 18, "#1c1e23");
       }
     }
   }

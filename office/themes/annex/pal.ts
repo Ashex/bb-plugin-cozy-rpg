@@ -78,17 +78,26 @@ export function speckle(g: Grid, x: number, y: number, w: number, h: number, col
 /** A coffee ring seen from above. */
 export function ring(g: Grid, cx: number, cy: number, color: string, big = false): void {
   if (big) {
-    g.set(cx - 1, cy - 1, color).set(cx, cy - 1, color).set(cx + 1, cy - 1, color);
+    g.set(cx - 1, cy - 1, color)
+      .set(cx, cy - 1, color)
+      .set(cx + 1, cy - 1, color);
     g.set(cx - 2, cy, color).set(cx + 2, cy, color);
-    g.set(cx - 1, cy + 1, color).set(cx, cy + 1, color).set(cx + 1, cy + 1, color);
+    g.set(cx - 1, cy + 1, color)
+      .set(cx, cy + 1, color)
+      .set(cx + 1, cy + 1, color);
   } else {
-    g.set(cx, cy - 1, color).set(cx - 1, cy, color).set(cx + 1, cy, color).set(cx, cy + 1, color);
+    g.set(cx, cy - 1, color)
+      .set(cx - 1, cy, color)
+      .set(cx + 1, cy, color)
+      .set(cx, cy + 1, color);
   }
 }
 
 /** A strip of brown parcel tape (a repair). */
 export function tapeX(g: Grid, x: number, y: number): void {
-  g.set(x - 1, y - 1, P.tape).set(x, y, P.tape).set(x + 1, y + 1, P.tape);
+  g.set(x - 1, y - 1, P.tape)
+    .set(x, y, P.tape)
+    .set(x + 1, y + 1, P.tape);
   g.set(x + 1, y - 1, P.tape).set(x - 1, y + 1, P.tape);
 }
 

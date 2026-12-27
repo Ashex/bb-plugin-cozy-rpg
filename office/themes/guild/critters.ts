@@ -34,13 +34,7 @@ const snap = (v: number): number => Math.round(v * RES) / RES;
 
 const BOCO_LINES = ["Kweh!", "Kweh-kweh!", "Wark!", "Got any Gysahl Greens?"] as const;
 const TENT_LINES = ["HP/MP restored, kupo!", "Progress saved, kupo!", "Cozy inside, kupo!"] as const;
-const MOOGLE_LINES = [
-  "Kupo!",
-  "Kupo-po!",
-  "Don't tug the pom-pom, kupo!",
-  "Fresh Mognet mail, kupo!",
-  "Starlight's bright today, kupo!",
-] as const;
+const MOOGLE_LINES = ["Kupo!", "Kupo-po!", "Don't tug the pom-pom, kupo!", "Fresh Mognet mail, kupo!", "Starlight's bright today, kupo!"] as const;
 
 const MOOGLE_HOVER: Record<GuildMoogleSpot["role"], string> = {
   fountain: "Mog the Moogle · say kupo",

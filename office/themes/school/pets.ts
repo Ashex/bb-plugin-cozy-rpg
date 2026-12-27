@@ -17,111 +17,125 @@ function flipped(g: Grid, left: boolean): Grid {
 
 /** Biscuit, the school's calm golden reading dog (20×15). */
 function readingDog(pose: DogPose, facing: "left" | "right", blink: boolean): HTMLCanvasElement {
-  return sprite(`dog-${pose}-${facing}-${blink}`, 20, 15, (g0) => {
-    const g = new Grid(20, 15);
-    const fur = "#e8b45e";
-    const furHi = "#f5cf86";
-    const furLo = "#c48f3e";
-    const ear = "#b97f34";
-    const eye = OUTLINE;
-    const scarf = C.red;
-    if (pose === "loaf") {
-      g.rrect(2, 7, 14, 6, fur, 2);
-      g.rect(4, 7, 9, 1, furHi);
-      g.rrect(11, 3, 7, 7, fur, 2);
-      g.rect(10, 4, 2, 5, ear).rect(17, 4, 1, 4, ear);
-      g.rect(14, 6, 1, 1, eye).set(17, 7, eye);
-      g.rect(12, 9, 5, 1, scarf);
-      g.rect(1, 10, 2, 2, fur);
-    } else if (pose === "sit" || pose === "wag0" || pose === "wag1") {
-      g.rrect(5, 6, 9, 8, fur, 2);
-      g.rect(7, 8, 4, 5, furHi);
-      g.rrect(5, 0, 9, 7, fur, 2);
-      g.rect(4, 1, 2, 6, ear).rect(13, 1, 2, 6, ear);
-      g.rect(7, 4, 5, 3, furHi);
-      if (blink) g.rect(7, 3, 2, 1, eye).rect(10, 3, 2, 1, eye);
-      else g.set(8, 3, eye).set(11, 3, eye);
-      g.set(9, 5, eye).set(10, 5, eye);
-      g.rect(6, 7, 7, 1, scarf).set(9, 8, scarf).set(10, 8, scarf);
-      g.rect(5, 13, 2, 1, furLo).rect(11, 13, 2, 1, furLo);
-      const wag = pose === "wag1" ? -1 : pose === "wag0" ? 1 : 0;
-      g.set(14, 11 + wag, fur).set(15, 10 + wag, fur).set(16, 9 + wag, furHi);
-    } else {
-      const step = pose === "walk1" ? 1 : 0;
-      g.rrect(2, 5, 13, 6, fur, 2);
-      g.rect(4, 5, 9, 1, furHi);
-      g.rect(4, 9, 9, 2, furLo);
-      g.rrect(12, 1, 7, 6, fur, 2);
-      g.rect(12, 2, 2, 5, ear);
-      g.rect(16, 4, 3, 2, furHi);
-      if (blink) g.rect(15, 3, 2, 1, eye);
-      else g.set(16, 3, eye);
-      g.set(18, 4, eye);
-      g.rect(12, 7, 3, 1, scarf).set(13, 8, scarf);
-      g.rect(3 + step, 11, 2, 2, furLo).rect(6 - step, 11, 2, 2, fur);
-      g.rect(10 + step, 11, 2, 2, furLo).rect(13 - step, 11, 2, 2, fur);
-      g.set(1, 5, fur).set(0, 4, furHi);
-    }
-    g.outline(OUTLINE);
-    g0.stamp(flipped(g, facing === "left"), 0, 0);
-  }, false);
+  return sprite(
+    `dog-${pose}-${facing}-${blink}`,
+    20,
+    15,
+    (g0) => {
+      const g = new Grid(20, 15);
+      const fur = "#e8b45e";
+      const furHi = "#f5cf86";
+      const furLo = "#c48f3e";
+      const ear = "#b97f34";
+      const eye = OUTLINE;
+      const scarf = C.red;
+      if (pose === "loaf") {
+        g.rrect(2, 7, 14, 6, fur, 2);
+        g.rect(4, 7, 9, 1, furHi);
+        g.rrect(11, 3, 7, 7, fur, 2);
+        g.rect(10, 4, 2, 5, ear).rect(17, 4, 1, 4, ear);
+        g.rect(14, 6, 1, 1, eye).set(17, 7, eye);
+        g.rect(12, 9, 5, 1, scarf);
+        g.rect(1, 10, 2, 2, fur);
+      } else if (pose === "sit" || pose === "wag0" || pose === "wag1") {
+        g.rrect(5, 6, 9, 8, fur, 2);
+        g.rect(7, 8, 4, 5, furHi);
+        g.rrect(5, 0, 9, 7, fur, 2);
+        g.rect(4, 1, 2, 6, ear).rect(13, 1, 2, 6, ear);
+        g.rect(7, 4, 5, 3, furHi);
+        if (blink) g.rect(7, 3, 2, 1, eye).rect(10, 3, 2, 1, eye);
+        else g.set(8, 3, eye).set(11, 3, eye);
+        g.set(9, 5, eye).set(10, 5, eye);
+        g.rect(6, 7, 7, 1, scarf).set(9, 8, scarf).set(10, 8, scarf);
+        g.rect(5, 13, 2, 1, furLo).rect(11, 13, 2, 1, furLo);
+        const wag = pose === "wag1" ? -1 : pose === "wag0" ? 1 : 0;
+        g.set(14, 11 + wag, fur)
+          .set(15, 10 + wag, fur)
+          .set(16, 9 + wag, furHi);
+      } else {
+        const step = pose === "walk1" ? 1 : 0;
+        g.rrect(2, 5, 13, 6, fur, 2);
+        g.rect(4, 5, 9, 1, furHi);
+        g.rect(4, 9, 9, 2, furLo);
+        g.rrect(12, 1, 7, 6, fur, 2);
+        g.rect(12, 2, 2, 5, ear);
+        g.rect(16, 4, 3, 2, furHi);
+        if (blink) g.rect(15, 3, 2, 1, eye);
+        else g.set(16, 3, eye);
+        g.set(18, 4, eye);
+        g.rect(12, 7, 3, 1, scarf).set(13, 8, scarf);
+        g.rect(3 + step, 11, 2, 2, furLo).rect(6 - step, 11, 2, 2, fur);
+        g.rect(10 + step, 11, 2, 2, furLo).rect(13 - step, 11, 2, 2, fur);
+        g.set(1, 5, fur).set(0, 4, furHi);
+      }
+      g.outline(OUTLINE);
+      g0.stamp(flipped(g, facing === "left"), 0, 0);
+    },
+    false,
+  );
 }
 
 /** Clover, the class bunny (16×13): long ears, a cotton tail, hops instead of walks. */
 function bunny(pose: CatPose, facing: "left" | "right", blink: boolean): HTMLCanvasElement {
-  return sprite(`bunny-${pose}-${facing}-${blink}`, 16, 13, (g0) => {
-    const g = new Grid(16, 13);
-    const fur = "#f4f1ec";
-    const furLo = "#d9d2c8";
-    const patch = "#b9a58f";
-    const pink = "#f2a6b8";
-    const eye = OUTLINE;
-    if (pose === "loaf") {
-      g.rrect(2, 6, 11, 6, fur, 3);
-      g.rect(3, 10, 9, 1, furLo);
-      g.rrect(9, 4, 6, 5, fur, 2);
-      g.rect(9, 1, 2, 4, fur).rect(12, 2, 2, 3, patch);
-      g.set(10, 2, pink);
-      g.set(13, 6, eye);
-      g.set(15, 7, pink);
-      g.rect(1, 8, 2, 2, "#ffffff");
-      g.rect(4, 7, 3, 2, patch);
-    } else if (pose === "sit" || pose === "groom") {
-      g.rrect(4, 6, 8, 6, fur, 3);
-      g.rect(5, 10, 6, 1, furLo);
-      g.rrect(5, 3, 7, 5, fur, 2);
-      if (pose === "groom") {
-        // Ears pulled down to wash them.
-        g.rect(4, 4, 2, 5, fur).rect(11, 4, 2, 5, patch);
+  return sprite(
+    `bunny-${pose}-${facing}-${blink}`,
+    16,
+    13,
+    (g0) => {
+      const g = new Grid(16, 13);
+      const fur = "#f4f1ec";
+      const furLo = "#d9d2c8";
+      const patch = "#b9a58f";
+      const pink = "#f2a6b8";
+      const eye = OUTLINE;
+      if (pose === "loaf") {
+        g.rrect(2, 6, 11, 6, fur, 3);
+        g.rect(3, 10, 9, 1, furLo);
+        g.rrect(9, 4, 6, 5, fur, 2);
+        g.rect(9, 1, 2, 4, fur).rect(12, 2, 2, 3, patch);
+        g.set(10, 2, pink);
+        g.set(13, 6, eye);
+        g.set(15, 7, pink);
+        g.rect(1, 8, 2, 2, "#ffffff");
+        g.rect(4, 7, 3, 2, patch);
+      } else if (pose === "sit" || pose === "groom") {
+        g.rrect(4, 6, 8, 6, fur, 3);
+        g.rect(5, 10, 6, 1, furLo);
+        g.rrect(5, 3, 7, 5, fur, 2);
+        if (pose === "groom") {
+          // Ears pulled down to wash them.
+          g.rect(4, 4, 2, 5, fur).rect(11, 4, 2, 5, patch);
+        } else {
+          g.rect(6, 0, 2, 4, fur).rect(9, 0, 2, 4, patch);
+          g.set(6, 1, pink).set(9, 1, "#d9a0a8");
+        }
+        if (blink) g.rect(6, 5, 2, 1, eye).rect(9, 5, 2, 1, eye);
+        else g.set(7, 5, eye).set(10, 5, eye);
+        g.set(8, 6, pink).set(9, 6, pink);
+        g.rect(7, 7, 3, 1, "#ffffff");
+        g.rect(4, 11, 2, 1, furLo).rect(10, 11, 2, 1, furLo);
       } else {
-        g.rect(6, 0, 2, 4, fur).rect(9, 0, 2, 4, patch);
-        g.set(6, 1, pink).set(9, 1, "#d9a0a8");
+        // Hopping in profile (and riding the robot).
+        const hop = pose === "walk1" ? -1 : 0;
+        g.rrect(2, 6 + hop, 10, 5, fur, 2);
+        g.rect(4, 6 + hop, 4, 2, patch);
+        g.rrect(9, 3 + hop, 6, 5, fur, 2);
+        g.rect(9, 0 + hop, 2, 4, fur).rect(11, 0 + hop, 2, 3, patch);
+        g.set(9, 1 + hop, pink);
+        if (blink) g.rect(12, 5 + hop, 2, 1, eye);
+        else g.set(13, 5 + hop, eye);
+        g.set(15, 6 + hop, pink);
+        g.rect(1, 7 + hop, 2, 2, "#ffffff");
+        if (pose !== "ride") {
+          g.rect(3, 11 + hop, 3, 1, furLo).rect(9, 11 + hop, 3, 1, furLo);
+          if (pose === "walk1") g.rect(2, 11, 3, 1, furLo);
+        }
       }
-      if (blink) g.rect(6, 5, 2, 1, eye).rect(9, 5, 2, 1, eye);
-      else g.set(7, 5, eye).set(10, 5, eye);
-      g.set(8, 6, pink).set(9, 6, pink);
-      g.rect(7, 7, 3, 1, "#ffffff");
-      g.rect(4, 11, 2, 1, furLo).rect(10, 11, 2, 1, furLo);
-    } else {
-      // Hopping in profile (and riding the robot).
-      const hop = pose === "walk1" ? -1 : 0;
-      g.rrect(2, 6 + hop, 10, 5, fur, 2);
-      g.rect(4, 6 + hop, 4, 2, patch);
-      g.rrect(9, 3 + hop, 6, 5, fur, 2);
-      g.rect(9, 0 + hop, 2, 4, fur).rect(11, 0 + hop, 2, 3, patch);
-      g.set(9, 1 + hop, pink);
-      if (blink) g.rect(12, 5 + hop, 2, 1, eye);
-      else g.set(13, 5 + hop, eye);
-      g.set(15, 6 + hop, pink);
-      g.rect(1, 7 + hop, 2, 2, "#ffffff");
-      if (pose !== "ride") {
-        g.rect(3, 11 + hop, 3, 1, furLo).rect(9, 11 + hop, 3, 1, furLo);
-        if (pose === "walk1") g.rect(2, 11, 3, 1, furLo);
-      }
-    }
-    g.outline(OUTLINE);
-    g0.stamp(flipped(g, facing === "left"), 0, 0);
-  }, false);
+      g.outline(OUTLINE);
+      g0.stamp(flipped(g, facing === "left"), 0, 0);
+    },
+    false,
+  );
 }
 
 export function schoolPet(kind: "dog" | "cat", pose: DogPose | CatPose, facing: "left" | "right", blink: boolean): HTMLCanvasElement {
@@ -144,7 +158,11 @@ export function ladybugBot(): HTMLCanvasElement {
 // ------------------------------------------------------------------ the aquarium
 
 /** The class aquarium: fish, a turtle basking on its rock (or paddling about), bubbles. */
-export function aquarium(ctx: CanvasRenderingContext2D, tank: Rect, info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean }): boolean {
+export function aquarium(
+  ctx: CanvasRenderingContext2D,
+  tank: Rect,
+  info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean },
+): boolean {
   const { x, y, w, h } = tank;
   const t = info.t;
   const px = (c: string, xx: number, yy: number, ww = 1, hh = 1) => {
@@ -157,9 +175,15 @@ export function aquarium(ctx: CanvasRenderingContext2D, tank: Rect, info: PaintI
   px("#6cc6df", x, y + 2, w, 5);
   px("#4aa5c2", x, y + h - 9, w, 5);
   // Gravel in crayon colors.
-  for (let i = 0; i < w; i++) px(["#f2c14e", "#e5744b", "#7fb6ee", "#86c97f", "#f4efe6"][(i * 7) % 5]!, x + i, y + h - 3 - (i % 3 === 0 ? 1 : 0), 1, 3 + (i % 3 === 0 ? 1 : 0));
+  for (let i = 0; i < w; i++)
+    px(["#f2c14e", "#e5744b", "#7fb6ee", "#86c97f", "#f4efe6"][(i * 7) % 5]!, x + i, y + h - 3 - (i % 3 === 0 ? 1 : 0), 1, 3 + (i % 3 === 0 ? 1 : 0));
   // Swaying plants.
-  for (const [sx, hgt] of [[3, 12], [6, 9], [34, 13], [37, 9]] as const) {
+  for (const [sx, hgt] of [
+    [3, 12],
+    [6, 9],
+    [34, 13],
+    [37, 9],
+  ] as const) {
     for (let j = 0; j < hgt; j++) px(j % 3 ? "#3f9a5a" : "#57b86f", x + sx + Math.round(Math.sin(t * 1.4 + j * 0.5 + sx) * (j / hgt) * 1.5), y + h - 4 - j);
   }
   // The rock island, and the turtle: basking for a while, then a swim.
@@ -219,7 +243,11 @@ export function aquarium(ctx: CanvasRenderingContext2D, tank: Rect, info: PaintI
 
 // ------------------------------------------------------------------ visitors
 
-export function dressVisitor(ctx: CanvasRenderingContext2D, v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look }, t: number): void {
+export function dressVisitor(
+  ctx: CanvasRenderingContext2D,
+  v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look },
+  t: number,
+): void {
   void t;
   const { x, y, facing, pose, kind } = v;
   const bob = pose === "walk1" || pose === "walk3" ? -1 : 0;

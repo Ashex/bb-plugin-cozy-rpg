@@ -7,22 +7,7 @@
 import type { Layout, Rect, Room } from "../../layout.ts";
 import type { BackgroundSteps } from "../../theme.ts";
 import { clamp } from "../../themekit.ts";
-import {
-  AWNINGS,
-  bevelRect,
-  crystalShard,
-  ditherRect,
-  draw2x,
-  Grid,
-  h2,
-  hiRes,
-  markRes,
-  mix,
-  OUTLINE,
-  P,
-  RES,
-  type AwningTone,
-} from "./kit.ts";
+import { AWNINGS, bevelRect, crystalShard, ditherRect, draw2x, Grid, h2, hiRes, markRes, mix, OUTLINE, P, RES, type AwningTone } from "./kit.ts";
 import { planOf, type GuildPlan, type GuildStall } from "./plan.ts";
 
 type Ctx = CanvasRenderingContext2D;
@@ -39,8 +24,7 @@ const paintGrid2x = (ctx: Ctx, g: Grid, nx: number, ny: number): void => {
   draw2x(ctx, markRes(g.toCanvas(), RES), nx, ny);
 };
 
-const overlapsRect = (a: Rect, b: Rect, pad = 0): boolean =>
-  a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+const overlapsRect = (a: Rect, b: Rect, pad = 0): boolean => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
 
 // ------------------------------------------------------------------ fountain plaza stonework
 
@@ -201,14 +185,7 @@ function floor(ctx: Ctx, L: Layout): void {
           const sx = Math.max(0, x);
           const sw = Math.min(drawW, x + drawW - sx);
           const tone = h2(col * 11 + row, row * 19 + col);
-          const base =
-            tone < 0.44
-              ? P.cobbleA
-              : tone < 0.8
-                ? P.cobbleB
-                : tone < 0.92
-                  ? P.stoneMid
-                  : mix(P.cobbleB, P.cobbleLo, 0.32);
+          const base = tone < 0.44 ? P.cobbleA : tone < 0.8 ? P.cobbleB : tone < 0.92 ? P.stoneMid : mix(P.cobbleB, P.cobbleLo, 0.32);
           pxRect(c, sx, y, sw, bh, base);
           // Crisp top-left highlight & bottom-right bevel (inset 1px for softly worn corners).
           if (sw >= 4 && bh >= 4) {
@@ -378,9 +355,7 @@ function floor(ctx: Ctx, L: Layout): void {
 /** Grand terraced 32-bit Guild Hall & Sandstone Arcade Facade along `L.segments`. */
 function wall(ctx: Ctx, L: Layout): void {
   const plan = planOf(L);
-  const archways: Rect[] =
-    plan?.archways ??
-    L.wall.windows.map((w) => ({ x: Math.max(2, w.x - 4), y: Math.max(3, w.y - 4), w: w.w + 8, h: w.h + 8 }));
+  const archways: Rect[] = plan?.archways ?? L.wall.windows.map((w) => ({ x: Math.max(2, w.x - 4), y: Math.max(3, w.y - 4), w: w.w + 8, h: w.h + 8 }));
 
   hiRes(ctx, (c) => {
     // 1. Segment facades: scalloped roof eave overhang, half-timber plaster, ashlar dado & AO shadow.
@@ -803,12 +778,7 @@ function pods(ctx: Ctx, L: Layout): void {
   for (const st of stalls) {
     const ramp = AWNINGS[st.color];
     // Inset slightly horizontally so each market stall displays its own distinct bordered mat.
-    drawEmbroideredRug(
-      ctx,
-      { x: st.x + 1, y: st.y + 3, w: Math.max(16, st.w - 2), h: Math.max(16, st.h - 5) },
-      ramp,
-      { fringeY: true, goldBorder: true },
-    );
+    drawEmbroideredRug(ctx, { x: st.x + 1, y: st.y + 3, w: Math.max(16, st.w - 2), h: Math.max(16, st.h - 5) }, ramp, { fringeY: true, goldBorder: true });
   }
 }
 
@@ -875,7 +845,12 @@ function room(ctx: Ctx, rm: Room, L: Layout): void {
         }
         // Intercardinal rays (NE, SE, SW, NW).
         const diag = Math.round(rad * 0.68);
-        for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+        for (const [sx, sy] of [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ] as const) {
           g.line(gc, gc, gc + sx * diag, gc + sy * diag, P.copperMid);
           g.line(gc + sx, gc, gc + sx * (diag - 2), gc + sy * (diag - 3), P.goldLo);
         }
@@ -913,13 +888,7 @@ function room(ctx: Ctx, rm: Room, L: Layout): void {
             if (tw <= 1) continue;
             const isTerra = ((rx + ry) & 1) === 0;
             const k = h2(rx * 5 + 3, ry * 7 + 11);
-            const base = isTerra
-              ? k < 0.25
-                ? mix(P.terraMid, P.terraLo, 0.25)
-                : P.terraMid
-              : k < 0.25
-                ? P.cobbleA
-                : P.stoneMid;
+            const base = isTerra ? (k < 0.25 ? mix(P.terraMid, P.terraLo, 0.25) : P.terraMid) : k < 0.25 ? P.cobbleA : P.stoneMid;
             const hi = isTerra ? P.terraHi : P.stoneHi;
             const lo = isTerra ? P.terraLo : P.stoneLo;
             pxRect(c, tx, ty, tw, th, base);
@@ -949,12 +918,11 @@ function room(ctx: Ctx, rm: Room, L: Layout): void {
 
     case "waiting": {
       // Herald Waiting Alcove: lush royal-sapphire & gold-bordered woven carpet with fringe.
-      drawEmbroideredRug(
-        ctx,
-        { x: r.x + 2, y: r.y + 2, w: Math.max(16, r.w - 4), h: Math.max(16, r.h - 4) },
-        AWNINGS.sapphire,
-        { fringeX: true, goldBorder: true, corners: true },
-      );
+      drawEmbroideredRug(ctx, { x: r.x + 2, y: r.y + 2, w: Math.max(16, r.w - 4), h: Math.max(16, r.h - 4) }, AWNINGS.sapphire, {
+        fringeX: true,
+        goldBorder: true,
+        corners: true,
+      });
       break;
     }
 
@@ -1136,7 +1104,9 @@ function room(ctx: Ctx, rm: Room, L: Layout): void {
           const a = (i / 20) * Math.PI * 2;
           const sx = Math.round(gx + Math.cos(a) * (rx - 12));
           const sy = Math.round(gy + Math.sin(a) * (ry - 9));
-          g.set(sx, sy, P.goldHi).set(sx + 1, sy, P.goldMid).set(sx, sy + 1, P.goldMid);
+          g.set(sx, sy, P.goldHi)
+            .set(sx + 1, sy, P.goldMid)
+            .set(sx, sy + 1, P.goldMid);
         }
         g.outline(P.outline);
         c.drawImage(g.toCanvas(), cx - gx, cy - gy);
@@ -1406,7 +1376,12 @@ function roomWalls(ctx: Ctx, rm: Room, L: Layout): void {
 
       // Split into solid spans skipping the doorway gap.
       const spans: [number, number][] =
-        gap >= 0 ? [[wallX0, Math.min(wallX1, gapL)], [Math.max(wallX0, gapR), wallX1]] : [[wallX0, wallX1]];
+        gap >= 0
+          ? [
+              [wallX0, Math.min(wallX1, gapL)],
+              [Math.max(wallX0, gapR), wallX1],
+            ]
+          : [[wallX0, wallX1]];
 
       for (const [a, b] of spans) {
         const sw = b - a;
@@ -1589,11 +1564,7 @@ function windowFrame(ctx: Ctx, win: Rect): void {
       if (g.get(px, py) !== null) continue;
       // Do not outline inside the clear glass opening (keep mullions razor-crisp & thin!).
       if (px >= gx0 && px < gx1 && py >= gy0 && py < gy1) continue;
-      const near =
-        g.get(px - 1, py) !== null ||
-        g.get(px + 1, py) !== null ||
-        g.get(px, py - 1) !== null ||
-        g.get(px, py + 1) !== null;
+      const near = g.get(px - 1, py) !== null || g.get(px + 1, py) !== null || g.get(px, py - 1) !== null || g.get(px, py + 1) !== null;
       if (near) framed.set(px, py, P.outline);
     }
   }
@@ -1943,7 +1914,7 @@ function painting(ctx: Ctx, p: Layout["wall"]["paintings"][number]): void {
     const maxDist = (w - 1) / 2;
     const tailDrop = Math.round((distCenter / Math.max(1, maxDist)) * 8);
     const colH = tailStart - bodyTop + tailDrop;
-    const fold = i < 4 ? pal.hi : i > w - 5 ? pal.dk : (i % 8 < 2 ? pal.lo : pal.mid);
+    const fold = i < 4 ? pal.hi : i > w - 5 ? pal.dk : i % 8 < 2 ? pal.lo : pal.mid;
     g.vline(ox + i, bodyTop, colH, fold);
     // Gold fringe along the swallowtail bottom edge.
     g.set(ox + i, bodyTop + colH - 2, pal.trim);
@@ -1988,7 +1959,7 @@ function painting(ctx: Ctx, p: Layout["wall"]["paintings"][number]): void {
       const r = Math.round(6 * scale);
       for (let i = -r; i <= r; i++) {
         const wingY = cy - Math.abs(i) + Math.round(2 * scale);
-        g.vline(cx + i, wingY, Math.max(2, Math.round((r - Math.abs(i) * 0.55))), Math.abs(i) % 2 === 0 ? P.goldHi : P.emberMid);
+        g.vline(cx + i, wingY, Math.max(2, Math.round(r - Math.abs(i) * 0.55)), Math.abs(i) % 2 === 0 ? P.goldHi : P.emberMid);
         if (Math.abs(i) > 2) g.set(cx + i, wingY - 1, P.emberGlint);
       }
       g.rect(cx - 1, cy - Math.round(4 * scale), 3, Math.round(7 * scale), P.goldHi);
@@ -2037,7 +2008,12 @@ function clock(ctx: Ctx, k: { x: number; y: number; r: number }): void {
     if (Math.cos(ang) + Math.sin(ang) < -0.2) g.set(px, py, P.goldHi);
   }
   // Cardinal zodiac/sun-moon bezel finials.
-  for (const [dx, dy] of [[0, -r2 - 1], [r2 + 1, 0], [0, r2 + 1], [-r2 - 1, 0]] as const) {
+  for (const [dx, dy] of [
+    [0, -r2 - 1],
+    [r2 + 1, 0],
+    [0, r2 + 1],
+    [-r2 - 1, 0],
+  ] as const) {
     g.rect(c + dx - 1, c + dy - 1, 2, 2, P.goldHi);
   }
 

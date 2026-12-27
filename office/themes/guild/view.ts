@@ -14,8 +14,7 @@ const mod = (a: number, m: number): number => ((a % m) + m) % m;
 const easeOutQuart = (x: number): number => 1 - Math.pow(1 - clamp(x, 0, 1), 4);
 
 /** Detuned-sine organic wave (non-integer frequency ratios, never mechanical). */
-const organicWave = (t: number, f1: number, f2: number, p1 = 0, p2 = 0): number =>
-  Math.sin(t * f1 + p1) + 0.4 * Math.sin(t * f2 + p2);
+const organicWave = (t: number, f1: number, f2: number, p1 = 0, p2 = 0): number => Math.sin(t * f1 + p1) + 0.4 * Math.sin(t * f2 + p2);
 
 const pxRect = (c: Ctx, x: number, y: number, w: number, h: number, color: string): void => {
   if (w <= 0 || h <= 0) return;
@@ -26,16 +25,16 @@ const pxRect = (c: Ctx, x: number, y: number, w: number, h: number, color: strin
 // ------------------------------------------------------------------ 1. JRPG Sky Palette
 
 const GUILD_SKY_KEYS: readonly [number, string, string][] = [
-  [0, "#0b0b28", "#1f1d52"],       // Deep starlit indigo-sapphire midnight
-  [4.8, "#141442", "#312b6e"],     // Pre-dawn astral indigo
-  [6.3, "#4e4494", "#ffad7a"],     // Rose-apricot JRPG dawn
-  [7.8, "#2686d8", "#9aeff5"],     // Morning Phantasy Star cerulean-aqua
-  [12.0, "#1f7ed6", "#90ecf6"],    // High noon vibrant cerulean-aqua
-  [16.4, "#298be0", "#a6f2f4"],    // Late afternoon luminous aqua
-  [18.1, "#4d4b9c", "#ffbb66"],    // Final Fantasy golden hour
-  [19.2, "#2f1e68", "#e86e8e"],    // Dramatic golden-violet twilight sunset
-  [20.4, "#171446", "#4b3478"],    // Twilight indigo fade
-  [21.6, "#0d0d30", "#24225c"],    // Deep starlit sapphire night
+  [0, "#0b0b28", "#1f1d52"], // Deep starlit indigo-sapphire midnight
+  [4.8, "#141442", "#312b6e"], // Pre-dawn astral indigo
+  [6.3, "#4e4494", "#ffad7a"], // Rose-apricot JRPG dawn
+  [7.8, "#2686d8", "#9aeff5"], // Morning Phantasy Star cerulean-aqua
+  [12.0, "#1f7ed6", "#90ecf6"], // High noon vibrant cerulean-aqua
+  [16.4, "#298be0", "#a6f2f4"], // Late afternoon luminous aqua
+  [18.1, "#4d4b9c", "#ffbb66"], // Final Fantasy golden hour
+  [19.2, "#2f1e68", "#e86e8e"], // Dramatic golden-violet twilight sunset
+  [20.4, "#171446", "#4b3478"], // Twilight indigo fade
+  [21.6, "#0d0d30", "#24225c"], // Deep starlit sapphire night
   [24.0, "#0b0b28", "#1f1d52"],
 ];
 
@@ -219,174 +218,171 @@ function bakedVista2x(win: Rect, index: number, mood: VistaMood): HTMLCanvasElem
   const h2p = Math.max(4, Math.round(win.h * RES));
   const pal = VISTA_PAL[mood];
   const canvas = makeCanvas(w2, h2p, (c) => {
-      // 1. Distant misty violet-blue mountain range (far atmospheric ridge).
-      const farBase = Math.round(h2p * 0.62);
-      for (let x = 0; x < w2; x++) {
-        const gx = x + win.x * 2 + index * 37;
-        const ridge =
-          Math.sin(gx * 0.045) * 9 +
-          Math.sin(gx * 0.115 + 1.4) * 5 +
-          Math.sin(gx * 0.23 + 0.5) * 2;
-        const top = Math.round(farBase - 14 - ridge);
-        const slope = Math.cos(gx * 0.045) * 0.4 + Math.cos(gx * 0.115 + 1.4) * 0.6;
-        pxRect(c, x, top, 1, h2p - top, slope > 0.05 ? pal.farMtnLit : pal.farMtn);
-        if (slope > 0.32) pxRect(c, x, top, 1, 2, mix(pal.farMtnLit, pal.ivoryHi, 0.35));
-      }
+    // 1. Distant misty violet-blue mountain range (far atmospheric ridge).
+    const farBase = Math.round(h2p * 0.62);
+    for (let x = 0; x < w2; x++) {
+      const gx = x + win.x * 2 + index * 37;
+      const ridge = Math.sin(gx * 0.045) * 9 + Math.sin(gx * 0.115 + 1.4) * 5 + Math.sin(gx * 0.23 + 0.5) * 2;
+      const top = Math.round(farBase - 14 - ridge);
+      const slope = Math.cos(gx * 0.045) * 0.4 + Math.cos(gx * 0.115 + 1.4) * 0.6;
+      pxRect(c, x, top, 1, h2p - top, slope > 0.05 ? pal.farMtnLit : pal.farMtn);
+      if (slope > 0.32) pxRect(c, x, top, 1, 2, mix(pal.farMtnLit, pal.ivoryHi, 0.35));
+    }
 
-      // Soft misty atmospheric haze between mountain layers.
-      pxRect(c, 0, Math.round(h2p * 0.46), w2, Math.round(h2p * 0.22), pal.mist);
+    // Soft misty atmospheric haze between mountain layers.
+    pxRect(c, 0, Math.round(h2p * 0.46), w2, Math.round(h2p * 0.22), pal.mist);
 
-      // 2. Closer alpine range with sunlit left crags.
-      const nearBase = Math.round(h2p * 0.72);
-      for (let x = 0; x < w2; x++) {
-        const gx = x + win.x * 2 + index * 61;
-        const ridge =
-          Math.sin(gx * 0.068 + 2.1) * 8 +
-          Math.sin(gx * 0.165 + 0.7) * 4 +
-          Math.abs(Math.sin(gx * 0.032)) * 5;
-        const top = Math.round(nearBase - 12 - ridge);
-        const slope = Math.cos(gx * 0.068 + 2.1);
-        pxRect(c, x, top, 1, h2p - top, slope > 0.08 ? pal.nearMtnLit : pal.nearMtn);
-      }
+    // 2. Closer alpine range with sunlit left crags.
+    const nearBase = Math.round(h2p * 0.72);
+    for (let x = 0; x < w2; x++) {
+      const gx = x + win.x * 2 + index * 61;
+      const ridge = Math.sin(gx * 0.068 + 2.1) * 8 + Math.sin(gx * 0.165 + 0.7) * 4 + Math.abs(Math.sin(gx * 0.032)) * 5;
+      const top = Math.round(nearBase - 12 - ridge);
+      const slope = Math.cos(gx * 0.068 + 2.1);
+      pxRect(c, x, top, 1, h2p - top, slope > 0.08 ? pal.nearMtnLit : pal.nearMtn);
+    }
 
-      // 3. Ivory-and-gold Citadel / Floating Aether Spire suspended over the mountain saddle.
-      const anc = citadelAnchor(w2, h2p, index);
-      const { cx, spireTopY, isMain } = anc;
-      const baseY = spireTopY + (isMain ? 24 : 18);
+    // 3. Ivory-and-gold Citadel / Floating Aether Spire suspended over the mountain saddle.
+    const anc = citadelAnchor(w2, h2p, index);
+    const { cx, spireTopY, isMain } = anc;
+    const baseY = spireTopY + (isMain ? 24 : 18);
 
-      if (isMain) {
-        // Floating sky-island crag under the Citadel with glowing cyan aether rock veins.
-        for (let dy = 0; dy < 12; dy++) {
-          const half = Math.max(1, Math.round((1 - dy / 12) * 16 + Math.sin(dy * 1.4) * 1.6));
-          pxRect(c, cx - half, baseY + dy, half * 2, 1, dy < 3 ? pal.rockLit : dy < 7 ? pal.rock : pal.rockDk);
-          if (dy >= 3 && dy <= 8 && (dy & 1) === 0) {
-            pxRect(c, cx - Math.floor(half * 0.4), baseY + dy, 2, 1, P.crystalMid);
-            pxRect(c, cx + Math.floor(half * 0.2), baseY + dy + 1, 1, 1, P.crystalHi);
-          }
-        }
-        // Flanking ivory citadel walls & arched flying buttresses.
-        pxRect(c, cx - 15, baseY - 9, 30, 9, pal.ivoryMid);
-        pxRect(c, cx - 15, baseY - 9, 8, 9, pal.ivoryHi);
-        pxRect(c, cx + 6, baseY - 9, 9, 9, pal.ivoryShade);
-        // Crenellations & gilded cornice trim.
-        pxRect(c, cx - 16, baseY - 10, 32, 2, pal.goldMid);
-        pxRect(c, cx - 16, baseY - 10, 14, 1, pal.goldHi);
-        // Twin side turrets with gilded domes.
-        for (const [tx, th] of [[cx - 14, 16], [cx + 10, 14]] as const) {
-          pxRect(c, tx, baseY - th, 5, th, pal.ivoryMid);
-          pxRect(c, tx, baseY - th, 2, th, pal.ivoryHi);
-          pxRect(c, tx + 4, baseY - th, 1, th, pal.ivoryShade);
-          pxRect(c, tx, baseY - th - 3, 5, 3, pal.goldMid);
-          pxRect(c, tx + 1, baseY - th - 5, 3, 2, pal.goldHi);
-          pxRect(c, tx + 2, baseY - th - 7, 1, 2, pal.goldHi);
-        }
-        // Central grand ivory Aether Spire tower.
-        pxRect(c, cx - 6, baseY - 21, 12, 21, pal.ivoryMid);
-        pxRect(c, cx - 6, baseY - 21, 4, 21, pal.ivoryHi);
-        pxRect(c, cx + 2, baseY - 21, 4, 21, pal.ivoryShade);
-        pxRect(c, cx - 7, baseY - 14, 14, 2, pal.goldMid);
-        pxRect(c, cx - 4, baseY - 25, 8, 5, pal.goldMid);
-        pxRect(c, cx - 4, baseY - 25, 3, 4, pal.goldHi);
-        // Citadel windows (dark arches by day, glowing warm gold at dusk/night).
-        const winCoords: [number, number][] = [
-          [cx - 3, baseY - 18],
-          [cx + 1, baseY - 18],
-          [cx - 2, baseY - 11],
-          [cx + 1, baseY - 11],
-          [cx - 12, baseY - 12],
-          [cx + 11, baseY - 10],
-          [cx - 8, baseY - 6],
-          [cx + 5, baseY - 6],
-        ];
-        for (const [wx, wy] of winCoords) {
-          pxRect(c, wx, wy, 2, 3, pal.winGlow);
-        }
-      } else {
-        // Companion Floating Aether Relay Spire on odd windows.
-        for (let dy = 0; dy < 9; dy++) {
-          const half = Math.max(1, Math.round((1 - dy / 9) * 10));
-          pxRect(c, cx - half, baseY + dy, half * 2, 1, dy < 3 ? pal.rockLit : pal.rockDk);
-          if (dy === 4) pxRect(c, cx - 1, baseY + dy, 2, 1, P.crystalHi);
-        }
-        pxRect(c, cx - 8, baseY - 8, 16, 8, pal.ivoryMid);
-        pxRect(c, cx - 8, baseY - 8, 5, 8, pal.ivoryHi);
-        pxRect(c, cx + 3, baseY - 8, 5, 8, pal.ivoryShade);
-        pxRect(c, cx - 4, baseY - 17, 8, 17, pal.ivoryMid);
-        pxRect(c, cx - 4, baseY - 17, 3, 17, pal.ivoryHi);
-        pxRect(c, cx + 1, baseY - 17, 3, 17, pal.ivoryShade);
-        pxRect(c, cx - 5, baseY - 10, 10, 2, pal.goldMid);
-        pxRect(c, cx - 3, baseY - 20, 6, 3, pal.goldHi);
-        pxRect(c, cx - 1, baseY - 14, 2, 3, pal.winGlow);
-        pxRect(c, cx - 6, baseY - 5, 2, 2, pal.winGlow);
-        pxRect(c, cx + 4, baseY - 5, 2, 2, pal.winGlow);
-      }
-
-      // 4. Midground pine-crested rolling foothills.
-      const hillBase = Math.round(h2p * 0.8);
-      const hillTops: number[] = [];
-      for (let x = 0; x < w2; x++) {
-        const gx = x + win.x * 2 + index * 29;
-        const hy = Math.round(hillBase - Math.sin(gx * 0.055) * 4 - Math.sin(gx * 0.13 + 0.9) * 2.5);
-        hillTops.push(hy);
-        pxRect(c, x, hy, 1, h2p - hy, pal.hillMid);
-        pxRect(c, x, hy, 1, 2, pal.hillHi);
-        pxRect(c, x, hy + 7, 1, h2p - (hy + 7), pal.hillLo);
-      }
-      // Crisp 2× pine tree silhouettes along the foothill ridge.
-      for (let x = 3; x < w2 - 3; x += 7) {
-        const k = h2(x + win.x * 3, index * 11 + 5);
-        if (k < 0.35) continue;
-        const ty = hillTops[x] ?? hillBase;
-        const th = 7 + Math.floor(k * 5);
-        pxRect(c, x, ty - th, 1, th + 1, pal.pineLo);
-        for (let b = 1; b < th; b += 2) {
-          const bw = Math.min(4, Math.floor(b * 0.65) + 1);
-          pxRect(c, x - bw, ty - th + b, bw + 1, 2, pal.pineHi);
-          pxRect(c, x + 1, ty - th + b, bw, 2, pal.pineLo);
+    if (isMain) {
+      // Floating sky-island crag under the Citadel with glowing cyan aether rock veins.
+      for (let dy = 0; dy < 12; dy++) {
+        const half = Math.max(1, Math.round((1 - dy / 12) * 16 + Math.sin(dy * 1.4) * 1.6));
+        pxRect(c, cx - half, baseY + dy, half * 2, 1, dy < 3 ? pal.rockLit : dy < 7 ? pal.rock : pal.rockDk);
+        if (dy >= 3 && dy <= 8 && (dy & 1) === 0) {
+          pxRect(c, cx - Math.floor(half * 0.4), baseY + dy, 2, 1, P.crystalMid);
+          pxRect(c, cx + Math.floor(half * 0.2), baseY + dy + 1, 1, 1, P.crystalHi);
         }
       }
-
-      // 5. Terraced bazaar village rooftops nestled along the foreground horizon.
-      let vx = -((win.x * 3 + index * 11) % 14);
-      let hi = 0;
-      const roofs = [pal.roofA, pal.roofB, pal.roofC];
-      while (vx < w2) {
-        const bw = 16 + Math.floor(h2(hi + index * 17, 4) * 14);
-        const bh = 11 + Math.floor(h2(hi + index * 19, 9) * 8);
-        const top = h2p - bh;
-        const roof = roofs[(hi + index) % roofs.length]!;
-        const gableH = 6;
-        // Plaster house walls.
-        pxRect(c, vx + 1, top + gableH, bw - 2, bh - gableH + 2, pal.wall);
-        pxRect(c, vx + Math.floor(bw * 0.62), top + gableH, Math.ceil(bw * 0.38) - 1, bh - gableH + 2, pal.wallShade);
-        // Pitched terracotta / slate roof.
-        for (let ry = 0; ry < gableH; ry++) {
-          const inset = Math.max(0, gableH - 1 - ry);
-          pxRect(c, vx + inset, top + ry, bw - inset * 2, 1, ry === 0 ? mix(roof, pal.ivoryHi, 0.25) : roof);
-          if ((ry & 1) === 1 && bw - inset * 2 > 4) {
-            pxRect(c, vx + inset + 2, top + ry, bw - inset * 2 - 4, 1, mix(roof, P.outline, 0.18));
-          }
-        }
-        // Tiny brick chimney.
-        if (h2(hi + index * 7, 13) > 0.35) {
-          const chX = vx + 4 + Math.floor(h2(hi, 21) * Math.max(2, bw - 10));
-          pxRect(c, chX, top - 3, 3, 5, pal.rock);
-          pxRect(c, chX - 1, top - 4, 5, 2, pal.rockDk);
-        }
-        // Warm golden lit village windows after dusk (subtle slate panes by day).
-        const winY = top + gableH + 2;
-        for (let wx = vx + 3; wx + 3 < vx + bw - 2; wx += 6) {
-          if (pal.lit && h2(wx, hi + 5) < 0.22) {
-            pxRect(c, wx, winY, 3, 3, pal.rockDk);
-          } else {
-            pxRect(c, wx, winY, 3, 3, pal.winGlow);
-            if (pal.lit) pxRect(c, wx, winY, 1, 1, P.emberGlint);
-          }
-        }
-        vx += bw - 2;
-        hi++;
+      // Flanking ivory citadel walls & arched flying buttresses.
+      pxRect(c, cx - 15, baseY - 9, 30, 9, pal.ivoryMid);
+      pxRect(c, cx - 15, baseY - 9, 8, 9, pal.ivoryHi);
+      pxRect(c, cx + 6, baseY - 9, 9, 9, pal.ivoryShade);
+      // Crenellations & gilded cornice trim.
+      pxRect(c, cx - 16, baseY - 10, 32, 2, pal.goldMid);
+      pxRect(c, cx - 16, baseY - 10, 14, 1, pal.goldHi);
+      // Twin side turrets with gilded domes.
+      for (const [tx, th] of [
+        [cx - 14, 16],
+        [cx + 10, 14],
+      ] as const) {
+        pxRect(c, tx, baseY - th, 5, th, pal.ivoryMid);
+        pxRect(c, tx, baseY - th, 2, th, pal.ivoryHi);
+        pxRect(c, tx + 4, baseY - th, 1, th, pal.ivoryShade);
+        pxRect(c, tx, baseY - th - 3, 5, 3, pal.goldMid);
+        pxRect(c, tx + 1, baseY - th - 5, 3, 2, pal.goldHi);
+        pxRect(c, tx + 2, baseY - th - 7, 1, 2, pal.goldHi);
       }
-    });
+      // Central grand ivory Aether Spire tower.
+      pxRect(c, cx - 6, baseY - 21, 12, 21, pal.ivoryMid);
+      pxRect(c, cx - 6, baseY - 21, 4, 21, pal.ivoryHi);
+      pxRect(c, cx + 2, baseY - 21, 4, 21, pal.ivoryShade);
+      pxRect(c, cx - 7, baseY - 14, 14, 2, pal.goldMid);
+      pxRect(c, cx - 4, baseY - 25, 8, 5, pal.goldMid);
+      pxRect(c, cx - 4, baseY - 25, 3, 4, pal.goldHi);
+      // Citadel windows (dark arches by day, glowing warm gold at dusk/night).
+      const winCoords: [number, number][] = [
+        [cx - 3, baseY - 18],
+        [cx + 1, baseY - 18],
+        [cx - 2, baseY - 11],
+        [cx + 1, baseY - 11],
+        [cx - 12, baseY - 12],
+        [cx + 11, baseY - 10],
+        [cx - 8, baseY - 6],
+        [cx + 5, baseY - 6],
+      ];
+      for (const [wx, wy] of winCoords) {
+        pxRect(c, wx, wy, 2, 3, pal.winGlow);
+      }
+    } else {
+      // Companion Floating Aether Relay Spire on odd windows.
+      for (let dy = 0; dy < 9; dy++) {
+        const half = Math.max(1, Math.round((1 - dy / 9) * 10));
+        pxRect(c, cx - half, baseY + dy, half * 2, 1, dy < 3 ? pal.rockLit : pal.rockDk);
+        if (dy === 4) pxRect(c, cx - 1, baseY + dy, 2, 1, P.crystalHi);
+      }
+      pxRect(c, cx - 8, baseY - 8, 16, 8, pal.ivoryMid);
+      pxRect(c, cx - 8, baseY - 8, 5, 8, pal.ivoryHi);
+      pxRect(c, cx + 3, baseY - 8, 5, 8, pal.ivoryShade);
+      pxRect(c, cx - 4, baseY - 17, 8, 17, pal.ivoryMid);
+      pxRect(c, cx - 4, baseY - 17, 3, 17, pal.ivoryHi);
+      pxRect(c, cx + 1, baseY - 17, 3, 17, pal.ivoryShade);
+      pxRect(c, cx - 5, baseY - 10, 10, 2, pal.goldMid);
+      pxRect(c, cx - 3, baseY - 20, 6, 3, pal.goldHi);
+      pxRect(c, cx - 1, baseY - 14, 2, 3, pal.winGlow);
+      pxRect(c, cx - 6, baseY - 5, 2, 2, pal.winGlow);
+      pxRect(c, cx + 4, baseY - 5, 2, 2, pal.winGlow);
+    }
+
+    // 4. Midground pine-crested rolling foothills.
+    const hillBase = Math.round(h2p * 0.8);
+    const hillTops: number[] = [];
+    for (let x = 0; x < w2; x++) {
+      const gx = x + win.x * 2 + index * 29;
+      const hy = Math.round(hillBase - Math.sin(gx * 0.055) * 4 - Math.sin(gx * 0.13 + 0.9) * 2.5);
+      hillTops.push(hy);
+      pxRect(c, x, hy, 1, h2p - hy, pal.hillMid);
+      pxRect(c, x, hy, 1, 2, pal.hillHi);
+      pxRect(c, x, hy + 7, 1, h2p - (hy + 7), pal.hillLo);
+    }
+    // Crisp 2× pine tree silhouettes along the foothill ridge.
+    for (let x = 3; x < w2 - 3; x += 7) {
+      const k = h2(x + win.x * 3, index * 11 + 5);
+      if (k < 0.35) continue;
+      const ty = hillTops[x] ?? hillBase;
+      const th = 7 + Math.floor(k * 5);
+      pxRect(c, x, ty - th, 1, th + 1, pal.pineLo);
+      for (let b = 1; b < th; b += 2) {
+        const bw = Math.min(4, Math.floor(b * 0.65) + 1);
+        pxRect(c, x - bw, ty - th + b, bw + 1, 2, pal.pineHi);
+        pxRect(c, x + 1, ty - th + b, bw, 2, pal.pineLo);
+      }
+    }
+
+    // 5. Terraced bazaar village rooftops nestled along the foreground horizon.
+    let vx = -((win.x * 3 + index * 11) % 14);
+    let hi = 0;
+    const roofs = [pal.roofA, pal.roofB, pal.roofC];
+    while (vx < w2) {
+      const bw = 16 + Math.floor(h2(hi + index * 17, 4) * 14);
+      const bh = 11 + Math.floor(h2(hi + index * 19, 9) * 8);
+      const top = h2p - bh;
+      const roof = roofs[(hi + index) % roofs.length]!;
+      const gableH = 6;
+      // Plaster house walls.
+      pxRect(c, vx + 1, top + gableH, bw - 2, bh - gableH + 2, pal.wall);
+      pxRect(c, vx + Math.floor(bw * 0.62), top + gableH, Math.ceil(bw * 0.38) - 1, bh - gableH + 2, pal.wallShade);
+      // Pitched terracotta / slate roof.
+      for (let ry = 0; ry < gableH; ry++) {
+        const inset = Math.max(0, gableH - 1 - ry);
+        pxRect(c, vx + inset, top + ry, bw - inset * 2, 1, ry === 0 ? mix(roof, pal.ivoryHi, 0.25) : roof);
+        if ((ry & 1) === 1 && bw - inset * 2 > 4) {
+          pxRect(c, vx + inset + 2, top + ry, bw - inset * 2 - 4, 1, mix(roof, P.outline, 0.18));
+        }
+      }
+      // Tiny brick chimney.
+      if (h2(hi + index * 7, 13) > 0.35) {
+        const chX = vx + 4 + Math.floor(h2(hi, 21) * Math.max(2, bw - 10));
+        pxRect(c, chX, top - 3, 3, 5, pal.rock);
+        pxRect(c, chX - 1, top - 4, 5, 2, pal.rockDk);
+      }
+      // Warm golden lit village windows after dusk (subtle slate panes by day).
+      const winY = top + gableH + 2;
+      for (let wx = vx + 3; wx + 3 < vx + bw - 2; wx += 6) {
+        if (pal.lit && h2(wx, hi + 5) < 0.22) {
+          pxRect(c, wx, winY, 3, 3, pal.rockDk);
+        } else {
+          pxRect(c, wx, winY, 3, 3, pal.winGlow);
+          if (pal.lit) pxRect(c, wx, winY, 1, 1, P.emberGlint);
+        }
+      }
+      vx += bw - 2;
+      hi++;
+    }
+  });
   const tagged = markRes(canvas, RES);
   vistaCache.set(key, tagged);
   while (vistaCache.size > VISTA_CACHE_MAX) {
@@ -430,15 +426,7 @@ function drawCelestialAccent(c: Ctx, win: Rect, index: number, night: number): v
       if (dx * dx + dy * dy > r * r + 0.5) continue;
       const lit = dx * 0.8 + dy * 0.45 < r * 0.22;
       const band = (dy + r) % 4;
-      const col = !lit
-        ? "#3d3975"
-        : band === 0
-          ? "#e2d4ff"
-          : band === 1
-            ? "#9ce2fa"
-            : band === 2
-              ? "#c7b8f8"
-              : "#f2c2e8";
+      const col = !lit ? "#3d3975" : band === 0 ? "#e2d4ff" : band === 1 ? "#9ce2fa" : band === 2 ? "#c7b8f8" : "#f2c2e8";
       pxRect(c, px + dx, py + dy, 1, 1, col);
     }
   }
@@ -792,10 +780,7 @@ export function guildOpenWindow(ctx: Ctx, win: Rect, k: number, info: PaintInfo)
 
     // 3. Drifting moonblossom petals (day) or twinkling starlight motes (night).
     const count = 6;
-    const dayColors =
-      weather === "snow"
-        ? ["#ffffff", P.silverHi, P.crystalGlint]
-        : [P.blossomHi, P.blossomMid, P.blossomGlow, P.leafGlint];
+    const dayColors = weather === "snow" ? ["#ffffff", P.silverHi, P.crystalGlint] : [P.blossomHi, P.blossomMid, P.blossomGlow, P.leafGlint];
     const nightColors = [P.crystalGlint, P.crystalHi, P.goldHi, P.arcaneHi];
 
     for (let i = 0; i < count; i++) {

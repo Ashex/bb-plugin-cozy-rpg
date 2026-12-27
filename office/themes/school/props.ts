@@ -59,7 +59,11 @@ function couch(): HTMLCanvasElement {
     g.rect(10, 2, w - 20, 1, hi);
     for (const sx of [Math.round(w / 3), Math.round((2 * w) / 3)]) g.vline(sx, 3, 9, lo);
     // Throw pillows
-    for (const [px, c] of [[13, C.yellow], [36, C.red], [58, C.green]] as const) {
+    for (const [px, c] of [
+      [13, C.yellow],
+      [36, C.red],
+      [58, C.green],
+    ] as const) {
       g.rrect(px, 7, 10, 7, c, 1);
       g.rect(px + 1, 8, 8, 1, shade(c, 0.35));
       g.set(px + 4, 10, shade(c, -0.2)).set(px + 5, 10, shade(c, -0.2));
@@ -125,7 +129,15 @@ function cushion(color: string, dot: string, key: string): HTMLCanvasElement {
     g.ellipse(13, 6, 9, 3.5, shade(color, 0.14));
     g.rect(7, 4, 4, 1, shade(color, 0.32));
     g.rect(4, 12, 18, 1, shade(color, -0.18));
-    for (const [dx, dy] of [[6, 7], [11, 5], [16, 7], [20, 9], [9, 10], [14, 9]] as const) g.set(dx, dy, dot);
+    for (const [dx, dy] of [
+      [6, 7],
+      [11, 5],
+      [16, 7],
+      [20, 9],
+      [9, 10],
+      [14, 9],
+    ] as const)
+      g.set(dx, dy, dot);
     g.set(13, 2, shade(color, -0.25)).set(13, 1, shade(color, -0.25)); // a tab
   });
 }
@@ -192,42 +204,54 @@ function printer(): HTMLCanvasElement {
 function fountain(): HTMLCanvasElement {
   // A drinking fountain with a bottle filler on top.
   const water = "#9fd8ff";
-  return sprite("cooler", 17, 36, (g) => {
-    const steel = "#cfd6de";
-    g.rrect(3, 1, 11, 11, steel, 1);
-    g.rect(4, 2, 9, 1, "#eef2f6");
-    g.rect(5, 4, 7, 7, "#5f6b78");
-    g.rect(8, 4, 1, 1, "#9aa5b1");
-    g.set(8, 6, "#7fc4ff").rect(7, 7, 3, 2, "#7fc4ff").set(8, 9, "#4a8fd9");
-    g.rect(4, 2, 2, 1, "#5ad18a");
-    // The basin, with a little arc of water.
-    g.rect(1, 14, 15, 7, "#b7c0ca");
-    g.rect(1, 14, 15, 1, "#e3e8ee");
-    g.rect(3, 15, 11, 3, "#8e99a6");
-    g.rect(4, 14, 1, 2, "#e3e8ee");
-    g.set(5, 12, water).set(6, 11, water).set(7, 11, water).set(8, 12, water).set(9, 13, water).set(9, 15, water).set(10, 16, water);
-    g.rect(13, 18, 2, 1, "#9aa5b1");
-    g.rect(5, 21, 7, 13, steel);
-    g.rect(5, 21, 2, 13, "#e3e8ee");
-    g.rect(3, 33, 11, 1, C.steelLo);
-  }, [water]);
+  return sprite(
+    "cooler",
+    17,
+    36,
+    (g) => {
+      const steel = "#cfd6de";
+      g.rrect(3, 1, 11, 11, steel, 1);
+      g.rect(4, 2, 9, 1, "#eef2f6");
+      g.rect(5, 4, 7, 7, "#5f6b78");
+      g.rect(8, 4, 1, 1, "#9aa5b1");
+      g.set(8, 6, "#7fc4ff").rect(7, 7, 3, 2, "#7fc4ff").set(8, 9, "#4a8fd9");
+      g.rect(4, 2, 2, 1, "#5ad18a");
+      // The basin, with a little arc of water.
+      g.rect(1, 14, 15, 7, "#b7c0ca");
+      g.rect(1, 14, 15, 1, "#e3e8ee");
+      g.rect(3, 15, 11, 3, "#8e99a6");
+      g.rect(4, 14, 1, 2, "#e3e8ee");
+      g.set(5, 12, water).set(6, 11, water).set(7, 11, water).set(8, 12, water).set(9, 13, water).set(9, 15, water).set(10, 16, water);
+      g.rect(13, 18, 2, 1, "#9aa5b1");
+      g.rect(5, 21, 7, 13, steel);
+      g.rect(5, 21, 2, 13, "#e3e8ee");
+      g.rect(3, 33, 11, 1, C.steelLo);
+    },
+    [water],
+  );
 }
 
 function classroomTable(): HTMLCanvasElement {
-  return sprite("meeting-table", 68, 30, (g) => {
-    g.rrect(1, 1, 66, 20, C.maple, 2);
-    g.rect(2, 1, 64, 1, C.mapleHi);
-    g.rect(1, 20, 66, 2, C.mapleLo);
-    g.rect(1, 22, 66, 1, C.mapleDk);
-    g.rect(3, 23, 2, 5, C.steelLo).rect(63, 23, 2, 5, C.steelLo);
-    g.rect(32, 23, 2, 4, C.steelDk);
-    // Pencil cup, an apple, a crayon box; papers come and go with the people.
-    g.rect(4, 4, 3, 4, C.blue).set(4, 3, C.yellow).set(5, 2, C.red).set(6, 3, C.green);
-    g.ellipse(62, 6, 2, 2, "#e5544b");
-    g.set(61, 5, "#f2837a").set(62, 3, "#7a5236").set(63, 3, C.green);
-    g.rect(57, 13, 7, 4, C.yellow).rect(57, 13, 7, 1, C.green);
-    for (let i = 0; i < 5; i++) g.set(58 + i, 12, CRAYONS[i]!);
-  }, true);
+  return sprite(
+    "meeting-table",
+    68,
+    30,
+    (g) => {
+      g.rrect(1, 1, 66, 20, C.maple, 2);
+      g.rect(2, 1, 64, 1, C.mapleHi);
+      g.rect(1, 20, 66, 2, C.mapleLo);
+      g.rect(1, 22, 66, 1, C.mapleDk);
+      g.rect(3, 23, 2, 5, C.steelLo).rect(63, 23, 2, 5, C.steelLo);
+      g.rect(32, 23, 2, 4, C.steelDk);
+      // Pencil cup, an apple, a crayon box; papers come and go with the people.
+      g.rect(4, 4, 3, 4, C.blue).set(4, 3, C.yellow).set(5, 2, C.red).set(6, 3, C.green);
+      g.ellipse(62, 6, 2, 2, "#e5544b");
+      g.set(61, 5, "#f2837a").set(62, 3, "#7a5236").set(63, 3, C.green);
+      g.rect(57, 13, 7, 4, C.yellow).rect(57, 13, 7, 1, C.green);
+      for (let i = 0; i < 5; i++) g.set(58 + i, 12, CRAYONS[i]!);
+    },
+    true,
+  );
 }
 
 function planRolls(): HTMLCanvasElement {
@@ -261,40 +285,52 @@ function glassFront(p: PropPlacement, L: Layout): HTMLCanvasElement {
   const gapX = room?.doorSide === "bottom" && room.doorX !== undefined ? room.doorX - room.rect.x : -1;
   const wood = room?.walls === "wood";
   const label = room?.kind === "boss" ? "PRINCIPAL" : room?.kind === "server" ? "COMPUTER LAB" : room?.kind === "meeting" ? "TEACHERS" : "";
-  return sprite(`front-${w}-${gapX}-${wood}-${label}`, w, 11, (g) => {
-    const frame = wood ? "#8a5a34" : C.blueLo;
-    const light = wood ? "#b07a46" : C.blue;
-    const glass = wood ? "#efe4cfdd" : "#d6ebf8aa";
-    for (let x = 0; x < w; x++) {
-      if (gapX >= 0 && x >= gapX - 9 && x < gapX + 9) continue;
-      g.set(x, 0, frame).set(x, 1, light);
-      for (let y = 2; y < 9; y++) g.set(x, y, glass);
-      g.set(x, 9, frame).set(x, 10, wood ? "#4a2e1a" : "#244f86");
-    }
-    for (let x = 6; x < w; x += 24) {
-      if (gapX >= 0 && x >= gapX - 10 && x < gapX + 10) continue;
-      g.set(x, 3, "#ffffffcc").set(x + 1, 4, "#ffffffcc").set(x + 2, 5, "#ffffffaa");
-      g.vline(x + 12, 1, 9, frame);
-    }
-    if (!wood && label !== "COMPUTER LAB") {
-      // Paper cut-outs taped to the glass.
-      for (let x = 16; x < w - 8; x += 37) {
-        if (gapX >= 0 && x >= gapX - 14 && x < gapX + 12) continue;
-        const c = CRAYONS[(x / 37) % CRAYONS.length | 0]!;
-        g.set(x + 1, 3, c).rect(x, 4, 3, 1, c).set(x + 1, 5, c).set(x, 6, c).set(x + 2, 6, c);
+  return sprite(
+    `front-${w}-${gapX}-${wood}-${label}`,
+    w,
+    11,
+    (g) => {
+      const frame = wood ? "#8a5a34" : C.blueLo;
+      const light = wood ? "#b07a46" : C.blue;
+      const glass = wood ? "#efe4cfdd" : "#d6ebf8aa";
+      for (let x = 0; x < w; x++) {
+        if (gapX >= 0 && x >= gapX - 9 && x < gapX + 9) continue;
+        g.set(x, 0, frame).set(x, 1, light);
+        for (let y = 2; y < 9; y++) g.set(x, y, glass);
+        g.set(x, 9, frame).set(x, 10, wood ? "#4a2e1a" : "#244f86");
       }
-    }
-    if (label) {
-      const tw = pixelTextWidth(label);
-      let lx = room?.kind === "boss" ? w - tw - 30 : Math.floor((w - tw) / 2);
-      if (gapX >= 0 && lx + tw + 2 > gapX - 10) lx = Math.max(4, gapX - 12 - tw - 2);
-      if (lx >= 2 && lx + tw + 2 < w) {
-        g.rect(lx - 2, 2, tw + 4, 7, wood ? "#f2d27a" : C.paper);
-        g.rect(lx - 2, 2, tw + 4, 1, wood ? "#fbe7a8" : "#ffffff");
-        text(g, label, lx, 3, wood ? "#5a3a1a" : C.blueLo);
+      for (let x = 6; x < w; x += 24) {
+        if (gapX >= 0 && x >= gapX - 10 && x < gapX + 10) continue;
+        g.set(x, 3, "#ffffffcc")
+          .set(x + 1, 4, "#ffffffcc")
+          .set(x + 2, 5, "#ffffffaa");
+        g.vline(x + 12, 1, 9, frame);
       }
-    }
-  }, false);
+      if (!wood && label !== "COMPUTER LAB") {
+        // Paper cut-outs taped to the glass.
+        for (let x = 16; x < w - 8; x += 37) {
+          if (gapX >= 0 && x >= gapX - 14 && x < gapX + 12) continue;
+          const c = CRAYONS[((x / 37) % CRAYONS.length) | 0]!;
+          g.set(x + 1, 3, c)
+            .rect(x, 4, 3, 1, c)
+            .set(x + 1, 5, c)
+            .set(x, 6, c)
+            .set(x + 2, 6, c);
+        }
+      }
+      if (label) {
+        const tw = pixelTextWidth(label);
+        let lx = room?.kind === "boss" ? w - tw - 30 : Math.floor((w - tw) / 2);
+        if (gapX >= 0 && lx + tw + 2 > gapX - 10) lx = Math.max(4, gapX - 12 - tw - 2);
+        if (lx >= 2 && lx + tw + 2 < w) {
+          g.rect(lx - 2, 2, tw + 4, 7, wood ? "#f2d27a" : C.paper);
+          g.rect(lx - 2, 2, tw + 4, 1, wood ? "#fbe7a8" : "#ffffff");
+          text(g, label, lx, 3, wood ? "#5a3a1a" : C.blueLo);
+        }
+      }
+    },
+    false,
+  );
 }
 
 function libraryShelf(): HTMLCanvasElement {
@@ -333,23 +369,32 @@ function libraryTable(classic: () => HTMLCanvasElement): HTMLCanvasElement {
 
 function planter(w: number): HTMLCanvasElement {
   // A shelf of bean sprouts in paper cups, with name tags.
-  return sprite(`planter-${w}`, w, 20, (g) => {
-    g.rect(1, 13, w - 2, 6, C.maple);
-    g.rect(1, 13, w - 2, 1, C.mapleHi);
-    g.rect(1, 17, w - 2, 1, C.mapleLo);
-    let i = 0;
-    for (let x = 4; x < w - 6; x += 7, i++) {
-      const tall = 4 + ((i * 5) % 5);
-      // Stem and leaves
-      g.vline(x + 2, 9 - tall, tall + 1, C.greenLo);
-      g.set(x + 1, 9 - tall, C.green).set(x, 8 - tall, C.greenHi).set(x + 3, 9 - tall, C.green).set(x + 4, 8 - tall, C.greenHi);
-      if (i % 3 === 0) g.set(x + 1, 10 - Math.floor(tall / 2), C.green);
-      // Cup
-      g.rect(x, 9, 5, 5, "#ffffff");
-      g.rect(x, 9, 5, 1, "#e9e5da");
-      g.rect(x + 1, 11, 3, 1, CRAYONS[i % CRAYONS.length]!);
-    }
-  }, [C.greenLo, C.green, C.greenHi]);
+  return sprite(
+    `planter-${w}`,
+    w,
+    20,
+    (g) => {
+      g.rect(1, 13, w - 2, 6, C.maple);
+      g.rect(1, 13, w - 2, 1, C.mapleHi);
+      g.rect(1, 17, w - 2, 1, C.mapleLo);
+      let i = 0;
+      for (let x = 4; x < w - 6; x += 7, i++) {
+        const tall = 4 + ((i * 5) % 5);
+        // Stem and leaves
+        g.vline(x + 2, 9 - tall, tall + 1, C.greenLo);
+        g.set(x + 1, 9 - tall, C.green)
+          .set(x, 8 - tall, C.greenHi)
+          .set(x + 3, 9 - tall, C.green)
+          .set(x + 4, 8 - tall, C.greenHi);
+        if (i % 3 === 0) g.set(x + 1, 10 - Math.floor(tall / 2), C.green);
+        // Cup
+        g.rect(x, 9, 5, 5, "#ffffff");
+        g.rect(x, 9, 5, 1, "#e9e5da");
+        g.rect(x + 1, 11, 3, 1, CRAYONS[i % CRAYONS.length]!);
+      }
+    },
+    [C.greenLo, C.green, C.greenHi],
+  );
 }
 
 function servingLine(w: number): HTMLCanvasElement {
@@ -367,13 +412,18 @@ function servingLine(w: number): HTMLCanvasElement {
     // Sneeze guard
     g.rect(3, 1, w - 32, 1, "#bfe6ff");
     // Tray stack and milk cartons and a fruit bowl at the end.
-    g.rect(w - 26, 3, 9, 7, C.orange).rect(w - 26, 3, 9, 1, C.orangeHi).rect(w - 26, 6, 9, 1, "#d97a2a");
+    g.rect(w - 26, 3, 9, 7, C.orange)
+      .rect(w - 26, 3, 9, 1, C.orangeHi)
+      .rect(w - 26, 6, 9, 1, "#d97a2a");
     for (let i = 0; i < 3; i++) {
       g.rect(w - 15 + i * 3, 5, 2, 4, i === 1 ? "#ffc4d6" : "#ffffff");
       g.rect(w - 15 + i * 3, 4, 2, 1, i === 1 ? "#e88aa8" : C.blue);
     }
     g.ellipse(w - 3, 9, 3, 1.6, "#e9e2d6");
-    g.set(w - 5, 8, "#ff8a3d").set(w - 3, 7, "#e5484d").set(w - 1, 8, "#86c97f").set(w - 3, 8, "#ffd84a");
+    g.set(w - 5, 8, "#ff8a3d")
+      .set(w - 3, 7, "#e5484d")
+      .set(w - 1, 8, "#86c97f")
+      .set(w - 3, 8, "#ffd84a");
     // Counter front in school teal with panels.
     g.rect(1, 13, w, 10, C.teal);
     g.rect(1, 13, w, 1, "#7fd6cb");
@@ -411,7 +461,10 @@ function kitchenCounter(w: number): HTMLCanvasElement {
       g.rect(w - 9, 3, 3, 8, "#c9d1d9").set(w - 8, 4, "#5ad18a");
       // A stack of lunch trays and milk cartons.
       g.rect(w - 40, top - 3, 11, 3, C.green).rect(w - 40, top - 3, 11, 1, C.greenHi);
-      g.rect(w - 37, top - 6, 2, 3, "#ffffff").rect(w - 37, top - 7, 2, 1, C.blue).rect(w - 33, top - 6, 2, 3, "#ffffff").rect(w - 33, top - 7, 2, 1, C.red);
+      g.rect(w - 37, top - 6, 2, 3, "#ffffff")
+        .rect(w - 37, top - 7, 2, 1, C.blue)
+        .rect(w - 33, top - 6, 2, 3, "#ffffff")
+        .rect(w - 33, top - 7, 2, 1, C.red);
     }
     g.rect(w >= 80 ? 60 : 30, top - 4, 3, 4, C.blue).rect(w >= 100 ? w - 46 : w - 8, top - 4, 3, 4, C.pink);
   });
@@ -434,7 +487,11 @@ function milkFridge(): HTMLCanvasElement {
     g.rect(2, 1, 16, 1, C.blueHi);
     text(g, "MILK", 2, 2, "#ffffff");
     g.rect(3, 9, 12, 21, "#d8ecf8");
-    for (const [yy, a, b] of [[10, "#ffffff", C.blue], [16, "#ffc4d6", "#e88aa8"], [22, "#e8c9a6", "#8a5a3c"]] as const) {
+    for (const [yy, a, b] of [
+      [10, "#ffffff", C.blue],
+      [16, "#ffc4d6", "#e88aa8"],
+      [22, "#e8c9a6", "#8a5a3c"],
+    ] as const) {
       for (let i = 0; i < 4; i++) {
         g.rect(4 + i * 3, yy + 1, 2, 4, i % 2 ? a : "#ffffff");
         g.rect(4 + i * 3, yy, 2, 1, i % 2 ? b : C.blue);
@@ -524,7 +581,10 @@ function smartboard(w: number, h: number, standing: boolean): HTMLCanvasElement 
     g.rect(1, h - 1, w, 1, "#c9d1d9");
     // Pen tray with markers.
     g.rect(Math.floor(w / 2) - 20, h + 1, 40, 2, "#c9d1d9");
-    g.rect(Math.floor(w / 2) - 16, h + 1, 4, 1, C.red).rect(Math.floor(w / 2) - 10, h + 1, 4, 1, C.blue).rect(Math.floor(w / 2) - 4, h + 1, 4, 1, C.green).rect(Math.floor(w / 2) + 2, h + 1, 5, 1, "#f4f6f8");
+    g.rect(Math.floor(w / 2) - 16, h + 1, 4, 1, C.red)
+      .rect(Math.floor(w / 2) - 10, h + 1, 4, 1, C.blue)
+      .rect(Math.floor(w / 2) - 4, h + 1, 4, 1, C.green)
+      .rect(Math.floor(w / 2) + 2, h + 1, 5, 1, "#f4f6f8");
     g.set(w - 3, h - 1, "#5ad18a");
     if (standing) {
       // The AV cart.
@@ -627,15 +687,21 @@ function plasticSide(left: boolean): HTMLCanvasElement {
     g.rect(4, 17, 11, 1, C.steelDk);
   });
   if (!left) return c;
-  return sprite("arm-side-l", 18, 20, (g) => {
-    const d = ctx2d(c).getImageData(0, 0, 18, 20).data;
-    for (let y = 0; y < 20; y++) {
-      for (let x = 0; x < 18; x++) {
-        const i = (y * 18 + 17 - x) * 4;
-        if (d[i + 3]! > 0) g.set(x, y, `#${[d[i]!, d[i + 1]!, d[i + 2]!].map((v) => v.toString(16).padStart(2, "0")).join("")}`);
+  return sprite(
+    "arm-side-l",
+    18,
+    20,
+    (g) => {
+      const d = ctx2d(c).getImageData(0, 0, 18, 20).data;
+      for (let y = 0; y < 20; y++) {
+        for (let x = 0; x < 18; x++) {
+          const i = (y * 18 + 17 - x) * 4;
+          if (d[i + 3]! > 0) g.set(x, y, `#${[d[i]!, d[i + 1]!, d[i + 2]!].map((v) => v.toString(16).padStart(2, "0")).join("")}`);
+        }
       }
-    }
-  }, false);
+    },
+    false,
+  );
 }
 
 function loungeTable(): HTMLCanvasElement {
@@ -759,8 +825,13 @@ function principalDesk(w: number): HTMLCanvasElement {
     g.rect(8, 1, 14, 9, "#b5bfc7").rect(9, 2, 12, 7, "#d5dbe2");
     g.rect(26, 4, 9, 7, "#fbfaf5").rect(28, 3, 9, 7, "#ffffff").rect(29, 5, 6, 1, "#b9b0a2").rect(29, 7, 5, 1, "#b9b0a2");
     g.ellipse(w - 15, 8, 2, 2, "#e5544b");
-    g.set(w - 16, 7, "#f2837a").set(w - 15, 5, "#7a5236").set(w - 14, 5, C.green);
-    g.rect(w - 8, 4, 4, 5, C.blue).set(w - 7, 2, C.yellow).set(w - 7, 3, C.yellow).set(w - 5, 3, C.red);
+    g.set(w - 16, 7, "#f2837a")
+      .set(w - 15, 5, "#7a5236")
+      .set(w - 14, 5, C.green);
+    g.rect(w - 8, 4, 4, 5, C.blue)
+      .set(w - 7, 2, C.yellow)
+      .set(w - 7, 3, C.yellow)
+      .set(w - 5, 3, C.red);
   });
 }
 
@@ -935,7 +1006,18 @@ export function intercom(): HTMLCanvasElement {
     g.rect(5, 4, 2, 2, C.red).set(5, 4, C.redHi);
     for (let y = 8; y < 12; y += 2) g.rect(3, y, 6, 1, "#b9ad8f");
     g.ellipse(5.5, 17, 3.6, 3.6, "#d8cdb0");
-    for (const [dx, dy] of [[0, -2], [-2, 0], [2, 0], [0, 2], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0]] as const) g.set(Math.round(5.5 + dx), 17 + dy, "#8a7f66");
+    for (const [dx, dy] of [
+      [0, -2],
+      [-2, 0],
+      [2, 0],
+      [0, 2],
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+      [1, 1],
+      [0, 0],
+    ] as const)
+      g.set(Math.round(5.5 + dx), 17 + dy, "#8a7f66");
     g.rect(1, 24, 10, 2, "#d9ccab");
     g.rect(1, 24, 10, 1, "#c9bd9c");
   });
@@ -956,7 +1038,10 @@ function sunflower(g: Grid, cx: number, top: number, stemTo: number, big = false
   g.set(cx - 3, top + 9, C.greenHi).set(cx + 3, top + 12, C.greenHi);
   const r = big ? 3.4 : 2.6;
   g.ellipse(cx, top + 2, r, r, C.yellow);
-  g.set(cx, top - 2, C.yellow).set(cx - 4, top + 2, C.yellow).set(cx + 4, top + 2, C.yellow).set(cx, top + 6, C.yellow);
+  g.set(cx, top - 2, C.yellow)
+    .set(cx - 4, top + 2, C.yellow)
+    .set(cx + 4, top + 2, C.yellow)
+    .set(cx, top + 6, C.yellow);
   g.ellipse(cx, top + 2, big ? 1.6 : 1.2, big ? 1.6 : 1.2, "#7a4a2a");
   g.set(cx - 1, top + 1, "#9a6a3a");
 }
@@ -1018,23 +1103,29 @@ export function schoolPlant(s: PlantPlacement["sprite"]): HTMLCanvasElement | nu
       });
     case "HANGING_PLANT":
       // A solar-system mobile hanging from the ceiling.
-      return sprite("plant-mobile", 16, 32, (g) => {
-        g.vline(8, 0, 6, "#9aa3ad");
-        g.rect(2, 6, 13, 1, "#b07a46");
-        const planets: [number, number, number, string][] = [
-          [2, 14, 1.6, "#e8b06a"],
-          [8, 11, 2.6, C.yellow],
-          [14, 17, 1.8, C.blue],
-          [5, 22, 1.4, C.red],
-          [11, 25, 2.2, "#c9a27a"],
-        ];
-        for (const [x, y, r, c] of planets) {
-          g.vline(x, 7, Math.round(y - r - 7), "#c9ced6");
-          g.ellipse(x, y, r, r, c);
-          g.set(x - 1, Math.round(y - r / 2), shade(c, 0.4));
-        }
-        g.rect(9, 25, 5, 1, "#e3c08a"); // a ring
-      }, ["#9aa3ad", "#c9ced6"]);
+      return sprite(
+        "plant-mobile",
+        16,
+        32,
+        (g) => {
+          g.vline(8, 0, 6, "#9aa3ad");
+          g.rect(2, 6, 13, 1, "#b07a46");
+          const planets: [number, number, number, string][] = [
+            [2, 14, 1.6, "#e8b06a"],
+            [8, 11, 2.6, C.yellow],
+            [14, 17, 1.8, C.blue],
+            [5, 22, 1.4, C.red],
+            [11, 25, 2.2, "#c9a27a"],
+          ];
+          for (const [x, y, r, c] of planets) {
+            g.vline(x, 7, Math.round(y - r - 7), "#c9ced6");
+            g.ellipse(x, y, r, r, c);
+            g.set(x - 1, Math.round(y - r / 2), shade(c, 0.4));
+          }
+          g.rect(9, 25, 5, 1, "#e3c08a"); // a ring
+        },
+        ["#9aa3ad", "#c9ced6"],
+      );
     default:
       return null;
   }

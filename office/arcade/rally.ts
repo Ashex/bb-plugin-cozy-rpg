@@ -36,7 +36,26 @@ export interface RallyState extends Play {
 }
 
 export function initRally(seed: number): RallyState {
-  return { status: "play", score: 0, lives: 0, tick: 0, seed, sfx: [], you: 0, cpu: 0, py: FY + FH / 2, cy: FY + FH / 2, bx: SW / 2, by: FY + FH / 2, vx: 0, vy: 0, speed: SPEED0, wait: 60, serveTo: -1, aim: 0 };
+  return {
+    status: "play",
+    score: 0,
+    lives: 0,
+    tick: 0,
+    seed,
+    sfx: [],
+    you: 0,
+    cpu: 0,
+    py: FY + FH / 2,
+    cy: FY + FH / 2,
+    bx: SW / 2,
+    by: FY + FH / 2,
+    vx: 0,
+    vy: 0,
+    speed: SPEED0,
+    wait: 60,
+    serveTo: -1,
+    aim: 0,
+  };
 }
 
 function serve(s: RallyState): void {

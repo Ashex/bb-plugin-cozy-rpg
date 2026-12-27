@@ -66,7 +66,10 @@ function rug(ctx: CanvasRenderingContext2D, r: Rect, edge: string, base: string,
   const g = new Grid(r.w, r.h);
   g.rrect(0, 0, r.w, r.h, edge, 2);
   g.rect(2, 2, r.w - 4, r.h - 4, base);
-  g.rect(4, 4, r.w - 8, 1, line).rect(4, r.h - 5, r.w - 8, 1, line).rect(4, 4, 1, r.h - 8, line).rect(r.w - 5, 4, 1, r.h - 8, line);
+  g.rect(4, 4, r.w - 8, 1, line)
+    .rect(4, r.h - 5, r.w - 8, 1, line)
+    .rect(4, 4, 1, r.h - 8, line)
+    .rect(r.w - 5, 4, 1, r.h - 8, line);
   for (let y = 6; y < r.h - 6; y += 2) for (let x = 6 + (y % 4 ? 1 : 0); x < r.w - 6; x += 4) g.set(x, y, weave);
   paint(ctx, g, r.x, r.y);
 }
@@ -228,7 +231,8 @@ function coreWall(ctx: CanvasRenderingContext2D, sg: WallSegment, L: Layout): vo
   const d = sg.depth;
   rect(ctx, sg.x0, 0, w, d, "#d9d0c1");
   const rnd = rng(sg.x0 * 7 + 3);
-  for (let i = 0; i < (w * d) / 30; i++) rect(ctx, sg.x0 + Math.floor(rnd() * w), Math.floor(rnd() * d), rnd() < 0.7 ? 2 : 1, 1, rnd() < 0.6 ? "#cfc5b4" : "#e3dbcd");
+  for (let i = 0; i < (w * d) / 30; i++)
+    rect(ctx, sg.x0 + Math.floor(rnd() * w), Math.floor(rnd() * d), rnd() < 0.7 ? 2 : 1, 1, rnd() < 0.6 ? "#cfc5b4" : "#e3dbcd");
   for (let x = sg.x0 + 30; x < sg.x1 - 6; x += 34) rect(ctx, x, 3, 1, d - 6, "#c6bba8");
   rect(ctx, sg.x0, Math.round(d * 0.45), w, 1, "#c6bba8");
   for (let i = 0; i < 12; i++) {
@@ -446,7 +450,10 @@ function roomFloor(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
         const g = new Grid(rw, rh);
         g.rrect(0, 0, rw, rh, C.navyLo, 2);
         g.rect(2, 2, rw - 4, rh - 4, C.navy);
-        g.rect(4, 4, rw - 8, 1, C.brass).rect(4, rh - 5, rw - 8, 1, C.brass).rect(4, 4, 1, rh - 8, C.brass).rect(rw - 5, 4, 1, rh - 8, C.brass);
+        g.rect(4, 4, rw - 8, 1, C.brass)
+          .rect(4, rh - 5, rw - 8, 1, C.brass)
+          .rect(4, 4, 1, rh - 8, C.brass)
+          .rect(rw - 5, 4, 1, rh - 8, C.brass);
         for (let y = 8; y < rh - 8; y += 6) for (let x = 8 + ((y / 6) % 2 ? 3 : 0); x < rw - 8; x += 6) g.set(x, y, C.navyHi);
         paint(ctx, g, r.x + Math.round((r.w - rw) / 2) + 6, r.y + 22);
       }
@@ -475,7 +482,7 @@ function roomFloor(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
       break;
     }
     case "garden": {
-      for (let y = r.y; y < r.y + r.h; y += 3) for (let x = r.x; x < r.x + r.w; x += 3) rect(ctx, x, y, 3, 3, (hash(`m${x},${y}`) % 3) ? "#6e8f55" : "#78995d");
+      for (let y = r.y; y < r.y + r.h; y += 3) for (let x = r.x; x < r.x + r.w; x += 3) rect(ctx, x, y, 3, 3, hash(`m${x},${y}`) % 3 ? "#6e8f55" : "#78995d");
       for (let i = 0; i < (r.w * r.h) / 30; i++) rect(ctx, r.x + ((i * 37) % r.w), r.y + ((i * 53) % r.h), 1, 1, i % 2 ? "#5d7d48" : "#8fae6e");
       // Concrete pavers through a gravel bed.
       const py = r.y + r.h - 18;
@@ -514,7 +521,10 @@ function roomFloor(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
       const g = new Grid(rw, rh);
       g.rrect(0, 0, rw, rh, "#3e4047", 3);
       g.rrect(2, 2, rw - 4, rh - 4, C.char, 2);
-      g.rect(5, 5, rw - 10, 1, C.oatLo).rect(5, rh - 6, rw - 10, 1, C.oatLo).rect(5, 5, 1, rh - 10, C.oatLo).rect(rw - 6, 5, 1, rh - 10, C.oatLo);
+      g.rect(5, 5, rw - 10, 1, C.oatLo)
+        .rect(5, rh - 6, rw - 10, 1, C.oatLo)
+        .rect(5, 5, 1, rh - 10, C.oatLo)
+        .rect(rw - 6, 5, 1, rh - 10, C.oatLo);
       for (let y = 9; y < rh - 9; y += 3) for (let x = 9 + ((y / 3) % 2 ? 2 : 0); x < rw - 9; x += 4) g.set(x, y, C.charHi);
       paint(ctx, g, Math.round(c.x + c.w / 2 - rw / 2), c.y - 30);
       break;
@@ -538,13 +548,13 @@ function roomWalls(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
     rect(ctx, x + 1, top, 1, r.h + (r.y - top), pane);
   }
   if (!atWall) {
-    const gap = room.doorSide === "top" ? room.doorX ?? -1 : -1;
+    const gap = room.doorSide === "top" ? (room.doorX ?? -1) : -1;
     for (let x = r.x - 2; x < r.x + r.w + 1; x++) {
       if (gap >= 0 && x >= gap - 9 && x < gap + 9) continue;
       rect(ctx, x, r.y - 8, 1, 2, frame);
       rect(ctx, x, r.y - 6, 1, 5, pane);
       // A frosted band with a fine line pattern.
-      rect(ctx, x, r.y - 4, 1, 1, (x % 3) ? (wood ? "#bba98f" : "#d6e0e5") : (wood ? "#e1d4bf" : "#f7fafb"));
+      rect(ctx, x, r.y - 4, 1, 1, x % 3 ? (wood ? "#bba98f" : "#d6e0e5") : wood ? "#e1d4bf" : "#f7fafb");
       rect(ctx, x, r.y - 1, 1, 1, frame);
     }
     if (gap >= 0) {
@@ -638,7 +648,10 @@ function legend(ctx: CanvasRenderingContext2D, n: Rect): void {
   g.rect(1, 1, n.w, 2, "#f1e39a");
   g.rect(n.w - 1, n.h - 1, 2, 2, "#efe2a8");
   const qx = Math.floor(n.w / 2) - 1;
-  g.rect(qx, 4, 3, 1, "#3a3a40").set(qx + 2, 5, "#3a3a40").set(qx + 1, 6, "#3a3a40").set(qx + 1, 8, "#3a3a40");
+  g.rect(qx, 4, 3, 1, "#3a3a40")
+    .set(qx + 2, 5, "#3a3a40")
+    .set(qx + 1, 6, "#3a3a40")
+    .set(qx + 1, 8, "#3a3a40");
   g.outline(OUTLINE);
   paint(ctx, g, n.x - 1, n.y - 1);
   rect(ctx, n.x + Math.floor(n.w / 2), n.y, 2, 2, C.brass);
@@ -759,4 +772,3 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
   painting,
   clock,
 };
-

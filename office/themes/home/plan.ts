@@ -199,13 +199,24 @@ class HomeKit {
   }
   /** Up the door's column to the spot's height, then across. */
   up(x: number, y: number): Point[] {
-    const pts: Point[] = [{ x: this.doorX, y: this.hall, c: true }, { x: this.doorX, y: this.front + 3 }, { x: this.doorX, y }, { x, y }];
+    const pts: Point[] = [
+      { x: this.doorX, y: this.hall, c: true },
+      { x: this.doorX, y: this.front + 3 },
+      { x: this.doorX, y },
+      { x, y },
+    ];
     return pts.filter((q, i, all) => i === 0 || q.x !== all[i - 1]!.x || q.y !== all[i - 1]!.y);
   }
   /** Along the inside of the front wall, then up to the spot. */
   low(x: number, y: number): Point[] {
     const lane = this.front - 3;
-    const pts: Point[] = [{ x: this.doorX, y: this.hall, c: true }, { x: this.doorX, y: this.front + 3 }, { x: this.doorX, y: lane }, { x, y: lane }, { x, y }];
+    const pts: Point[] = [
+      { x: this.doorX, y: this.hall, c: true },
+      { x: this.doorX, y: this.front + 3 },
+      { x: this.doorX, y: lane },
+      { x, y: lane },
+      { x, y },
+    ];
     return pts.filter((q, i, all) => i === 0 || q.x !== all[i - 1]!.x || q.y !== all[i - 1]!.y);
   }
   spot(s: Omit<Spot, "home">): Spot {
@@ -220,11 +231,27 @@ class HomeKit {
     const behind = side === "south" ? Math.min(seat.y + 10, this.front - 3) : seat.y;
     const way =
       side === "south"
-        ? [{ x: this.doorX, y: this.hall, c: true }, { x: this.doorX, y: this.front + 3 }, { x: this.doorX, y: behind }, { x: seat.x, y: behind }, { x: seat.x, y: seat.y }].filter((q, i, all) => i === 0 || q.x !== all[i - 1]!.x || q.y !== all[i - 1]!.y)
+        ? [
+            { x: this.doorX, y: this.hall, c: true },
+            { x: this.doorX, y: this.front + 3 },
+            { x: this.doorX, y: behind },
+            { x: seat.x, y: behind },
+            { x: seat.x, y: seat.y },
+          ].filter((q, i, all) => i === 0 || q.x !== all[i - 1]!.x || q.y !== all[i - 1]!.y)
         : path === "up"
           ? this.up(seat.x, seat.y)
           : this.low(seat.x, seat.y);
-    const spot = this.spot({ id: `desk-${index}`, kind: "desk", group: "desk", x: seat.x, y: seat.y, facing: side === "south" ? "back" : "front", pose: side === "south" ? "sit-desk" : "sit-desk-front", path: way, activity: "working from home" });
+    const spot = this.spot({
+      id: `desk-${index}`,
+      kind: "desk",
+      group: "desk",
+      x: seat.x,
+      y: seat.y,
+      facing: side === "south" ? "back" : "front",
+      pose: side === "south" ? "sit-desk" : "sit-desk-front",
+      path: way,
+      activity: "working from home",
+    });
     b.desks.push({
       index,
       side,
@@ -238,30 +265,114 @@ class HomeKit {
       screen: null,
     } satisfies Desk);
     // A call with you about a draft: at the desk.
-    this.spot({ id: `home-${this.index}-call`, kind: "boss-guest", group: "boss", x: seat.x, y: seat.y, facing: side === "south" ? "back" : "front", pose: side === "south" ? "sit-back" : "sit-desk-front", path: way, activity: "on a call with you, going over a draft" });
+    this.spot({
+      id: `home-${this.index}-call`,
+      kind: "boss-guest",
+      group: "boss",
+      x: seat.x,
+      y: seat.y,
+      facing: side === "south" ? "back" : "front",
+      pose: side === "south" ? "sit-back" : "sit-desk-front",
+      path: way,
+      activity: "on a call with you, going over a draft",
+    });
     return { index, seat };
   }
   /** Planning on a group call (drawing on the board), presenting a plan to you (beside it). */
   planning(x: number, y: number, facing: "back" | "left" | "right" = "back"): void {
-    this.spot({ id: `home-${this.index}-board`, kind: "whiteboard", group: "meeting", x, y, facing, pose: "draw", path: this.up(x, y), activity: "planning on a group call" });
+    this.spot({
+      id: `home-${this.index}-board`,
+      kind: "whiteboard",
+      group: "meeting",
+      x,
+      y,
+      facing,
+      pose: "draw",
+      path: this.up(x, y),
+      activity: "planning on a group call",
+    });
     const px = x + (facing === "right" ? -10 : facing === "left" ? 10 : -6);
-    this.spot({ id: `home-${this.index}-plan`, kind: "present", group: "present", x: px, y: y + 2, facing: "front", pose: "stand", path: this.up(px, y + 2), activity: "presenting a plan to you on a call" });
+    this.spot({
+      id: `home-${this.index}-plan`,
+      kind: "present",
+      group: "present",
+      x: px,
+      y: y + 2,
+      facing: "front",
+      pose: "stand",
+      path: this.up(px, y + 2),
+      activity: "presenting a plan to you on a call",
+    });
   }
   coffee(x: number, y: number): void {
-    this.spot({ id: `home-${this.index}-coffee`, kind: "coffee", group: "break", x, y, facing: "back", pose: "cup", path: this.up(x, y), activity: "making a coffee at home" });
+    this.spot({
+      id: `home-${this.index}-coffee`,
+      kind: "coffee",
+      group: "break",
+      x,
+      y,
+      facing: "back",
+      pose: "cup",
+      path: this.up(x, y),
+      activity: "making a coffee at home",
+    });
   }
   /** Waiting for you in the call lobby, seated facing you (and the same seat to read in). */
   waiting(x: number, y: number, lift: number, lounge: { activity: string; pose: Spot["pose"] } | null, path: "up" | "low" = "low"): void {
     const way = path === "up" ? this.up(x, y) : this.low(x, y);
-    const wait = this.spot({ id: `home-${this.index}-wait`, kind: "review", group: "review", x, y, facing: "front", pose: "sit-front", path: way, activity: "in the call lobby, waiting for you", lift });
+    const wait = this.spot({
+      id: `home-${this.index}-wait`,
+      kind: "review",
+      group: "review",
+      x,
+      y,
+      facing: "front",
+      pose: "sit-front",
+      path: way,
+      activity: "in the call lobby, waiting for you",
+      lift,
+    });
     this.b.seats.push(wait);
-    if (lounge) this.spot({ id: `home-${this.index}-read`, kind: "armchair", group: "lounge", x, y, facing: "front", pose: lounge.pose, path: way, activity: lounge.activity, lift });
+    if (lounge)
+      this.spot({
+        id: `home-${this.index}-read`,
+        kind: "armchair",
+        group: "lounge",
+        x,
+        y,
+        facing: "front",
+        pose: lounge.pose,
+        path: way,
+        activity: lounge.activity,
+        lift,
+      });
   }
   lounge(id: string, x: number, y: number, kind: Spot["kind"], pose: Spot["pose"], activity: string, lift = 0, path: "up" | "low" = "low"): void {
-    this.spot({ id: `home-${this.index}-${id}`, kind, group: "lounge", x, y, facing: "front", pose, path: path === "up" ? this.up(x, y) : this.low(x, y), activity, lift });
+    this.spot({
+      id: `home-${this.index}-${id}`,
+      kind,
+      group: "lounge",
+      x,
+      y,
+      facing: "front",
+      pose,
+      path: path === "up" ? this.up(x, y) : this.low(x, y),
+      activity,
+      lift,
+    });
   }
   nap(x: number, y: number, path: "up" | "low" = "low"): Point {
-    this.spot({ id: `home-${this.index}-bed`, kind: "bench", group: "nap", x, y, facing: "front", pose: "nap", path: path === "up" ? this.up(x, y) : this.low(x, y), activity: "napping" });
+    this.spot({
+      id: `home-${this.index}-bed`,
+      kind: "bench",
+      group: "nap",
+      x,
+      y,
+      facing: "front",
+      pose: "nap",
+      path: path === "up" ? this.up(x, y) : this.low(x, y),
+      activity: "napping",
+    });
     return { x, y };
   }
   wallBoard(x: number, w: number): Rect {
@@ -338,7 +449,24 @@ function buildHome(b: Builder, index: number, t: TemplateId, r: Rect, hall: numb
       const gate = garden.x + Math.round(garden.w / 2);
       const hx = hm.x + 17;
       const hy = hm.y + 10;
-      k.spot({ id: `home-${index}-hammock`, kind: "bench", group: "lounge", x: hx, y: hy, facing: "front", pose: "sit-front", path: [{ x: gate, y: hall, c: true }, { x: gate, y: garden.y + garden.h + 2 }, { x: gate, y: hy + 6 }, { x: hx, y: hy + 6 }, { x: hx, y: hy }], activity: "swinging in the hammock", lift: 2 });
+      k.spot({
+        id: `home-${index}-hammock`,
+        kind: "bench",
+        group: "lounge",
+        x: hx,
+        y: hy,
+        facing: "front",
+        pose: "sit-front",
+        path: [
+          { x: gate, y: hall, c: true },
+          { x: gate, y: garden.y + garden.h + 2 },
+          { x: gate, y: hy + 6 },
+          { x: hx, y: hy + 6 },
+          { x: hx, y: hy },
+        ],
+        activity: "swinging in the hammock",
+        lift: 2,
+      });
       break;
     }
     case "tiny": {
@@ -395,7 +523,22 @@ function buildHome(b: Builder, index: number, t: TemplateId, r: Rect, hall: numb
   b.prop(`home-${index}-front`, "glass-front", r.x, k.front, r.y + h + 1, w);
   b.poke(`home-${index}-coffee`, "coffee", { x: r.x + 4, y: r.y + 8, w: 24, h: 16 });
   if (k.board) b.poke(`home-${index}-board`, "whiteboard", k.board);
-  return { index, template: t, rect: r, garden, balcony, doorX, hall, windows: k.windows, board: k.board, pieces: k.pieces, bed: bed!, sleep: sleep!, deskIndex, seed };
+  return {
+    index,
+    template: t,
+    rect: r,
+    garden,
+    balcony,
+    doorX,
+    hall,
+    windows: k.windows,
+    board: k.board,
+    pieces: k.pieces,
+    bed: bed!,
+    sleep: sleep!,
+    deskIndex,
+    seed,
+  };
 }
 
 // ------------------------------------------------------------------ the co-working café
@@ -410,7 +553,14 @@ function buildCafe(b: Builder, r: Rect, hall: number, want: number, arcade: bool
   const doorX = r.x + r.w - (arcade ? 44 : 14);
   const bottom = r.y + r.h - FRONT;
   const lane0 = bottom - 3;
-  if (arcade) buildArcade(b, r.x + r.w - 32, r.y + 2, [{ x: doorX, y: hall, c: true }, { x: doorX, y: r.y + r.h + 3 }, { x: doorX, y: lane0 }, { x: r.x + r.w - 20, y: lane0 }, { x: r.x + r.w - 20, y: r.y + 60 }]);
+  if (arcade)
+    buildArcade(b, r.x + r.w - 32, r.y + 2, [
+      { x: doorX, y: hall, c: true },
+      { x: doorX, y: r.y + r.h + 3 },
+      { x: doorX, y: lane0 },
+      { x: r.x + r.w - 20, y: lane0 },
+      { x: r.x + r.w - 20, y: r.y + 60 },
+    ]);
   // (Desks far enough apart for a thread's helpers to stand either side.)
   const cols = Math.max(1, Math.floor((r.w - (arcade ? 50 : 24)) / 46));
   const rowsFit = Math.max(1, Math.floor((r.h - FRONT - 22 - 28) / 30) + 1);
@@ -464,7 +614,13 @@ function buildHouse(b: Builder, r: Rect, hall: number, arcade: boolean): Layout[
   const lane = front - 4;
   if (arcade) {
     const ax = r.x + r.w - 32;
-    buildArcade(b, ax, r.y + 4, [{ x: doorX, y: hall, c: true }, { x: doorX, y: front + 3 }, { x: doorX, y: lane }, { x: ax + 12, y: lane }, { x: ax + 12, y: r.y + 62 }]);
+    buildArcade(b, ax, r.y + 4, [
+      { x: doorX, y: hall, c: true },
+      { x: doorX, y: front + 3 },
+      { x: doorX, y: lane },
+      { x: ax + 12, y: lane },
+      { x: ax + 12, y: r.y + 62 },
+    ]);
   }
   b.plant("PLANT", r.x + 24, r.y + 2, false);
   const boss = bossToys(b, { room: r, seat, desk, dogBed, lamp: { x: r.x + 13, y: r.y + 6 } });
@@ -496,19 +652,76 @@ function buildPark(b: Builder, r: Rect, hall: number): { lawn: Rect; bench: Rect
     const x = bn.x + 13;
     const y = bn.y + 12;
     const side = i === 0 ? r.x + 2 : r.x + r.w - 2;
-    b.spot({ id: `park-bench-${i}`, kind: "bench", group: "lounge", x, y, facing: "front", pose: "sit-front", path: [{ x: side, y: hall, c: true }, { x: side, y: y + 6 }, { x, y: y + 6 }, { x, y }], activity: "on a bench in the park", lift: 2 });
+    b.spot({
+      id: `park-bench-${i}`,
+      kind: "bench",
+      group: "lounge",
+      x,
+      y,
+      facing: "front",
+      pose: "sit-front",
+      path: [
+        { x: side, y: hall, c: true },
+        { x: side, y: y + 6 },
+        { x, y: y + 6 },
+        { x, y },
+      ],
+      activity: "on a bench in the park",
+      lift: 2,
+    });
   }
   // Two picnic spots on the grass below the benches.
   for (const [i, x] of [r.x + 17, r.x + r.w - 17].entries()) {
     const y = r.y + 62;
     const side = i === 0 ? r.x + 2 : r.x + r.w - 2;
-    b.spot({ id: `park-picnic-${i}`, kind: "huddle", group: "lounge", x, y, facing: "front", pose: "sit-front", path: [{ x: side, y: hall, c: true }, { x: side, y: y + 4 }, { x, y: y + 4 }, { x, y }], activity: "a picnic in the park" });
+    b.spot({
+      id: `park-picnic-${i}`,
+      kind: "huddle",
+      group: "lounge",
+      x,
+      y,
+      facing: "front",
+      pose: "sit-front",
+      path: [
+        { x: side, y: hall, c: true },
+        { x: side, y: y + 4 },
+        { x, y: y + 4 },
+        { x, y },
+      ],
+      activity: "a picnic in the park",
+    });
   }
   const bx = r.x + 16;
   const by = r.y + r.h - 6;
-  b.spot({ id: "park-coffee", kind: "huddle", group: "break", x: bx, y: by, facing: "front", pose: "cup", path: [{ x: bx, y: hall, c: true }, { x: bx, y: by }], activity: "a coffee in the park" });
+  b.spot({
+    id: "park-coffee",
+    kind: "huddle",
+    group: "break",
+    x: bx,
+    y: by,
+    facing: "front",
+    pose: "cup",
+    path: [
+      { x: bx, y: hall, c: true },
+      { x: bx, y: by },
+    ],
+    activity: "a coffee in the park",
+  });
   const nx = r.x + r.w - 16;
-  b.spot({ id: "park-nap", kind: "beanbag", group: "nap", x: nx, y: by, facing: "front", pose: "nap", path: [{ x: nx, y: hall, c: true }, { x: nx, y: by }], activity: "dozing on the grass" });
+  b.spot({
+    id: "park-nap",
+    kind: "beanbag",
+    group: "nap",
+    x: nx,
+    y: by,
+    facing: "front",
+    pose: "nap",
+    path: [
+      { x: nx, y: hall, c: true },
+      { x: nx, y: by },
+    ],
+    activity: "dozing on the grass",
+  });
   return { lawn, bench: benches[0]! };
 }
 
@@ -601,7 +814,11 @@ export function homePlan(W: number, H: number, threads: number, portrait: boolea
   };
   const fits = stretches.map((st) => choose(st, 6).length);
   const most = Math.max(4, Math.floor((W * H) / 36000));
-  let want = Math.min(threads, most, fits.reduce((a, n) => a + n, 0));
+  let want = Math.min(
+    threads,
+    most,
+    fits.reduce((a, n) => a + n, 0),
+  );
   const count = stretches.map(() => 0);
   for (let pass = 0; want > 0 && pass < 6; pass++) {
     for (let i = 0; i < stretches.length && want > 0; i++) {
@@ -624,7 +841,11 @@ export function homePlan(W: number, H: number, threads: number, portrait: boolea
       const kind: LotKind = w >= 64 ? (["green", "shop", "parking", "green", "shop"] as const)[(Math.floor(x / 50) + st.row) % 5]! : "yard";
       lots.push({ kind, rect: { x, y: st.bottom - 84, w, h: 84 }, seed: x * 7 + st.row * 13 });
       if (kind === "yard" && w >= 14) trees.push({ x: x + Math.floor(w / 2), y: st.bottom - 4, size: w >= 22 ? 2 : 1, seed: x + st.row });
-      if (kind === "green") trees.push({ x: x + Math.floor(w * 0.3), y: st.bottom - 30, size: 2, seed: x + 5 }, { x: x + Math.floor(w * 0.75), y: st.bottom - 46, size: 1, seed: x + 9 });
+      if (kind === "green")
+        trees.push(
+          { x: x + Math.floor(w * 0.3), y: st.bottom - 30, size: 2, seed: x + 5 },
+          { x: x + Math.floor(w * 0.75), y: st.bottom - 46, size: 1, seed: x + 9 },
+        );
     };
     for (const t of list) {
       const T = TEMPLATES[t];
@@ -648,17 +869,37 @@ export function homePlan(W: number, H: number, threads: number, portrait: boolea
 
   const boss = buildHouse(b, house, rows[houseRow]!.hall, houseArcade);
   // Threads without a home that need you come round and wait on the bench in your garden (or in the park).
-  const benchAt: Rect = garden ? { x: garden.x + 3, y: garden.y + 16, w: garden.w - 6, h: 12 } : { x: park.rect.x + Math.round(park.rect.w / 2) - 18, y: park.rect.y + park.rect.h - 20, w: 36, h: 12 };
+  const benchAt: Rect = garden
+    ? { x: garden.x + 3, y: garden.y + 16, w: garden.w - 6, h: 12 }
+    : { x: park.rect.x + Math.round(park.rect.w / 2) - 18, y: park.rect.y + park.rect.h - 20, w: 36, h: 12 };
   b.prop("porch-bench", "bench", benchAt.x, benchAt.y, benchAt.y + 10);
   const gateX = garden ? garden.x + Math.round(garden.w / 2) : benchAt.x + benchAt.w + 6;
   const hallY = rows[houseRow]!.hall;
   for (let i = 0; i < 3; i++) {
     const x = benchAt.x + 6 + Math.round(((benchAt.w - 12) * i) / 2);
     const y = benchAt.y + 11;
-    const spot = b.spot({ id: `porch-${i}`, kind: "review", group: "review", x, y, facing: "front", pose: "sit-front", path: [{ x: gateX, y: garden ? hallY : rows[parkRowOf()]!.hall, c: true }, { x: gateX, y: y + 6 }, { x, y: y + 6 }, { x, y }], activity: "waiting for you at your place", lift: 2 });
+    const spot = b.spot({
+      id: `porch-${i}`,
+      kind: "review",
+      group: "review",
+      x,
+      y,
+      facing: "front",
+      pose: "sit-front",
+      path: [
+        { x: gateX, y: garden ? hallY : rows[parkRowOf()]!.hall, c: true },
+        { x: gateX, y: y + 6 },
+        { x, y: y + 6 },
+        { x, y },
+      ],
+      activity: "waiting for you at your place",
+      lift: 2,
+    });
     b.seats.push(spot);
   }
-  const pond: Rect = garden ? { x: garden.x + Math.round(garden.w / 2) - 20, y: garden.y + 38, w: 40, h: 24 } : { x: park.rect.x + 6, y: park.rect.y + park.rect.h - 30, w: 40, h: 24 };
+  const pond: Rect = garden
+    ? { x: garden.x + Math.round(garden.w / 2) - 20, y: garden.y + 38, w: 40, h: 24 }
+    : { x: park.rect.x + 6, y: park.rect.y + park.rect.h - 30, w: 40, h: 24 };
   b.poke("fishtank", "fishtank", pond);
 
   // The big screen on the shopfronts.
@@ -714,7 +955,11 @@ export function homePlan(W: number, H: number, threads: number, portrait: boolea
   for (const [ri, r] of rows.entries()) {
     for (let x = 30; x < W - 20; x += 64) {
       const tx = x + ((ri * 23) % 30);
-      const clear = units.every((u) => Math.abs(u.doorX - tx) > 12) && avenues.every((a) => tx < a.x - 8 || tx > a.x + a.w + 8) && Math.abs(boss.way![0]!.x - tx) > 12 && (!cafe || Math.abs(cafeDoor - tx) > 14);
+      const clear =
+        units.every((u) => Math.abs(u.doorX - tx) > 12) &&
+        avenues.every((a) => tx < a.x - 8 || tx > a.x + a.w + 8) &&
+        Math.abs(boss.way![0]!.x - tx) > 12 &&
+        (!cafe || Math.abs(cafeDoor - tx) > 14);
       if (clear) trees.push({ x: tx, y: r.street.y + r.street.h - 2, size: 0, seed: tx * 3 + ri });
     }
   }
@@ -730,7 +975,9 @@ export function streetLamps(d: HomeData, L: Layout): { x: number; y: number }[] 
   const doors = [...d.units.map((u) => u.doorX), L.boss.way?.[0]?.x ?? -99, ...(d.cafe ? [d.cafeDoor] : [])];
   for (const row of d.rows) {
     for (let x = 50; x < L.W - 10; x += 120) {
-      const lx = [x, x + 10, x - 10, x + 20].find((q) => doors.every((dx) => Math.abs(dx - q) > 10) && d.avenues.every((a) => q < a.x - 4 || q > a.x + a.w + 4));
+      const lx = [x, x + 10, x - 10, x + 20].find(
+        (q) => doors.every((dx) => Math.abs(dx - q) > 10) && d.avenues.every((a) => q < a.x - 4 || q > a.x + a.w + 4),
+      );
       // On the far sidewalk, between the trees (not in front of anyone's door).
       if (lx !== undefined) out.push({ x: lx + 32, y: row.street.y + row.street.h - 2 });
     }
@@ -781,10 +1028,11 @@ function wallsOf(L: Layout, d: HomeData): Rect[] {
 
 /** The shopfronts along the top: a few buildings of different depth. */
 function topSegments(W: number, doorX: number, top: number, portrait: boolean): WallSegment[] {
-  if (portrait) return [
-    { x0: 0, x1: 176, depth: top - 2 },
-    { x0: 176, x1: W, depth: top },
-  ];
+  if (portrait)
+    return [
+      { x0: 0, x1: 176, depth: top - 2 },
+      { x0: 176, x1: W, depth: top },
+    ];
   const a = Math.max(150, Math.round(W * 0.26));
   const b = Math.max(a + 160, Math.min(W - 80, Math.round(W * 0.74)));
   const cut = (x: number) => (Math.abs(x - doorX) < 24 ? x + 30 : x);

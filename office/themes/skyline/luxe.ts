@@ -163,4 +163,3 @@ export function elevatorOpen(ctx: CanvasRenderingContext2D, d: Rect, info: Paint
   }
   return true;
 }
-

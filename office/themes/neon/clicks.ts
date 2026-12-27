@@ -91,7 +91,13 @@ const ACT = {
 };
 
 function cues(list: readonly (readonly (string | number)[])[]): GatherCue[] {
-  return list.map(([at, who, say, sound]) => ({ at: at as number, who: who as number, say: say as string, seconds: (say as string).length > 22 ? 3.6 : 2.4, sound: sound as string | undefined }));
+  return list.map(([at, who, say, sound]) => ({
+    at: at as number,
+    who: who as number,
+    say: say as string,
+    seconds: (say as string).length > 22 ? 3.6 : 2.4,
+    sound: sound as string | undefined,
+  }));
 }
 
 // ------------------------------------------------------------------ where things are
@@ -118,7 +124,9 @@ export function clickables(L: Layout): SceneryClickable[] {
   const n = norenOf(L);
   if (n) out.push({ id: "noren", rect: { x: n.x0, y: n.y - 4, w: n.x1 - n.x0, h: 17 }, hover: SAY.hover.noren });
   bitsOf(L, "booth").forEach((b, i) => out.push({ id: `booth-${i}`, rect: { x: b.x, y: b.y - 24, w: 16, h: 24 }, hover: SAY.hover.booth }));
-  bitsOf(L, "aframe").forEach((b, i) => out.push({ id: `aframe-${i}`, rect: { x: b.x, y: b.y - 13, w: aframeWidth(b.text ?? "OPEN"), h: 14 }, hover: SAY.hover.aframe }));
+  bitsOf(L, "aframe").forEach((b, i) =>
+    out.push({ id: `aframe-${i}`, rect: { x: b.x, y: b.y - 13, w: aframeWidth(b.text ?? "OPEN"), h: 14 }, hover: SAY.hover.aframe }),
+  );
   // The street itself, last: anything on it wins.
   plan.streets.forEach((st, i) => out.push({ id: `street-${i}`, rect: { x: 0, y: st.y - st.half, w: L.W, h: st.half * 2 }, hover: SAY.hover.street }));
   return out;
@@ -315,7 +323,13 @@ function clickSignal(b: Bit, act: SceneryActions): string {
   add({ kind: "walk", t0: act.t, dur: 10, x: b.x, y: b.y, dir: 1 });
   if (!crowdAt("rush", ax) && Math.random() < 0.75) {
     // A little crowd on the crosswalk, as if the whole block waited for the green.
-    const spots: GatherSpot[] = [0, 1, 2, 3].map((k) => ({ x: ax - 8 + k * 5, y: st.y + 3 + (k % 2) * 5, facing: k % 2 ? "front" : "back", pose: "stand", activity: ACT.rush }));
+    const spots: GatherSpot[] = [0, 1, 2, 3].map((k) => ({
+      x: ax - 8 + k * 5,
+      y: st.y + 3 + (k % 2) * 5,
+      facing: k % 2 ? "front" : "back",
+      pose: "stand",
+      activity: ACT.rush,
+    }));
     const g = act.gather(spots, 7, cues(SAY.rush), 1);
     if (g) {
       crowds.push({ kind: "rush", g, spots, x: ax, y: st.y });
@@ -385,8 +399,7 @@ function clickNoren(n: Front, act: SceneryActions): string {
     // Slurpers on the sidewalk under the awning, bowls in hand.
     // Out of the doorways, and clear of the carts and their queues.
     const carts = planOf(act.L)!.carts.filter((c) => Math.abs(c.y - n.y) < 30);
-    const free = (x: number) =>
-      x > n.x0 + 6 && x < n.x1 - 6 && !n.gaps.some((g) => Math.abs(g - x) < 9) && !carts.some((c) => x > c.x - 40 && x < c.x + 34);
+    const free = (x: number) => x > n.x0 + 6 && x < n.x1 - 6 && !n.gaps.some((g) => Math.abs(g - x) < 9) && !carts.some((c) => x > c.x - 40 && x < c.x + 34);
     const xs: number[] = [];
     for (let d = 0; xs.length < 3 && d < n.x1 - n.x0; d += 8) {
       for (const x of d === 0 ? [cx] : [cx - d, cx + d]) if (xs.length < 3 && free(x) && xs.every((o) => Math.abs(o - x) >= 16)) xs.push(x);
@@ -531,7 +544,9 @@ const bigKoi = (frame: number, flip: boolean) =>
       g.set(31, 7, OUTLINE).set(33, 9, "#ffd0a0");
       // The tail sweeps.
       const sw = frame === 0 ? -2 : frame === 1 ? 0 : 2;
-      g.line(5, 8, 0, 3 + sw, lo).line(5, 8, 0, 13 + sw, lo).line(4, 8, 1, 8 + sw, body);
+      g.line(5, 8, 0, 3 + sw, lo)
+        .line(5, 8, 0, 13 + sw, lo)
+        .line(4, 8, 1, 8 + sw, body);
       g.rect(14, 2 + (frame % 2), 4, 2, lo).rect(14, 12 - (frame % 2), 4, 2, lo);
     },
     flip,
@@ -909,4 +924,3 @@ export function clickLights(L: Layout, info: PaintInfo): Light[] {
   if (bike && b && !b.gone) out.push([bike.x + 13 + b.dx, bike.y - 4, b.flash ? 30 : 20, 0.8, b.flash ? P.red : P.mag, b.flash ? 0.35 : 0.25]);
   return out;
 }
-

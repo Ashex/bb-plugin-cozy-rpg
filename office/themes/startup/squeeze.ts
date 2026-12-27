@@ -110,11 +110,25 @@ export function squeezeIn(L: Layout, zones: Zone[], need: number): Nook[] {
       const id = `${NOOK}${out.length}`;
       const lane = z.lane ?? p.y + 5;
       const path: Point[] = [{ x: z.entry.x, y: z.entry.y, c: true }];
-      for (const q of [{ x: z.entry.x, y: lane }, { x: p.x, y: lane }, { x: p.x, y: p.y }]) {
+      for (const q of [
+        { x: z.entry.x, y: lane },
+        { x: p.x, y: lane },
+        { x: p.x, y: p.y },
+      ]) {
         const last = path[path.length - 1]!;
         if (q.x !== last.x || q.y !== last.y) path.push(q);
       }
-      const spot: Spot = { id, kind: seat === "beanbag" ? "beanbag" : "bench", group: "desk", x: p.x, y: p.y, facing: "front", pose: "sit-desk-front", path, activity: z.activity ?? ACTIVITY[seat] };
+      const spot: Spot = {
+        id,
+        kind: seat === "beanbag" ? "beanbag" : "bench",
+        group: "desk",
+        x: p.x,
+        y: p.y,
+        facing: "front",
+        pose: "sit-desk-front",
+        path,
+        activity: z.activity ?? ACTIVITY[seat],
+      };
       if (LIFT[seat] > 0) spot.lift = LIFT[seat];
       L.spots.push(spot);
       L.byId.set(id, spot);
@@ -141,4 +155,7 @@ export function columnsFromRight(r: Rect, dx: number, dy: number): Point[] {
 }
 
 /** Alternate seats. */
-export const cycle = (...seats: NookSeat[]) => (i: number): NookSeat => seats[i % seats.length]!;
+export const cycle =
+  (...seats: NookSeat[]) =>
+  (i: number): NookSeat =>
+    seats[i % seats.length]!;

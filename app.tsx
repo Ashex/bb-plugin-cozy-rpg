@@ -54,13 +54,13 @@ function useOfficeThreads(withDetails: boolean): { threads: OfficeThread[]; load
   }, [infoReady]);
 
   const ids = useMemo(() => threads.filter((t) => !t.isHidden && !t.isArchived).map((t) => t.id), [threads]);
-  const pending = useMemo(
-    () => threads.filter((t) => !t.isHidden && !t.isArchived && t.hasPendingInteraction).map((t) => t.id),
-    [threads],
-  );
+  const pending = useMemo(() => threads.filter((t) => !t.isHidden && !t.isArchived && t.hasPendingInteraction).map((t) => t.id), [threads]);
   const idsKey = ids.join(",");
   const pendingKey = pending.join(",");
-  const busyKey = threads.filter((t) => t.status === "active").map((t) => t.id).join(",");
+  const busyKey = threads
+    .filter((t) => t.status === "active")
+    .map((t) => t.id)
+    .join(",");
   const loadInfo = useCallback(() => {
     if (!withDetails || ids.length === 0) return;
     rpc.call("threadInfo", { threadIds: ids.slice(0, 300), pendingIds: pending.slice(0, 100) }).then(
@@ -232,7 +232,10 @@ function OfficePanel() {
   const { values } = useSettings();
   const newsSettings = `${values?.techNews}|${values?.newsSource}|${values?.newsFeed}`;
   const pollNews = useCallback(() => {
-    rpc.call("news", null).then((r) => setNews({ enabled: r.enabled, source: r.source, stories: r.stories }), () => undefined);
+    rpc.call("news", null).then(
+      (r) => setNews({ enabled: r.enabled, source: r.source, stories: r.stories }),
+      () => undefined,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rpc, newsSettings]);
   const pollInbox = useCallback(() => {

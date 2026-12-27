@@ -94,7 +94,10 @@ test("helpers stand next to their own desk in every scenery: in the pod, off the
         const a = all[i]!;
         const b = all[j]!;
         if (a.desk === b.desk) continue;
-        assert.ok(Math.abs(a.x - b.x) >= 14 || Math.abs(a.y - b.y) >= 10, `${name}: helpers of desks ${a.desk} and ${b.desk} overlap at ${a.x},${a.y} / ${b.x},${b.y}`);
+        assert.ok(
+          Math.abs(a.x - b.x) >= 14 || Math.abs(a.y - b.y) >= 10,
+          `${name}: helpers of desks ${a.desk} and ${b.desk} overlap at ${a.x},${a.y} / ${b.x},${b.y}`,
+        );
       }
     }
   }
@@ -106,7 +109,17 @@ test("helpers walk in from the door and arrive, without cutting through walled r
     const walled = L.rooms.filter((r) => r.walls).map((r) => r.rect);
     for (const d of L.desks.filter((_, i) => i % 3 === 0)) {
       for (const s of helperSpots(d)) {
-        const w: Walker = { x: L.entrance.x, y: L.entrance.y, path: [], approach: [L.entrancePath[0]!, L.entrance], facing: "front", walked: 0, lane: { x: 3, y: -2 }, cut: 12, sway: 2 };
+        const w: Walker = {
+          x: L.entrance.x,
+          y: L.entrance.y,
+          path: [],
+          approach: [L.entrancePath[0]!, L.entrance],
+          facing: "front",
+          walked: 0,
+          lane: { x: 3, y: -2 },
+          cut: 12,
+          sway: 2,
+        };
         w.path = route(w, L.net, s.path);
         for (let k = 0; k < 8000 && w.path.length > 0; k++) {
           step(w, 1 / 30, 30);

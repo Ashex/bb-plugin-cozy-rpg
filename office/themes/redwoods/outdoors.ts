@@ -89,7 +89,9 @@ export function outdoors(L: Layout): void {
 
   // Sky gaps between the trunks, of different widths.
   const shells = [
-    ...L.rooms.filter((r) => r.kind !== "lounge" && r.kind !== "games" && r.kind !== "garden" && r.kind !== "library").map((r) => ({ rect: r.rect, peak: r.kind === "meeting" })),
+    ...L.rooms
+      .filter((r) => r.kind !== "lounge" && r.kind !== "games" && r.kind !== "garden" && r.kind !== "library")
+      .map((r) => ({ rect: r.rect, peak: r.kind === "meeting" })),
     ...(data.tents ?? []).map((t) => ({ rect: t, peak: false })),
   ];
   const windows: Rect[] = [];

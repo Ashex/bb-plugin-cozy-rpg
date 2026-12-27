@@ -45,7 +45,9 @@ function beachDog(pose: DogPose, facing: "left" | "right", blink: boolean): HTML
       g.rect(5, 6, 9, 1, band).rect(7, 7, 5, 1, band).rect(8, 8, 3, 1, band).set(9, 9, band).set(6, 6, bandHi).set(9, 7, bandHi);
       g.rect(5, 13, 2, 1, furLo).rect(11, 13, 2, 1, furLo);
       const wag = pose === "wag1" ? -1 : pose === "wag0" ? 1 : 0;
-      g.set(14, 10 + wag, fur).set(15, 9 + wag, fur).set(16, 8 + wag, furLo);
+      g.set(14, 10 + wag, fur)
+        .set(15, 9 + wag, fur)
+        .set(16, 8 + wag, furLo);
     } else {
       const step = pose === "walk1" ? 1 : 0;
       g.rrect(2, 5, 13, 6, fur, 2);
@@ -149,7 +151,11 @@ export function hermitCrab(): HTMLCanvasElement {
 }
 
 /** The rock pool: clear water over sand, starfish, an anemone, seaweed and the fish. */
-export const beachTidePool: NonNullable<Theme["fishTank"]> = (ctx, tank: Rect, info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean }) => {
+export const beachTidePool: NonNullable<Theme["fishTank"]> = (
+  ctx,
+  tank: Rect,
+  info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean },
+) => {
   const { x, y, w, h } = tank;
   const t = info.t;
   // A rim of rocks.
@@ -175,7 +181,11 @@ export const beachTidePool: NonNullable<Theme["fishTank"]> = (ctx, tank: Rect, i
   fill(ctx, ix, iy + ih - 4, iw, 1, "#d9c084");
   for (let i = 2; i < iw; i += 7) fill(ctx, ix + i, iy + ih - 2, 2, 1, "#c8b07a");
   // Seaweed swaying, an anemone, a starfish and an urchin.
-  for (const [sx, len] of [[4, 9], [6, 7], [iw - 6, 10]] as const) {
+  for (const [sx, len] of [
+    [4, 9],
+    [6, 7],
+    [iw - 6, 10],
+  ] as const) {
     for (let j = 0; j < len; j++) {
       const off = Math.round(Math.sin(t * 1.3 + j * 0.5 + sx) * (j / len) * 1.5);
       fill(ctx, ix + sx + off, iy + ih - 4 - j, 1, 1, j % 3 ? "#3f9a5a" : "#57b86f");
@@ -265,7 +275,17 @@ export const beachDressVisitor: NonNullable<Theme["dressVisitor"]> = (ctx, v) =>
       break;
     case "boss":
       // A lei, unless you wear something at your neck already.
-      if (!back && !wearsAtNeck(v.look)) [[5, 14], [6, 15], [7, 16], [8, 16], [9, 16], [10, 16], [11, 15], [12, 14]].forEach(([px, py], i) => put(px!, py!, 1, 1, ["#ff4f7b", "#ffd166", "#ffffff", "#ff9fc0"][i % 4]!));
+      if (!back && !wearsAtNeck(v.look))
+        [
+          [5, 14],
+          [6, 15],
+          [7, 16],
+          [8, 16],
+          [9, 16],
+          [10, 16],
+          [11, 15],
+          [12, 14],
+        ].forEach(([px, py], i) => put(px!, py!, 1, 1, ["#ff4f7b", "#ffd166", "#ffffff", "#ff9fc0"][i % 4]!));
       break;
   }
 };

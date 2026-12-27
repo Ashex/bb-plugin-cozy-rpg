@@ -338,7 +338,12 @@ export function beachWallLights(ctx: CanvasRenderingContext2D, L: Layout, info: 
         if (glow) {
           if (!on) continue;
           const g = ctx.createRadialGradient(x + 0.5, y + 3, 0, x + 0.5, y + 3, 7);
-          g.addColorStop(0, `${color}${Math.round(110 * tw * night).toString(16).padStart(2, "0")}`);
+          g.addColorStop(
+            0,
+            `${color}${Math.round(110 * tw * night)
+              .toString(16)
+              .padStart(2, "0")}`,
+          );
           g.addColorStop(1, `${color}00`);
           ctx.fillStyle = g;
           ctx.fillRect(x - 7, y - 4, 15, 15);
@@ -356,4 +361,3 @@ export function beachWallLights(ctx: CanvasRenderingContext2D, L: Layout, info: 
     }
   }
 }
-

@@ -45,7 +45,7 @@ function entrance(): HTMLCanvasElement {
       for (let x = 17 - half; x <= 16 + half; x++) g.set(x, j + 1, j % 3 === 2 ? C.canvasLo : (x + 40) % 6 < 3 ? STRIPE_A : STRIPE_B);
     }
     // Scalloped hem
-    for (let x = 2; x < 32; x++) g.set(x, 10, (x % 4 === 1 || x % 4 === 2) ? STRIPE_A : null);
+    for (let x = 2; x < 32; x++) g.set(x, 10, x % 4 === 1 || x % 4 === 2 ? STRIPE_A : null);
     // Tied-back flaps either side of the doorway
     for (const [x0, dir] of [
       [3, 1],
@@ -65,10 +65,16 @@ function entrance(): HTMLCanvasElement {
 
 /** A rope ladder hanging from the treehouse door. */
 function ladder(h: number): HTMLCanvasElement {
-  return sprite(`ladder-${h}`, 12, h, (g) => {
-    g.rect(2, 0, 1, h, "#8f7b58").rect(9, 0, 1, h, "#8f7b58");
-    for (let y = 2; y < h - 1; y += 4) g.rect(2, y, 8, 2, C.log).rect(2, y, 8, 1, C.logHi);
-  }, false);
+  return sprite(
+    `ladder-${h}`,
+    12,
+    h,
+    (g) => {
+      g.rect(2, 0, 1, h, "#8f7b58").rect(9, 0, 1, h, "#8f7b58");
+      for (let y = 2; y < h - 1; y += 4) g.rect(2, y, 8, 2, C.log).rect(2, y, 8, 1, C.logHi);
+    },
+    false,
+  );
 }
 
 function guyRope(ctx: Ctx, x0: number, y0: number, x1: number, y1: number): void {
@@ -288,7 +294,7 @@ export function paintBellPeak(ctx: Ctx, r: Rect): void {
     const half = Math.round((j / h) * (r.w / 2 + 2));
     for (let x = cx - half; x <= cx + half; x++) {
       const seam = (x - cx) % 12 === 0;
-      rect(ctx, x, r.y - 8 - h + j, 1, 1, seam ? C.canvasSeam : j < 2 ? C.canvasHi : (x - cx) < 0 ? C.canvas : C.canvasLo);
+      rect(ctx, x, r.y - 8 - h + j, 1, 1, seam ? C.canvasSeam : j < 2 ? C.canvasHi : x - cx < 0 ? C.canvas : C.canvasLo);
     }
     rect(ctx, cx - half - 1, r.y - 8 - h + j, 1, 1, OUTLINE);
     rect(ctx, cx + half + 1, r.y - 8 - h + j, 1, 1, OUTLINE);
@@ -323,7 +329,8 @@ export function paintTentShells(ctx: Ctx, room: Room, L: Layout): void {
       const rx = tree.w / 2 + 12;
       for (let j = -7; j <= 4; j++) {
         const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j * j) / 50)));
-        for (let x = Math.round(cx - half); x < Math.round(cx + half); x++) rect(ctx, x, tree.base + j, 1, 1, (x + j * 3) % 6 === 0 ? C.logLo : j < -5 ? C.logHi : C.log);
+        for (let x = Math.round(cx - half); x < Math.round(cx + half); x++)
+          rect(ctx, x, tree.base + j, 1, 1, (x + j * 3) % 6 === 0 ? C.logLo : j < -5 ? C.logHi : C.log);
       }
       ctx.fillStyle = "rgba(20,12,6,0.3)";
       ctx.fillRect(Math.round(cx - rx), tree.base + 5, Math.round(rx * 2), 2);

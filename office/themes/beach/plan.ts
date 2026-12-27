@@ -78,7 +78,12 @@ function beachChairs(b: Builder, r: Rect, hallY: number, plan: BeachPlan, maxRow
           y,
           facing: "front",
           pose: "sit-front",
-          path: [{ x: aisleX, y: hallY, c: true }, { x: aisleX, y: y - 22 }, { x, y: y - 22 }, { x, y }],
+          path: [
+            { x: aisleX, y: hallY, c: true },
+            { x: aisleX, y: y - 22 },
+            { x, y: y - 22 },
+            { x, y },
+          ],
           activity: "waiting for you",
           lift: 2,
         });
@@ -249,7 +254,8 @@ function wide(W: number, H: number, threads: number): Layout {
     // Short panels: the board shed goes under the work deck or beside the tiki bar.
     const podGapY = d1 + POD_H + 6;
     if (hy1 - 12 - podGapY >= 44) buildServerRoom(b, { x: c1x + 8, y: podGapY, w: Math.min(c1w - 16, 132), h: Math.min(56, hy1 - 12 - podGapY) });
-    else if (bossRoom.y + bossRoom.h + 8 + 40 <= H - 4) buildServerRoom(b, { x: c3x, y: bossRoom.y + bossRoom.h + 8, w: c3w, h: Math.min(56, H - 4 - (bossRoom.y + bossRoom.h + 8)) });
+    else if (bossRoom.y + bossRoom.h + 8 + 40 <= H - 4)
+      buildServerRoom(b, { x: c3x, y: bossRoom.y + bossRoom.h + 8, w: c3w, h: Math.min(56, H - 4 - (bossRoom.y + bossRoom.h + 8)) });
   }
   // Boardwalks over the sand.
   if (three) {
@@ -413,7 +419,8 @@ function portrait(W: number, H: number, threads: number): Layout {
     kitchen: kitchen!,
     lounge: lounge!,
     games,
-    eventArea: eventArea ?? games ?? { x: lounge!.x + 10, y: tvParts!.couch.y + 30, w: lounge!.w - 20, h: Math.max(30, lounge!.y + lounge!.h - tvParts!.couch.y - 30) },
+    eventArea: eventArea ??
+      games ?? { x: lounge!.x + 10, y: tvParts!.couch.y + 30, w: lounge!.w - 20, h: Math.max(30, lounge!.y + lounge!.h - tvParts!.couch.y - 30) },
     tvParts: tvParts!,
     gamesParts,
     doorX: aisleX,
@@ -442,11 +449,17 @@ function wallsOf(L: Layout, p: BeachPlan): Rect[] {
   if (p.tower) out.push({ x: p.tower.x - 14, y: p.tower.y - 14, w: 28, h: 16 });
   if (p.bonfire) out.push({ x: p.bonfire.x - 10, y: p.bonfire.y - 5, w: 21, h: 10 });
   out.push(...eggFloor(L));
-  for (const pod of L.pods) for (const x of [pod.x - 5, pod.x + pod.w + 4]) for (const y of [pod.y + 8, pod.y + pod.h + 2]) out.push({ x: x - 2, y: y - 3, w: 4, h: 4 });
+  for (const pod of L.pods)
+    for (const x of [pod.x - 5, pod.x + pod.w + 4]) for (const y of [pod.y + 8, pod.y + pod.h + 2]) out.push({ x: x - 2, y: y - 3, w: 4, h: 4 });
   for (const r of L.rooms) {
     if (r.kind !== "games") continue;
     const g = r.rect;
-    out.push({ x: g.x - 1, y: g.y - 10, w: g.w + 2, h: 12 }, { x: g.x - 1, y: g.y, w: 3, h: g.h }, { x: g.x + g.w - 2, y: g.y, w: 3, h: g.h }, { x: g.x - 1, y: g.y + g.h - 2, w: g.w + 2, h: 3 });
+    out.push(
+      { x: g.x - 1, y: g.y - 10, w: g.w + 2, h: 12 },
+      { x: g.x - 1, y: g.y, w: 3, h: g.h },
+      { x: g.x + g.w - 2, y: g.y, w: 3, h: g.h },
+      { x: g.x - 1, y: g.y + g.h - 2, w: g.w + 2, h: 3 },
+    );
   }
   return out;
 }

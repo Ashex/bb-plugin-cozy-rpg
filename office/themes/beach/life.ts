@@ -44,9 +44,12 @@ export function spotsOf(L: Layout): Spots {
       if (B.shack) blocked.push(grow(B.shack, 4));
     }
     // Off the ways across the open floor too (the plan lists what stands there in L.walls, but not these).
-    const ways = (walkwaysOf(L.net) ?? []).map((s) => grow({ x: Math.min(s.a.x, s.b.x), y: Math.min(s.a.y, s.b.y), w: Math.abs(s.b.x - s.a.x), h: Math.abs(s.b.y - s.a.y) }, 5));
+    const ways = (walkwaysOf(L.net) ?? []).map((s) =>
+      grow({ x: Math.min(s.a.x, s.b.x), y: Math.min(s.a.y, s.b.y), w: Math.abs(s.b.x - s.a.x), h: Math.abs(s.b.y - s.a.y) }, 5),
+    );
     const taken: Rect[] = [];
-    const ok = (r: Rect, gap = 10) => plan.isFree(r) && !blocked.some((b) => hit(b, r)) && !ways.some((w) => hit(w, r)) && !taken.some((o) => hit(grow(o, gap), r));
+    const ok = (r: Rect, gap = 10) =>
+      plan.isFree(r) && !blocked.some((b) => hit(b, r)) && !ways.some((w) => hit(w, r)) && !taken.some((o) => hit(grow(o, gap), r));
     const wallDepth = (x: number) => L.segments.find((sg) => x >= sg.x0 && x < sg.x1)?.depth ?? 64;
     // A thing standing on a footprint, as tall as `tall`: its whole height must be clear (leaning on the wall is fine).
     const stands = (r: Rect, tall: number) => {
@@ -76,7 +79,8 @@ export function spotsOf(L: Layout): Spots {
     // Palms on the sand, spread out, the tallest things on the beach.
     const palms: Spots["palms"] = [];
     const nPalms = Math.max(2, Math.floor(L.W / 170));
-    for (const r of pick(26, 10, beachBand, nPalms, 48, (r) => -(r.y + ((r.x * 37) % 50)), true)) palms.push({ x: r.x + 13, y: r.y + r.h, flip: hash(`palm${r.x}`) % 2 === 0 });
+    for (const r of pick(26, 10, beachBand, nPalms, 48, (r) => -(r.y + ((r.x * 37) % 50)), true))
+      palms.push({ x: r.x + 13, y: r.y + r.h, flip: hash(`palm${r.x}`) % 2 === 0 });
     for (const r of pick(26, 10, deckBand, 2, 48)) palms.push({ x: r.x + 13, y: r.y + r.h, flip: hash(`palm${r.x}`) % 2 === 0 });
     // Surfboard racks and a beach shower on the sand; a sandcastle down by the water.
     const racks: P[] = [];
@@ -204,7 +208,9 @@ function palmSprite(flip: boolean): HTMLCanvasElement {
       tx = 19 + Math.round(Math.pow(j / 40, 2) * 6);
       ty = base - j;
       const ring = j % 3 === 0;
-      g.set(tx, ty, ring ? "#7c5a36" : "#a8804e").set(tx + 1, ty, ring ? "#6a4a2c" : "#8e6a40").set(tx - 1, ty, ring ? "#8e6a40" : "#c09060");
+      g.set(tx, ty, ring ? "#7c5a36" : "#a8804e")
+        .set(tx + 1, ty, ring ? "#6a4a2c" : "#8e6a40")
+        .set(tx - 1, ty, ring ? "#8e6a40" : "#c09060");
     }
     const cx = tx;
     const cy = ty;
@@ -233,7 +239,12 @@ function palmSprite(flip: boolean): HTMLCanvasElement {
         }
       }
     }
-    for (const [dx, dy] of [[-1, 2], [1, 2], [0, 3]] as const) g.ellipse(cx + dx, cy + dy, 1.2, 1.2, C.coconut);
+    for (const [dx, dy] of [
+      [-1, 2],
+      [1, 2],
+      [0, 3],
+    ] as const)
+      g.ellipse(cx + dx, cy + dy, 1.2, 1.2, C.coconut);
     g.outline(OUTLINE);
     return (flip ? g.flipped() : g).toCanvas();
   });
@@ -348,7 +359,15 @@ export function beachDecor(ctx: CanvasRenderingContext2D, L: Layout, info: Paint
     const sway = Math.round(Math.sin(t * 0.6 + p.x) * 0.6);
     out.push({ z: p.y, draw: () => ctx.drawImage(palmSprite(p.flip), p.x - (p.flip ? 20 : 19) + sway * 0, p.y - 57) });
   }
-  for (const p of s.poles) out.push({ z: p.y, draw: () => { fill(ctx, p.x - 1, p.y - 30, 3, 31, OUTLINE); fill(ctx, p.x, p.y - 29, 1, 29, C.driftHi); fill(ctx, p.x - 1, p.y - 31, 3, 2, C.driftLo); } });
+  for (const p of s.poles)
+    out.push({
+      z: p.y,
+      draw: () => {
+        fill(ctx, p.x - 1, p.y - 30, 3, 31, OUTLINE);
+        fill(ctx, p.x, p.y - 29, 1, 29, C.driftHi);
+        fill(ctx, p.x - 1, p.y - 31, 3, 2, C.driftLo);
+      },
+    });
   if (B) {
     B.umbrellas.forEach((u, i) => out.push({ z: u.y, draw: () => ctx.drawImage(umbrellaSprite(i), u.x - 17, u.y - 39) }));
     const tw = B.tower;
@@ -446,7 +465,9 @@ export const beachLighting: NonNullable<Theme["lighting"]> = {
 };
 
 function candles(L: Layout): P[] {
-  return cached(`beach|candles|${L.W}x${L.H}|${L.props.length}`, () => L.props.filter((p) => p.kind === "lounge-table").map((p) => ({ x: p.x + 13, y: p.y + 2 })));
+  return cached(`beach|candles|${L.W}x${L.H}|${L.props.length}`, () =>
+    L.props.filter((p) => p.kind === "lounge-table").map((p) => ({ x: p.x + 13, y: p.y + 2 })),
+  );
 }
 
 // ------------------------------------------------------------------ underlay
@@ -518,7 +539,13 @@ function drawFloat(ctx: CanvasRenderingContext2D, kind: (typeof FLOATS)[number],
   fill(ctx, x - 1, y, 3, 2, "#3fb2c8");
   fill(ctx, x - 1, y, 3, 1, OUTLINE);
   if (kind === "donut") {
-    for (const [dx, dy, c] of [[-3, 0, C.sun], [3, 1, C.aqua], [-2, 2, C.white], [2, -1, C.lime]] as const) fill(ctx, x + dx, y + dy, 1, 1, c);
+    for (const [dx, dy, c] of [
+      [-3, 0, C.sun],
+      [3, 1, C.aqua],
+      [-2, 2, C.white],
+      [2, -1, C.lime],
+    ] as const)
+      fill(ctx, x + dx, y + dy, 1, 1, c);
   } else {
     fill(ctx, x - 4, y - 1, 2, 1, b);
     fill(ctx, x + 3, y + 2, 2, 1, b);

@@ -75,7 +75,10 @@ const TYPING = new Set<CharPose>(["type0", "type1"]);
 const COVERED = new Set<CharPose>(["read", "present", "present-plan"]);
 const WALK = new Set<CharPose>(["walk0", "walk1", "walk2", "walk3"]);
 
-export function dress(ctx: CanvasRenderingContext2D, a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look?: Look }): void {
+export function dress(
+  ctx: CanvasRenderingContext2D,
+  a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look?: Look },
+): void {
   const { pose, facing, seed } = a;
   const flip = facing === "left";
   // Columns in the unflipped 20-wide sprite; mirror for left-facing.

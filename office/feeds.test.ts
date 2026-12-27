@@ -103,7 +103,10 @@ test("broken items are skipped, the rest still read", () => {
 });
 
 test("at most so many items, and long titles are cut", () => {
-  const items = Array.from({ length: 30 }, (_, i) => `<item><title>${i === 0 ? "x".repeat(400) : `Item ${i}`}</title><link>https://example.com/${i}</link></item>`);
+  const items = Array.from(
+    { length: 30 },
+    (_, i) => `<item><title>${i === 0 ? "x".repeat(400) : `Item ${i}`}</title><link>https://example.com/${i}</link></item>`,
+  );
   const feed = parseFeed(`<rss><channel>${items.join("")}</channel></rss>`, "https://example.com/", 5);
   assert.equal(feed.items.length, 5);
   assert.equal(feed.items[0]!.title.length, 300);
@@ -112,11 +115,16 @@ test("at most so many items, and long titles are cut", () => {
 
 test("entities: named, numeric, double-escaped and unknown", () => {
   assert.equal(decodeEntities("Fish &amp; Chips &mdash; &#8220;yum&#8221; &#x1F355; &bogus; &#xD800;"), "Fish & Chips — “yum” 🍕 &bogus; &#xD800;");
-  assert.equal(parseFeed("<rss><item><title>It&amp;#8217;s here</title><link>https://e.com/</link></item></rss>", "https://e.com/").items[0]!.title, "It’s here");
+  assert.equal(
+    parseFeed("<rss><item><title>It&amp;#8217;s here</title><link>https://e.com/</link></item></rss>", "https://e.com/").items[0]!.title,
+    "It’s here",
+  );
 });
 
 test("feed bytes are decoded in the charset they declare", () => {
-  const latin1 = Uint8Array.from([...'<?xml version="1.0" encoding="ISO-8859-1"?><title>Caf'].map((c) => c.charCodeAt(0)).concat(0xe9, ...[..."</title>"].map((c) => c.charCodeAt(0))));
+  const latin1 = Uint8Array.from(
+    [...'<?xml version="1.0" encoding="ISO-8859-1"?><title>Caf'].map((c) => c.charCodeAt(0)).concat(0xe9, ...[..."</title>"].map((c) => c.charCodeAt(0))),
+  );
   assert.match(decodeFeedBytes(latin1, "text/xml"), /Café/);
   const utf8 = new TextEncoder().encode("<title>Café</title>");
   assert.match(decodeFeedBytes(utf8, "application/rss+xml; charset=UTF-8"), /Café/);
@@ -127,8 +135,14 @@ test("a mix takes turns between sources and skips repeated links", () => {
   const a = [{ url: "a1" }, { url: "same" }, { url: "a3" }];
   const b = [{ url: "same" }, { url: "b2" }];
   const c: { url: string }[] = [];
-  assert.deepEqual(interleave([a, b, c], 10).map((s) => s.url), ["a1", "same", "b2", "a3"]);
-  assert.deepEqual(interleave([a, b], 2).map((s) => s.url), ["a1", "same"]);
+  assert.deepEqual(
+    interleave([a, b, c], 10).map((s) => s.url),
+    ["a1", "same", "b2", "a3"],
+  );
+  assert.deepEqual(
+    interleave([a, b], 2).map((s) => s.url),
+    ["a1", "same"],
+  );
   assert.deepEqual(interleave([], 5), []);
 });
 
@@ -167,7 +181,10 @@ test("Standard Reader: documents without a title or a web link are skipped", () 
     { ...doc, title: null },
     { ...doc, title: "Still here", canonicalUrl: "http://example.com" },
   ]);
-  assert.deepEqual(stories.map((s) => [s.title, s.url]), [["Still here", "http://example.com/"]]);
+  assert.deepEqual(
+    stories.map((s) => [s.title, s.url]),
+    [["Still here", "http://example.com/"]],
+  );
 });
 
 test("Standard Reader: missing details are null or fall back, zero counts stay", () => {

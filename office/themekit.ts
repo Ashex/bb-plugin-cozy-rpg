@@ -8,7 +8,32 @@ import { ctx2d, drawScaled, Grid, hash, hex, hsl, markRes, mix, parseColor, resO
 import { drawPixelText, pixelTextWidth } from "./pixelfont.ts";
 import type { PropExtrasState } from "./theme.ts";
 
-export { ANCHOR_X, ANCHOR_Y, CHAR_H, CHAR_W, OUTLINE, CLASSIC_BACKGROUND, classicProp, pa, paRecolor, drawScaled, Grid, hash, hex, hsl, markRes, mix, parseColor, resOf, rng, sameRes, shade, SpriteCache, drawPixelText, pixelTextWidth };
+export {
+  ANCHOR_X,
+  ANCHOR_Y,
+  CHAR_H,
+  CHAR_W,
+  OUTLINE,
+  CLASSIC_BACKGROUND,
+  classicProp,
+  pa,
+  paRecolor,
+  drawScaled,
+  Grid,
+  hash,
+  hex,
+  hsl,
+  markRes,
+  mix,
+  parseColor,
+  resOf,
+  rng,
+  sameRes,
+  shade,
+  SpriteCache,
+  drawPixelText,
+  pixelTextWidth,
+};
 export type { CharSpec, Look, PropExtrasState };
 
 /** Fill a rectangle. */
@@ -54,7 +79,10 @@ export function cached<T>(key: string, build: () => T): T {
 }
 
 /** Run `fn` over every opaque pixel of a copy of `src`; return [r, g, b, a] to replace it. */
-export function mapPixels(src: HTMLCanvasElement, fn: (r: number, g: number, b: number, a: number, x: number, y: number) => [number, number, number, number]): HTMLCanvasElement {
+export function mapPixels(
+  src: HTMLCanvasElement,
+  fn: (r: number, g: number, b: number, a: number, x: number, y: number) => [number, number, number, number],
+): HTMLCanvasElement {
   return sameRes(
     makeCanvas(src.width, src.height, (ctx) => {
       ctx.drawImage(src, 0, 0);
@@ -105,7 +133,7 @@ export function adjust(src: HTMLCanvasElement, opts: { sat?: number; light?: num
   const con = opts.contrast ?? 1;
   return mapPixels(src, (r, g, b, a) => {
     const grey = 0.3 * r + 0.59 * g + 0.11 * b;
-    const f = (v: number) => Math.max(0, Math.min(255, ((grey + (v - grey) * sat + light) - 128) * con + 128));
+    const f = (v: number) => Math.max(0, Math.min(255, (grey + (v - grey) * sat + light - 128) * con + 128));
     return [f(r), f(g), f(b), a];
   });
 }
@@ -197,12 +225,13 @@ export function floorPlan(L: Layout): FloorPlan {
     });
     for (const hy of L.net.halls) mark(0, hy - 8, L.W, 16);
     for (const ax of L.net.aisles) mark(ax - 8, 0, 16, L.H);
-    for (const r of L.rooms) if (r.walls) {
-      mark(r.rect.x - 3, r.rect.y - 9, r.rect.w + 6, 10);
-      mark(r.rect.x - 3, r.rect.y, 4, r.rect.h);
-      mark(r.rect.x + r.rect.w - 2, r.rect.y, 4, r.rect.h);
-      mark(r.rect.x - 3, r.rect.y + r.rect.h - 10, r.rect.w + 6, 12);
-    }
+    for (const r of L.rooms)
+      if (r.walls) {
+        mark(r.rect.x - 3, r.rect.y - 9, r.rect.w + 6, 10);
+        mark(r.rect.x - 3, r.rect.y, 4, r.rect.h);
+        mark(r.rect.x + r.rect.w - 2, r.rect.y, 4, r.rect.h);
+        mark(r.rect.x - 3, r.rect.y + r.rect.h - 10, r.rect.w + 6, 12);
+      }
     mark(L.entrance.x - 10, 0, 20, L.net.halls[0] ?? L.H);
     const isFree = (r: Rect) => {
       if (r.x < 0 || r.y < 0 || r.x + r.w > L.W || r.y + r.h > L.H) return false;

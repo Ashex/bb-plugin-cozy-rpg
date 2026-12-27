@@ -80,7 +80,11 @@ function puddle(ctx: CanvasRenderingContext2D, cx: number, cy: number, w: number
 function binBags(): HTMLCanvasElement {
   return cached("annex|binbags", () => {
     const g = new Grid(14, 9);
-    for (const [x, y, w] of [[1, 2, 6], [6, 1, 6], [3, 4, 8]] as const) {
+    for (const [x, y, w] of [
+      [1, 2, 6],
+      [6, 1, 6],
+      [3, 4, 8],
+    ] as const) {
       g.rect(x, y, w, 4, "#26232a");
       g.rect(x + 1, y, w - 2, 1, "#3d3a44");
       g.set(x + w - 2, y + 1, "#4a4652");
@@ -166,7 +170,13 @@ function parkedCar(color: string): HTMLCanvasElement {
     g.rect(4, 13, 10, 1, shade(color, 0.08));
     g.rect(3, 21, 12, 3, "#2e3a44");
     // Wheels peeking out, a dent and a parking ticket.
-    for (const [x, y] of [[0, 5], [16, 5], [0, 24], [16, 24]] as const) g.rect(x, y, 2, 4, "#1e1c1c");
+    for (const [x, y] of [
+      [0, 5],
+      [16, 5],
+      [0, 24],
+      [16, 24],
+    ] as const)
+      g.rect(x, y, 2, 4, "#1e1c1c");
     g.rect(13, 16, 2, 2, shade(color, -0.3));
     g.rect(5, 9, 3, 2, "#e8e0c8");
     g.set(1, 3, "#d8c890").set(16, 3, "#d8c890");
@@ -197,7 +207,8 @@ function alley(ctx: CanvasRenderingContext2D, L: Layout, s: Site): void {
   rect(ctx, nb + 1, top, 1, g.h, "rgba(0,0,0,0.25)");
   const gx = nb + Math.floor((w - nb) / 2);
   rect(ctx, gx, top, 1, g.h, "#34312c");
-  for (let k = 0; k < Math.max(1, g.h / 140); k++) puddle(ctx, gx, Math.floor(top + 30 + rr() * (g.h - 40)), Math.max(2, Math.floor((w - nb) / 3)), hash(`ap${k}`));
+  for (let k = 0; k < Math.max(1, g.h / 140); k++)
+    puddle(ctx, gx, Math.floor(top + 30 + rr() * (g.h - 40)), Math.max(2, Math.floor((w - nb) / 3)), hash(`ap${k}`));
   // The fire escape, bolted to our wall: a landing at every corridor window, ladders between.
   if (w < 14) return;
   const fx = s.x - 12;
@@ -272,7 +283,9 @@ function street(ctx: CanvasRenderingContext2D, L: Layout, s: Site): void {
       rect(ctx, road.x, y, 5, 4, "#1e1c1c");
       for (let k = 0; k < 4; k += 2) rect(ctx, road.x + 1, y + k, 3, 1, "#4a4744");
     }
-    if (road.w >= 10) for (let k = 0; k < Math.max(1, (L.H - top) / 160); k++) puddle(ctx, road.x + Math.floor(road.w / 2), Math.floor(top + 40 + rr() * (L.H - top - 60)), Math.min(6, Math.floor(road.w / 3)), hash(`rp${k}`));
+    if (road.w >= 10)
+      for (let k = 0; k < Math.max(1, (L.H - top) / 160); k++)
+        puddle(ctx, road.x + Math.floor(road.w / 2), Math.floor(top + 40 + rr() * (L.H - top - 60)), Math.min(6, Math.floor(road.w / 3)), hash(`rp${k}`));
     if (road.w >= 26) {
       for (let y = top + 6; y < L.H; y += 18) rect(ctx, road.x + road.w - 3, y, 1, 9, "#b8b4a8");
     }
@@ -340,7 +353,11 @@ function yard(ctx: CanvasRenderingContext2D, L: Layout, s: Site): void {
   ctx.drawImage(bags, x + 2, L.H - wh - bags.height);
   // The rest of the yard: pallets, a chair nobody wanted, a crate of empties.
   const floorY = L.H - wh;
-  for (const [f, sprite] of [[0.38, pallets()], [0.5, dumpedChair()], [0.9, crate()]] as const) {
+  for (const [f, sprite] of [
+    [0.38, pallets()],
+    [0.5, dumpedChair()],
+    [0.9, crate()],
+  ] as const) {
     if (h - wh < sprite.height - 3) continue;
     ctx.drawImage(sprite, Math.round(s.x + s.w * f), floorY - sprite.height + 1 - (f === 0.5 ? Math.max(0, Math.floor((h - wh - sprite.height) / 2)) : 0));
   }
@@ -351,7 +368,8 @@ function yard(ctx: CanvasRenderingContext2D, L: Layout, s: Site): void {
   rect(ctx, dx + 2, s.h, 12, 3, "#8a867a");
   rect(ctx, dx + 2, s.h, 12, 1, "#9a968a");
   rect(ctx, dx + 15, s.h + 1, 3, 2, BRICKS[1]!);
-  for (let k = 0; k < 6; k++) rect(ctx, dx - 4 + Math.floor(rr() * 24), s.h + 4 + Math.floor(rr() * Math.max(1, h - wh - 6)), 2, 1, k % 2 ? "#e6dfc8" : "#c8a060");
+  for (let k = 0; k < 6; k++)
+    rect(ctx, dx - 4 + Math.floor(rr() * 24), s.h + 4 + Math.floor(rr() * Math.max(1, h - wh - 6)), 2, 1, k % 2 ? "#e6dfc8" : "#c8a060");
   // A bike chained to the drainpipe since anyone can remember, one wheel gone.
   if (r.w > 300 && h >= 24) {
     const bx = s.x + Math.round(s.w * 0.82);

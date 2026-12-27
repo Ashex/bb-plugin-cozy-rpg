@@ -56,9 +56,15 @@ function tableSprite(t: Table): HTMLCanvasElement {
         for (let x = 20; x < w; x += 37) g.vline(x, 1, 10, C.walnutLo);
         g.rect(0, 11, w, 4, C.walnutLo).hline(0, 11, w, C.walnutDk);
         for (let x = 8; x < w - 4; x += 48) g.rect(x, 15, 2, 5, C.iron).rect(x - 2, 15, 6, 1, C.iron);
-        g.rect(w - 14, 4, 10, 4, C.chrome).set(w - 12, 5, OUTLINE).set(w - 9, 5, OUTLINE).set(w - 6, 5, OUTLINE);
+        g.rect(w - 14, 4, 10, 4, C.chrome)
+          .set(w - 12, 5, OUTLINE)
+          .set(w - 9, 5, OUTLINE)
+          .set(w - 6, 5, OUTLINE);
         // Succulents between the seats.
-        for (let x = 46; x < w - 10; x += 96) g.rect(x, 3, 5, 4, C.terra).rect(x, 1, 5, 2, C.leafHi).set(x + 2, 0, C.leaf);
+        for (let x = 46; x < w - 10; x += 96)
+          g.rect(x, 3, 5, 4, C.terra)
+            .rect(x, 1, 5, 2, C.leafHi)
+            .set(x + 2, 0, C.leaf);
         break;
       }
     }
@@ -108,7 +114,10 @@ const pastrySprite = () =>
     g.rect(0, 13, 23, 3, C.walnut).hline(0, 13, 23, C.walnutHi);
     g.rrect(1, 1, 21, 13, "#d6ebf0", 3);
     g.rect(2, 7, 19, 1, "#b5d3dc");
-    for (const x of [3, 9, 15]) g.rect(x, 4, 5, 3, C.crema).set(x + 1, 4, C.mustardHi).set(x + 3, 5, C.mustardHi);
+    for (const x of [3, 9, 15])
+      g.rect(x, 4, 5, 3, C.crema)
+        .set(x + 1, 4, C.mustardHi)
+        .set(x + 3, 5, C.mustardHi);
     g.rect(3, 9, 5, 4, C.cream).rect(3, 9, 5, 1, C.chalkPink).rect(10, 9, 5, 4, C.espresso).hline(10, 9, 5, C.crema);
     g.rect(17, 10, 4, 3, C.kraft).set(18, 10, C.cream);
     g.set(4, 2, "#ffffff").set(5, 2, "#ffffff");
@@ -169,7 +178,18 @@ interface Barista {
   call: string | null;
 }
 
-const CALLS = ["Flat white!", "Oat latte for Sam!", "Two cortados!", "Chai for Ari!", "Cappuccino, extra dry!", "Mocha for Jo!", "Cold brew!", "Pour-over's up!", "Matcha for Kim!", "Americano!"];
+const CALLS = [
+  "Flat white!",
+  "Oat latte for Sam!",
+  "Two cortados!",
+  "Chai for Ari!",
+  "Cappuccino, extra dry!",
+  "Mocha for Jo!",
+  "Cold brew!",
+  "Pour-over's up!",
+  "Matcha for Kim!",
+  "Americano!",
+];
 
 /** Where barista `i` is and what they're doing at time t (deterministic, cheap). */
 function baristaAt(c: Counter, i: number, t: number, out: Barista): Barista {
@@ -234,7 +254,7 @@ const scratch: Barista = { x: 0, facing: "front", pose: "stand", steam: false, c
 function drawBarista(ctx: Ctx, c: Counter, i: number, t: number): void {
   const b = baristaAt(c, i, t, scratch);
   const look = BARISTAS[i % BARISTAS.length]!;
-  const blink = (Math.floor(t * 1.7 + i * 3) % 9) === 0;
+  const blink = Math.floor(t * 1.7 + i * 3) % 9 === 0;
   const spr = charSprite({ look, facing: b.facing, pose: b.pose, expr: blink ? "blink" : b.call ? "happy" : "open" });
   const x = b.x - 10;
   const y = c.staffY - 27;
@@ -303,7 +323,7 @@ function roadLife(ctx: Ctx, L: Layout, r: Rect, info: PaintInfo): void {
   const night = info.night > 0.3;
   for (const [lane, speed, phase, kind, color] of TRAFFIC) {
     const dir = lane === 1 ? 1 : -1;
-    const along = (((phase + speed * info.t) % span) + span) % span - 80;
+    const along = ((((phase + speed * info.t) % span) + span) % span) - 80;
     const x = Math.round(dir > 0 ? along : L.W - along);
     const base = lane === 0 ? r.y + Math.round(r.h / 2) - 1 : r.y + r.h - 2;
     const len = kind === "bus" ? 34 : kind === "van" ? 22 : kind === "car" ? 18 : 8;
@@ -337,7 +357,7 @@ function roadLife(ctx: Ctx, L: Layout, r: Rect, info: PaintInfo): void {
   const y = r.y - 1;
   for (const [i, [speed, phase, color]] of SIDEWALK.entries()) {
     if (info.night > 0.6 && i % 2 === 1) continue;
-    const x = Math.round((((phase + speed * info.t) % span) + span) % span - 60);
+    const x = Math.round(((((phase + speed * info.t) % span) + span) % span) - 60);
     drawPerson(ctx, x, y, color, info.t, Math.sign(speed), info, i);
   }
 }
@@ -434,7 +454,12 @@ const treeSprite = () =>
   sprite("plane-tree", 34, 52, (g) => {
     // A young plane tree in a grate.
     g.rect(15, 26, 4, 22, "#8a7a62").vline(15, 26, 22, "#a8987c");
-    g.ellipse(17, 16, 15, 14, C.leafLo).ellipse(14, 12, 10, 9, C.leaf).ellipse(21, 14, 8, 7, C.leaf).set(10, 8, C.leafHi).set(13, 7, C.leafHi).set(22, 10, C.leafHi);
+    g.ellipse(17, 16, 15, 14, C.leafLo)
+      .ellipse(14, 12, 10, 9, C.leaf)
+      .ellipse(21, 14, 8, 7, C.leaf)
+      .set(10, 8, C.leafHi)
+      .set(13, 7, C.leafHi)
+      .set(22, 10, C.leafHi);
     g.rect(9, 47, 16, 4, C.iron).rect(10, 48, 14, 2, "#4a4c54");
   });
 
@@ -449,7 +474,14 @@ const flowerPotSprite = () =>
   sprite("flower-pot", 16, 18, (g) => {
     g.rect(2, 9, 12, 9, C.terra).hline(2, 9, 12, "#de9068").rect(3, 16, 10, 2, C.terraLo);
     g.ellipse(8, 5, 7, 5, C.leaf);
-    for (const [x, y, c] of [[4, 3, "#e5484d"], [8, 2, "#f4dc8a"], [11, 4, "#f2a7b8"], [6, 6, "#ffffff"], [10, 6, "#e5484d"]] as const) g.set(x, y, c);
+    for (const [x, y, c] of [
+      [4, 3, "#e5484d"],
+      [8, 2, "#f4dc8a"],
+      [11, 4, "#f2a7b8"],
+      [6, 6, "#ffffff"],
+      [10, 6, "#e5484d"],
+    ] as const)
+      g.set(x, y, c);
   });
 
 const lampPostSprite = () =>
@@ -621,7 +653,8 @@ const parasolSprite = (v: number) =>
     // A market parasol from above: striped canvas segments, a finial, the pole down to the table.
     const a = v ? C.rust : C.green;
     g.ellipse(15, 8, 14, 7, a);
-    for (let x = 1; x < 30; x++) for (let y = 1; y < 16; y++) if (g.get(x, y) === a && Math.floor(Math.atan2(y - 8, x - 15) * 2.5 + 8) % 2 === 0) g.set(x, y, C.cream);
+    for (let x = 1; x < 30; x++)
+      for (let y = 1; y < 16; y++) if (g.get(x, y) === a && Math.floor(Math.atan2(y - 8, x - 15) * 2.5 + 8) % 2 === 0) g.set(x, y, C.cream);
     g.hline(3, 15, 24, OUTLINE);
     g.rect(14, 6, 2, 2, C.brassHi);
     g.rect(14, 15, 2, 23, C.walnut);
@@ -697,7 +730,8 @@ function fillers(L: Layout, plan: CafePlan): Placed[] {
     if (pz) {
       put(pz, [treeSprite, hedgeSprite, flowerPotSprite, lampPostSprite, hedgeSprite, flowerPotSprite, treeSprite, flowerPotSprite], 1.4);
       // A tall piazza's lawns get a tree or two and some pots round them.
-      for (const { lawn } of plan.gardens) put({ x: lawn.x - 4, y: lawn.y - 30, w: lawn.w + 8, h: lawn.h + 30 }, [treeSprite, olivePotSprite, flowerPotSprite, treeSprite], 2);
+      for (const { lawn } of plan.gardens)
+        put({ x: lawn.x - 4, y: lawn.y - 30, w: lawn.w + 8, h: lawn.h + 30 }, [treeSprite, olivePotSprite, flowerPotSprite, treeSprite], 2);
     }
     const d = L.wall.door;
     const by = plan.facade ? plan.facade.y - 44 : plan.wallD - 30;
@@ -954,4 +988,3 @@ export function cafeLights(L: Layout, info: PaintInfo): Light[] {
   }
   return extra.length > 0 ? [...out, ...extra] : out;
 }
-

@@ -146,7 +146,13 @@ export function dropPlant(L: Layout, pred: (p: PlantPlacement) => boolean): void
 }
 
 /** Trees along a strip of forest floor, wherever their roots are clear. */
-export function stripTrees(L: Layout, strip: Rect, block: Rect[], seed: number, opts: { top?: boolean; maxH?: number; spacing?: number; max?: number; wide?: boolean; roof?: number; w?: number } = {}): Tree[] {
+export function stripTrees(
+  L: Layout,
+  strip: Rect,
+  block: Rect[],
+  seed: number,
+  opts: { top?: boolean; maxH?: number; spacing?: number; max?: number; wide?: boolean; roof?: number; w?: number } = {},
+): Tree[] {
   const out: Tree[] = [];
   const w = opts.w ?? (opts.wide ? clamp(strip.w + 6, 14, 36) : clamp(strip.w - 2, 14, 32));
   const x = Math.round(strip.x + (strip.w - w) / 2);
@@ -371,7 +377,15 @@ export function campWide(W: number, H: number, threads: number): Layout {
       // Not over the arcade cabinet when it stands at the side of the clearing.
       const cab = tvParts.arcade;
       if (cab && cab.x < sx + side && cab.x + cab.w > sx) continue;
-      trees.push(...stripTrees(L, { x: sx, y: roof + 40, w: side - 4, h: bottom - roof - 40 }, openBlock, 60 + i * 9, { roof, spacing: 100, max: 2, w: side - 6, maxH: 130 }).map((t) => ({ ...t, role: "clearing" as const })));
+      trees.push(
+        ...stripTrees(L, { x: sx, y: roof + 40, w: side - 4, h: bottom - roof - 40 }, openBlock, 60 + i * 9, {
+          roof,
+          spacing: 100,
+          max: 2,
+          w: side - 6,
+          maxH: 130,
+        }).map((t) => ({ ...t, role: "clearing" as const })),
+      );
     }
   }
   // The edges of the camp are forest too.
@@ -401,7 +415,8 @@ export function campWide(W: number, H: number, threads: number): Layout {
         if (a.y !== c.y || a.c) continue;
         const x0 = Math.min(a.x, c.x);
         const x1 = Math.max(a.x, c.x);
-        if (x0 < rightStrip.x && x1 > rightStrip.x + rightStrip.w && !bridges.some((q) => Math.abs(q.y - (a.y - 6)) < 10)) bridges.push({ x: rightStrip.x - 2, y: a.y - 6, w: rightStrip.w + 4, h: 10 });
+        if (x0 < rightStrip.x && x1 > rightStrip.x + rightStrip.w && !bridges.some((q) => Math.abs(q.y - (a.y - 6)) < 10))
+          bridges.push({ x: rightStrip.x - 2, y: a.y - 6, w: rightStrip.w + 4, h: 10 });
       }
     }
     // Keep the creek out from under the trees on its strip.

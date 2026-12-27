@@ -160,7 +160,17 @@ function openPit(plan: LairPlan, act: SceneryActions): string | null {
   const spots: GatherSpot[] = [7, 15, 23].map((dx, i) => {
     const x = h.x + dx;
     const y = h.y + (i === 1 ? 12 : 10);
-    return { x, y, facing: "front", pose: "stand", activity: SHOWS.pitActivity, path: [{ x, y: hall, c: true }, { x, y }] };
+    return {
+      x,
+      y,
+      facing: "front",
+      pose: "stand",
+      activity: SHOWS.pitActivity,
+      path: [
+        { x, y: hall, c: true },
+        { x, y },
+      ],
+    };
   });
   const g = act.gather(spots, 11, cues(SHOWS.pit), 1);
   pit = { t0: act.t, g };
@@ -211,9 +221,18 @@ function clickLava(plan: LairPlan, act: SceneryActions): string {
   const c = plan.crater!;
   const x = Math.round(Math.max(12, Math.min(act.L.W - 12, act.at.x)));
   if ((roast === null || roast.g.done) && plan.railSpots.length > 0 && Math.random() < 0.4) {
-    const spots = plan.railSpots.map(
-      (s): GatherSpot => ({ x: s.x, y: s.y, facing: "front", pose: "stand", activity: SHOWS.roastActivity, path: [{ x: s.aisle, y: s.hall, c: true }, { x: s.aisle, y: s.y }, { x: s.x, y: s.y }] }),
-    );
+    const spots = plan.railSpots.map((s): GatherSpot => ({
+      x: s.x,
+      y: s.y,
+      facing: "front",
+      pose: "stand",
+      activity: SHOWS.roastActivity,
+      path: [
+        { x: s.aisle, y: s.hall, c: true },
+        { x: s.aisle, y: s.y },
+        { x: s.x, y: s.y },
+      ],
+    }));
     const g = act.gather(spots, 14, cues(SHOWS.roast), 1);
     if (g) {
       roast = { g, spots };
@@ -452,7 +471,10 @@ function swivelItems(ctx: Ctx, L: Layout, t: number): Drawable[] {
     const hop = tt > 8.6 ? Math.min(1, (tt - 8.6) / 0.8) : 0;
     const x = Math.round(seat.x - 2 + hop * 24);
     const y = Math.round(desk.y + 2 - Math.sin(hop * Math.PI) * 8 + hop * 6);
-    out.push({ z: desk.y + 22.4, draw: () => ctx.drawImage(fluffyCat(hop > 0 ? "walk0" : "sit", hop > 0 ? "right" : "left", Math.floor(t * 3) % 7 === 0), x - 8, y - 12) });
+    out.push({
+      z: desk.y + 22.4,
+      draw: () => ctx.drawImage(fluffyCat(hop > 0 ? "walk0" : "sit", hop > 0 ? "right" : "left", Math.floor(t * 3) % 7 === 0), x - 8, y - 12),
+    });
   }
   return out;
 }
@@ -669,11 +691,12 @@ function drawFx(ctx: Ctx, L: Layout, t: number): void {
     rect(ctx, cx, by - 40, 1, 40, "#9aa3ad");
     ctx.fillStyle = OUTLINE;
     ctx.fillRect(cx - 4, by - 1, 9, 9);
-    for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) {
-      if ((i - 3) * (i - 3) + (j - 3) * (j - 3) > 11) continue;
-      ctx.fillStyle = (i + j + Math.floor(tt * 8)) % 3 === 0 ? "#ffffff" : (i + j) % 2 ? "#b8c0c8" : "#7d868f";
-      ctx.fillRect(cx - 3 + i, by + j, 1, 1);
-    }
+    for (let j = 0; j < 7; j++)
+      for (let i = 0; i < 7; i++) {
+        if ((i - 3) * (i - 3) + (j - 3) * (j - 3) > 11) continue;
+        ctx.fillStyle = (i + j + Math.floor(tt * 8)) % 3 === 0 ? "#ffffff" : (i + j) % 2 ? "#b8c0c8" : "#7d868f";
+        ctx.fillRect(cx - 3 + i, by + j, 1, 1);
+      }
     if (drop > 0.8) {
       const colors = ["rgba(255,80,160,0.35)", "rgba(80,200,255,0.35)", "rgba(255,220,80,0.35)", "rgba(120,255,140,0.35)"];
       for (let i = 0; i < 40; i++) {

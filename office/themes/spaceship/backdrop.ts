@@ -100,7 +100,13 @@ function junction(ctx: CanvasRenderingContext2D, x: number, y: number): void {
   g.ellipse(9.5, 9.5, 7, 7, P.steelDk);
   g.ellipse(9.5, 9.5, 6, 6, P.deckHi);
   g.ellipse(9.5, 9.5, 3, 3, P.grate);
-  for (const [dx, dy] of [[2, 2], [16, 2], [2, 16], [16, 16]] as const) g.set(dx, dy, P.panelLo);
+  for (const [dx, dy] of [
+    [2, 2],
+    [16, 2],
+    [2, 16],
+    [16, 16],
+  ] as const)
+    g.set(dx, dy, P.panelLo);
   g.set(9, 3, P.orange).set(10, 3, P.orange).set(9, 16, P.orange).set(10, 16, P.orange);
   blit(ctx, g, x - 10, y - 10);
 }
@@ -245,7 +251,10 @@ function roomFloor(ctx: CanvasRenderingContext2D, room: Room, L: Layout, plan: S
       const cx = table ? table.x + 34 : r.x + r.w / 2;
       const cy = table ? table.y + 18 : r.y + r.h * 0.6;
       clipTo(ctx, r, () => {
-        for (const [rx, ry, c] of [[56, 30, "#3a6f99"], [74, 40, "#2f5579"]] as const) {
+        for (const [rx, ry, c] of [
+          [56, 30, "#3a6f99"],
+          [74, 40, "#2f5579"],
+        ] as const) {
           for (let i = 0; i < 160; i++) {
             const a = (i / 160) * Math.PI * 2;
             rect(ctx, Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1, c);
@@ -315,7 +324,16 @@ function roomFloor(ctx: CanvasRenderingContext2D, room: Room, L: Layout, plan: S
 
 // ------------------------------------------------------------------ the bridge
 
-const BR = { beige: "#d8c4a2", beigeHi: "#ead9bb", beigeLo: "#b49c78", wine: "#6e2f3e", wineHi: "#8a3c4e", carpet: "#4b3a46", carpetLo: "#3f303b", deck: "#5d4a54" };
+const BR = {
+  beige: "#d8c4a2",
+  beigeHi: "#ead9bb",
+  beigeLo: "#b49c78",
+  wine: "#6e2f3e",
+  wineHi: "#8a3c4e",
+  carpet: "#4b3a46",
+  carpetLo: "#3f303b",
+  deck: "#5d4a54",
+};
 
 /** The bridge floor: soft plum carpet, the command well, the raised rear deck, ramps up both sides, console banks on the side walls. */
 function bridgeFloor(ctx: CanvasRenderingContext2D, r: Rect, plan: ShipPlan): void {
@@ -342,7 +360,8 @@ function bridgeFloor(ctx: CanvasRenderingContext2D, r: Rect, plan: ShipPlan): vo
   if (deck) {
     // The raised rear deck: a lighter carpet with a lit step along its front.
     rect(ctx, deck.x, deck.y, deck.w, deck.h, BR.deck);
-    for (let y = deck.y + 3; y < deck.y + deck.h; y += 4) for (let x = deck.x + 2 + ((y - deck.y) % 8 ? 2 : 0); x < deck.x + deck.w; x += 6) rect(ctx, x, y, 1, 1, "#6a5660");
+    for (let y = deck.y + 3; y < deck.y + deck.h; y += 4)
+      for (let x = deck.x + 2 + ((y - deck.y) % 8 ? 2 : 0); x < deck.x + deck.w; x += 6) rect(ctx, x, y, 1, 1, "#6a5660");
     rect(ctx, deck.x, deck.y + deck.h, deck.w, 2, "rgba(20,14,20,0.35)");
   }
   for (const [i, q] of plan.ramps.entries()) {
@@ -402,7 +421,12 @@ function cargoFloor(ctx: CanvasRenderingContext2D, r: Rect): void {
   hazard(g, 0, 0, 3, r.h);
   hazard(g, r.w - 3, 0, 3, r.h);
   hazard(g, 0, r.h - 3, r.w, 3);
-  for (const [x, y] of [[8, 8], [r.w - 10, 8], [8, r.h - 12], [r.w - 10, r.h - 12]] as const) {
+  for (const [x, y] of [
+    [8, 8],
+    [r.w - 10, 8],
+    [8, r.h - 12],
+    [r.w - 10, r.h - 12],
+  ] as const) {
     g.ellipse(x, y, 2, 2, P.steelDk);
     g.set(x, y, P.panelLo);
   }
@@ -476,7 +500,13 @@ function viewscreenFrame(ctx: CanvasRenderingContext2D, plan: ShipPlan): void {
     g.vline(sx + 4, v.h + 4, 3, P.panelHi);
   }
   // Corner brackets and a tab under the middle.
-  for (const [x, y] of [[0, 1], [v.w + 4, 1], [0, v.h + 3], [v.w + 4, v.h + 3]] as const) g.rect(x, y, 4, 4, P.orange).set(x + 1, y + 1, P.orangeHi);
+  for (const [x, y] of [
+    [0, 1],
+    [v.w + 4, 1],
+    [0, v.h + 3],
+    [v.w + 4, v.h + 3],
+  ] as const)
+    g.rect(x, y, 4, 4, P.orange).set(x + 1, y + 1, P.orangeHi);
   g.rect(Math.floor(v.w / 2) - 5, v.h + 5, 18, 2, P.steelDeep);
   g.outline(OUTLINE);
   blit(ctx, g, v.x - 4, v.y - 4);
@@ -614,7 +644,13 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
       const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
       g.set(Math.round(c + Math.cos(a) * 11.6), Math.round(c + Math.sin(a) * 11.6), P.panelHi);
     }
-    for (const [bx, by] of [[2, 2], [n - 3, 2], [2, n - 3], [n - 3, n - 3]] as const) g.set(bx, by, P.panelLo);
+    for (const [bx, by] of [
+      [2, 2],
+      [n - 3, 2],
+      [2, n - 3],
+      [n - 3, n - 3],
+    ] as const)
+      g.set(bx, by, P.panelLo);
     g.outline(OUTLINE);
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if ((i - c) ** 2 + (j - c) ** 2 <= 7.9 ** 2) g.set(i, j, null);
     blit(ctx, g, x + 12 - c, y + 12 - c);
@@ -655,7 +691,10 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
     g.rrect(4, 4, d.w + 2, d.h + 2, P.steelDeep, 2);
     // The leaves.
     const lw = Math.floor(d.w / 2);
-    for (const [x0, dir] of [[5, 1], [5 + lw, -1]] as const) {
+    for (const [x0, dir] of [
+      [5, 1],
+      [5 + lw, -1],
+    ] as const) {
       g.rect(x0, 5, lw, d.h, P.panelMid);
       g.rect(x0, 5, lw, 1, P.panelHi);
       g.rect(dir > 0 ? x0 : x0 + lw - 1, 5, 1, d.h, dir > 0 ? P.panelHi : P.panelLo);
@@ -683,7 +722,10 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
     g.rrect(1, 1, n.w, n.h, P.hazard, 1);
     g.rect(1, 1, n.w, 2, mix(P.hazard, "#ffffff", 0.3));
     const qx = Math.floor(n.w / 2) - 1;
-    g.rect(qx, 4, 3, 1, P.steelDeep).set(qx + 2, 5, P.steelDeep).set(qx + 1, 6, P.steelDeep).set(qx + 1, 8, P.steelDeep);
+    g.rect(qx, 4, 3, 1, P.steelDeep)
+      .set(qx + 2, 5, P.steelDeep)
+      .set(qx + 1, 6, P.steelDeep)
+      .set(qx + 1, 8, P.steelDeep);
     g.outline(OUTLINE);
     blit(ctx, g, n.x - 1, n.y - 1);
   },

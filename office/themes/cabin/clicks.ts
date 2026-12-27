@@ -148,7 +148,18 @@ function hearthSpots(L: Layout, p: CabinPlan, activity: string): GatherSpot[] {
   const right = L.net.aisles.reduce((b, a) => (Math.abs(a - (g.x + g.w)) < Math.abs(b - (g.x + g.w)) ? a : b));
   const at = (x: number, facing: Facing): GatherSpot => {
     const side = Math.abs(left - x) <= Math.abs(right - x) ? left : right;
-    return { x, y, facing, pose: "stand", activity, path: [{ x: side, y: hall, c: true }, { x: side, y }, { x, y }] };
+    return {
+      x,
+      y,
+      facing,
+      pose: "stand",
+      activity,
+      path: [
+        { x: side, y: hall, c: true },
+        { x: side, y },
+        { x, y },
+      ],
+    };
   };
   // Clear of the room's walls and of the arcade cabinet if it stands in here.
   const cab = L.arcade;
@@ -164,7 +175,19 @@ function potSpots(pot: Pot, activity: string): GatherSpot[] {
   const lane = r.y - 3;
   return [r.x + 10, r.x + Math.round(r.w / 2) + 4, r.x + r.w - 12]
     .map((x) => Math.round(x))
-    .map((x) => ({ x, y, facing: "front" as Facing, pose: "stand" as const, activity, path: [{ x: pot.aisleX, y: pot.hall, c: true }, { x: pot.aisleX, y: lane }, { x, y: lane }, { x, y }] }));
+    .map((x) => ({
+      x,
+      y,
+      facing: "front" as Facing,
+      pose: "stand" as const,
+      activity,
+      path: [
+        { x: pot.aisleX, y: pot.hall, c: true },
+        { x: pot.aisleX, y: lane },
+        { x, y: lane },
+        { x, y },
+      ],
+    }));
 }
 
 function saunaFrontOf(p: CabinPlan): Point | null {
@@ -186,7 +209,8 @@ export function clickables(L: Layout): SceneryClickable[] {
     const s = p.sauna;
     out.push({ id: "sauna", rect: { x: s.x, y: s.y + s.h - 44, w: s.w, h: 44 }, hover: "The sauna · steam, then the snow" });
   }
-  if (p.telescope) out.push({ id: "telescope", rect: { x: p.telescope.x - 7, y: p.telescope.y - 26, w: 15, h: 28 }, hover: "The telescope · what's up on the peaks?" });
+  if (p.telescope)
+    out.push({ id: "telescope", rect: { x: p.telescope.x - 7, y: p.telescope.y - 26, w: 15, h: 28 }, hover: "The telescope · what's up on the peaks?" });
   // The lodge's own lift (see lift.ts), or on a small phone just the strip of it beyond the rail.
   if (p.lift) out.push(...liftClickables(p));
   else if (p.slope) out.push({ id: "lift", rect: p.slope, hover: "The chairlift · who's riding up?" });
@@ -270,11 +294,20 @@ export function click(id: string, act: SceneryActions): string | null {
     case "woodpile": {
       const wp = p.woodpile;
       const busy = pile && t - pile.t0 < 6;
-      const kind = busy ? "carry" : weighted<"marmot" | "topple" | "carry">([["marmot", 3], ["topple", 2], ["carry", 2]]);
+      const kind = busy
+        ? "carry"
+        : weighted<"marmot" | "topple" | "carry">([
+            ["marmot", 3],
+            ["topple", 2],
+            ["carry", 2],
+          ]);
       if (kind === "carry") {
         const spot: GatherSpot = { ...hearthSpots(act.L, p, "fetching firewood")[0]!, x: wp.x + Math.round(wp.w / 2), y: p.fire.hearth.y + 14 };
         spot.path = [...spot.path!.slice(0, 2), { x: spot.x, y: spot.y }];
-        const g = act.gather([spot], 4, [{ at: 0.2, who: 0, say: pick(SAY.carry) }, { at: 1.6, sound: "cab-whoosh" }]);
+        const g = act.gather([spot], 4, [
+          { at: 0.2, who: 0, say: pick(SAY.carry) },
+          { at: 1.6, sound: "cab-whoosh" },
+        ]);
         pile = { kind, t0: t, g: g ?? undefined };
         if (!g) {
           blaze = { kind: "logs", t0: t };
@@ -291,14 +324,29 @@ export function click(id: string, act: SceneryActions): string | null {
       const at = potOf(act.L);
       if (!at) return null;
       if (pot && pot.g && !pot.g.done) return "cab-bubble";
-      const kind = act.hour >= 17 || act.hour < 6 ? weighted<"fondue" | "cocoa">([["fondue", 3], ["cocoa", 2]]) : weighted<"fondue" | "cocoa">([["fondue", 1], ["cocoa", 3]]);
+      const kind =
+        act.hour >= 17 || act.hour < 6
+          ? weighted<"fondue" | "cocoa">([
+              ["fondue", 3],
+              ["cocoa", 2],
+            ])
+          : weighted<"fondue" | "cocoa">([
+              ["fondue", 1],
+              ["cocoa", 3],
+            ]);
       const spots = potSpots(at, kind === "fondue" ? "dipping bread in the fondue" : "drinking hot cocoa");
       const g = act.gather(spots, 14, cues(LINES[kind], [0.2, kind === "fondue" ? "cab-bubble" : "cab-pour"]), 2);
       pot = { kind, t0: t, g, spots, at };
       return kind === "fondue" ? "cab-bubble" : "cab-pour";
     }
     case "sauna": {
-      const kind = sauna && t - sauna.t0 < 8 ? "steam" : weighted<"plunge" | "steam">([["plunge", 3], ["steam", 1]]);
+      const kind =
+        sauna && t - sauna.t0 < 8
+          ? "steam"
+          : weighted<"plunge" | "steam">([
+              ["plunge", 3],
+              ["steam", 1],
+            ]);
       sauna = { kind, t0: t, skin: pick(["#f6c7a4", "#e7b08a", "#c98a5e", "#9b6340", "#ffdcc4"]) };
       const f = saunaFrontOf(p)!;
       sayNear(act, f.x, f.y, 140, SAY[kind], kind === "plunge" ? 2.4 : 0.8);
@@ -306,7 +354,17 @@ export function click(id: string, act: SceneryActions): string | null {
     }
     case "telescope": {
       const night = act.night > 0.55;
-      const kind = night ? weighted<"moon" | "hut">([["moon", 3], ["hut", 2]]) : weighted<"climber" | "ibex" | "eagle" | "hut">([["climber", 3], ["ibex", 2], ["eagle", 2], ["hut", 1]]);
+      const kind = night
+        ? weighted<"moon" | "hut">([
+            ["moon", 3],
+            ["hut", 2],
+          ])
+        : weighted<"climber" | "ibex" | "eagle" | "hut">([
+            ["climber", 3],
+            ["ibex", 2],
+            ["eagle", 2],
+            ["hut", 1],
+          ]);
       scope = { kind, t0: t };
       const s = p.telescope!;
       sayNear(act, s.x, s.y, 130, SAY[kind], 1.2);
@@ -320,7 +378,14 @@ export function click(id: string, act: SceneryActions): string | null {
       return p.lift ? liftClick(id, act) : null;
     case "lift": {
       if (p.lift) return liftClick(id, act);
-      const kind = Math.random() < 0.12 ? "yeti" : weighted<"wave" | "dog" | "mitten">([["wave", 3], ["dog", 2], ["mitten", 2]]);
+      const kind =
+        Math.random() < 0.12
+          ? "yeti"
+          : weighted<"wave" | "dog" | "mitten">([
+              ["wave", 3],
+              ["dog", 2],
+              ["mitten", 2],
+            ]);
       const s = p.slope!;
       const along = p.deckSide === "east" ? clamp(act.at.y + 50, s.y + 30, s.y + s.h) : clamp(act.at.x - 50, s.x, s.x + s.w - 30);
       lift = { kind, t0: t, at: along };
@@ -329,7 +394,14 @@ export function click(id: string, act: SceneryActions): string | null {
       return "cab-clank";
     }
     case "tarn": {
-      const kind = ice && t - ice.t0 < 8 ? "crack" : weighted<"skate" | "crack" | "slide">([["skate", 3], ["crack", 2], ["slide", 2]]);
+      const kind =
+        ice && t - ice.t0 < 8
+          ? "crack"
+          : weighted<"skate" | "crack" | "slide">([
+              ["skate", 3],
+              ["crack", 2],
+              ["slide", 2],
+            ]);
       ice = { kind, t0: t };
       return kind === "crack" ? "cab-crack" : "cab-skate";
     }
@@ -355,7 +427,20 @@ function clickFire(act: SceneryActions, p: CabinPlan): string {
   const t = act.t;
   if ((hearth === null || hearth.g.done) && Math.random() < 0.7) {
     const night = act.night > 0.5;
-    const kind = weighted<HearthKind>(night ? [["legend", 3], ["toast", 3], ["song", 2], ["story", 1]] : [["story", 3], ["toast", 3], ["song", 2]]);
+    const kind = weighted<HearthKind>(
+      night
+        ? [
+            ["legend", 3],
+            ["toast", 3],
+            ["song", 2],
+            ["story", 1],
+          ]
+        : [
+            ["story", 3],
+            ["toast", 3],
+            ["song", 2],
+          ],
+    );
     const activity = kind === "toast" ? "toasting marshmallows" : kind === "song" ? "singing by the fire" : "telling stories by the fire";
     const spots = hearthSpots(act.L, p, activity);
     const g = act.gather(spots, kind === "song" ? 14 : 15, cues(LINES[kind], kind === "song" ? [0, "cab-crackle"] : undefined), 2);
@@ -365,7 +450,13 @@ function clickFire(act: SceneryActions, p: CabinPlan): string {
       return "cab-crackle";
     }
   }
-  const kind = blaze && blaze.kind === "logs" && t - blaze.t0 < 8 ? "pop" : weighted<"logs" | "pop">([["logs", 3], ["pop", 2]]);
+  const kind =
+    blaze && blaze.kind === "logs" && t - blaze.t0 < 8
+      ? "pop"
+      : weighted<"logs" | "pop">([
+          ["logs", 3],
+          ["pop", 2],
+        ]);
   blaze = { kind, t0: t };
   const b = p.fire.box;
   sayNear(act, b.x + b.w / 2, b.y + b.h, 90, SAY[kind], kind === "pop" ? 0.3 : 0.6);
@@ -398,7 +489,8 @@ export function clickUnderlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
   if (ice?.kind === "crack" && tarn && t - ice.t0 < 6) {
     const k = Math.min(1, (t - ice.t0) / 0.6);
     const n = Math.round((tarn.w - 10) * k);
-    for (let i = 0; i < n; i++) px(ctx, i % 5 === 0 ? "#ffffff" : C.iceDk, tarn.x + 5 + i, Math.round(tarn.y + tarn.h / 2 + Math.sin(i * 0.9) * 2 + (i % 7 === 3 ? 1 : 0)), 1, 1);
+    for (let i = 0; i < n; i++)
+      px(ctx, i % 5 === 0 ? "#ffffff" : C.iceDk, tarn.x + 5 + i, Math.round(tarn.y + tarn.h / 2 + Math.sin(i * 0.9) * 2 + (i % 7 === 3 ? 1 : 0)), 1, 1);
   }
   // A special chair on the lift, and the mitten it dropped.
   if (lift && p.slope) {
@@ -757,7 +849,7 @@ export function clickOverlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
     const dur = blaze.kind === "pop" ? 1.4 : 2.2;
     if (e < dur) {
       for (let i = 0; i < 14; i++) {
-        const a = -Math.PI / 2 + ((i / 13) - 0.5) * 2.4;
+        const a = -Math.PI / 2 + (i / 13 - 0.5) * 2.4;
         const v = 18 + (i % 4) * 9;
         const x = box.x + box.w / 2 + Math.cos(a) * v * e;
         const y = box.y + box.h - 6 + Math.sin(a) * v * e + 30 * e * e;
@@ -779,7 +871,8 @@ export function clickOverlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
         const k = Math.max(0, e - i * 0.12);
         puff(ctx, dx + Math.sin(i * 2.1) * 6 + k * 4, dy - k * 9 - i * 2, 2 + Math.round(k * 2.5), Math.max(0, 0.75 - k / 4));
       }
-      if (sauna.kind === "steam") for (let i = 0; i < 5; i++) puff(ctx, s.x + s.w - 12 + i, s.y + s.h - 46 - e * 10 - i * 3, 2 + Math.round(e), Math.max(0, 0.7 - e / 4));
+      if (sauna.kind === "steam")
+        for (let i = 0; i < 5; i++) puff(ctx, s.x + s.w - 12 + i, s.y + s.h - 46 - e * 10 - i * 3, 2 + Math.round(e), Math.max(0, 0.7 - e / 4));
     }
     if (sauna.kind === "plunge" && e > 2.1 && e < 3.2) {
       // The snow flying where they landed.
@@ -835,7 +928,12 @@ function scopeView(ctx: Ctx, L: Layout, at: Point, kind: "climber" | "ibex" | "e
     ctx.arc(cx + 2, cy - 4, 16, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#d8d2b8";
-    for (const [dx, dy, r] of [[-6, -10, 3], [5, 0, 4], [-3, 4, 2], [8, -12, 2]] as const) {
+    for (const [dx, dy, r] of [
+      [-6, -10, 3],
+      [5, 0, 4],
+      [-3, 4, 2],
+      [8, -12, 2],
+    ] as const) {
       ctx.beginPath();
       ctx.arc(cx + 2 + dx, cy - 4 + dy, r, 0, Math.PI * 2);
       ctx.fill();
@@ -906,7 +1004,15 @@ function scopeView(ctx: Ctx, L: Layout, at: Point, kind: "climber" | "ibex" | "e
       ctx.fillStyle = "#5a4a38";
       for (const lx of [x + 1, x + 3, x + 5, x + 7]) ctx.fillRect(lx, y + 4, 1, 2);
       ctx.fillStyle = "#b8a682";
-      for (const [hx, hy] of [[10, -5], [9, -6], [8, -7], [7, -7], [6, -6], [5, -5]] as const) ctx.fillRect(x + hx, y + hy, 1, 1);
+      for (const [hx, hy] of [
+        [10, -5],
+        [9, -6],
+        [8, -7],
+        [7, -7],
+        [6, -6],
+        [5, -5],
+      ] as const)
+        ctx.fillRect(x + hx, y + hy, 1, 1);
       ctx.fillStyle = OUTLINE;
       ctx.fillRect(x + 10, y - 3, 1, 1);
       if (Math.sin(e * 3) > 0.7) ctx.fillRect(x + 11, y - 1, 1, 1);

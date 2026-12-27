@@ -113,7 +113,19 @@ function startShow(act: SceneryActions, kind: ShowKind): Show | null {
   const facing: Facing = side;
   const lines = HABIT_LINES[kind];
   const g = act.gather(
-    [{ x: at.x, y: at.y, facing, pose: "stand", activity: HABIT_ACTIVITY[kind], path: [{ x: at.x + (side === "left" ? 16 : -16), y: win.hall, c: true }, { x: at.x, y: at.y }] }],
+    [
+      {
+        x: at.x,
+        y: at.y,
+        facing,
+        pose: "stand",
+        activity: HABIT_ACTIVITY[kind],
+        path: [
+          { x: at.x + (side === "left" ? 16 : -16), y: win.hall, c: true },
+          { x: at.x, y: at.y },
+        ],
+      },
+    ],
     kind === "smoke" ? 36 : 26,
     [{ at: 2, who: 0, say: pick(lines, k), seconds: 2.6 }, ...(kind === "pigeon" ? [{ at: 4, sound: "annex-coo" }] : [])],
   );
@@ -163,7 +175,8 @@ function tick(act: SceneryActions): void {
     // Whoever's within smelling distance has something to say about it.
     show.reacted = true;
     const o = show.oven!;
-    act.near(o.x + 11, o.y + 30, 150)
+    act
+      .near(o.x + 11, o.y + 30, 150)
       .filter((p) => Math.hypot(p.x - show.at.x, p.y - show.at.y) > 3)
       .slice(0, 2)
       .forEach((p, i) => act.say(p.id, pick(HABIT_LINES.fishNose, hash(`fn${st.turn}${i}`)), 2.6, 9 + i * 3));
@@ -212,7 +225,10 @@ function pose(p: PoseOf, info: PaintInfo): { pose: CharPose; expr: Expression; f
       case "nap":
         return { pose: "nap", expr: "closed" };
       case "smoke":
-        return { pose: Math.floor(t / 9) % 3 === 2 ? (Math.floor(t * 5) % 2 ? "type1" : "type0") : "sit-back", expr: Math.floor(t * 10) % 37 === 0 ? "blink" : "open" };
+        return {
+          pose: Math.floor(t / 9) % 3 === 2 ? (Math.floor(t * 5) % 2 ? "type1" : "type0") : "sit-back",
+          expr: Math.floor(t * 10) % 37 === 0 ? "blink" : "open",
+        };
       default:
         return { pose: "sit-back", expr: Math.floor(t * 10) % 41 === 0 ? "blink" : st.doing === "feet" ? "happy" : "open" };
     }
@@ -298,7 +314,7 @@ export function dressHabit(ctx: CanvasRenderingContext2D, a: { x: number; y: num
     case "smoke": {
       // Hand up to the mouth, the cigarette out of the window, the smoke out into the alley.
       if (a.facing !== "left") break;
-      const drag = (t % 6) < 1.2;
+      const drag = t % 6 < 1.2;
       px(ctx, x + 5, y + 12, 2, 3, OUTLINE);
       px(ctx, x + 5, y + 12, 1, 2, "#e0b090");
       px(ctx, x + 2, y + 11, 3, 1, "#e8e4d8");
@@ -330,13 +346,13 @@ export function dressBoss(ctx: CanvasRenderingContext2D, v: { x: number; y: numb
   switch (st.doing) {
     case "smoke": {
       // Out of the corner of the mouth; a long drag every few seconds.
-      const drag = (t % 7) < 1.1;
+      const drag = t % 7 < 1.1;
       px(ctx, x + 10, y + 10, 8, 3, OUTLINE);
       px(ctx, x + 10, y + 11, 1, 1, "#c8a060");
       px(ctx, x + 11, y + 11, 5, 1, "#f2eee2");
       px(ctx, x + 16, y + 11, 1, 1, drag ? "#ffd84a" : "#ff6a2a");
       smoke(ctx, x + 16, y + 9, t, 22, 3);
-      if ((t % 7) > 1.3 && (t % 7) < 2.6) {
+      if (t % 7 > 1.3 && t % 7 < 2.6) {
         // Breathing it out.
         const k = ((t % 7) - 1.3) / 1.3;
         ctx.globalAlpha = 0.5 * (1 - k);
@@ -351,7 +367,7 @@ export function dressBoss(ctx: CanvasRenderingContext2D, v: { x: number; y: numb
       px(ctx, x + 3, y + 15, 5, 4, "#e2dccb");
       px(ctx, x + 3, y + 15, 5, 1, "#f0ebdc");
       px(ctx, x + 4, y + 17, 3, 1, P.red);
-      const bite = (t % 1.8) < 0.55;
+      const bite = t % 1.8 < 0.55;
       if (bite) {
         px(ctx, x + 7, y + 11, 1, 4, "#8a6a3a");
         px(ctx, x + 8, y + 11, 1, 4, "#a8865a");
@@ -367,7 +383,7 @@ export function dressBoss(ctx: CanvasRenderingContext2D, v: { x: number; y: numb
       px(ctx, x + 3, y + 14, 5, 6, "#4a6a9a");
       px(ctx, x + 3, y + 14, 5, 1, "#c8ccd4");
       px(ctx, x + 4, y + 16, 2, 2, "#d8b84a");
-      if ((t % 2.2) < 0.5) {
+      if (t % 2.2 < 0.5) {
         px(ctx, x + 8, y + 11, 2, 2, "#e0b090");
         px(ctx, x + 9, y + 13 + Math.round((t % 0.5) * 8), 1, 1, "#d8b84a");
       }
@@ -401,7 +417,14 @@ function ashtray(): HTMLCanvasElement {
     g.ellipse(5, 3.5, 4.5, 2.5, "#8c8e86");
     g.ellipse(5, 3.2, 3.2, 1.6, "#5a5c56");
     g.rect(3, 2, 4, 2, "#9a968a");
-    for (const [bx, by] of [[2, 2], [6, 1], [8, 3], [4, 4], [1, 4]] as const) g.set(bx, by, "#ece8dc").set(bx + 1, by, "#c8a060");
+    for (const [bx, by] of [
+      [2, 2],
+      [6, 1],
+      [8, 3],
+      [4, 4],
+      [1, 4],
+    ] as const)
+      g.set(bx, by, "#ece8dc").set(bx + 1, by, "#c8a060");
     g.set(9, 5, "#ece8dc").set(10, 5, "#c8a060");
     g.outline(OUTLINE);
     return g.toCanvas();
@@ -489,7 +512,11 @@ export function habitDecor(ctx: CanvasRenderingContext2D, L: Layout, info: Paint
   });
   // Towers of files on some desks: don't touch, there's a system.
   const hoards = cached(`annex|hoards|${L.W}x${L.H}|${L.desks.length}`, () =>
-    L.desks.flatMap((desk, i) => (hash(`annex-hoard-${i}`) % 8 === 1 ? [{ canvas: fileTower(i), x: desk.side === "north" ? desk.x + 2 : desk.x + 36, y: desk.y - 12, z: desk.y + 26.7 }] : [])),
+    L.desks.flatMap((desk, i) =>
+      hash(`annex-hoard-${i}`) % 8 === 1
+        ? [{ canvas: fileTower(i), x: desk.side === "north" ? desk.x + 2 : desk.x + 36, y: desk.y - 12, z: desk.y + 26.7 }]
+        : [],
+    ),
   );
   for (const h of hoards) out.push({ z: h.z, draw: () => ctx.drawImage(h.canvas, h.x, h.y) });
   const show = st.show;
@@ -567,7 +594,7 @@ export function habitOverlay(ctx: CanvasRenderingContext2D, L: Layout, info: Pai
 export function habitLights(L: Layout, info: PaintInfo): Light[] {
   if (st.L !== L) return [];
   const out: Light[] = [];
-  const glow = 0.5 + ((info.t % 7) < 1.1 ? 0.4 : 0);
+  const glow = 0.5 + (info.t % 7 < 1.1 ? 0.4 : 0);
   if (st.doing === "smoke" && info.t - st.atDesk < 0.5) out.push([Math.round(L.boss.seat.x + 4), Math.round(L.boss.seat.y - 16), 10, glow, "#ff8a3a", 0.6]);
   const s = st.show;
   if (s?.kind === "smoke" && s.g.arrivedAt !== null && !s.g.done) out.push([s.at.x - 9, s.at.y - 16, 10, glow, "#ff8a3a", 0.6]);

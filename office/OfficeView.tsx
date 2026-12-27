@@ -301,9 +301,7 @@ export function OfficeView(input: OfficeProps) {
   if (!soundRef.current) soundRef.current = new Sound();
   const sound = soundRef.current;
 
-  const [prefs, setPrefs] = useState<SoundPrefs>(() =>
-    readJson<SoundPrefs>(`${storageKey}:sound`, { on: true, volume: 0.5, ambient: true }),
-  );
+  const [prefs, setPrefs] = useState<SoundPrefs>(() => readJson<SoundPrefs>(`${storageKey}:sound`, { on: true, volume: 0.5, ambient: true }));
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [legendOpen, setLegendOpen] = useState(false);
   // The tour: the step it's at, or null. It opens by itself the first time anyone opens the office.
@@ -473,9 +471,7 @@ export function OfficeView(input: OfficeProps) {
     if (!el) return;
     const measure = () => {
       const next = fitPanel(el.clientWidth, el.clientHeight, { w: minW, h: minH });
-      setFit((prev) =>
-        prev && prev.s === next.s && prev.W === next.W && prev.H === next.H && prev.dpr === next.dpr ? prev : next,
-      );
+      setFit((prev) => (prev && prev.s === next.s && prev.W === next.W && prev.H === next.H && prev.dpr === next.dpr ? prev : next));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -498,14 +494,11 @@ export function OfficeView(input: OfficeProps) {
     setGuideAt(null);
     writeJson(`${storageKey}:guide`, { seen: true, at: Date.now() });
   }, [storageKey]);
-  const openGuide = useCallback(
-    (at = 1) => {
-      setLegendOpen(false);
-      setSettingsOpen(false);
-      setGuideAt(at);
-    },
-    [],
-  );
+  const openGuide = useCallback((at = 1) => {
+    setLegendOpen(false);
+    setSettingsOpen(false);
+    setGuideAt(at);
+  }, []);
 
   // ------------------------------------------------------------ threads → world
   const visible = useMemo(() => {
@@ -528,9 +521,7 @@ export function OfficeView(input: OfficeProps) {
     setLayout(world.layout);
   }, [fit?.W, fit?.H, headcount, world, theme]); // eslint-disable-line react-hooks/exhaustive-deps
   const byId = useMemo(() => new Map(visible.map((t) => [t.id, t])), [visible]);
-  const homeDesks = useRef<Map<string, number>>(
-    new Map(Object.entries(readJson<Record<string, number>>(`${storageKey}:desks`, {}))),
-  );
+  const homeDesks = useRef<Map<string, number>>(new Map(Object.entries(readJson<Record<string, number>>(`${storageKey}:desks`, {}))));
   const [overflow, setOverflow] = useState(0);
   const synced = useRef(false);
   const prevMoods = useRef<Map<string, Mood> | null>(null);
@@ -543,9 +534,7 @@ export function OfficeView(input: OfficeProps) {
       if (!L) return;
       // A fresh office (bb was reloaded): start from what you saw last time.
       const pretend = debugRef.current.sample === true || debugRef.current.demo === true;
-      const lastSeen = instant && !pretend
-        ? new Map(Object.entries(readJson<Record<string, SeenState>>(`${storageKey}:seen`, {})))
-        : undefined;
+      const lastSeen = instant && !pretend ? new Map(Object.entries(readJson<Record<string, SeenState>>(`${storageKey}:seen`, {}))) : undefined;
       const previous = world.currentSpots();
       if (lastSeen) for (const [id, s] of lastSeen) if (!previous.has(id)) previous.set(id, s.spotId);
       const { spots, overflow: over } = assignSpots(visible, world.allSpots(), previous, homeDesks.current, Date.now(), {
@@ -946,10 +935,7 @@ export function OfficeView(input: OfficeProps) {
     setTipPos(null);
   };
 
-  const waiting = useMemo(
-    () => [...counts["needs-you"], ...counts.error, ...counts.done],
-    [counts],
-  );
+  const waiting = useMemo(() => [...counts["needs-you"], ...counts.error, ...counts.done], [counts]);
 
   const onClick = (e: React.MouseEvent) => {
     sound.unlock();
@@ -995,7 +981,17 @@ export function OfficeView(input: OfficeProps) {
         break;
       }
       case "npc":
-        play(hit.who === "guard" ? "walkie" : hit.who === "janitor" ? "whistle" : hit.who === "technician" ? "wrench" : hit.who === "delivery" ? "dingdong" : "giggle");
+        play(
+          hit.who === "guard"
+            ? "walkie"
+            : hit.who === "janitor"
+              ? "whistle"
+              : hit.who === "technician"
+                ? "wrench"
+                : hit.who === "delivery"
+                  ? "dingdong"
+                  : "giggle",
+        );
         break;
       case "window":
         world.openWindow(hit.index);
@@ -1041,7 +1037,6 @@ export function OfficeView(input: OfficeProps) {
     }
   };
 
-
   // Name tags over everyone's head, when you want them.
   const [labelsOn, setLabelsOn] = useState(() => readJson(`${storageKey}:labels`, { on: false }).on);
   useEffect(() => writeJson(`${storageKey}:labels`, { on: labelsOn }), [labelsOn, storageKey]);
@@ -1082,10 +1077,7 @@ export function OfficeView(input: OfficeProps) {
     }, 250);
     return () => window.clearInterval(id);
   }, [world, labelsOn]);
-  const tags = useMemo(
-    () => (layout ? placeTags(anchors, byId, scale, layout.W * scale) : []),
-    [anchors, byId, scale, layout],
-  );
+  const tags = useMemo(() => (layout ? placeTags(anchors, byId, scale, layout.W * scale) : []), [anchors, byId, scale, layout]);
   useEffect(() => {
     world.setLabeled(tags.map((t) => t.id));
   }, [tags, world]);
@@ -1145,7 +1137,11 @@ export function OfficeView(input: OfficeProps) {
               {when === "just now" ? "" : " ago"}
             </div>
             {family ? <div className="chq-tip-hint">{family}</div> : null}
-            {player ? <div className="chq-tip-hint">Played by {player.displayName} (@{player.handle})</div> : null}
+            {player ? (
+              <div className="chq-tip-hint">
+                Played by {player.displayName} (@{player.handle})
+              </div>
+            ) : null}
           </>
         );
       }
@@ -1203,22 +1199,27 @@ export function OfficeView(input: OfficeProps) {
             {theme.labels?.npc?.[hover.who]
               ? theme.labels.npc[hover.who]
               : hover.who === "guard"
-              ? "Night guard on their rounds"
-              : hover.who === "janitor"
-                ? "Cleaning crew · mind the wet floor"
-                : hover.who === "technician"
-                  ? "The technician · fixing things around the office"
-                  : hover.who === "delivery"
-                    ? "Lunch delivery for the team"
-                    : "A visiting kid · bring your kids to work day"}
+                ? "Night guard on their rounds"
+                : hover.who === "janitor"
+                  ? "Cleaning crew · mind the wet floor"
+                  : hover.who === "technician"
+                    ? "The technician · fixing things around the office"
+                    : hover.who === "delivery"
+                      ? "Lunch delivery for the team"
+                      : "A visiting kid · bring your kids to work day"}
           </div>
         );
       case "poke":
-        return <div className="chq-tip-hint">{withPets(withPronouns(relabel(named, theme.labels?.poke?.[hover.poke] ?? pokeTip(hover.poke, waiting, counts)), you.pronouns), named)}</div>;
+        return (
+          <div className="chq-tip-hint">
+            {withPets(withPronouns(relabel(named, theme.labels?.poke?.[hover.poke] ?? pokeTip(hover.poke, waiting, counts)), you.pronouns), named)}
+          </div>
+        );
       case "status":
         return (
           <div className="chq-tip-hint">
-            {counts["needs-you"].length + counts.error.length} waiting on you · {counts.done.length} done · {counts.working.length + counts.planning.length} busy
+            {counts["needs-you"].length + counts.error.length} waiting on you · {counts.done.length} done · {counts.working.length + counts.planning.length}{" "}
+            busy
           </div>
         );
       case "cat":
@@ -1401,7 +1402,18 @@ export function OfficeView(input: OfficeProps) {
                 setLabelsOn((on) => !on);
               }}
             >
-              <svg className="chq-hud-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <svg
+                className="chq-hud-icon"
+                width="12"
+                height="12"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
                 <path d="M2 3.25V7.5L8.25 13.75L13.75 8.25L7.5 2H3.25A1.25 1.25 0 0 0 2 3.25Z" />
                 <circle cx="5.25" cy="5.25" r="1.1" fill="currentColor" stroke="none" />
               </svg>
@@ -1421,7 +1433,18 @@ export function OfficeView(input: OfficeProps) {
                 setSettingsOpen((o) => !o);
               }}
             >
-              <svg className="chq-gear-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <svg
+                className="chq-gear-icon"
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.45"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
+              >
                 <g className="chq-gear-rotor">
                   <circle cx="8" cy="8" r="4.15" />
                   <path d="M8 1.65V3.45M8 12.55V14.35M1.65 8H3.45M12.55 8H14.35M3.51 3.51L4.78 4.78M11.22 11.22L12.49 12.49M12.49 3.51L11.22 4.78M4.78 11.22L3.51 12.49" />
@@ -1466,7 +1489,10 @@ export function OfficeView(input: OfficeProps) {
             <div className="chq-empty">
               <StarlightEmblem />
               <span>
-                The bazaar is quiet. <button type="button" onClick={props.onNewThread}>Post a new quest</button>
+                The bazaar is quiet.{" "}
+                <button type="button" onClick={props.onNewThread}>
+                  Post a new quest
+                </button>
               </span>
             </div>
           ) : null}
@@ -1708,8 +1734,7 @@ function LegendNotes(props: { style: CSSProperties; theme: Theme; onClose: () =>
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [props]);
-  const legendIcon = (icon: string) =>
-    props.theme.id === "guild" ? (icon === "⌨" ? "✦" : icon === "☕" ? "⚗" : icon) : icon;
+  const legendIcon = (icon: string) => (props.theme.id === "guild" ? (icon === "⌨" ? "✦" : icon === "☕" ? "⚗" : icon) : icon);
   return (
     <div className="chq-legend-pop" style={props.style} role="dialog" aria-label="What everyone is doing" onClick={props.onClose}>
       <RpgCorners />
@@ -1757,7 +1782,6 @@ function LegendNotes(props: { style: CSSProperties; theme: Theme; onClose: () =>
   );
 }
 
-
 // -------------------------------------------------------------- pinboard
 
 function resetText(iso: string | null): string | null {
@@ -1772,13 +1796,7 @@ function resetText(iso: string | null): string | null {
 
 const NOTE_COLORS = ["#fbf1d4", "#f5e7c2", "#f9edd0", "#f2e2b8", "#f7e9c7"];
 
-function Pinboard(props: {
-  style: CSSProperties;
-  usage: OfficeProps["usage"];
-  loading: boolean;
-  night: number;
-  onRefresh: () => void;
-}) {
+function Pinboard(props: { style: CSSProperties; usage: OfficeProps["usage"]; loading: boolean; night: number; onRefresh: () => void }) {
   const cards = props.usage?.cards ?? [];
   const dim = 1 - props.night * 0.28;
   return (
@@ -1786,7 +1804,17 @@ function Pinboard(props: {
       <div className="chq-pin-head">
         <span>BOUNTIES</span>
         <button type="button" onClick={props.onRefresh} aria-label="Refresh usage" className={props.loading ? "is-spin" : ""}>
-          <svg viewBox="0 0 12 12" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <svg
+            viewBox="0 0 12 12"
+            width="1em"
+            height="1em"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden
+          >
             <path d="M9.8 6A3.8 3.8 0 1 1 8.7 3.3" />
             <path d="M9.8 1.9V3.9H7.8" />
           </svg>
@@ -1878,7 +1906,17 @@ function eventText(e: OfficeEvent): { tag: string; text: string } {
 
 export type TvWeather = "sun" | "partly" | "dusk" | "cloud" | "fog" | "rain" | "snow" | "storm" | "night";
 
-const WEATHER_ICON: Record<TvWeather, string> = { sun: "☀️", partly: "🌤️", dusk: "⛅", cloud: "☁️", fog: "🌫️", rain: "🌧️", snow: "❄️", storm: "⛈️", night: "🌙" };
+const WEATHER_ICON: Record<TvWeather, string> = {
+  sun: "☀️",
+  partly: "🌤️",
+  dusk: "⛅",
+  cloud: "☁️",
+  fog: "🌫️",
+  rain: "🌧️",
+  snow: "❄️",
+  storm: "⛈️",
+  night: "🌙",
+};
 const WEATHER_TEXT: Record<TvWeather, string> = {
   sun: "Sunny",
   partly: "Partly cloudy",
@@ -1954,7 +1992,11 @@ function Tv(props: {
     const c = props.counts;
     const special = props.special && item % 2 === 0 ? props.special : null;
     const e = special ? undefined : recent[item % Math.max(1, recent.length)];
-    const rawHeadline = special ?? (e ? eventText(e) : { tag: "LIVE", text: c.working.length ? "Agents hard at work. Coffee machine at full capacity." : "All quiet at HQ. Perfect time for a new idea." });
+    const rawHeadline =
+      special ??
+      (e
+        ? eventText(e)
+        : { tag: "LIVE", text: c.working.length ? "Agents hard at work. Coffee machine at full capacity." : "All quiet at HQ. Perfect time for a new idea." });
     const headline = special ? rawHeadline : { tag: rawHeadline.tag, text: say(rawHeadline.text) };
     const need = c["needs-you"].length + c.error.length;
     const stats: [number, string, string][] = [
@@ -1996,7 +2038,13 @@ function Tv(props: {
         <div className="chq-tv-ticker">
           <i>{say("HQ")}</i>
           <div className="chq-tv-track">
-            <span>{recent.slice(0, 6).map((ev) => say(eventText(ev).text)).join("  ·  ") || say("Have a lovely day at the office")} ·&nbsp;</span>
+            <span>
+              {recent
+                .slice(0, 6)
+                .map((ev) => say(eventText(ev).text))
+                .join("  ·  ") || say("Have a lovely day at the office")}{" "}
+              ·&nbsp;
+            </span>
           </div>
         </div>
       </>
@@ -2022,7 +2070,14 @@ function Tv(props: {
         <div className="chq-tv-ticker">
           <i>TODAY</i>
           <div className="chq-tv-track">
-            <span>{props.special ? props.special.text : props.festival ? say(`It's ${props.festival} season at the office`) : say("Forecast: a good day to ship something")} ·&nbsp;</span>
+            <span>
+              {props.special
+                ? props.special.text
+                : props.festival
+                  ? say(`It's ${props.festival} season at the office`)
+                  : say("Forecast: a good day to ship something")}{" "}
+              ·&nbsp;
+            </span>
           </div>
         </div>
       </>
@@ -2124,9 +2179,7 @@ function Tv(props: {
       <div className="chq-tv-bg" />
       <div className="chq-tv-stage">
         <div className="chq-tv-flipper" key={key}>
-          <div className="chq-tv-screen">
-            {body}
-          </div>
+          <div className="chq-tv-screen">{body}</div>
           <div className="chq-tv-sheen" aria-hidden />
         </div>
       </div>
@@ -2134,7 +2187,12 @@ function Tv(props: {
       {static_ ? <div className="chq-tv-static" /> : null}
       {ch === "office" ? null : (
         <div className="chq-tv-nav">
-          {([[-1, "‹", "Previous story"], [1, "›", "Next story"]] as const).map(([d, glyph, label]) => (
+          {(
+            [
+              [-1, "‹", "Previous story"],
+              [1, "›", "Next story"],
+            ] as const
+          ).map(([d, glyph, label]) => (
             <button
               key={d}
               type="button"
@@ -2225,13 +2283,14 @@ function SettingsPanel(props: {
   const { prefs } = props;
   const ref = useRef<HTMLDivElement>(null);
   const sceneryRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const activeSceneryIdx = Math.max(0, THEMES.findIndex((t) => t.id === props.scenery.id));
+  const activeSceneryIdx = Math.max(
+    0,
+    THEMES.findIndex((t) => t.id === props.scenery.id),
+  );
   const ambientDefault = "ping-pong, fish tank, coffee, roomba, typing";
   const ambientRelabeled = relabel(props.named, ambientDefault);
   const ambientHint =
-    props.named.id === "guild" && ambientRelabeled === ambientDefault
-      ? "tourney table, koi basin, apothecary, sweeper golem, scribes"
-      : ambientRelabeled;
+    props.named.id === "guild" && ambientRelabeled === ambientDefault ? "tourney table, koi basin, apothecary, sweeper golem, scribes" : ambientRelabeled;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -2282,12 +2341,7 @@ function SettingsPanel(props: {
           <b>{Math.round(prefs.volume * 100)}</b>
         </label>
         <label className="chq-sound-amb">
-          <input
-            type="checkbox"
-            checked={prefs.ambient}
-            disabled={!prefs.on}
-            onChange={(e) => props.onChange({ ...prefs, ambient: e.target.checked })}
-          />
+          <input type="checkbox" checked={prefs.ambient} disabled={!prefs.on} onChange={(e) => props.onChange({ ...prefs, ambient: e.target.checked })} />
           <span>Ambient sounds</span>
           <small>{ambientHint}</small>
         </label>
@@ -2341,4 +2395,3 @@ function SettingsPanel(props: {
     </div>
   );
 }
-

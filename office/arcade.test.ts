@@ -230,7 +230,16 @@ test("every game plays out the same from the same seed", () => {
 });
 
 test("you can walk to the arcade and back in every scenery that has one", () => {
-  const sizes = [[1200, 520], [600, 698], [666, 600], [1000, 900], [340, 736], [400, 900], [900, 420], [666, 474]] as const;
+  const sizes = [
+    [1200, 520],
+    [600, 698],
+    [666, 600],
+    [1000, 900],
+    [340, 736],
+    [400, 900],
+    [900, 420],
+    [666, 474],
+  ] as const;
   for (const theme of THEMES) {
     let walked = 0;
     for (const [w, h] of sizes) {
@@ -248,7 +257,17 @@ test("you can walk to the arcade and back in every scenery that has one", () => 
 
 test("every scenery has an arcade at the sizes people use", () => {
   // Native sizes: desktop panels (1000×711 and 1400×900 at 2×, 1350×630, wider ones) and phones.
-  const sizes = [[666, 474], [700, 450], [675, 315], [900, 420], [1200, 520], [390, 844], [375, 812], [340, 737], [345, 640]] as const;
+  const sizes = [
+    [666, 474],
+    [700, 450],
+    [675, 315],
+    [900, 420],
+    [1200, 520],
+    [390, 844],
+    [375, 812],
+    [340, 737],
+    [345, 640],
+  ] as const;
   for (const theme of THEMES) {
     for (const [w, h] of sizes) {
       for (const threads of [4, 12, 20, 28]) {
@@ -257,7 +276,10 @@ test("every scenery has an arcade at the sizes people use", () => {
         const where = `${theme.id} at ${w}×${h} with ${threads} threads`;
         assert.ok(L.arcade, `${where} has an arcade`);
         assert.equal(L.spots.filter((s) => s.kind === "arcade").length, 1, `${where}: one cabinet`);
-        assert.ok(L.pokeables.some((p) => p.kind === "arcade"), `${where}: you can click it`);
+        assert.ok(
+          L.pokeables.some((p) => p.kind === "arcade"),
+          `${where}: you can click it`,
+        );
       }
     }
   }

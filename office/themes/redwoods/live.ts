@@ -222,7 +222,12 @@ export function outside(ctx: Ctx, win: Rect, index: number, info: OutsideInfo): 
     for (let i = 0; i < 2; i++) {
       if (Math.sin(t * 2 + i * 2.1 + index) <= 0.4) continue;
       ctx.fillStyle = "#e8ff8a";
-      ctx.fillRect(Math.round(x + 6 + ((i * 13 + index * 7) % (w - 10)) + Math.sin(t * 0.6 + i) * 3), Math.round(y + h - 13 - i * 4 + Math.cos(t * 0.5 + i) * 2), 1, 1);
+      ctx.fillRect(
+        Math.round(x + 6 + ((i * 13 + index * 7) % (w - 10)) + Math.sin(t * 0.6 + i) * 3),
+        Math.round(y + h - 13 - i * 4 + Math.cos(t * 0.5 + i) * 2),
+        1,
+        1,
+      );
     }
   }
 }
@@ -366,7 +371,23 @@ function spots(L: Layout): Spots {
     const wallMin = Math.min(...L.segments.map((s) => s.depth));
     const items: Spots["items"] = [];
     const r = rng(hash(`decor-${L.W}x${L.H}`));
-    const kinds: DecorKind[] = ["log", "ferns", "bush", "shrooms", "rock", "ferns", "stump", "bush", "cones", "lantern-stake", "log", "woodpile", "ferns", "shrooms", "bush"];
+    const kinds: DecorKind[] = [
+      "log",
+      "ferns",
+      "bush",
+      "shrooms",
+      "rock",
+      "ferns",
+      "stump",
+      "bush",
+      "cones",
+      "lantern-stake",
+      "log",
+      "woodpile",
+      "ferns",
+      "shrooms",
+      "bush",
+    ];
     const sizes: Record<DecorKind, [number, number]> = {
       ferns: [16, 12],
       shrooms: [10, 8],
@@ -387,7 +408,8 @@ function spots(L: Layout): Spots {
     for (const t of campData(L)?.trees ?? []) used.push({ x: t.x - 10, y: t.base - 24, w: t.w + 20, h: 30 });
     for (const c of campData(L)?.creek ? [campData(L)!.strips[1]!] : []) used.push({ x: c.x - 4, y: 0, w: c.w + 8, h: L.H });
     // And off the walkways, the ways across the open floor included.
-    for (const s of walkwaysOf(L.net) ?? []) used.push({ x: Math.min(s.a.x, s.b.x) - 2, y: Math.min(s.a.y, s.b.y) - 2, w: Math.abs(s.b.x - s.a.x) + 4, h: Math.abs(s.b.y - s.a.y) + 4 });
+    for (const s of walkwaysOf(L.net) ?? [])
+      used.push({ x: Math.min(s.a.x, s.b.x) - 2, y: Math.min(s.a.y, s.b.y) - 2, w: Math.abs(s.b.x - s.a.x) + 4, h: Math.abs(s.b.y - s.a.y) + 4 });
     const clash = (q: Rect) => used.some((u) => q.x < u.x + u.w + 6 && q.x + q.w + 6 > u.x && q.y < u.y + u.h + 6 && q.y + q.h + 6 > u.y);
     let ki = 0;
     for (let tries = 0; tries < 15 && items.length < Math.round((L.W * L.H) / (campData(L)?.tents ? 8000 : 14000)); tries++) {
@@ -413,7 +435,9 @@ function spots(L: Layout): Spots {
     for (const pl of L.plants) if (pl.sprite !== "HANGING_PLANT") flies.push({ x: pl.x + 8, y: pl.y + 4 });
     for (const it of items) flies.push({ x: it.x + 6, y: it.y });
     if (fire) flies.push({ x: fire.x - 30, y: fire.y + 10 }, { x: fire.x + 34, y: fire.y + 6 });
-    for (const room of L.rooms) if (room.kind === "garden" || room.kind === "games" || room.kind === "library") flies.push({ x: room.rect.x + room.rect.w / 2, y: room.rect.y + room.rect.h / 2 });
+    for (const room of L.rooms)
+      if (room.kind === "garden" || room.kind === "games" || room.kind === "library")
+        flies.push({ x: room.rect.x + room.rect.w / 2, y: room.rect.y + room.rect.h / 2 });
     const deskLamps: Spots["deskLamps"] = [];
     for (const d of L.desks) {
       if (d.index % 2 !== 0) continue;
@@ -499,7 +523,7 @@ export function underlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
     const n = Math.ceil(L.W / 120) + 2;
     for (let i = 0; i < n * 2; i++) {
       const row = i % 4;
-      const y = S.wallMin + 10 + ((row * 0.27 + (i * 0.13) % 0.2) * (L.H - S.wallMin));
+      const y = S.wallMin + 10 + (row * 0.27 + ((i * 0.13) % 0.2)) * (L.H - S.wallMin);
       const x = ((t * (2.2 + row * 0.6) + i * 137) % (L.W + 300)) - 150;
       ctx.globalAlpha = fog * (info.night > 0.5 ? 0.4 : 0.55);
       ctx.drawImage(wisp, Math.round(x), Math.round(y));
@@ -647,15 +671,26 @@ function doeSpot(L: Layout): { x: number; y: number } | null {
     const S = spots(L);
     const plan = floorPlan(L);
     const trees = campData(L)?.trees ?? [];
-    const found = plan.find(18, 14, 60).filter(
-      (q) =>
-        q.y > S.wallMin + 30 &&
-        !L.rooms.some((rm) => rm.kind !== "lounge" && rm.kind !== "garden" && rm.kind !== "games" && q.x < rm.rect.x + rm.rect.w + 6 && q.x + 18 > rm.rect.x - 6 && q.y < rm.rect.y + rm.rect.h + 4 && q.y + 14 > rm.rect.y - 10) &&
-        !(campData(L)?.creek && q.x < campData(L)!.strips[1]!.x + campData(L)!.strips[1]!.w + 4 && q.x + 18 > campData(L)!.strips[1]!.x - 4) &&
-        !S.items.some((it) => Math.abs(it.x - q.x) < 22 && Math.abs(it.y - q.y) < 18) &&
-        !trees.some((t) => q.x < t.x + t.w + 12 && q.x + 18 > t.x - 12 && q.y < t.base + 4 && q.y + 14 > t.base - t.h) &&
-        !(q.x < L.eventArea.x + L.eventArea.w && q.x + 18 > L.eventArea.x && q.y < L.eventArea.y + L.eventArea.h && q.y + 14 > L.eventArea.y),
-    );
+    const found = plan
+      .find(18, 14, 60)
+      .filter(
+        (q) =>
+          q.y > S.wallMin + 30 &&
+          !L.rooms.some(
+            (rm) =>
+              rm.kind !== "lounge" &&
+              rm.kind !== "garden" &&
+              rm.kind !== "games" &&
+              q.x < rm.rect.x + rm.rect.w + 6 &&
+              q.x + 18 > rm.rect.x - 6 &&
+              q.y < rm.rect.y + rm.rect.h + 4 &&
+              q.y + 14 > rm.rect.y - 10,
+          ) &&
+          !(campData(L)?.creek && q.x < campData(L)!.strips[1]!.x + campData(L)!.strips[1]!.w + 4 && q.x + 18 > campData(L)!.strips[1]!.x - 4) &&
+          !S.items.some((it) => Math.abs(it.x - q.x) < 22 && Math.abs(it.y - q.y) < 18) &&
+          !trees.some((t) => q.x < t.x + t.w + 12 && q.x + 18 > t.x - 12 && q.y < t.base + 4 && q.y + 14 > t.base - t.h) &&
+          !(q.x < L.eventArea.x + L.eventArea.w && q.x + 18 > L.eventArea.x && q.y < L.eventArea.y + L.eventArea.h && q.y + 14 > L.eventArea.y),
+      );
     return found.length ? found[Math.floor(found.length / 2)]! : null;
   });
 }
@@ -776,4 +811,3 @@ export function darkness(night: number, _weather: unknown, classic: number): num
   const gloom = Math.max(0, classic - night * 0.5);
   return night * 0.7 + gloom;
 }
-

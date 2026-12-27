@@ -42,7 +42,13 @@ function wordSign(text: string, color: string, scale: number): { base: HTMLCanva
     const lit = makeCanvas(w + 2, h + 2, (ctx) => {
       // A soft halo pixel ring around the letters, then the tubes.
       ctx.globalAlpha = 0.35;
-      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) drawPixelText(ctx, text, 4 + dx, 4 + dy, color, scale);
+      for (const [dx, dy] of [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+      ] as const)
+        drawPixelText(ctx, text, 4 + dx, 4 + dy, color, scale);
       ctx.globalAlpha = 1;
       drawPixelText(ctx, text, 4, 4, color, scale);
       // Hot cores on bigger letters.
@@ -191,9 +197,7 @@ export function wallSigns(L: Layout): WallSign[] {
     for (const f of freeWall(L)) {
       const len = f.x1 - f.x0;
       const cx = (f.x0 + f.x1) / 2;
-      const below = L.rooms
-        .filter((r) => cx >= r.rect.x && cx < r.rect.x + r.rect.w && r.rect.y >= f.depth - 30)
-        .sort((a, b) => a.rect.y - b.rect.y)[0];
+      const below = L.rooms.filter((r) => cx >= r.rect.x && cx < r.rect.x + r.rect.w && r.rect.y >= f.depth - 30).sort((a, b) => a.rect.y - b.rect.y)[0];
       const words = WORDS[below?.kind ?? "none"] ?? WORDS.none!;
       const color = [P.mag, P.cyan, P.vio, P.yel, P.lime][(n + hash(`c${f.x0}`)) % 5]!;
       const word = words[(hash(`w${f.x0}`) + n) % words.length]!;
@@ -436,7 +440,13 @@ function pods(ctx: CanvasRenderingContext2D, L: Layout): void {
     carpet(ctx, r, "#110e1a", "#171324", "#1e192e");
     neonBorder(ctx, r, POD_TRIM[i % POD_TRIM.length]!, 2);
     // Corner markers.
-    for (const [cx, cy] of [[r.x + 4, r.y + 4], [r.x + r.w - 7, r.y + 4], [r.x + 4, r.y + r.h - 5], [r.x + r.w - 7, r.y + r.h - 5]] as const) rect(ctx, cx, cy, 3, 1, POD_TRIM[i % POD_TRIM.length]!);
+    for (const [cx, cy] of [
+      [r.x + 4, r.y + 4],
+      [r.x + r.w - 7, r.y + 4],
+      [r.x + 4, r.y + r.h - 5],
+      [r.x + r.w - 7, r.y + r.h - 5],
+    ] as const)
+      rect(ctx, cx, cy, 3, 1, POD_TRIM[i % POD_TRIM.length]!);
     if (!planOf(L)) return;
     // Capsule hotel: every desk column is a lit capsule with rounded hatches.
     const trim = POD_TRIM[i % POD_TRIM.length]!;
@@ -538,7 +548,10 @@ function drawFront(ctx: CanvasRenderingContext2D, f: Front): void {
 function mixHex(a: string, b: string, t: number): string {
   const pa = parseHex(a);
   const pb = parseHex(b);
-  const c = (i: number) => Math.round(pa[i]! + (pb[i]! - pa[i]!) * t).toString(16).padStart(2, "0");
+  const c = (i: number) =>
+    Math.round(pa[i]! + (pb[i]! - pa[i]!) * t)
+      .toString(16)
+      .padStart(2, "0");
   return `#${c(0)}${c(1)}${c(2)}`;
 }
 
@@ -555,7 +568,10 @@ function plazaFloor(ctx: CanvasRenderingContext2D, r: Rect): void {
   }
   const cx = r.x + r.w / 2;
   const cy = r.y + r.h / 2 + 2;
-  for (const [k, c] of [[1, P.magLo], [0.62, P.cyanLo]] as const) {
+  for (const [k, c] of [
+    [1, P.magLo],
+    [0.62, P.cyanLo],
+  ] as const) {
     const rx = Math.min(r.w / 2 - 8, 60) * k;
     const ry = Math.min(r.h / 2 - 3, 16) * k;
     for (let a = 0; a < Math.PI * 2; a += 0.03) rect(ctx, Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1, c);
@@ -583,7 +599,11 @@ function roomFloor(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
         const cy = r.y + r.h * 0.58;
         const rx0 = r.w / 2 - 6;
         const ry0 = Math.min(r.h * 0.42, rx0 * 0.62);
-        for (const [k, c] of [[1, "#2b4a7a"], [0.72, "#244068"], [0.44, "#2e5a88"]] as const) {
+        for (const [k, c] of [
+          [1, "#2b4a7a"],
+          [0.72, "#244068"],
+          [0.44, "#2e5a88"],
+        ] as const) {
           for (let a = 0; a < Math.PI * 2; a += 0.025) rect(ctx, Math.round(cx + Math.cos(a) * rx0 * k), Math.round(cy + Math.sin(a) * ry0 * k), 1, 1, c);
         }
         for (let s = 0; s < 8; s++) {
@@ -615,7 +635,11 @@ function roomFloor(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
       rug.rrect(3, 3, rug.w - 6, rug.h - 6, "#2a0f2e", 2);
       rug.rrect(7, 7, rug.w - 14, rug.h - 14, P.cyanLo, 1);
       rug.rrect(8, 8, rug.w - 16, rug.h - 16, "#1f0d26", 1);
-      for (let x = 12; x < rug.w - 12; x += 8) rug.set(x, Math.floor(rug.h / 2), P.magLo).set(x + 1, Math.floor(rug.h / 2) - 1, P.magLo).set(x + 1, Math.floor(rug.h / 2) + 1, P.magLo);
+      for (let x = 12; x < rug.w - 12; x += 8)
+        rug
+          .set(x, Math.floor(rug.h / 2), P.magLo)
+          .set(x + 1, Math.floor(rug.h / 2) - 1, P.magLo)
+          .set(x + 1, Math.floor(rug.h / 2) + 1, P.magLo);
       stamp(ctx, rug, r.x + Math.round((r.w - rug.w) / 2) + 6, r.y + 22);
       if (planOf(L)) {
         // A raised platform: a lit lip all round, steps down at the door.
@@ -672,7 +696,8 @@ function roomFloor(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
         for (let x = r.x; x < r.x + r.w; x += 4) rect(ctx, x, y, 4, 4, ((x + y) >> 2) % 2 ? "#0f2522" : "#122a24");
       }
       const rr = rng(hash(`moss${r.x}`));
-      for (let i = 0; i < (r.w * r.h) / 60; i++) rect(ctx, r.x + Math.floor(rr() * r.w), r.y + Math.floor(rr() * r.h), 1, 1, rr() < 0.2 ? "#3affc0" : rr() < 0.5 ? "#1d5a48" : "#174438");
+      for (let i = 0; i < (r.w * r.h) / 60; i++)
+        rect(ctx, r.x + Math.floor(rr() * r.w), r.y + Math.floor(rr() * r.h), 1, 1, rr() < 0.2 ? "#3affc0" : rr() < 0.5 ? "#1d5a48" : "#174438");
       for (let x = r.x + 10; x < r.x + r.w - 10; x += 14) {
         const y = r.y + r.h - 18 + Math.round(Math.sin(x * 0.08) * 3);
         rect(ctx, x, y, 9, 5, "#2b2a3e");
@@ -730,7 +755,8 @@ export function roomSign(room: Room, L: Layout): { x: number; y: number; base: H
   const seg = L.segments.find((sg) => r.x >= sg.x0 && r.x < sg.x1);
   if (seg !== undefined && r.y <= seg.depth + 1) return null;
   // Not where another room's glass front sits right above.
-  if (L.rooms.some((o) => o !== room && o.rect.x < r.x + r.w && o.rect.x + o.rect.w > r.x && o.rect.y + o.rect.h > r.y - 18 && o.rect.y + o.rect.h <= r.y + 2)) return null;
+  if (L.rooms.some((o) => o !== room && o.rect.x < r.x + r.w && o.rect.x + o.rect.w > r.x && o.rect.y + o.rect.h > r.y - 18 && o.rect.y + o.rect.h <= r.y + 2))
+    return null;
   const s = wordSign(def[0], def[1], 1);
   let cx = room.kind === "boss" && planOf(L) ? r.x + r.w * 0.68 : r.x + r.w / 2;
   if (room.doorSide === "top" && room.doorX !== undefined && Math.abs(room.doorX - cx) < s.base.width / 2 + 12) cx = r.x + r.w * 0.25;
@@ -750,7 +776,7 @@ function roomWalls(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
     rect(ctx, x + 1, r.y - (atWall ? 2 : 6), 1, r.h + (atWall ? 2 : 6), pane);
   }
   if (!atWall) {
-    const gap = room.doorSide === "top" ? room.doorX ?? -1 : -1;
+    const gap = room.doorSide === "top" ? (room.doorX ?? -1) : -1;
     for (let x = r.x - 2; x < r.x + r.w + 1; x++) {
       if (gap >= 0 && x >= gap - 9 && x < gap + 9) continue;
       rect(ctx, x, r.y - 8, 1, 2, frame);
@@ -788,7 +814,10 @@ function window(ctx: CanvasRenderingContext2D, win: Rect): void {
   g.rect(1, h + 2, w, 1, P.cyanLo);
   // Side jambs with tiny status LEDs.
   g.rect(1, 1, 3, h + 1, "#191430").rect(w - 2, 1, 3, h + 1, "#191430");
-  g.set(2, 6, P.mag).set(2, 9, P.magLo).set(w - 1, 6, P.cyan).set(w - 1, 9, P.cyanLo);
+  g.set(2, 6, P.mag)
+    .set(2, 9, P.magLo)
+    .set(w - 1, 6, P.cyan)
+    .set(w - 1, 9, P.cyanLo);
   g.outline(OUTLINE);
   for (let j = 4; j < h - 2; j++) {
     for (let i = 5; i < w - 3; i++) {
@@ -861,7 +890,10 @@ function legend(ctx: CanvasRenderingContext2D, n: Rect): void {
   g.rect(1, 1, n.w, 1, P.yel);
   g.rect(1, n.h, n.w, 1, P.yelLo);
   const qx = Math.floor(n.w / 2) - 1;
-  g.rect(qx, 4, 3, 1, P.yel).set(qx + 2, 5, P.yel).set(qx + 1, 6, P.yel).set(qx + 1, 8, P.yel);
+  g.rect(qx, 4, 3, 1, P.yel)
+    .set(qx + 2, 5, P.yel)
+    .set(qx + 1, 6, P.yel)
+    .set(qx + 1, 8, P.yel);
   g.outline(OUTLINE);
   stamp(ctx, g, n.x - 1, n.y - 1);
 }

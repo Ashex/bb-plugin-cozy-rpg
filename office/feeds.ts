@@ -96,10 +96,7 @@ export function decodeEntities(s: string): string {
 /** Feed bytes as text, in the charset the server or the XML declaration names (Slashdot's is ISO-8859-1). */
 export function decodeFeedBytes(bytes: Uint8Array, contentType: string | null): string {
   const head = String.fromCharCode(...bytes.subarray(0, 256));
-  const label =
-    /charset\s*=\s*["']?([\w.:-]+)/i.exec(contentType ?? "")?.[1] ??
-    /<\?xml[^>]*\sencoding\s*=\s*["']([\w.:-]+)["']/i.exec(head)?.[1] ??
-    "utf-8";
+  const label = /charset\s*=\s*["']?([\w.:-]+)/i.exec(contentType ?? "")?.[1] ?? /<\?xml[^>]*\sencoding\s*=\s*["']([\w.:-]+)["']/i.exec(head)?.[1] ?? "utf-8";
   try {
     return new TextDecoder(label).decode(bytes);
   } catch {

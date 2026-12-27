@@ -6,8 +6,23 @@ import { drawPixelText, Grid, makeCanvas, OUTLINE, cached, paRecolor, pixelTextW
 import { C, canes, fringe, spr, weave } from "./kit.ts";
 import { ctx2d } from "../../pixel.ts";
 
-const RATTAN_WOOD: Record<string, string> = { "#885c47": C.rattanLo, "#b38857": C.rattan, "#cfa86d": C.rattanHi, "#532e3d": C.rattanDk, "#eddf9c": C.white, "#e3bf88": C.rattanHi };
-const WASH_WOOD: Record<string, string> = { "#885c47": "#b9a688", "#b38857": "#e1d5bb", "#cfa86d": "#f3ecdc", "#532e3d": "#7a6a58", "#301c1c": "#6a5a48", "#35191f": "#6a5a48", "#e3bf88": "#f3ecdc" };
+const RATTAN_WOOD: Record<string, string> = {
+  "#885c47": C.rattanLo,
+  "#b38857": C.rattan,
+  "#cfa86d": C.rattanHi,
+  "#532e3d": C.rattanDk,
+  "#eddf9c": C.white,
+  "#e3bf88": C.rattanHi,
+};
+const WASH_WOOD: Record<string, string> = {
+  "#885c47": "#b9a688",
+  "#b38857": "#e1d5bb",
+  "#cfa86d": "#f3ecdc",
+  "#532e3d": "#7a6a58",
+  "#301c1c": "#6a5a48",
+  "#35191f": "#6a5a48",
+  "#e3bf88": "#f3ecdc",
+};
 
 // ------------------------------------------------------------------ lounge
 
@@ -17,7 +32,9 @@ function couch(): HTMLCanvasElement {
     // Throw pillows peek over the back.
     g.rrect(10, 1, 10, 5, C.aqua, 1).rect(11, 1, 8, 1, C.aquaHi);
     g.rrect(W - 20, 1, 10, 5, C.coral, 1).rect(W - 19, 1, 8, 1, C.coralHi);
-    g.set(14, 3, C.white).set(15, 3, C.white).set(W - 16, 3, C.sunHi);
+    g.set(14, 3, C.white)
+      .set(15, 3, C.white)
+      .set(W - 16, 3, C.sunHi);
     // The woven back, seen from behind.
     g.rrect(7, 4, W - 14, 13, C.rattan, 2);
     weave(g, 9, 6, W - 18, 10, C.rattan, C.rattanLo);
@@ -33,7 +50,9 @@ function couch(): HTMLCanvasElement {
       g.rect(ax + 1, 7, 7, 2, C.rattanHi);
       for (let y = 10; y < 21; y += 2) g.rect(ax + 1, y, 7, 1, C.rattanLo);
     }
-    g.rect(4, 23, 2, 3, C.rattanDk).rect(W - 6, 23, 2, 3, C.rattanDk).rect(W / 2 - 1, 23, 2, 2, C.rattanDk);
+    g.rect(4, 23, 2, 3, C.rattanDk)
+      .rect(W - 6, 23, 2, 3, C.rattanDk)
+      .rect(W / 2 - 1, 23, 2, 2, C.rattanDk);
   });
 }
 
@@ -63,7 +82,7 @@ function beanbag(a: string, b: string): HTMLCanvasElement {
     for (let y = 0; y < 16; y++) {
       for (let x = 0; x < 26; x++) {
         const c = tmp.get(x, y);
-        if (c) g.set(x, y, Math.floor((x + Math.floor(y / 3)) / 3) % 2 ? swap[c] ?? c : c);
+        if (c) g.set(x, y, Math.floor((x + Math.floor(y / 3)) / 3) % 2 ? (swap[c] ?? c) : c);
       }
     }
     g.rect(7, 4, 4, 1, C.white);
@@ -123,7 +142,9 @@ function pingPong(): HTMLCanvasElement {
     for (let y = 2; y < 14; y += 2) g.set(nx, y, "#cfcfcf");
     for (const lx of [4, w - 5, nx - 6, nx + 5]) {
       const h = lx === 4 || lx === w - 5 ? 7 : 5;
-      g.rect(lx, 17, 2, h, C.bamboo).set(lx, 19, C.bambooNode).set(lx + 1, 19, C.bambooNode);
+      g.rect(lx, 17, 2, h, C.bamboo)
+        .set(lx, 19, C.bambooNode)
+        .set(lx + 1, 19, C.bambooNode);
     }
   });
 }
@@ -184,7 +205,14 @@ function fishtankStand(): HTMLCanvasElement {
     g.ellipse(22, 10, 9, 8, rocks[0]!);
     g.ellipse(34, 9, 7, 7, rocks[2]!);
     g.rect(3, 2, 10, 1, "#c8beb2").rect(16, 2, 9, 1, "#b4ab9e").rect(29, 3, 8, 1, "#a8a094");
-    for (const [x, y] of [[6, 12], [20, 15], [31, 13], [14, 6], [36, 6]] as const) g.set(x, y, "#e8e2d6").set(x + 1, y, "#c8beb2");
+    for (const [x, y] of [
+      [6, 12],
+      [20, 15],
+      [31, 13],
+      [14, 6],
+      [36, 6],
+    ] as const)
+      g.set(x, y, "#e8e2d6").set(x + 1, y, "#c8beb2");
     g.set(25, 5, "#57b86f").set(26, 4, "#3f9a5a").set(27, 5, "#57b86f").set(10, 4, "#57b86f").set(11, 3, "#3f9a5a");
     g.rect(2, 19, 4, 2, "#6e665c").rect(36, 19, 4, 2, "#6e665c");
   });
@@ -193,8 +221,16 @@ function fishtankStand(): HTMLCanvasElement {
 function tvFrame(w: number, h: number, standing: boolean): HTMLCanvasElement {
   return spr(`tv-${w}-${h}-${standing}`, w + 2, h + (standing ? 22 : 4), (g) => {
     g.rrect(1, 1, w, h, C.bamboo, 1);
-    for (let i = 1; i <= w; i += 9) g.set(i, 1, C.bambooNode).set(i, 2, C.bambooNode).set(i + 4, h, C.bambooNode).set(i + 4, h - 1, C.bambooNode);
-    for (let j = 1; j <= h; j += 9) g.set(1, j, C.bambooNode).set(2, j, C.bambooNode).set(w, j + 4, C.bambooNode).set(w - 1, j + 4, C.bambooNode);
+    for (let i = 1; i <= w; i += 9)
+      g.set(i, 1, C.bambooNode)
+        .set(i, 2, C.bambooNode)
+        .set(i + 4, h, C.bambooNode)
+        .set(i + 4, h - 1, C.bambooNode);
+    for (let j = 1; j <= h; j += 9)
+      g.set(1, j, C.bambooNode)
+        .set(2, j, C.bambooNode)
+        .set(w, j + 4, C.bambooNode)
+        .set(w - 1, j + 4, C.bambooNode);
     g.rect(2, 1, w - 2, 1, C.bambooHi);
     g.rect(3, 3, w - 4, h - 4, "#14121c");
     g.set(w - 3, h - 1, C.aquaHi);
@@ -251,11 +287,16 @@ function kitchenCounter(w: number): HTMLCanvasElement {
       g.rect(w - 9, 3, 3, 8, "#24303a").set(w - 8, 4, "#5ad18a");
       // Coconuts and a bunch of bananas by the microwave.
       g.ellipse(w - 32, top - 2, 2, 2, C.coconut).set(w - 33, top - 3, C.coconutHi);
-      g.rect(w - 40, top - 2, 4, 1, C.sun).rect(w - 41, top - 3, 2, 1, C.sun).set(w - 36, top - 3, C.sunLo);
+      g.rect(w - 40, top - 2, 4, 1, C.sun)
+        .rect(w - 41, top - 3, 2, 1, C.sun)
+        .set(w - 36, top - 3, C.sunLo);
     }
     // Coconut cups with straws.
     const cupA = w >= 80 ? 60 : 24;
-    g.rect(cupA, top - 3, 3, 3, C.coconut).set(cupA + 1, top - 3, C.coconutHi).set(cupA + 2, top - 5, C.pink).set(cupA + 2, top - 4, C.pink);
+    g.rect(cupA, top - 3, 3, 3, C.coconut)
+      .set(cupA + 1, top - 3, C.coconutHi)
+      .set(cupA + 2, top - 5, C.pink)
+      .set(cupA + 2, top - 4, C.pink);
   });
 }
 
@@ -361,16 +402,31 @@ function islandBase(width: number): HTMLCanvasElement {
     fringe(g, 1, 13, w, 4, width);
     // Coconut drinks with umbrellas, a cocktail, a fruit bowl, limes.
     const drink = (x: number, umb: string) => {
-      g.ellipse(x, 6, 2, 1.8, C.coconut).set(x - 1, 5, C.coconutHi).set(x, 5, "#f4ead8");
-      g.set(x + 1, 3, umb).set(x + 2, 3, umb).set(x + 1, 2, umb).set(x, 3, umb).set(x + 1, 4, C.bambooLo);
+      g.ellipse(x, 6, 2, 1.8, C.coconut)
+        .set(x - 1, 5, C.coconutHi)
+        .set(x, 5, "#f4ead8");
+      g.set(x + 1, 3, umb)
+        .set(x + 2, 3, umb)
+        .set(x + 1, 2, umb)
+        .set(x, 3, umb)
+        .set(x + 1, 4, C.bambooLo);
     };
     drink(6, C.coral);
     if (w >= 50) drink(18, C.aqua);
     g.rect(24, 5, 3, 3, "#f6fbfb").rect(24, 6, 3, 2, "#ff9f40").set(25, 8, "#f6fbfb").set(25, 9, "#f6fbfb");
     g.ellipse(w - 12, 7, 5, 2.5, C.white);
-    g.rect(w - 15, 4, 3, 3, C.sun).set(w - 14, 3, C.palm).set(w - 15, 2, C.palmHi).set(w - 13, 2, C.palm);
-    g.set(w - 11, 6, C.hibiscus).set(w - 10, 6, C.lime).set(w - 9, 7, C.coral).set(w - 12, 7, "#ffa040");
-    if (w >= 60) g.rect(w - 29, 4, 7, 5, C.drift).rect(w - 28, 5, 2, 2, C.lime).rect(w - 25, 6, 2, 2, C.lime);
+    g.rect(w - 15, 4, 3, 3, C.sun)
+      .set(w - 14, 3, C.palm)
+      .set(w - 15, 2, C.palmHi)
+      .set(w - 13, 2, C.palm);
+    g.set(w - 11, 6, C.hibiscus)
+      .set(w - 10, 6, C.lime)
+      .set(w - 9, 7, C.coral)
+      .set(w - 12, 7, "#ffa040");
+    if (w >= 60)
+      g.rect(w - 29, 4, 7, 5, C.drift)
+        .rect(w - 28, 5, 2, 2, C.lime)
+        .rect(w - 25, 6, 2, 2, C.lime);
   });
 }
 
@@ -434,7 +490,11 @@ function meetingTable(): HTMLCanvasElement {
 function whiteboard(w: number): HTMLCanvasElement {
   return spr(`whiteboard-${w}`, w + 2, 46, (g) => {
     g.rect(1, 1, w, 34, C.bamboo);
-    for (let x = 1; x <= w; x += 8) g.set(x, 1, C.bambooNode).set(x, 2, C.bambooNode).set(x + 4, 33, C.bambooNode).set(x + 4, 34, C.bambooNode);
+    for (let x = 1; x <= w; x += 8)
+      g.set(x, 1, C.bambooNode)
+        .set(x, 2, C.bambooNode)
+        .set(x + 4, 33, C.bambooNode)
+        .set(x + 4, 34, C.bambooNode);
     g.vline(1, 1, 34, C.bambooLo);
     g.rect(3, 3, w - 4, 30, "#fbfcfd");
     g.rect(1, 35, w, 2, C.teak);
@@ -491,7 +551,9 @@ function front(w: number, gapX: number, kind: "cabana" | "teak" | "shed"): HTMLC
       if (kind === "cabana") {
         // Curtains gathered with a rope tie.
         g.rect(x + 11, 2, 3, 7, "#fffdf6");
-        g.set(x + 12, 5, C.rattanLo).set(x + 11, 5, C.rattanLo).set(x + 13, 5, C.rattanLo);
+        g.set(x + 12, 5, C.rattanLo)
+          .set(x + 11, 5, C.rattanLo)
+          .set(x + 13, 5, C.rattanLo);
       } else if (kind === "teak") {
         g.vline(x + 12, 1, 9, C.teakLo);
         g.set(x + 2, 3, "#ffffffaa").set(x + 3, 4, "#ffffffaa");
@@ -529,8 +591,16 @@ function bossDesk(w: number): HTMLCanvasElement {
     g.rect(8, 1, 14, 9, "#b5bfc7").rect(9, 2, 12, 7, "#d5dbe2");
     g.rect(26, 4, 9, 7, "#fbfaf5").rect(28, 3, 9, 7, "#ffffff").rect(29, 5, 6, 1, "#b9b0a2").rect(29, 7, 5, 1, "#b9b0a2");
     g.rect(w - 22, 8, 12, 3, C.bamboo).rect(w - 21, 9, 10, 1, C.bambooNode);
-    g.rect(w - 8, 5, 4, 4, C.coconut).set(w - 7, 5, C.coconutHi).set(w - 5, 3, C.aqua).set(w - 5, 4, C.aqua);
-    g.rect(w - 14, 6, 3, 2, C.white).set(w - 13, 5, C.palm).set(w - 14, 3, C.pink).set(w - 12, 2, C.pink).set(w - 13, 4, C.palm).set(w - 11, 4, C.hibiscus);
+    g.rect(w - 8, 5, 4, 4, C.coconut)
+      .set(w - 7, 5, C.coconutHi)
+      .set(w - 5, 3, C.aqua)
+      .set(w - 5, 4, C.aqua);
+    g.rect(w - 14, 6, 3, 2, C.white)
+      .set(w - 13, 5, C.palm)
+      .set(w - 14, 3, C.pink)
+      .set(w - 12, 2, C.pink)
+      .set(w - 13, 4, C.palm)
+      .set(w - 11, 4, C.hibiscus);
   });
 }
 
@@ -650,7 +720,13 @@ function dartboard(): HTMLCanvasElement {
     g.ellipse(9.5, 9.5, 5.5, 5.5, C.sandLight);
     g.ellipse(9.5, 9.5, 3.5, 3.5, C.aqua);
     g.ellipse(9.5, 9.5, 1.5, 1.5, C.coral);
-    for (const [x, y] of [[9, 1], [1, 9], [17, 10], [10, 17]] as const) g.set(x, y, C.driftDk);
+    for (const [x, y] of [
+      [9, 1],
+      [1, 9],
+      [17, 10],
+      [10, 17],
+    ] as const)
+      g.set(x, y, C.driftDk);
     g.rect(9, 19, 2, 12, C.driftLo).set(9, 22, C.driftDk).set(10, 27, C.driftDk);
     g.rect(5, 31, 10, 2, C.driftDk);
   });
@@ -854,9 +930,13 @@ export function beachProp(p: PropPlacement, L: Layout, classic: () => HTMLCanvas
     case "bin":
       return paRecolor("BIN", { "#757b7c": C.rattanLo, "#e1e3e9": C.rattanHi, "#3f3740": C.rattanDk, "#b5bfc7": C.rattan });
     case "bookshelf":
-      return cached("beach|bookshelf", () => recolor(classic(), { "#b97c46": "#e1d5bb", "#d9a066": "#f3ecdc", "#6e4528": "#b9a688", "#8a5a34": "#8a7a62", "#ecbd84": "#fbf6ea" }));
+      return cached("beach|bookshelf", () =>
+        recolor(classic(), { "#b97c46": "#e1d5bb", "#d9a066": "#f3ecdc", "#6e4528": "#b9a688", "#8a5a34": "#8a7a62", "#ecbd84": "#fbf6ea" }),
+      );
     case "printer":
-      return cached("beach|printer", () => recolor(classic(), { "#cfc6b8": "#e6f1ee", "#ddd6ca": "#f6fbfa", "#b9b0a2": "#9fd6d0", "#ece8e0": "#ffffff", "#3a3a46": "#2f4a54" }));
+      return cached("beach|printer", () =>
+        recolor(classic(), { "#cfc6b8": "#e6f1ee", "#ddd6ca": "#f6fbfa", "#b9b0a2": "#9fd6d0", "#ece8e0": "#ffffff", "#3a3a46": "#2f4a54" }),
+      );
     default:
       return null;
   }

@@ -201,12 +201,17 @@ export function homePose(p: PoseOf, info: PaintInfo): { pose: CharPose; expr: Ex
   if (p.spot === "bench" && bedAt(p.x, p.y)) return { pose: "stand", expr: "closed", facing: "front" };
   // Talking on a call: hands going now and then.
   const c = onCall.get(p.id);
-  if (c && c.talking === p.id && p.pose === "stand" && Math.floor(info.t * 1.4 + p.seed) % 4 === 0) return { pose: "raise", expr: Math.floor(info.t * 7) % 2 ? "open" : "happy", facing: p.facing };
+  if (c && c.talking === p.id && p.pose === "stand" && Math.floor(info.t * 1.4 + p.seed) % 4 === 0)
+    return { pose: "raise", expr: Math.floor(info.t * 7) % 2 ? "open" : "happy", facing: p.facing };
   return null;
 }
 
 /** A headset on whoever's on a call (the FaceTime ones hold up a phone instead). */
-export function homeDress(ctx: Ctx, a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look; spot?: string | null; id?: string }, t: number): void {
+export function homeDress(
+  ctx: Ctx,
+  a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look; spot?: string | null; id?: string },
+  t: number,
+): void {
   if (!a.id) return;
   const c = onCall.get(a.id);
   if (!c || c.kind === "lobby") return;

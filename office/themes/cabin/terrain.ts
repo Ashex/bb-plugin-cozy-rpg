@@ -91,7 +91,9 @@ function stackSprite(h: number): HTMLCanvasElement {
     g.rect(0, 0, 12, 3, C.beam).rect(0, 0, 12, 1, C.snow).rect(0, 1, 12, 1, C.snow);
     for (let y = 4; y + 4 <= h; y += 4) {
       for (let x = (y / 4) % 2 ? 0 : 2; x + 4 <= 12; x += 5) {
-        g.rect(x, y, 4, 4, C.beam).rect(x + 1, y + 1, 2, 2, "#d9b07a").set(x + 1, y + 1, "#e8c890");
+        g.rect(x, y, 4, 4, C.beam)
+          .rect(x + 1, y + 1, 2, 2, "#d9b07a")
+          .set(x + 1, y + 1, "#e8c890");
       }
     }
   });
@@ -130,7 +132,8 @@ export function paintTerrain(ctx: Ctx, L: Layout, p: CabinPlan): void {
     g.set(Math.floor(w / 3), 4, "#6e675e").set(Math.floor((w * 2) / 3), 5, "#ffffff");
     ctx.drawImage(g.toCanvas(), x, y);
   }
-  for (const s of t.scree) for (let i = 0; i < s.w * 0.6; i++) rect(ctx, s.x + Math.floor(h2(i, s.x) * s.w), s.y + Math.floor(h2(i, s.y) * s.h), 2, 1, i % 3 ? C.stoneLo : C.stone);
+  for (const s of t.scree)
+    for (let i = 0; i < s.w * 0.6; i++) rect(ctx, s.x + Math.floor(h2(i, s.x) * s.w), s.y + Math.floor(h2(i, s.y) * s.h), 2, 1, i % 3 ? C.stoneLo : C.stone);
   if (t.stream) frozenStream(ctx, t.stream);
   if (t.tarn) tarn(ctx, t.tarn);
   if (t.path) path(ctx, t.path);
@@ -162,7 +165,9 @@ function tarn(ctx: Ctx, r: Rect): void {
   g.ellipse(r.w / 2 - 0.5, r.h / 2 - 0.5, r.w / 2 - 2.5, r.h / 2 - 2.5, C.ice);
   g.ellipse(r.w / 2 + 2, r.h / 2 + 1, r.w / 2 - 8, r.h / 2 - 6, "#a8d4ea");
   // Cracks in the ice and a dusting of snow blown across it.
-  g.line(6, r.h / 2, r.w / 2, r.h / 2 - 3, C.iceDk).line(r.w / 2, r.h / 2 - 3, r.w - 9, r.h / 2 + 2, C.iceDk).line(r.w / 2, r.h / 2 - 3, r.w / 2 + 4, r.h - 5, C.iceDk);
+  g.line(6, r.h / 2, r.w / 2, r.h / 2 - 3, C.iceDk)
+    .line(r.w / 2, r.h / 2 - 3, r.w - 9, r.h / 2 + 2, C.iceDk)
+    .line(r.w / 2, r.h / 2 - 3, r.w / 2 + 4, r.h - 5, C.iceDk);
   g.rect(Math.round(r.w * 0.2), 4, 6, 1, "#ffffff").rect(Math.round(r.w * 0.6), r.h - 6, 5, 1, "#ffffff");
   g.outline(OUTLINE);
   ctx.drawImage(g.toCanvas(), r.x, r.y);
@@ -218,8 +223,8 @@ export function paintShell(ctx: Ctx, L: Layout, p: CabinPlan): void {
   // Snow banked against the outside of the walls.
   for (let y = yTop + 6; y < yBot; y++) {
     const k = Math.round(2 + Math.sin(y * 0.11) * 1.5 + Math.sin(y * 0.037) * 1.5);
-    rect(ctx, x0 - 1 - k, y, k, 1, (y % 7) ? C.snow : C.snowShade);
-    if (!p.deckWall || p.deckWall.x0 !== p.deckWall.x1) rect(ctx, x1 + 1, y, k, 1, (y % 5) ? C.snow : C.snowShade);
+    rect(ctx, x0 - 1 - k, y, k, 1, y % 7 ? C.snow : C.snowShade);
+    if (!p.deckWall || p.deckWall.x0 !== p.deckWall.x1) rect(ctx, x1 + 1, y, k, 1, y % 5 ? C.snow : C.snowShade);
   }
 }
 
@@ -277,7 +282,8 @@ function snowCap(L: Layout, t: Terrain, p: CabinPlan): HTMLCanvasElement {
           ctx.fillRect(r.x + x, r.y + Math.round(r.h * (r.jagged ? 0.25 : 0.1)) + (x % 3 === 0 ? 1 : 0), 1, k);
         }
       }
-      for (const q of t.pines) for (let j = 0; j < q.h; j += 3) ctx.fillRect(q.x - Math.round((j / q.h) * 5) - 1, q.y - q.h - 3 + j, Math.round((j / q.h) * 10) + 3, 1);
+      for (const q of t.pines)
+        for (let j = 0; j < q.h; j += 3) ctx.fillRect(q.x - Math.round((j / q.h) * 5) - 1, q.y - q.h - 3 + j, Math.round((j / q.h) * 10) + 3, 1);
       if (t.path) ctx.fillRect(t.path.x - 5, t.path.y0, 11, t.path.y1 - t.path.y0);
       if (t.logs) ctx.fillRect(t.logs.x, t.logs.y, t.logs.w, 4);
       if (t.tarn) {

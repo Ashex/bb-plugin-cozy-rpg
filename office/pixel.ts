@@ -146,14 +146,9 @@ export class Grid {
     for (let y = 0; y < this.h; y++) {
       for (let x = 0; x < this.w; x++) {
         if (this.get(x, y) !== null) continue;
-        let near =
-          filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1);
+        let near = filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1);
         if (!near && opts.diagonal) {
-          near =
-            filled(x - 1, y - 1) ||
-            filled(x + 1, y - 1) ||
-            filled(x - 1, y + 1) ||
-            filled(x + 1, y + 1);
+          near = filled(x - 1, y - 1) || filled(x + 1, y - 1) || filled(x - 1, y + 1) || filled(x + 1, y + 1);
         }
         if (near) add.push(y * this.w + x);
       }
@@ -207,19 +202,9 @@ export function parseColor(c: string): [number, number, number, number] {
   if (c.startsWith("#")) {
     const h = c.slice(1);
     if (h.length === 3 || h.length === 4) {
-      out = [
-        parseInt(h[0]! + h[0]!, 16),
-        parseInt(h[1]! + h[1]!, 16),
-        parseInt(h[2]! + h[2]!, 16),
-        h.length === 4 ? parseInt(h[3]! + h[3]!, 16) : 255,
-      ];
+      out = [parseInt(h[0]! + h[0]!, 16), parseInt(h[1]! + h[1]!, 16), parseInt(h[2]! + h[2]!, 16), h.length === 4 ? parseInt(h[3]! + h[3]!, 16) : 255];
     } else {
-      out = [
-        parseInt(h.slice(0, 2), 16),
-        parseInt(h.slice(2, 4), 16),
-        parseInt(h.slice(4, 6), 16),
-        h.length === 8 ? parseInt(h.slice(6, 8), 16) : 255,
-      ];
+      out = [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), h.length === 8 ? parseInt(h.slice(6, 8), 16) : 255];
     }
   }
   colorCache.set(c, out);

@@ -51,7 +51,9 @@ function sized(key: string, classic: () => HTMLCanvasElement, draw: (g: Grid, w:
 
 /** A tiny mug (3×3 plus a handle), seen from above-front. */
 function mug(g: Grid, x: number, y: number, body: string): void {
-  g.rect(x, y, 3, 3, body).set(x + 1, y, C.espresso).set(x + 3, y + 1, body);
+  g.rect(x, y, 3, 3, body)
+    .set(x + 1, y, C.espresso)
+    .set(x + 3, y + 1, body);
 }
 
 // ------------------------------------------------------------------ the fireside corner
@@ -166,8 +168,13 @@ function bookshelf(classic: () => HTMLCanvasElement): HTMLCanvasElement {
       while (x < r - 2) {
         if (si === 0 && x >= r - 11 && x < r - 3) {
           // A small framed photo and a sprig in a jar.
-          g.rect(r - 10, sy + bh - 6, 5, 6, C.brass).rect(r - 9, sy + bh - 5, 3, 4, "#9fd0e6").set(r - 8, sy + bh - 3, C.leafLo);
-          g.rect(r - 4, sy + bh - 3, 2, 3, K.ceramic).set(r - 4, sy + bh - 5, C.leaf).set(r - 3, sy + bh - 6, C.leafHi).set(r - 5, sy + bh - 4, C.leaf);
+          g.rect(r - 10, sy + bh - 6, 5, 6, C.brass)
+            .rect(r - 9, sy + bh - 5, 3, 4, "#9fd0e6")
+            .set(r - 8, sy + bh - 3, C.leafLo);
+          g.rect(r - 4, sy + bh - 3, 2, 3, K.ceramic)
+            .set(r - 4, sy + bh - 5, C.leaf)
+            .set(r - 3, sy + bh - 6, C.leafHi)
+            .set(r - 5, sy + bh - 4, C.leaf);
           x = r - 2;
           continue;
         }
@@ -351,7 +358,11 @@ function farmTable(classic: () => HTMLCanvasElement): HTMLCanvasElement {
     g.rect(cx, 11, 13, 1, C.paperLo);
     // A candle jar and a vase with a stem.
     g.rect(8, 9, 4, 4, C.amber).rect(8, 9, 4, 1, C.warm).set(9, 8, C.brassHi);
-    g.rect(r - 12, 8, 3, 5, "#9fd0e6").set(r - 11, 6, C.leaf).set(r - 11, 7, C.leafLo).set(r - 12, 5, C.chalkPink).set(r - 10, 5, C.chalkPink);
+    g.rect(r - 12, 8, 3, 5, "#9fd0e6")
+      .set(r - 11, 6, C.leaf)
+      .set(r - 11, 7, C.leafLo)
+      .set(r - 12, 5, C.chalkPink)
+      .set(r - 10, 5, C.chalkPink);
   });
 }
 
@@ -454,7 +465,9 @@ function espressoBar(classic: () => HTMLCanvasElement): HTMLCanvasElement {
     for (let i = 0; i < Math.floor(r / 9); i++) {
       const x = 3 + ((i * 37) % Math.max(1, r - 10));
       const y = 2 + ((i * 5) % 6);
-      g.set(x, y, C.vein).set(x + 1, y + 1, C.vein).set(x + 2, y + 1, C.marbleLo);
+      g.set(x, y, C.vein)
+        .set(x + 1, y + 1, C.vein)
+        .set(x + 2, y + 1, C.marbleLo);
     }
     g.rect(1, 10, r, 1, C.marbleHi);
     g.rect(1, 11, r, 1, C.marbleLo);
@@ -483,7 +496,9 @@ function espressoBar(classic: () => HTMLCanvasElement): HTMLCanvasElement {
     if (r >= 90) {
       const cx = Math.floor(r / 2) - 6;
       g.rect(cx, 18, 12, 8, C.board).rect(cx, 18, 12, 1, C.boardHi);
-      g.hline(cx + 2, 20, 6, C.chalk).hline(cx + 2, 22, 8, C.chalkYellow).hline(cx + 2, 24, 5, C.chalk);
+      g.hline(cx + 2, 20, 6, C.chalk)
+        .hline(cx + 2, 22, 8, C.chalkYellow)
+        .hline(cx + 2, 24, 5, C.chalk);
       g.set(cx + 3, 17, C.brass).set(cx + 8, 17, C.brass);
     }
     // The brass foot rail on little posts, and the kick plate.
@@ -652,19 +667,24 @@ function aiBox(classic: () => HTMLCanvasElement): HTMLCanvasElement {
 function front(p: PropPlacement, classic: () => HTMLCanvasElement): HTMLCanvasElement | null {
   if (p.id === "server-glass") {
     // The back room's front: a low brick half-wall with a wooden cap.
-    return sized("store-front", classic, (g, w) => {
-      g.rect(0, 0, w, 1, OUTLINE);
-      g.rect(0, 1, w, 2, C.walnutHi);
-      g.rect(0, 3, w, 1, C.walnutLo);
-      for (let y = 4; y < 10; y++) {
-        for (let x = 0; x < w; x++) {
-          const row = Math.floor((y - 4) / 3);
-          const joint = (y - 4) % 3 === 2 || (x + row * 4) % 8 === 0;
-          g.set(x, y, joint ? C.mortar : (x * 3 + row) % 7 === 0 ? C.brickLo : C.brick);
+    return sized(
+      "store-front",
+      classic,
+      (g, w) => {
+        g.rect(0, 0, w, 1, OUTLINE);
+        g.rect(0, 1, w, 2, C.walnutHi);
+        g.rect(0, 3, w, 1, C.walnutLo);
+        for (let y = 4; y < 10; y++) {
+          for (let x = 0; x < w; x++) {
+            const row = Math.floor((y - 4) / 3);
+            const joint = (y - 4) % 3 === 2 || (x + row * 4) % 8 === 0;
+            g.set(x, y, joint ? C.mortar : (x * 3 + row) % 7 === 0 ? C.brickLo : C.brick);
+          }
         }
-      }
-      g.rect(0, 10, w, 1, OUTLINE);
-    }, false);
+        g.rect(0, 10, w, 1, OUTLINE);
+      },
+      false,
+    );
   }
   return null;
 }
@@ -682,7 +702,9 @@ function cornerTable(classic: () => HTMLCanvasElement): HTMLCanvasElement {
     g.rect(1, 17, r, 5, C.walnut);
     g.rect(1, 17, r, 1, C.walnutHi);
     const px = Math.floor(r / 2) - 5;
-    g.rect(px, 18, 11, 3, C.brass).hline(px + 1, 19, 9, C.brassLo).set(px, 18, C.brassHi);
+    g.rect(px, 18, 11, 3, C.brass)
+      .hline(px + 1, 19, 9, C.brassLo)
+      .set(px, 18, C.brassHi);
     g.rect(3, 22, 4, h - 23, C.walnutLo).rect(r - 5, 22, 4, h - 23, C.walnutLo);
     g.vline(3, 22, h - 23, C.walnut).vline(r - 5, 22, h - 23, C.walnut);
   });
@@ -730,16 +752,23 @@ function dogBasket(classic: () => HTMLCanvasElement): HTMLCanvasElement {
 
 function turfRunner(classic: () => HTMLCanvasElement): HTMLCanvasElement {
   // A strip of indoor turf: mown stripes, a stitched edge, the cup near the far end.
-  return sized("putting-green", classic, (g, w) => {
-    g.rrect(1, 1, w - 2, 11, K.turfLo, 1);
-    g.rrect(1, 1, w - 2, 10, K.turf, 1);
-    for (let x = 3; x < w - 3; x += 8) g.rect(x, 2, 4, 8, K.turfHi);
-    g.rect(2, 1, w - 4, 1, "#7cbc70");
-    for (let x = 3; x < w - 3; x += 3) g.set(x, 10, C.cream);
-    g.rect(9, 3, 1, 6, C.cream);
-    g.rect(w - 13, 5, 5, 3, "#1c2a1d").rect(w - 12, 5, 3, 1, "#0f1810").rect(w - 13, 8, 5, 1, "#8fd88b");
-    g.outline(OUTLINE);
-  }, false);
+  return sized(
+    "putting-green",
+    classic,
+    (g, w) => {
+      g.rrect(1, 1, w - 2, 11, K.turfLo, 1);
+      g.rrect(1, 1, w - 2, 10, K.turf, 1);
+      for (let x = 3; x < w - 3; x += 8) g.rect(x, 2, 4, 8, K.turfHi);
+      g.rect(2, 1, w - 4, 1, "#7cbc70");
+      for (let x = 3; x < w - 3; x += 3) g.set(x, 10, C.cream);
+      g.rect(9, 3, 1, 6, C.cream);
+      g.rect(w - 13, 5, 5, 3, "#1c2a1d")
+        .rect(w - 12, 5, 3, 1, "#0f1810")
+        .rect(w - 13, 8, 5, 1, "#8fd88b");
+      g.outline(OUTLINE);
+    },
+    false,
+  );
 }
 
 // ------------------------------------------------------------------ the props
@@ -841,7 +870,13 @@ export function cafePlant(name: PlantPlacement["sprite"]): HTMLCanvasElement | n
     case "PLANT":
       // A monstera in a white ceramic pot.
       return sprite("plant", 16, 32, (g) => {
-        for (const [x, y, w, h] of [[2, 10, 6, 5], [8, 8, 6, 5], [4, 4, 6, 5], [9, 14, 5, 4], [1, 15, 5, 4]] as const) {
+        for (const [x, y, w, h] of [
+          [2, 10, 6, 5],
+          [8, 8, 6, 5],
+          [4, 4, 6, 5],
+          [9, 14, 5, 4],
+          [1, 15, 5, 4],
+        ] as const) {
           g.rrect(x, y, w, h, C.leaf, 1);
           g.set(x + 1, y + 1, C.leafHi);
           g.set(x + Math.floor(w / 2), y + 2, OUTLINE).set(x + Math.floor(w / 2), y + 3, C.leafLo);
@@ -864,7 +899,18 @@ export function cafePlant(name: PlantPlacement["sprite"]): HTMLCanvasElement | n
       return sprite("large-plant", 32, 48, (g) => {
         g.vline(15, 8, 26, C.walnut).vline(16, 10, 24, C.walnutHi);
         g.line(15, 22, 9, 16, C.walnut).line(16, 18, 22, 12, C.walnut);
-        const blobs: [number, number][] = [[15, 4], [9, 9], [21, 8], [6, 15], [24, 15], [11, 19], [20, 21], [15, 12], [8, 24], [23, 26]];
+        const blobs: [number, number][] = [
+          [15, 4],
+          [9, 9],
+          [21, 8],
+          [6, 15],
+          [24, 15],
+          [11, 19],
+          [20, 21],
+          [15, 12],
+          [8, 24],
+          [23, 26],
+        ];
         blobs.forEach(([x, y], i) => {
           g.rrect(x - 3, y - 2, 7, 6, i % 3 === 0 ? C.leafLo : C.leaf, 2);
           g.set(x - 1, y - 1, C.leafHi).set(x, y - 1, C.leafHi);
@@ -889,7 +935,14 @@ export function cafePlant(name: PlantPlacement["sprite"]): HTMLCanvasElement | n
     case "POT":
       // A small succulent in a little terracotta pot.
       return sprite("pot", 16, 16, (g) => {
-        for (const [x, y] of [[5, 4], [8, 3], [10, 5], [6, 7], [9, 7]] as const) g.rrect(x, y, 3, 3, C.leafHi, 1);
+        for (const [x, y] of [
+          [5, 4],
+          [8, 3],
+          [10, 5],
+          [6, 7],
+          [9, 7],
+        ] as const)
+          g.rrect(x, y, 3, 3, C.leafHi, 1);
         g.set(7, 5, C.leaf).set(10, 6, C.leaf);
         pot(g, 4, 9, 9, 6);
       });
@@ -900,7 +953,12 @@ export function cafePlant(name: PlantPlacement["sprite"]): HTMLCanvasElement | n
         g.set(6, 6, C.creamLo).set(10, 6, C.creamLo);
         pot(g, 4, 10, 9, 6, true);
         leaves(g, 8, 10, 6, 3, 2);
-        for (const [x, len] of [[3, 14], [7, 18], [11, 12], [13, 9]] as const) {
+        for (const [x, len] of [
+          [3, 14],
+          [7, 18],
+          [11, 12],
+          [13, 9],
+        ] as const) {
           for (let y = 15; y < 15 + len; y++) {
             g.set(x + (y % 4 === 0 ? 1 : 0), y, y % 3 === 0 ? C.leafHi : C.leaf);
           }

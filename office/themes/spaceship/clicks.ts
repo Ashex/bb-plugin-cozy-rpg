@@ -69,7 +69,14 @@ const SEAT_LINES: Record<SeatKind, [string, string][]> = {
   ],
 };
 
-const SEAT_SHOW: Record<SeatKind, StationShow | null> = { officer: null, helm: "helmAt", ops: "opsAt", side: "opsAt", science: "scienceAt", tactical: "scanAt" };
+const SEAT_SHOW: Record<SeatKind, StationShow | null> = {
+  officer: null,
+  helm: "helmAt",
+  ops: "opsAt",
+  side: "opsAt",
+  science: "scienceAt",
+  tactical: "scanAt",
+};
 
 const AI_LINES = [
   "Good morning, crew. Oxygen levels: delightful.",
@@ -165,7 +172,14 @@ function chatter(act: SceneryActions, at: Point, r: number, lines: string[], del
 /** Spots along a lane in front of something, reached the way an existing spot is (its hallway, aisle and lane). */
 function along(base: { path: Point[] }, xs: number[], y: number, facing: GatherSpot["facing"], activity: string): GatherSpot[] {
   const lane = base.path[base.path.length - 2]!;
-  return xs.map((x) => ({ x, y, facing, pose: "stand" as const, activity, path: [...base.path.slice(0, -2), { x: lane.x, y: lane.y }, { x, y: lane.y }, { x, y }] }));
+  return xs.map((x) => ({
+    x,
+    y,
+    facing,
+    pose: "stand" as const,
+    activity,
+    path: [...base.path.slice(0, -2), { x: lane.x, y: lane.y }, { x, y: lane.y }, { x, y }],
+  }));
 }
 
 function jump(act: SceneryActions): string | null {
@@ -175,7 +189,9 @@ function jump(act: SceneryActions): string | null {
   SHIP.system = (SHIP.system + 1) % SYSTEMS.length;
   const plan = planOf(act.L)!;
   const v = plan.viewscreen;
-  const name = systemOf(SHIP.system).name.toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+  const name = systemOf(SHIP.system)
+    .name.toLowerCase()
+    .replace(/(^|\s)\S/g, (c) => c.toUpperCase());
   chatter(act, { x: v.x + v.w / 2, y: v.y + v.h + 40 }, 220, [pick(["Hold on to your coffee!", "Here we go!", "Jumping!"]), `${name}. Lovely.`], 0.2, 2.6);
   return "ship-warp";
 }
@@ -228,7 +244,19 @@ function redAlert(act: SceneryActions): string | null {
       [r.x + r.w - 26, r.y + 64],
     ] as const) {
       if (y > r.y + r.h - 20) continue;
-      spots.push({ x, y, facing: x < r.x + r.w / 2 ? "left" : "right", pose: "stand", activity: "at a station for red alert", path: [{ x: doorX, y: hall, c: true }, { x: doorX, y: r.y + r.h + 3 }, { x: doorX, y }, { x, y }] });
+      spots.push({
+        x,
+        y,
+        facing: x < r.x + r.w / 2 ? "left" : "right",
+        pose: "stand",
+        activity: "at a station for red alert",
+        path: [
+          { x: doorX, y: hall, c: true },
+          { x: doorX, y: r.y + r.h + 3 },
+          { x: doorX, y },
+          { x, y },
+        ],
+      });
     }
     const g = act.gather(spots, 3, [
       { at: 0.3, who: 0, say: "Stations, everyone!" },
@@ -244,7 +272,13 @@ function readyRoom(act: SceneryActions): string | null {
   const d = planOf(act.L)!.readyRoom;
   if (!d || since(SHIP.readyAt, act.t, 4) >= 0) return null;
   SHIP.readyAt = act.t;
-  chatter(act, { x: d.x + 20, y: d.y + d.h }, 200, [pick(["Ready room's all yours, captain.", "Knock knock. Just the fish.", "Anyone seen my mug? Last seen in there."])], 0.5);
+  chatter(
+    act,
+    { x: d.x + 20, y: d.y + d.h },
+    200,
+    [pick(["Ready room's all yours, captain.", "Knock knock. Just the fish.", "Anyone seen my mug? Last seen in there."])],
+    0.5,
+  );
   return "ship-door";
 }
 
@@ -272,7 +306,9 @@ function core(act: SceneryActions): string | null {
   if (!c || since(SHIP.coreAt, act.t, 1.5) >= 0) return null;
   SHIP.coreAt = act.t;
   SHIP.coreHiccup = Math.random() < 0.3;
-  const lines = SHIP.coreHiccup ? ["Was that a hiccup?", "It does that. Probably."] : [pick(["Purring like a kitten.", "Listen to her hum.", "That's a happy core."])];
+  const lines = SHIP.coreHiccup
+    ? ["Was that a hiccup?", "It does that. Probably."]
+    : [pick(["Purring like a kitten.", "Listen to her hum.", "That's a happy core."])];
   chatter(act, { x: c.x + c.w / 2, y: c.y + c.h }, 180, lines, 0.6);
   return "ship-core";
 }
@@ -297,7 +333,8 @@ function ai(act: SceneryActions): string | null {
   lastLine = i;
   SHIP.aiAt = act.t;
   SHIP.aiLine = AI_LINES[i]!;
-  if (Math.random() < 0.6) chatter(act, { x: a.x + 8, y: a.y + 50 }, 200, [pick(["Thanks, ship.", "Good to know.", "Noted, ship.", "Love you too, ship."])], 4.2);
+  if (Math.random() < 0.6)
+    chatter(act, { x: a.x + 8, y: a.y + 50 }, 200, [pick(["Thanks, ship.", "Good to know.", "Noted, ship.", "Love you too, ship."])], 4.2);
   return "ship-ai";
 }
 
@@ -310,11 +347,15 @@ function hydro(act: SceneryActions): string | null {
   const bay = plan.troughs[0] && plan.troughs[0].w > 20 ? plan.troughs[0] : null;
   const g =
     bay && bench
-      ? act.gather(along(bench, [bay.x + Math.round(bay.w * 0.3), bay.x + Math.round(bay.w * 0.7)], bay.y + bay.h + 10, "back", "harvesting the hydroponics"), 7, [
-          { at: 0.6, who: 0, say: "Look at them go!" },
-          { at: 3, who: 1, say: "Salad for the whole crew." },
-          { at: 5.4, who: 0, say: "Save me a tomato." },
-        ])
+      ? act.gather(
+          along(bench, [bay.x + Math.round(bay.w * 0.3), bay.x + Math.round(bay.w * 0.7)], bay.y + bay.h + 10, "back", "harvesting the hydroponics"),
+          7,
+          [
+            { at: 0.6, who: 0, say: "Look at them go!" },
+            { at: 3, who: 1, say: "Salad for the whole crew." },
+            { at: 5.4, who: 0, say: "Save me a tomato." },
+          ],
+        )
       : null;
   if (!g) chatter(act, { x: r.x + r.w / 2, y: r.y + r.h }, 180, ["Look at them go!", "Salad for the whole crew."], 1);
   return "ship-grow";
@@ -368,7 +409,16 @@ function seat(act: SceneryActions, id: string): string | null {
   }
   const spot = act.L.byId.get(s.id);
   const g = act.gather(
-    [{ x: s.x, y: s.y, facing: spot?.facing ?? "back", pose: spot?.pose ?? "sit-back", activity: s.kind === "officer" ? "keeping the captain company" : `at the ${s.kind === "ops" ? "operations" : s.kind} station`, path: s.path }],
+    [
+      {
+        x: s.x,
+        y: s.y,
+        facing: spot?.facing ?? "back",
+        pose: spot?.pose ?? "sit-back",
+        activity: s.kind === "officer" ? "keeping the captain company" : `at the ${s.kind === "ops" ? "operations" : s.kind} station`,
+        path: s.path,
+      },
+    ],
     9,
     [
       { at: 0.2, who: 0, say: first, seconds: 2.4 },

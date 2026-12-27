@@ -92,7 +92,23 @@ export type SoundName =
 const QUICK = new Set<SoundName>(["blip", "bonk", "chomp", "pew", "pop", "boom", "miss", "point", "select"]);
 
 /** Quiet background sounds play softer than event sounds. */
-const AMBIENT = new Set<SoundName>(["pingpong", "bubble", "coffee", "roomba", "purr", "door", "marker", "toss", "giggle", "whistle", "walkie", "wrench", "drill", "fixed", "typing"]);
+const AMBIENT = new Set<SoundName>([
+  "pingpong",
+  "bubble",
+  "coffee",
+  "roomba",
+  "purr",
+  "door",
+  "marker",
+  "toss",
+  "giggle",
+  "whistle",
+  "walkie",
+  "wrench",
+  "drill",
+  "fixed",
+  "typing",
+]);
 
 /** Building blocks a theme's sound recipes use. */
 export interface Synth {
@@ -149,7 +165,11 @@ export class Sound {
       this.master.connect(limiter).connect(this.ctx.destination);
     }
     // Resuming stays pending until the browser allows it.
-    if (this.ctx.state === "suspended") void this.ctx.resume().then(() => this.playHeld(), () => undefined);
+    if (this.ctx.state === "suspended")
+      void this.ctx.resume().then(
+        () => this.playHeld(),
+        () => undefined,
+      );
     else this.playHeld();
   }
 
@@ -201,14 +221,7 @@ export class Sound {
     this.lastAt = performance.now();
     const amb = background ? 0.35 : 1;
 
-    const tone = (
-      freq: number,
-      start: number,
-      dur: number,
-      type: OscillatorType,
-      vol: number,
-      slideTo?: number,
-    ) => {
+    const tone = (freq: number, start: number, dur: number, type: OscillatorType, vol: number, slideTo?: number) => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.type = type;
@@ -577,9 +590,17 @@ export class Sound {
         // Sleigh bells over the first phrase of a winter tune.
         for (let i = 0; i < 10; i++) noise(i * 0.09, 0.07, 0.05, 7000 + (i % 3) * 900);
         [
-          [659.3, 0.18], [659.3, 0.18], [659.3, 0.36],
-          [659.3, 0.18], [659.3, 0.18], [659.3, 0.36],
-          [659.3, 0.18], [784, 0.18], [523.3, 0.27], [587.3, 0.09], [659.3, 0.5],
+          [659.3, 0.18],
+          [659.3, 0.18],
+          [659.3, 0.36],
+          [659.3, 0.18],
+          [659.3, 0.18],
+          [659.3, 0.36],
+          [659.3, 0.18],
+          [784, 0.18],
+          [523.3, 0.27],
+          [587.3, 0.09],
+          [659.3, 0.5],
         ].reduce((t0, [f, d]) => {
           tone(f!, t0, d! * 0.9, "triangle", 0.11);
           tone(f! * 2, t0, d! * 0.5, "sine", 0.025);
@@ -590,9 +611,17 @@ export class Sound {
       case "lantern": {
         // A gentle children's lantern song on a music box.
         const tune: [number, number][] = [
-          [392, 0.3], [523.3, 0.3], [392, 0.3], [523.3, 0.3],
-          [587.3, 0.3], [659.3, 0.3], [587.3, 0.6],
-          [523.3, 0.3], [493.9, 0.3], [440, 0.3], [392, 0.6],
+          [392, 0.3],
+          [523.3, 0.3],
+          [392, 0.3],
+          [523.3, 0.3],
+          [587.3, 0.3],
+          [659.3, 0.3],
+          [587.3, 0.6],
+          [523.3, 0.3],
+          [493.9, 0.3],
+          [440, 0.3],
+          [392, 0.6],
         ];
         tune.reduce((t0, [f, d]) => {
           tone(f, t0, d * 1.4, "sine", 0.09);
@@ -625,13 +654,29 @@ export class Sound {
         // A drone and a plucked phrase that bends into its notes.
         tone(146.8, 0, 2.2, "sine", 0.04);
         tone(220, 0, 2.2, "sine", 0.025);
-        [[293.7, 329.6], [370, 370], [440, 440], [493.9, 440], [370, 392], [329.6, 293.7]].forEach(([f, to], i) => {
+        [
+          [293.7, 329.6],
+          [370, 370],
+          [440, 440],
+          [493.9, 440],
+          [370, 392],
+          [329.6, 293.7],
+        ].forEach(([f, to], i) => {
           tone(f!, i * 0.28, 0.5, "sawtooth", 0.035, to);
           tone(f! * 2, i * 0.28, 0.2, "sine", 0.02);
         });
         break;
       case "steeldrum":
-        [[523.3, 0.2], [659.3, 0.2], [784, 0.4], [659.3, 0.2], [698.5, 0.2], [880, 0.4], [784, 0.2], [659.3, 0.6]].reduce((t0, [f, d]) => {
+        [
+          [523.3, 0.2],
+          [659.3, 0.2],
+          [784, 0.4],
+          [659.3, 0.2],
+          [698.5, 0.2],
+          [880, 0.4],
+          [784, 0.2],
+          [659.3, 0.6],
+        ].reduce((t0, [f, d]) => {
           tone(f!, t0, 0.45, "sine", 0.1);
           tone(f! * 2.01, t0, 0.18, "sine", 0.04);
           tone(f! * 3.98, t0, 0.08, "sine", 0.015);

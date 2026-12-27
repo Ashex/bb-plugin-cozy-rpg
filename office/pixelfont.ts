@@ -55,14 +55,7 @@ const GLYPHS: Record<string, string> = {
 const glyph = (ch: string): string => GLYPHS[ch] ?? GLYPHS["?"]!;
 
 /** Draw text at (x, y) top-left; `s` scales each font pixel. Returns the width. */
-export function drawPixelText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  color: string,
-  s = 1,
-): number {
+export function drawPixelText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, color: string, s = 1): number {
   ctx.fillStyle = color;
   let cx = x;
   for (const ch of text.toUpperCase()) {

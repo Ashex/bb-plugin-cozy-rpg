@@ -186,7 +186,7 @@ export function Buddy(props: Props) {
           st.pause = 2 + Math.random() * 4;
         }
         facing = st.dir > 0 ? "right" : "left";
-        pose = (`walk${Math.floor(st.walked / 3) % 4}` as CharPose);
+        pose = `walk${Math.floor(st.walked / 3) % 4}` as CharPose;
       }
       // Played by a party member's rpg.actor character, like in the office.
       const actor = actorOf(current.id);
@@ -306,8 +306,14 @@ export function Buddy(props: Props) {
           <b>{current.displayTitle}</b>
           <span>
             {here ? relabel(themeById(scenery), "This thread in the office · ") : ""}
-            {count > 0 ? `${count} ${count === 1 ? "update" : "updates"} since you last looked` : kind ? WAIT_LABEL[kind] : moodOf(current) === "working" ? "Working" : "Hanging out"} · open
-            Cozy RPG
+            {count > 0
+              ? `${count} ${count === 1 ? "update" : "updates"} since you last looked`
+              : kind
+                ? WAIT_LABEL[kind]
+                : moodOf(current) === "working"
+                  ? "Working"
+                  : "Hanging out"}{" "}
+            · open Cozy RPG
           </span>
         </span>
       ) : null}

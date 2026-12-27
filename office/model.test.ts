@@ -126,13 +126,20 @@ test("squeeze-in seats: the hearth is picked at random with the desks, spare sea
   const idle = real.map((_, i) => thread(`home-${i}`));
   const workers = Array.from({ length: 4 }, (_, i) => thread(`w${i}`, { status: "active" }));
   const few = assignSpots([...idle, ...workers], C.spots, new Map(), homes, NOW);
-  for (const w of workers) assert.ok(open.some((s) => s.id === few.spots.get(w.id)), `${w.id} at a desk or the hearth`);
+  for (const w of workers)
+    assert.ok(
+      open.some((s) => s.id === few.spots.get(w.id)),
+      `${w.id} at a desk or the hearth`,
+    );
   // More than the desks and the hearth hold: the spare seats fill in order.
   const many = Array.from({ length: open.length + 2 }, (_, i) => thread(`m${i}`, { status: "active" }));
   const full = assignSpots(many, C.spots, new Map(), new Map(), NOW);
   const used = new Set(full.spots.values());
   for (const s of open) assert.ok(used.has(s.id));
-  assert.deepEqual(spare.filter((s) => used.has(s.id)).map((s) => s.id), spare.slice(0, 2).map((s) => s.id));
+  assert.deepEqual(
+    spare.filter((s) => used.has(s.id)).map((s) => s.id),
+    spare.slice(0, 2).map((s) => s.id),
+  );
 });
 
 test("a home desk stays free for its thread while others are free, and stays its home after a detour", () => {
@@ -227,7 +234,18 @@ test("layouts fill any panel size and keep every spot reachable", () => {
 
 test("every office past the smallest has a server room, and tall ones don't sprawl", () => {
   // A folded phone, a tablet in landscape and one held upright, and friends.
-  for (const [w, h, threads] of [[390, 600, 16], [600, 425, 16], [600, 698, 16], [600, 446, 12], [900, 420, 8], [345, 640, 8], [390, 844, 12], [700, 480, 8], [600, 365, 16], [700, 360, 8]] as const) {
+  for (const [w, h, threads] of [
+    [390, 600, 16],
+    [600, 425, 16],
+    [600, 698, 16],
+    [600, 446, 12],
+    [900, 420, 8],
+    [345, 640, 8],
+    [390, 844, 12],
+    [700, 480, 8],
+    [600, 365, 16],
+    [700, 360, 8],
+  ] as const) {
     const lay = buildLayout(w, h, { threads });
     assert.ok(lay.server, `${w}×${h} has a server room`);
     const s = lay.server!;
@@ -238,18 +256,29 @@ test("every office past the smallest has a server room, and tall ones don't spra
     }
     // Nobody walks through the server room.
     for (const spot of lay.spots) {
-      for (const p of spot.path) assert.ok(!(p.x > s.x && p.x < s.x + s.w && p.y > s.y && p.y < s.y + s.h), `${w}×${h}: ${spot.id} walks through the server room`);
+      for (const p of spot.path)
+        assert.ok(!(p.x > s.x && p.x < s.x + s.w && p.y > s.y && p.y < s.y + s.h), `${w}×${h}: ${spot.id} walks through the server room`);
     }
   }
   const tall = buildLayout(600, 698, { threads: 16 });
   assert.ok(tall.waiting.h <= 170, `waiting room stays compact (${tall.waiting.h})`);
   assert.ok(tall.meeting.h <= 230, `meeting room stays compact (${tall.meeting.h})`);
-  assert.ok(tall.rooms.some((r) => r.kind === "garden"), "a garden fills the space under the waiting room");
-  assert.ok(tall.rooms.some((r) => r.kind === "library"), "a reading nook fills the tall lounge");
+  assert.ok(
+    tall.rooms.some((r) => r.kind === "garden"),
+    "a garden fills the space under the waiting room",
+  );
+  assert.ok(
+    tall.rooms.some((r) => r.kind === "library"),
+    "a reading nook fills the tall lounge",
+  );
 });
 
 test("a phone held upright gets a stacked office without a big empty bottom", () => {
-  for (const [w, h] of [[390, 844], [360, 900], [345, 640]] as const) {
+  for (const [w, h] of [
+    [390, 844],
+    [360, 900],
+    [345, 640],
+  ] as const) {
     const lay = buildLayout(w, h);
     assert.ok(lay.portrait, `${w}×${h} is portrait`);
     const bottom = Math.max(...lay.rooms.map((r) => r.rect.y + r.rect.h));
@@ -357,7 +386,12 @@ test("seasonal parties only happen in their season", () => {
 });
 
 test("office events gather idle threads and leave busy ones alone", () => {
-  const ts = [thread("idle1"), thread("idle2"), thread("busy", { status: "active" }), thread("q", { indicator: "waiting-for-input", hasPendingInteraction: true, interaction: "question" })];
+  const ts = [
+    thread("idle1"),
+    thread("idle2"),
+    thread("busy", { status: "active" }),
+    thread("q", { indicator: "waiting-for-input", hasPendingInteraction: true, interaction: "question" }),
+  ];
   const plan = planEvent("party", L.eventArea, L.net, 2);
   assert.equal(plan.spots.length, 2);
   for (const s of plan.spots) assert.ok(s.path[0]!.c && L.net.halls.includes(s.path[0]!.y));
@@ -420,7 +454,18 @@ function homesSpots(n = 3): Layout["spots"] {
   const out: Layout["spots"] = [];
   for (let h = 0; h < n; h++) {
     for (const [i, g] of groups.entries()) {
-      out.push({ id: g === "desk" ? `desk-${h}` : `home-${h}-${g}`, kind: g === "desk" ? "desk" : "huddle", group: g, x: h * 100 + i, y: 50, facing: "front", pose: "stand", path: [{ x: 0, y: 0, c: true }], activity: g, home: h });
+      out.push({
+        id: g === "desk" ? `desk-${h}` : `home-${h}-${g}`,
+        kind: g === "desk" ? "desk" : "huddle",
+        group: g,
+        x: h * 100 + i,
+        y: 50,
+        facing: "front",
+        pose: "stand",
+        path: [{ x: 0, y: 0, c: true }],
+        activity: g,
+        home: h,
+      });
     }
   }
   out.push({ id: "event-0", kind: "event", group: "event", x: 0, y: 200, facing: "front", pose: "stand", path: [{ x: 0, y: 0, c: true }], activity: "party" });
@@ -436,7 +481,13 @@ test("homes: one resident each, who only goes to spots of their own home", () =>
   assert.equal(new Set(homes).size, 3, "everyone has a home of their own");
   // Each state picks its spot within the home.
   const prev = new Map(a.spots);
-  const b = assignSpots([thread("work", { status: "active", indicator: "plan-mode" }), ts[1]!, thread("idle", { status: "active" })], spots, prev, new Map(), NOW);
+  const b = assignSpots(
+    [thread("work", { status: "active", indicator: "plan-mode" }), ts[1]!, thread("idle", { status: "active" })],
+    spots,
+    prev,
+    new Map(),
+    NOW,
+  );
   assert.equal(home(b.spots.get("work")), homes[0]);
   assert.equal(spots.find((s) => s.id === b.spots.get("work"))?.group, "meeting");
   assert.equal(home(b.spots.get("idle")), homes[2]);

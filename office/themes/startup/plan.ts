@@ -183,13 +183,33 @@ function buildBunkRoom(b: Builder, r: Rect, hallY: number): { board: Rect; bunk:
   const boardY = r.y + 50;
   for (const [i, k] of [0.3, 0.7].entries()) {
     const x = Math.round(board.x + boardW * k);
-    b.spot({ id: `board-${i}`, kind: "whiteboard", group: "meeting", x, y: boardY, facing: "back", pose: "draw", path: lane(x, boardY, boardY + 2), activity: "planning at the whiteboard" });
+    b.spot({
+      id: `board-${i}`,
+      kind: "whiteboard",
+      group: "meeting",
+      x,
+      y: boardY,
+      facing: "back",
+      pose: "draw",
+      path: lane(x, boardY, boardY + 2),
+      activity: "planning at the whiteboard",
+    });
   }
   const bunk = hasBunk ? { x: r.x + r.w - bunkW - 3, y: r.y - 8, w: bunkW, h: 46 } : null;
   const presentY = boardY - 2;
   const presentEnd = r.x + r.w - 10 - (bunk ? bunkW : 0);
   for (let i = 0, x = board.x + boardW + 14; i < 2 && x <= presentEnd; i++, x += 22) {
-    b.spot({ id: `present-${i}`, kind: "present", group: "present", x, y: presentY, facing: "front", pose: "stand", path: lane(x, presentY, presentY + 8), activity: "presenting a plan for your review" });
+    b.spot({
+      id: `present-${i}`,
+      kind: "present",
+      group: "present",
+      x,
+      y: presentY,
+      facing: "front",
+      pose: "stand",
+      path: lane(x, presentY, presentY + 8),
+      activity: "presenting a plan for your review",
+    });
   }
   const tableX = r.x + Math.round((r.w - 68) / 2) - 6;
   if (r.h >= 150) {
@@ -199,12 +219,32 @@ function buildBunkRoom(b: Builder, r: Rect, hallY: number): { board: Rect; bunk:
     const bottomY = tableY + 38;
     for (const [i, dx] of [12, 34, 56].entries()) {
       const x = tableX + dx;
-      b.spot({ id: `meet-t${i}`, kind: "meeting-seat", group: "meeting", x, y: topY, facing: "front", pose: "sit-front", path: lane(x, topY, tableY - 6), activity: "going through the plans" });
+      b.spot({
+        id: `meet-t${i}`,
+        kind: "meeting-seat",
+        group: "meeting",
+        x,
+        y: topY,
+        facing: "front",
+        pose: "sit-front",
+        path: lane(x, topY, tableY - 6),
+        activity: "going through the plans",
+      });
       b.prop(`meet-chair-t${i}`, "meeting-chair-front", x - 8, topY - 24, topY - 1);
     }
     for (const [i, dx] of [12, 34, 56].entries()) {
       const x = tableX + dx;
-      b.spot({ id: `meet-${i}`, kind: "meeting-seat", group: "meeting", x, y: bottomY, facing: "back", pose: "sit-back", path: lane(x, bottomY, bottomY + 6), activity: "planning in the meeting room" });
+      b.spot({
+        id: `meet-${i}`,
+        kind: "meeting-seat",
+        group: "meeting",
+        x,
+        y: bottomY,
+        facing: "back",
+        pose: "sit-back",
+        path: lane(x, bottomY, bottomY + 6),
+        activity: "planning in the meeting room",
+      });
       b.prop(`meet-chair-${i}`, "meeting-chair-back", x - 8, bottomY - 14, bottomY + 2);
     }
     if (r.h >= 180) b.prop("plan-rolls", "plan-rolls", r.x + 6, r.y + r.h - 34, r.y + r.h - 6);
@@ -214,7 +254,17 @@ function buildBunkRoom(b: Builder, r: Rect, hallY: number): { board: Rect; bunk:
     b.prop("meeting-table", "meeting-table", tableX, tableY, tableY + 30);
     for (const [i, dx] of [12, 34, 56].entries()) {
       const x = tableX + dx;
-      b.spot({ id: `meet-${i}`, kind: "meeting-seat", group: "meeting", x, y: seatY, facing: "back", pose: "sit-back", path: lane(x, seatY, seatY + 6), activity: "planning in the meeting room" });
+      b.spot({
+        id: `meet-${i}`,
+        kind: "meeting-seat",
+        group: "meeting",
+        x,
+        y: seatY,
+        facing: "back",
+        pose: "sit-back",
+        path: lane(x, seatY, seatY + 6),
+        activity: "planning in the meeting room",
+      });
       b.prop(`meet-chair-${i}`, "meeting-chair-back", x - 8, seatY - 14, seatY + 2);
     }
   }
@@ -245,7 +295,12 @@ function buildEntry(b: Builder, r: Rect, hallY: number): void {
         y,
         facing: "front",
         pose: "sit-front",
-        path: [{ x: aisleX, y: hallY, c: true }, { x: aisleX, y: y - 22 }, { x, y: y - 22 }, { x, y }],
+        path: [
+          { x: aisleX, y: hallY, c: true },
+          { x: aisleX, y: y - 22 },
+          { x, y: y - 22 },
+          { x, y },
+        ],
         activity: "waiting for you",
         lift: 2,
       });
@@ -270,7 +325,23 @@ function buildYard(b: Builder, Y: Rect, hallY: number, aisleX: number): { yard: 
   let hammock: Yard["hammock"] = null;
   const lounger = (x: number, y: number) => {
     loungers.push({ x, y });
-    b.spot({ id: `lounger-${loungers.length}`, kind: "bench", group: "lounge", x, y, facing: "front", pose: "sit-front", path: [{ x: aisleX, y: hallY, c: true }, { x: aisleX, y: y + 8 }, { x, y: y + 8 }, { x, y }], activity: "working on a tan by the pool", lift: 2 });
+    b.spot({
+      id: `lounger-${loungers.length}`,
+      kind: "bench",
+      group: "lounge",
+      x,
+      y,
+      facing: "front",
+      pose: "sit-front",
+      path: [
+        { x: aisleX, y: hallY, c: true },
+        { x: aisleX, y: y + 8 },
+        { x, y: y + 8 },
+        { x, y },
+      ],
+      activity: "working on a tan by the pool",
+      lift: 2,
+    });
   };
   if (Y.w < 170) {
     // Stacked: the lawn on top, the pool along the bottom.
@@ -291,7 +362,23 @@ function buildYard(b: Builder, Y: Rect, hallY: number, aisleX: number): { yard: 
     hammock = { x: hx, y: hy, w: hw };
     palms.push({ x: hx, y: hy - 2 }, { x: hx + hw, y: hy - 2 });
     const cx = hx + Math.round(hw / 2);
-    b.spot({ id: "hammock", kind: "bench", group: "nap", x: cx, y: hy, facing: "front", pose: "nap", path: [{ x: aisleX, y: hallY, c: true }, { x: aisleX, y: hy + 8 }, { x: cx, y: hy + 8 }, { x: cx, y: hy }], activity: "napping in the hammock", lift: 3 });
+    b.spot({
+      id: "hammock",
+      kind: "bench",
+      group: "nap",
+      x: cx,
+      y: hy,
+      facing: "front",
+      pose: "nap",
+      path: [
+        { x: aisleX, y: hallY, c: true },
+        { x: aisleX, y: hy + 8 },
+        { x: cx, y: hy + 8 },
+        { x: cx, y: hy },
+      ],
+      activity: "napping in the hammock",
+      lift: 3,
+    });
     if (pool.w >= 96) lounger(pool.x + pool.w - 16, hy);
   }
   // The lawn: the grill at its top left, a lemon tree in the far corner when there's room.
@@ -328,7 +415,12 @@ function buildGarage(b: Builder, G: Rect, hallY: number): void {
   // The cabinet in the top corner, reached down the cage's side.
   const ax = G.x + G.w - 28;
   const ay = G.y + 2;
-  buildArcade(b, ax, ay, [{ x: ax - 8, y: hallY, c: true }, { x: ax - 8, y: ay + 62 }, { x: ax + 12, y: ay + 62 }, { x: ax + 12, y: ay + 58 }]);
+  buildArcade(b, ax, ay, [
+    { x: ax - 8, y: hallY, c: true },
+    { x: ax - 8, y: ay + 62 },
+    { x: ax + 12, y: ay + 62 },
+    { x: ax + 12, y: ay + 58 },
+  ]);
 }
 
 /** A garage corner (short panels): the water jug, the printer and the bin by the wall, the server cage beside them. */
@@ -368,7 +460,13 @@ function floorZone(lounge: Rect, y: number, entry: Point, max?: number, avoid?: 
 /** Camping chairs in the garage, in a row above the water jug and the server cage (the rehearsal keeps the floor above). */
 function garageZone(G: Rect, hallY: number): Zone {
   // In from the hallway down the water jug's way; up to the arcade cabinet's.
-  return { at: inRows({ x: G.x + 12, y: G.y + G.h - 46, w: G.w - 60, h: 0 }, 22, 28), seat: () => "camp", activity: "coding in a camping chair in the garage", entry: { x: G.x + 10, y: hallY }, max: 5 };
+  return {
+    at: inRows({ x: G.x + 12, y: G.y + G.h - 46, w: G.w - 60, h: 0 }, 22, 28),
+    seat: () => "camp",
+    activity: "coding in a camping chair in the garage",
+    entry: { x: G.x + 10, y: hallY },
+    max: 5,
+  };
 }
 
 /** Out back: loungers under the pool beside the hammock, then camping chairs, towels and beanbags across the lawn (from the pool's side). */
@@ -438,7 +536,11 @@ function serverWay(L: Layout): Point[] | null {
   const cost = (p: Point) => Math.abs(p.x - cx) + Math.abs(p.y - sy) * 0.6;
   const way = ways.reduce((a, p) => (cost(p) < cost(a) ? p : a));
   const x = way.x < server.x ? server.x + 14 : server.x + server.w - 14;
-  return [{ x: way.x, y: way.y }, { x: way.x, y: sy }, { x, y: sy }];
+  return [
+    { x: way.x, y: way.y },
+    { x: way.x, y: sy },
+    { x, y: sy },
+  ];
 }
 
 function extras(L: Layout): Point[][] {
@@ -446,7 +548,11 @@ function extras(L: Layout): Point[][] {
   const way = serverWay(L);
   if (way) out.push(way);
   const cooler = L.byId.get("cooler");
-  if (cooler) out.push([{ x: cooler.x + 29, y: cooler.path[0]!.y }, { x: cooler.x + 29, y: cooler.y }]);
+  if (cooler)
+    out.push([
+      { x: cooler.x + 29, y: cooler.path[0]!.y },
+      { x: cooler.x + 29, y: cooler.y },
+    ]);
   out.push(L.entrancePath);
   return out;
 }
@@ -522,7 +628,10 @@ function hangWall(L: Layout, lot: Lot, wallTv: Rect | null): void {
   }
   if (L.patrol.length < 2) {
     const hy = L.net.halls[0]!;
-    L.patrol = [{ x: lot.x0 + 12, y: hy, c: true }, { x: lot.x1 - 12, y: hy, c: true }];
+    L.patrol = [
+      { x: lot.x0 + 12, y: hy, c: true },
+      { x: lot.x1 - 12, y: hy, c: true },
+    ];
   }
 }
 
@@ -536,13 +645,20 @@ function wallsOf(L: Layout, plan: StartupPlan): Rect[] {
   const out: Rect[] = [];
   for (const c of plan.cells) {
     const r = c.r;
-    for (const [on, y] of [[c.sides.t, r.y], [c.sides.b, r.y + r.h + 1]] as const) {
+    for (const [on, y] of [
+      [c.sides.t, r.y],
+      [c.sides.b, r.y + r.h + 1],
+    ] as const) {
       if (!on) continue;
       for (const [a, b] of wallRuns(r.x, r.x + r.w, doorways(L, plan, true, y, r.x, r.x + r.w))) out.push({ x: a - 2, y: y - 3, w: b - a + 4, h: 11 });
     }
-    for (const [on, x] of [[c.sides.l, r.x + 1], [c.sides.r, r.x + r.w - 2]] as const) {
+    for (const [on, x] of [
+      [c.sides.l, r.x + 1],
+      [c.sides.r, r.x + r.w - 2],
+    ] as const) {
       if (!on) continue;
-      for (const [a, b] of wallRuns(r.y, r.y + r.h - (c.sides.b ? 0 : 6), doorways(L, plan, false, x, r.y, r.y + r.h))) out.push({ x: x - 2, y: a - 2, w: 4, h: b - a + 2 });
+      for (const [a, b] of wallRuns(r.y, r.y + r.h - (c.sides.b ? 0 : 6), doorways(L, plan, false, x, r.y, r.y + r.h)))
+        out.push({ x: x - 2, y: a - 2, w: 4, h: b - a + 2 });
     }
   }
   // The squeeze-ins' seats (a camping chair, a stool, a beanbag) and the old futon.
@@ -583,7 +699,9 @@ export function acrossFloorOf(L: Layout): Rect[] {
   learnWalkways(L0);
   const key = (s: { a: Point; b: Point }) => `${s.a.x},${s.a.y},${s.b.x},${s.b.y}`;
   const old = new Set((walkwaysOf(L0.net) ?? []).map(key));
-  return now.filter((s) => !old.has(key(s))).map((s) => ({ x: Math.min(s.a.x, s.b.x) - 5, y: Math.min(s.a.y, s.b.y) - 5, w: Math.abs(s.b.x - s.a.x) + 10, h: Math.abs(s.b.y - s.a.y) + 10 }));
+  return now
+    .filter((s) => !old.has(key(s)))
+    .map((s) => ({ x: Math.min(s.a.x, s.b.x) - 5, y: Math.min(s.a.y, s.b.y) - 5, w: Math.abs(s.b.x - s.a.x) + 10, h: Math.abs(s.b.y - s.a.y) + 10 }));
 }
 
 function done(L: Layout, plan: Omit<StartupPlan, "startup" | "extra">, wallTv: Rect | null): Layout {
@@ -675,7 +793,11 @@ function wide(W: number, H: number, threads: number): Layout {
     // ---- under the hallway: the garage, the entryway (desks by the back door if the living room's full), your room
     const G: Rect = { x: c1x, y: lowY, w: c1w, h: hB };
     buildGarage(b, G, h1);
-    garage = { r: { x: x0 + 4, y: lowY, w: a12 - HALF + 2 - (x0 + 4), h: hB }, door: { x: x0 - 1, y: lowY + 10, w: 6, h: hB - 20 }, access: { hallY: h1, x: G.x + 44 } };
+    garage = {
+      r: { x: x0 + 4, y: lowY, w: a12 - HALF + 2 - (x0 + 4), h: hB },
+      door: { x: x0 - 1, y: lowY + 10, w: 6, h: hB - 20 },
+      access: { hallY: h1, x: G.x + 44 },
+    };
     cells.push({ kind: "garage", r: garage.r, sides: { t: true, b: true, l: false, r: true } });
     const extraPod = placed < desks && c2w >= 140 && hB >= 108;
     if (extraPod) {
@@ -854,7 +976,11 @@ function portrait(W: number, H: number, threads: number): Layout {
         const ww = Math.round(rect.w * 0.56);
         waiting = { x: rect.x, y: rect.y + 4, w: ww - 4, h: rect.h - 58 };
         buildEntry(b, waiting, hallY);
-        cells.push({ kind: "entry", r: { x: band.x, y: rect.y - 2, w: rect.x + ww + 2 - band.x, h: waiting.h + 10 }, sides: { t: true, b: false, l: false, r: true } });
+        cells.push({
+          kind: "entry",
+          r: { x: band.x, y: rect.y - 2, w: rect.x + ww + 2 - band.x, h: waiting.h + 10 },
+          sides: { t: true, b: false, l: false, r: true },
+        });
         const bossRoom: Rect = { x: rect.x + ww + 4, y: rect.y + 4, w: rect.w - ww - 4, h: Math.min(rect.h - 8, H - 4 - (rect.y + 4)) };
         boss = buildBoss(b, bossRoom, hallY);
         // The garage corner under the entryway.

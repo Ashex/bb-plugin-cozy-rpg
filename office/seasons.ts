@@ -484,7 +484,12 @@ function heartTable(ctx: Ctx, x: number, y: number, t: number): void {
   px(ctx, x + 6, y - 5, 1, 1, "#ffd84a");
   px(ctx, x + 9, y - 5, 1, 1, "#ffd84a");
   px(ctx, x - 11, y - 9, 3, 6, "#9fd8ff");
-  for (const [dx, dy] of [[-12, -12], [-10, -13], [-9, -11]] as const) px(ctx, x + dx, y + dy, 2, 2, Math.floor(t + dx) % 5 ? "#e5484d" : "#ff6b8b");
+  for (const [dx, dy] of [
+    [-12, -12],
+    [-10, -13],
+    [-9, -11],
+  ] as const)
+    px(ctx, x + dx, y + dy, 2, 2, Math.floor(t + dx) % 5 ? "#e5484d" : "#ff6b8b");
 }
 
 // ------------------------------------------------------------------ the office, decorated
@@ -555,7 +560,13 @@ export function drawSeasonWall(ctx: Ctx, L: Layout, season: Season, t: number, n
           ctx.fillRect(x, y + i, 1, 1);
           ctx.fillRect(x + i, y + i, 1, 1);
         }
-        for (const [dx, dy] of [[3, 1], [1, 3], [5, 3], [3, 5]] as const) ctx.fillRect(x + dx, y + dy, 1, 1);
+        for (const [dx, dy] of [
+          [3, 1],
+          [1, 3],
+          [5, 3],
+          [3, 5],
+        ] as const)
+          ctx.fillRect(x + dx, y + dy, 1, 1);
       }
       break;
     case "laternenfest": {
@@ -635,7 +646,10 @@ export function drawSeasonWall(ctx: Ctx, L: Layout, season: Season, t: number, n
     case "snowday":
       // Paper snowflakes on the panes, snow on the sills.
       for (const w of L.wall.windows) {
-        for (const [fx, fy] of [[w.x + 7, w.y + 6], [w.x + w.w - 8, w.y + w.h - 9]] as const) {
+        for (const [fx, fy] of [
+          [w.x + 7, w.y + 6],
+          [w.x + w.w - 8, w.y + w.h - 9],
+        ] as const) {
           px(ctx, fx - 2, fy, 5, 1, "#ffffff");
           px(ctx, fx, fy - 2, 1, 5, "#ffffff");
           px(ctx, fx - 1, fy - 1, 1, 1, "#ffffff");
@@ -765,7 +779,12 @@ export function seasonItems(ctx: Ctx, L: Layout, season: Season, t: number, nigh
     case "valentines":
       at(desk, (p) => {
         px(ctx, p.x - 2, p.y - 6, 4, 6, "#9fd8ff");
-        for (const [dx, dy] of [[-3, -9], [0, -10], [2, -8]] as const) px(ctx, p.x + dx, p.y + dy, 2, 2, "#e5484d");
+        for (const [dx, dy] of [
+          [-3, -9],
+          [0, -10],
+          [2, -8],
+        ] as const)
+          px(ctx, p.x + dx, p.y + dy, 2, 2, "#e5484d");
       });
       break;
     case "stpatricks":
@@ -787,7 +806,11 @@ export function seasonItems(ctx: Ctx, L: Layout, season: Season, t: number, nigh
     case "spring":
       at(desk, (p) => {
         px(ctx, p.x - 3, p.y - 4, 6, 4, "#c4622d");
-        for (const [dx, c] of [[-3, "#ff6b8b"], [0, "#ffd84a"], [3, "#e5484d"]] as const) {
+        for (const [dx, c] of [
+          [-3, "#ff6b8b"],
+          [0, "#ffd84a"],
+          [3, "#e5484d"],
+        ] as const) {
           px(ctx, p.x + dx, p.y - 9, 1, 5, "#3f9a5a");
           px(ctx, p.x + dx - 1, p.y - 11, 3, 2, c);
         }
@@ -1159,7 +1182,8 @@ export function seasonalEventFloor(ctx: Ctx, plan: EventPlan, t: number, night: 
       break;
     case "thanksgiving": {
       const leaves = ["#e5484d", "#ff8a3d", "#d9a531", "#b0632a"];
-      for (let i = 0; i < 22; i++) px(ctx, area.x + 6 + ((i * 43) % Math.max(1, area.w - 12)), area.y + 14 + ((i * 19) % Math.max(1, area.h - 16)), 2, 1, leaves[i % leaves.length]!);
+      for (let i = 0; i < 22; i++)
+        px(ctx, area.x + 6 + ((i * 43) % Math.max(1, area.w - 12)), area.y + 14 + ((i * 19) % Math.max(1, area.h - 16)), 2, 1, leaves[i % leaves.length]!);
       break;
     }
     case "easter":
@@ -1211,10 +1235,19 @@ export function seasonalEventDecor(ctx: Ctx, plan: EventPlan, t: number): Drawab
           px(ctx, c.x - 8, c.y - 7, 16, 8, "#3a3546");
           px(ctx, c.x - 7, c.y - 8, 14, 2, "#86e07f");
           for (let i = 0; i < 3; i++) px(ctx, c.x - 4 + i * 4 + Math.sin(t * 2 + i), c.y - 10 - ((t * 6 + i * 3) % 7), 1, 1, "#b6f5a0");
-          for (const [dx, col] of [[-12, "#ff6b8b"], [11, "#ffd84a"], [-14, "#8e5bd8"]] as const) px(ctx, c.x + dx, c.y, 2, 2, col);
+          for (const [dx, col] of [
+            [-12, "#ff6b8b"],
+            [11, "#ffd84a"],
+            [-14, "#8e5bd8"],
+          ] as const)
+            px(ctx, c.x + dx, c.y, 2, 2, col);
         },
       });
-      for (const [dx, dy, size] of [[-area.w * 0.36, 10, 2], [area.w * 0.36, 12, 1], [area.w * 0.3, -8, 1]] as const) {
+      for (const [dx, dy, size] of [
+        [-area.w * 0.36, 10, 2],
+        [area.w * 0.36, 12, 1],
+        [area.w * 0.3, -8, 1],
+      ] as const) {
         const p = { x: Math.round(c.x + dx), y: Math.round(c.y + dy) };
         out.push({ z: p.y, draw: () => drawPumpkin(ctx, p.x, p.y, t, true, size) });
       }

@@ -159,8 +159,7 @@ export const NOOK_PREFIX = "nook-";
 const STALL_COLORS: readonly StallColor[] = ["crimson", "sapphire", "emerald", "gold"];
 const STALL_KINDS: readonly StallKind[] = ["alchemy", "runes", "blades", "curios"];
 
-const overlaps = (a: Rect, b: Rect, pad = 0): boolean =>
-  a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+const overlaps = (a: Rect, b: Rect, pad = 0): boolean => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
 
 /** Derive 48px-wide striped market stall bays from the layout's desk pods. */
 function stallsFromPods(pods: readonly Rect[]): GuildStall[] {
@@ -214,10 +213,7 @@ function archwaysFor(L: Layout, wallTv: Rect | null): Rect[] {
     let x = sg.x0 + 6;
     while (x + archW <= sg.x1 - 6) {
       const r: Rect = { x, y: 6, w: archW, h: archH };
-      const blocked =
-        avoid.some((a) => overlaps(r, a, 2)) ||
-        out.some((o) => overlaps(r, o, 3)) ||
-        w.pillars.some((p) => r.x < p + 6 && r.x + r.w > p - 6);
+      const blocked = avoid.some((a) => overlaps(r, a, 2)) || out.some((o) => overlaps(r, o, 3)) || w.pillars.some((p) => r.x < p + 6 && r.x + r.w > p - 6);
       if (blocked) {
         x += 4;
       } else {
@@ -252,9 +248,7 @@ function makeClearChecker(L: Layout, extraBlocked: Rect[]) {
   if (L.boss.toys?.green) addPath([L.boss.seat, ...L.boss.toys.green.walk]);
 
   const walled = L.rooms.filter((r) => r.walls).map((r) => r.rect);
-  const propBoxes: Rect[] = L.props
-    .filter((p) => p.kind !== "glass-front")
-    .map((p) => ({ x: p.x, y: p.y, w: p.w ?? 26, h: Math.max(14, p.z - p.y) }));
+  const propBoxes: Rect[] = L.props.filter((p) => p.kind !== "glass-front").map((p) => ({ x: p.x, y: p.y, w: p.w ?? 26, h: Math.max(14, p.z - p.y) }));
   const deskBoxes: Rect[] = L.desks.map((d) => ({ x: d.x - 2, y: d.y - 12, w: 52, h: 52 }));
   const spotBoxes: Rect[] = L.spots.map((s) => ({ x: s.x - 9, y: s.y - 20, w: 18, h: 24 }));
   const placed: Rect[] = [...extraBlocked];
@@ -339,11 +333,9 @@ function placeCompanions(
     .map((p) => ({ x: p.x, y: p.z - 12, w: p.sprite === "LARGE_PLANT" ? 32 : 16, h: 14 }));
   // Nobody plants themselves between the couch and the TV.
   const view: Rect = { x: Math.min(L.tv.x, L.couch.x), y: L.tv.y, w: Math.max(L.tv.w, L.couch.w), h: L.couch.y + L.couch.h - L.tv.y };
-  const clear = (r: Rect, onEventArea: boolean) =>
-    checker.isClear(r, onEventArea) && !overlaps(r, view, 4) && !pots.some((p) => overlaps(r, p, 1));
+  const clear = (r: Rect, onEventArea: boolean) => checker.isClear(r, onEventArea) && !overlaps(r, view, 4) && !pots.some((p) => overlaps(r, p, 1));
   /** Would something this wide and tall, feet at y, stand in front of the basin? */
-  const hidesFountain = (x0: number, x1: number, y: number, h: number) =>
-    y > fo.y && y - h < fo.y + fo.ry && x0 < fo.x + fo.rx && x1 > fo.x - fo.rx;
+  const hidesFountain = (x0: number, x1: number, y: number, h: number) => y > fo.y && y - h < fo.y + fo.ry && x0 < fo.x + fo.rx && x1 > fo.x - fo.rx;
 
   const gridOf = (rects: readonly Rect[]): Point[] => {
     const out: Point[] = [];
@@ -358,7 +350,11 @@ function placeCompanions(
   const tavern = gridOf([...areas.tavern, ...areas.square, anywhere]);
   /** The first place that passes, from the strictest rules to the loosest. */
   const find = <T>(first: readonly Point[], grid: readonly Point[], fits: (p: Point, onEventArea: boolean, beforeFountain: boolean) => T | null): T | null => {
-    for (const [onEventArea, beforeFountain] of [[false, false], [true, false], [true, true]] as const) {
+    for (const [onEventArea, beforeFountain] of [
+      [false, false],
+      [true, false],
+      [true, true],
+    ] as const) {
       for (const p of [...first, ...grid]) {
         const hit = fits({ x: Math.round(p.x), y: Math.round(p.y) }, onEventArea, beforeFountain);
         if (hit) return hit;
@@ -472,10 +468,7 @@ function finalizeGuild(
   /** Is a prop drawn over `r` clear of the north wall (the pole and spire of tall ones too) and of the wall TV? */
   const clearOfWall = (r: Rect): boolean =>
     !L.segments.some((sg) => r.x + r.w > sg.x0 && r.x < sg.x1 && r.y < sg.depth) &&
-    !(
-      spec.wallTv &&
-      overlaps(r, { x: spec.wallTv.x - 4, y: spec.wallTv.y - 6, w: spec.wallTv.w + 8, h: spec.wallTv.h + 12 })
-    );
+    !(spec.wallTv && overlaps(r, { x: spec.wallTv.x - 4, y: spec.wallTv.y - 6, w: spec.wallTv.w + 8, h: spec.wallTv.h + 12 }));
 
   // Lantern posts: curated spots first, then clean plaza/courtyard perimeter fallbacks.
   const lanternPosts: Point[] = [];
@@ -511,10 +504,7 @@ function finalizeGuild(
     if (!checker.isClear(box)) return false;
     // Account for crystal visual spire height (22px tall / 17px std above foot) vs fountain rim & concentric stonework.
     const visH = cr.tall ? 22 : 17;
-    const hitFountain =
-      Math.abs(cr.x - fo.x) < fo.rx + 18 &&
-      cr.y + 2 > fo.y - fo.ry - 7 &&
-      cr.y - visH < fo.y + fo.ry + 10;
+    const hitFountain = Math.abs(cr.x - fo.x) < fo.rx + 18 && cr.y + 2 > fo.y - fo.ry - 7 && cr.y - visH < fo.y + fo.ry + 10;
     if (hitFountain) return false;
     if (!clearOfWall({ x: cr.x - 6, y: cr.y - visH, w: 12, h: visH + 3 })) return false;
     // Boco (30px tall) would strut in front of it, or it would stand in front of him.
@@ -712,7 +702,10 @@ function buildGuildWide(W: number, H: number, threads: number): Layout {
           y: by,
           facing: "front",
           pose: "nap",
-          path: [{ x: bx, y: hy, c: true }, { x: bx, y: by }],
+          path: [
+            { x: bx, y: hy, c: true },
+            { x: bx, y: by },
+          ],
           activity: "napping beside the fountain",
         });
       }
@@ -792,7 +785,10 @@ function buildGuildWide(W: number, H: number, threads: number): Layout {
           x,
           y: ny,
           seat: "bench",
-          path: [{ x, y: hy, c: true }, { x, y: ny }],
+          path: [
+            { x, y: hy, c: true },
+            { x, y: ny },
+          ],
           activity: "scribing on a plaza bench",
         });
       }
@@ -805,7 +801,12 @@ function buildGuildWide(W: number, H: number, threads: number): Layout {
           x,
           y: sy,
           seat: "stool",
-          path: [{ x: a23, y: hy, c: true }, { x: a23, y: sy + 10 }, { x, y: sy + 10 }, { x, y: sy }],
+          path: [
+            { x: a23, y: hy, c: true },
+            { x: a23, y: sy + 10 },
+            { x, y: sy + 10 },
+            { x, y: sy },
+          ],
           activity: "working at a courtyard stool",
         });
       }
@@ -1014,7 +1015,10 @@ function buildGuildShort(W: number, H: number, threads: number): Layout {
         x,
         y: ny,
         seat: "bench",
-        path: [{ x, y: hy, c: true }, { x, y: ny }],
+        path: [
+          { x, y: hy, c: true },
+          { x, y: ny },
+        ],
         activity: "scribing on a plaza bench",
       });
     }
@@ -1159,14 +1163,7 @@ function buildGuildPortrait(W: number, H: number, threads: number): Layout {
       }
       case "lounge":
         lounge = rect;
-        tvParts = buildLounge(
-          b,
-          rect,
-          acc,
-          null,
-          !rows.some((r) => r.kind === "games" || r.kind === "library"),
-          !rows.some((r) => r.kind === "games"),
-        );
+        tvParts = buildLounge(b, rect, acc, null, !rows.some((r) => r.kind === "games" || r.kind === "library"), !rows.some((r) => r.kind === "games"));
         break;
       case "games":
         games = rect;
@@ -1259,7 +1256,10 @@ function buildGuildPortrait(W: number, H: number, threads: number): Layout {
           x,
           y: ny,
           seat: "bench",
-          path: [{ x, y: hall, c: true }, { x, y: ny }],
+          path: [
+            { x, y: hall, c: true },
+            { x, y: ny },
+          ],
           activity: "scribing on a plaza bench",
         });
       }
@@ -1307,9 +1307,7 @@ function buildGuildPortrait(W: number, H: number, threads: number): Layout {
   L.plants = L.plants.filter(
     (pl) =>
       pl.sprite !== "HANGING_PLANT" ||
-      (Math.abs(pl.x + 8 - clkX) >= 20 &&
-        pl.x + 16 <= hudLeft &&
-        !portraitWindows.some((win) => pl.x < win.x + win.w + 4 && pl.x + 16 > win.x - 4)),
+      (Math.abs(pl.x + 8 - clkX) >= 20 && pl.x + 16 <= hudLeft && !portraitWindows.some((win) => pl.x < win.x + win.w + 4 && pl.x + 16 > win.x - 4)),
   );
 
   return finalizeGuild(L, {

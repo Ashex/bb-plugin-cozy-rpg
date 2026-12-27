@@ -82,7 +82,11 @@ function npc(kind: VisitorKind, classic: Look): Look {
   }
 }
 
-function dress(ctx: CanvasRenderingContext2D, a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look }, t: number): void {
+function dress(
+  ctx: CanvasRenderingContext2D,
+  a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look },
+  t: number,
+): void {
   void t;
   const w = { outfit: outfitOf(a.seed), shirt: a.look.shirt, ...extras(a.seed) };
   const bob = a.pose === "walk1" || a.pose === "walk3" ? -1 : 0;

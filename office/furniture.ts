@@ -281,7 +281,6 @@ export function coolerSprite(): HTMLCanvasElement {
   });
 }
 
-
 export function roombaSprite(): HTMLCanvasElement {
   return cache.get("roomba", () => {
     const g = new Grid(16, 9);
@@ -312,7 +311,7 @@ function planterSprite(width: number): HTMLCanvasElement {
     const leaves = ["#5fae63", "#86cf7f", "#3f8b4c"];
     for (let x = 3; x < width - 3; x += 3) {
       const h = 3 + ((x * 7) % 5);
-      ctx.fillStyle = leaves[(x / 3) % 3 | 0]!;
+      ctx.fillStyle = leaves[((x / 3) % 3) | 0]!;
       ctx.fillRect(x, 12 - h, 2, h);
       ctx.fillRect(x + 1, 11 - h, 2, 2);
     }
@@ -335,7 +334,10 @@ function kitchenIslandSprite(width: number): HTMLCanvasElement {
     g.rect(5, 2, 9, 9, "#3a3a46").rect(6, 3, 7, 3, "#22222c").set(11, 4, "#ff5a5a").rect(8, 8, 3, 2, "#f4efe6");
     g.rect(18, 6, 3, 3, "#ef6f9a").rect(23, 7, 3, 3, "#7fb8d6");
     g.ellipse(width - 14, 6, 5, 2.5, "#e9e2d6");
-    g.set(width - 17, 5, "#ff8a3d").set(width - 14, 4, "#ffd84a").set(width - 12, 6, "#86c97f").set(width - 15, 7, "#e5484d");
+    g.set(width - 17, 5, "#ff8a3d")
+      .set(width - 14, 4, "#ffd84a")
+      .set(width - 12, 6, "#86c97f")
+      .set(width - 15, 7, "#e5484d");
     g.rect(width - 30, 3, 6, 6, "#f4efe6").rect(width - 29, 4, 4, 3, "#c9a07a");
     g.outline(OUTLINE);
     return g;
@@ -378,7 +380,6 @@ function fishtankStandSprite(): HTMLCanvasElement {
   });
 }
 
-
 export function meetingTableSprite(): HTMLCanvasElement {
   return cache.get("meeting-table", () => {
     const g = new Grid(68, 30);
@@ -394,8 +395,6 @@ export function meetingTableSprite(): HTMLCanvasElement {
     return g;
   });
 }
-
-
 
 // ---------- more furniture
 
@@ -772,7 +771,9 @@ function puttingGreenSprite(w: number): HTMLCanvasElement {
     g.rect(2, 1, w - 4, 1, "#74cc75");
     g.rect(9, 3, 1, 6, "#e8f4dc");
     // The cup, sunk in the turf (the flag stands in it at x w−11).
-    g.rect(w - 13, 5, 5, 3, "#1c2a1d").rect(w - 12, 5, 3, 1, "#0f1810").rect(w - 13, 8, 5, 1, "#8fd88b");
+    g.rect(w - 13, 5, 5, 3, "#1c2a1d")
+      .rect(w - 12, 5, 3, 1, "#0f1810")
+      .rect(w - 13, 8, 5, 1, "#8fd88b");
     g.outline(OUTLINE);
     return g;
   });
@@ -789,7 +790,9 @@ function cradleSprite(): HTMLCanvasElement {
     g.rect(1, 8, 14, 2, "#2e2a33").rect(1, 8, 14, 1, "#5a5262");
     for (const x of [5, 7, 9]) {
       g.vline(x, 2, 4, "#87909c");
-      g.rect(x, 6, 2, 2, "#c9d1da").set(x, 6, "#ffffff").set(x + 1, 7, "#8d96a3");
+      g.rect(x, 6, 2, 2, "#c9d1da")
+        .set(x, 6, "#ffffff")
+        .set(x + 1, 7, "#8d96a3");
     }
     g.outline(OUTLINE, { skip: [air, "#87909c"] });
     for (let y = 2; y < 8; y++) for (let x = 2; x < 14; x++) if (g.get(x, y) === air) g.set(x, y, null);
@@ -866,7 +869,9 @@ function wallFrontSprite(w: number, gapX: number, wood: boolean): HTMLCanvasElem
     }
     for (let x = 6; x < w; x += 24) {
       if (gapX >= 0 && x >= gapX - 10 && x < gapX + 10) continue;
-      g.set(x, 3, "#ffffffcc").set(x + 1, 4, "#ffffffcc").set(x + 2, 5, "#ffffffaa");
+      g.set(x, 3, "#ffffffcc")
+        .set(x + 1, 4, "#ffffffcc")
+        .set(x + 2, 5, "#ffffffaa");
       g.vline(x + 12, 1, 9, frame);
     }
     return g;
@@ -927,7 +932,7 @@ export const CLASSIC_BACKGROUND: BackgroundSteps = {
       const wp = WALLPAPERS[i % WALLPAPERS.length]!;
       const d = sg.depth;
       rect(ctx, sg.x0, 0, sg.x1 - sg.x0, d, wp.base);
-      for (let x = sg.x0 + (i * 4) % 10; x < sg.x1; x += 10) rect(ctx, x, 0, 3, d - 16, wp.stripe);
+      for (let x = sg.x0 + ((i * 4) % 10); x < sg.x1; x += 10) rect(ctx, x, 0, 3, d - 16, wp.stripe);
       rect(ctx, sg.x0, 0, sg.x1 - sg.x0, 2, shade(wp.base, -0.12));
       rect(ctx, sg.x0, d - 16, sg.x1 - sg.x0, 14, "#b88257");
       rect(ctx, sg.x0, d - 16, sg.x1 - sg.x0, 2, "#d19a6c");
@@ -999,7 +1004,7 @@ export const CLASSIC_BACKGROUND: BackgroundSteps = {
         for (let y = r.y; y < r.y + r.h; y += 4) {
           for (let x = r.x; x < r.x + r.w; x += 4) rect(ctx, x, y, 4, 4, ((x + y) >> 2) % 2 ? "#78a85e" : "#82b366");
         }
-        for (let i = 0; i < r.w * r.h / 40; i++) rect(ctx, r.x + ((i * 37) % r.w), r.y + ((i * 53) % r.h), 1, 2, "#5f8f4a");
+        for (let i = 0; i < (r.w * r.h) / 40; i++) rect(ctx, r.x + ((i * 37) % r.w), r.y + ((i * 53) % r.h), 1, 2, "#5f8f4a");
         for (let x = r.x + 10; x < r.x + r.w - 10; x += 14) {
           const y = r.y + r.h - 18 + Math.round(Math.sin(x * 0.08) * 3);
           rect(ctx, x, y, 9, 5, "#c9bfae");
@@ -1046,7 +1051,7 @@ export const CLASSIC_BACKGROUND: BackgroundSteps = {
         rect(ctx, x + 1, r.y - (atWall ? 2 : 6), 1, r.h + (atWall ? 2 : 6), pane);
       }
       if (!atWall) {
-        const gap = room.doorSide === "top" ? room.doorX ?? -1 : -1;
+        const gap = room.doorSide === "top" ? (room.doorX ?? -1) : -1;
         for (let x = r.x - 2; x < r.x + r.w + 1; x++) {
           if (gap >= 0 && x >= gap - 9 && x < gap + 9) continue;
           rect(ctx, x, r.y - 8, 1, 2, frame);
@@ -1124,7 +1129,10 @@ export const CLASSIC_BACKGROUND: BackgroundSteps = {
     g.rect(1, 1, n.w, n.h, "#fff3a3");
     g.rect(1, 1, n.w, 2, "#f5dc6a");
     const qx = Math.floor(n.w / 2) - 1;
-    g.rect(qx, 4, 3, 1, "#6b5a2e").set(qx + 2, 5, "#6b5a2e").set(qx + 1, 6, "#6b5a2e").set(qx + 1, 8, "#6b5a2e");
+    g.rect(qx, 4, 3, 1, "#6b5a2e")
+      .set(qx + 2, 5, "#6b5a2e")
+      .set(qx + 1, 6, "#6b5a2e")
+      .set(qx + 1, 8, "#6b5a2e");
     g.outline(OUTLINE);
     paintPixels(ctx, g, n.x - 1, n.y - 1);
     rect(ctx, n.x + Math.floor(n.w / 2), n.y, 2, 2, "#e5484d");

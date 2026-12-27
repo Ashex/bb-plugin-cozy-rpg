@@ -132,7 +132,11 @@ export function skylineRoomba(): HTMLCanvasElement {
 const DISCUS = ["#ff8a3d", "#e5604a", "#3fc1c9", "#f2d14a", "#ff6fa3", "#7cc8ff"];
 
 /** A dark planted aquarium with driftwood and discus (the fish swim where the office says). */
-export function skylineFishTank(ctx: CanvasRenderingContext2D, tank: Rect, info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean }): boolean {
+export function skylineFishTank(
+  ctx: CanvasRenderingContext2D,
+  tank: Rect,
+  info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean },
+): boolean {
   const { x, y, w, h } = tank;
   const t = info.t;
   ctx.fillStyle = OUTLINE;
@@ -155,7 +159,13 @@ export function skylineFishTank(ctx: CanvasRenderingContext2D, tank: Rect, info:
   ctx.fillStyle = "#5a4232";
   for (let i = 0; i < 9; i++) ctx.fillRect(x + 12 + i, y + h - 4 - Math.round(i * 0.7), 2, 1);
   ctx.fillRect(x + 16, y + h - 8, 1, 4);
-  for (const [sx, hgt] of [[4, 14], [7, 10], [29, 16], [33, 11], [36, 13]] as const) {
+  for (const [sx, hgt] of [
+    [4, 14],
+    [7, 10],
+    [29, 16],
+    [33, 11],
+    [36, 13],
+  ] as const) {
     if (sx >= w - 1) continue;
     for (let j = 0; j < hgt; j++) {
       const off = Math.round(Math.sin(t * 1.2 + j * 0.45 + sx) * (j / hgt) * 1.5);
@@ -197,7 +207,10 @@ export function skylineFishTank(ctx: CanvasRenderingContext2D, tank: Rect, info:
 // ------------------------------------------------------------------ visitors
 
 /** Extras on you and the visitors (x, y: the 20×28 sprite's top-left). */
-export function skylineDressVisitor(ctx: CanvasRenderingContext2D, v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look }): void {
+export function skylineDressVisitor(
+  ctx: CanvasRenderingContext2D,
+  v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look },
+): void {
   const bob = v.pose === "walk1" || v.pose === "walk3" ? -1 : 0;
   const flip = v.facing === "left";
   const px = (col: number, row: number, w: number, h: number, color: string) => {

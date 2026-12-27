@@ -17,7 +17,7 @@ import { planOf, type GuildCrystal, type GuildMerchant, type GuildPlan } from ".
 
 type Ctx = CanvasRenderingContext2D;
 
-const pick = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;
+const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;
 
 /** Confident deceleration for expanding waves and ripples. */
 const easeOutQuart = (u: number): number => 1 - (1 - Math.max(0, Math.min(1, u))) ** 4;
@@ -48,24 +48,9 @@ const CRYSTAL_LINES = [
 ] as const;
 
 const MERCHANT_WARES: Record<GuildMerchant["role"], readonly string[]> = {
-  apothecary: [
-    "Fresh Ether & Hi-Potions!",
-    "Phoenix Down, lightly used!",
-    "Mana tonic — brews in 3 ticks!",
-    "No Mimics guaranteed!",
-  ],
-  smith: [
-    "Mythril keycaps, half off!",
-    "Starlight lanterns, freshly forged!",
-    "Fine magitek trinkets!",
-    "No Mimics guaranteed!",
-  ],
-  herald: [
-    "Enchanted scrolls, freshly scribed!",
-    "Fresh bounties on the quest board!",
-    "Guild charters sealed while you wait!",
-    "No Mimics guaranteed!",
-  ],
+  apothecary: ["Fresh Ether & Hi-Potions!", "Phoenix Down, lightly used!", "Mana tonic — brews in 3 ticks!", "No Mimics guaranteed!"],
+  smith: ["Mythril keycaps, half off!", "Starlight lanterns, freshly forged!", "Fine magitek trinkets!", "No Mimics guaranteed!"],
+  herald: ["Enchanted scrolls, freshly scribed!", "Fresh bounties on the quest board!", "Guild charters sealed while you wait!", "No Mimics guaranteed!"],
 };
 
 const MERCHANT_HOVER: Record<GuildMerchant["role"], string> = {
@@ -175,11 +160,7 @@ export function guildClickables(L: Layout): SceneryClickable[] {
 
   // 1. Central Starlight Wishing Fountain.
   const f = plan.fountain;
-  add(
-    "fountain",
-    { x: f.x - f.rx - 2, y: f.y - f.ry - 20, w: f.rx * 2 + 4, h: f.ry * 2 + 22 },
-    "Starlight Wishing Fountain · toss a gold coin",
-  );
+  add("fountain", { x: f.x - f.rx - 2, y: f.y - f.ry - 20, w: f.rx * 2 + 4, h: f.ry * 2 + 22 }, "Starlight Wishing Fountain · toss a gold coin");
 
   // 2. Up to 2 Aether Crystal Pylons.
   const maxCrystals = Math.min(2, plan.crystals.length);
@@ -219,9 +200,7 @@ function fountainGatherSpots(L: Layout, plan: GuildPlan): GatherSpot[] {
   const segHitsWall = (x: number, y0: number, y1: number): boolean => {
     const lo = Math.min(y0, y1);
     const hi = Math.max(y0, y1);
-    return L.rooms.some(
-      (r) => r.walls && x >= r.rect.x - 3 && x <= r.rect.x + r.rect.w + 3 && hi >= r.rect.y - 2 && lo <= r.rect.y + r.rect.h + 2,
-    );
+    return L.rooms.some((r) => r.walls && x >= r.rect.x - 3 && x <= r.rect.x + r.rect.w + 3 && hi >= r.rect.y - 2 && lo <= r.rect.y + r.rect.h + 2);
   };
   const spots: GatherSpot[] = [];
   for (const c of candidates) {

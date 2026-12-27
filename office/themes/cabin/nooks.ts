@@ -84,7 +84,11 @@ export function nookDecor(ctx: Ctx, L: Layout, info: PaintInfo): Drawable[] {
 }
 
 /** A laptop on the lap of whoever's typing at a squeeze-in, its screen lighting their face. */
-export function laptopOnLap(ctx: Ctx, a: { x: number; y: number; facing: string; pose: string; seed: number; look: Look; spot?: string | null }, t: number): void {
+export function laptopOnLap(
+  ctx: Ctx,
+  a: { x: number; y: number; facing: string; pose: string; seed: number; look: Look; spot?: string | null },
+  t: number,
+): void {
   if (!a.spot?.startsWith(NOOK) || a.facing !== "front" || (a.pose !== "type0" && a.pose !== "type1")) return;
   typing.set(a.spot, t);
   const { x, y, seed } = a;

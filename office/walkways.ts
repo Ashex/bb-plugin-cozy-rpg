@@ -40,7 +40,8 @@ const dist = (p: Point, q: Point) => Math.hypot(q.x - p.x, q.y - p.y);
 const param = (s: Seg, p: Point) => ((p.x - s.a.x) * (s.b.x - s.a.x) + (p.y - s.a.y) * (s.b.y - s.a.y)) / dist(s.a, s.b);
 /** Whether the straight way from `a` to `b` goes through `r` (more than `m` px into it). */
 export function through(a: Point, b: Point, r: Rect, m = 2): boolean {
-  if (Math.max(a.x, b.x) <= r.x + m || Math.min(a.x, b.x) >= r.x + r.w - m || Math.max(a.y, b.y) <= r.y + m || Math.min(a.y, b.y) >= r.y + r.h - m) return false;
+  if (Math.max(a.x, b.x) <= r.x + m || Math.min(a.x, b.x) >= r.x + r.w - m || Math.max(a.y, b.y) <= r.y + m || Math.min(a.y, b.y) >= r.y + r.h - m)
+    return false;
   const n = Math.max(2, Math.ceil(dist(a, b)));
   for (let k = 0; k <= n; k++) if (inside({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n }, r, m)) return true;
   return false;
@@ -87,7 +88,15 @@ export function learnWalkways(L: Layout): void {
     const bottom = Math.max(...net.halls);
     for (const x of net.aisles) raw.push({ a: { x, y: top }, b: { x, y: bottom } });
   }
-  if (L.walls) raw.push(...acrossFloor(L, raw.filter((s) => dist(s.a, s.b) >= EPS), walled, L.walls));
+  if (L.walls)
+    raw.push(
+      ...acrossFloor(
+        L,
+        raw.filter((s) => dist(s.a, s.b) >= EPS),
+        walled,
+        L.walls,
+      ),
+    );
   const segs = raw.filter((s) => dist(s.a, s.b) >= EPS);
 
   const pts: Point[] = [];
@@ -283,7 +292,10 @@ function acrossFloor(L: Layout, segs: Seg[], walled: Rect[], walls: Rect[]): Seg
 
 function link(adj: Edge[][] | Map<number, Edge[]>, u: number, v: number, d: number): void {
   if (u === v) return;
-  for (const [a, b] of [[u, v], [v, u]] as const) {
+  for (const [a, b] of [
+    [u, v],
+    [v, u],
+  ] as const) {
     if (Array.isArray(adj)) adj[a]!.push([b, d]);
     else {
       const l = adj.get(a) ?? [];

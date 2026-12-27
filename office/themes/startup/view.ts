@@ -199,7 +199,7 @@ export function startupOutside(ctx: Ctx, win: Rect, index: number, info: Outside
       fill(dark("#2e2c36"), X + 1 - step, yStreet + 5, 1, 1);
     }
   }
-  const cu = total - ((t + 23) % 40) / 40 * (total + 60);
+  const cu = total - (((t + 23) % 40) / 40) * (total + 60);
   if (span(cu - 2, cu + 14)) {
     const X = x + (cu - u0);
     const body = ih(Math.floor((t + 23) / 40), 3) % 2 ? "#e8e4da" : "#4a6a8a";

@@ -134,7 +134,7 @@ function billboard(ctx: CanvasRenderingContext2D, x: number, y: number, t: numbe
   if (kind === 0) {
     // Scrolling stripes.
     for (let i = 0; i < w; i++) {
-      ctx.fillStyle = (Math.floor(i + t * 6) % 6) < 3 ? P.mag : P.vio;
+      ctx.fillStyle = Math.floor(i + t * 6) % 6 < 3 ? P.mag : P.vio;
       ctx.fillRect(x + i, y, 1, h);
     }
   } else if (kind === 1) {
@@ -196,7 +196,7 @@ export function neonOutside(ctx: CanvasRenderingContext2D, win: Rect, index: num
     ctx.fillRect(tw.x + Math.floor(tw.w / 2), y + h - Math.floor(tw.h * h) - 5, 1, 1);
   }
   // A holo billboard on every other window.
-  if (index % 2 === 0) billboard(ctx, x + 8 + (index * 7) % 14, y + h - 22, t, night, index);
+  if (index % 2 === 0) billboard(ctx, x + 8 + ((index * 7) % 14), y + h - 22, t, night, index);
   // Hover traffic in lanes that run past all the windows.
   for (let i = 0; i < 4; i++) {
     const dir = i % 2 ? -1 : 1;
@@ -367,7 +367,8 @@ function staticLights(L: Layout): Light[] {
     }
     if (L.games) out.push([L.games.x + L.games.w / 2, L.games.y + L.games.h / 2, Math.max(50, L.games.w * 0.4), 0.45, P.vio, 0.12]);
     if (L.pingpong) out.push([L.pingpong.x + 38, L.pingpong.y + 8, 40, 0.6, P.cyan, 0.14]);
-    for (const p of [...propsOf(L, "beanbag-blue"), ...propsOf(L, "beanbag-pink")]) out.push([p.x + 13, p.y + 8, 18, 0.7, p.kind === "beanbag-blue" ? P.cyan : P.mag, 0.2]);
+    for (const p of [...propsOf(L, "beanbag-blue"), ...propsOf(L, "beanbag-pink")])
+      out.push([p.x + 13, p.y + 8, 18, 0.7, p.kind === "beanbag-blue" ? P.cyan : P.mag, 0.2]);
     for (const p of propsOf(L, "cooler")) out.push([p.x + 8, p.y + 7, 14, 0.7, P.cyan, 0.18]);
     for (const p of propsOf(L, "reception")) out.push([p.x + 18, p.y + 8, 22, 0.6, P.cyan, 0.14]);
     for (const p of propsOf(L, "dog-bed")) out.push([p.x + 13, p.y + 7, 14, 0.6, P.vio, 0.16]);
@@ -388,7 +389,8 @@ function staticLights(L: Layout): Light[] {
     const plan = planOf(L);
     for (const s of plan?.lanterns ?? []) out.push([s.x + s.lean / 2 + 4, (s.y0 + s.y1) / 2 + 4, 26, 0.7, "#ff6a4a", 0.2]);
     for (const c of plan?.carts ?? []) out.push([c.x + 13, c.y - 10, 22, 0.75, [P.red, P.orange, P.cyan][c.kind]!, 0.22]);
-    if (plan) L.pods.forEach((pod, i) => out.push([pod.x + pod.w / 2, pod.y + pod.h / 2, Math.min(70, pod.w * 0.45), 0.35, [P.cyan, P.mag, P.vio][i % 3]!, 0.06]));
+    if (plan)
+      L.pods.forEach((pod, i) => out.push([pod.x + pod.w / 2, pod.y + pod.h / 2, Math.min(70, pod.w * 0.45), 0.35, [P.cyan, P.mag, P.vio][i % 3]!, 0.06]));
     for (const f of plan?.fronts ?? []) {
       const cx = (f.x0 + f.x1) / 2;
       out.push([cx, f.side === "top" ? f.y : f.y - 3, Math.min(60, (f.x1 - f.x0) / 2), 0.55, f.color, 0.14]);
@@ -668,8 +670,9 @@ function floorBits(L: Layout): { vents: Rect[]; holo: Rect[] } {
   return perLayout("bits", L, () => {
     const fp = floorPlan(L);
     const inside = (r: Rect) =>
-      L.rooms.some((m) => m.kind !== "lounge" && r.x + r.w > m.rect.x - 6 && r.x < m.rect.x + m.rect.w + 6 && r.y + r.h > m.rect.y - 12 && r.y < m.rect.y + m.rect.h + 6) ||
-      L.pods.some((p) => r.x + r.w > p.x - 8 && r.x < p.x + p.w + 8 && r.y + r.h > p.y - 14 && r.y < p.y + p.h + 6);
+      L.rooms.some(
+        (m) => m.kind !== "lounge" && r.x + r.w > m.rect.x - 6 && r.x < m.rect.x + m.rect.w + 6 && r.y + r.h > m.rect.y - 12 && r.y < m.rect.y + m.rect.h + 6,
+      ) || L.pods.some((p) => r.x + r.w > p.x - 8 && r.x < p.x + p.w + 8 && r.y + r.h > p.y - 14 && r.y < p.y + p.h + 6);
     const couch = L.couch;
     const tv = L.tv;
     const nearSeat = (r: Rect) =>
@@ -686,9 +689,12 @@ function floorBits(L: Layout): { vents: Rect[]; holo: Rect[] } {
       }
     };
     const street = manholes(L);
-    if (street) vents.push(...street); // manholes on the street, steaming
+    if (street)
+      vents.push(...street); // manholes on the street, steaming
     else pick(L.W * L.H > 400000 ? 4 : 3, vents, 0.5);
-    const big = fp.find(16, 22, 40).filter((r) => !inside(r) && !nearSeat(r) && !onAWay(L, r) && !vents.some((v) => Math.abs(v.x - r.x) < 30 && Math.abs(v.y - r.y) < 30));
+    const big = fp
+      .find(16, 22, 40)
+      .filter((r) => !inside(r) && !nearSeat(r) && !onAWay(L, r) && !vents.some((v) => Math.abs(v.x - r.x) < 30 && Math.abs(v.y - r.y) < 30));
     if (big.length > 0) holo.push(big[Math.floor(big.length * 0.6)]!);
     return { vents, holo };
   });
@@ -772,7 +778,7 @@ function boothSprite(): HTMLCanvasElement {
 function drawSignal(ctx: CanvasRenderingContext2D, x: number, base: number, t: number): void {
   const pressed = signalWalk(x, t);
   const walk = pressed || Math.floor(t / 6) % 2 === 0;
-  const blink = pressed || !walk || Math.floor(t * 2) % 2 === 0 || (t % 6) < 4;
+  const blink = pressed || !walk || Math.floor(t * 2) % 2 === 0 || t % 6 < 4;
   ctx.fillStyle = OUTLINE;
   ctx.fillRect(x - 1, base - 22, 3, 22);
   ctx.fillStyle = "#4c4670";
@@ -837,7 +843,7 @@ function drawBillboard(ctx: CanvasRenderingContext2D, x: number, y: number, t: n
     drawPixelText(ctx, "KOI", x + w - 14, y + 2, P.cyanHi);
   } else {
     for (let i = 0; i < w - 4; i += 3) {
-      ctx.fillStyle = (Math.floor(i / 3 + t * 6) % 4) < 2 ? P.mag : P.vio;
+      ctx.fillStyle = Math.floor(i / 3 + t * 6) % 4 < 2 ? P.mag : P.vio;
       ctx.fillRect(x + 2 + i, y + 3 + Math.round(Math.sin(t * 3 + i * 0.4) * 2) + 3, 2, 3);
     }
   }

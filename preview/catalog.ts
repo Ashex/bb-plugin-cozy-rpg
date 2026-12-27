@@ -60,10 +60,9 @@ function figure(parent: HTMLElement, label: string, classic: HTMLCanvasElement, 
   pair.append(big(classic, scale));
   if (hasThemed) pair.append(big(themed, scale));
   const cap = document.createElement("figcaption");
-  const themedNote =
-    hasThemed
-      ? ` → ${themed.width}×${themed.height}${k > 1 ? ` (${k}×, ${Math.round(themed.width / k)}×${Math.round(themed.height / k)} logical)` : ""}`
-      : " · classic";
+  const themedNote = hasThemed
+    ? ` → ${themed.width}×${themed.height}${k > 1 ? ` (${k}×, ${Math.round(themed.width / k)}×${Math.round(themed.height / k)} logical)` : ""}`
+    : " · classic";
   cap.textContent = `${label} · ${classic.width}×${classic.height}${themedNote}`;
   f.append(pair, cap);
   parent.append(f);
@@ -79,7 +78,12 @@ export function showCatalog(stage: HTMLElement, scenery: string): void {
   stage.append(grid);
   // Props from a few layouts, so every kind shows up once.
   const seen = new Set<string>();
-  for (const [w, h] of [[666, 474], [900, 420], [600, 698], [390, 844]] as const) {
+  for (const [w, h] of [
+    [666, 474],
+    [900, 420],
+    [600, 698],
+    [390, 844],
+  ] as const) {
     const size = layoutSize(w, h);
     const L = theme.layout?.(size.W, size.H, { threads: 16, portrait: size.portrait }) ?? buildLayout(w, h, { threads: 16 });
     for (const p of L.props as PropPlacement[]) {

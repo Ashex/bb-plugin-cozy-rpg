@@ -172,7 +172,10 @@ function monitorFront(g: Grid, ox: number, kind: Kind, glow: string): void {
   if (kind === "holo") {
     // A projector puck on the desk and a floating pane of light.
     g.rect(ox + 1, 1, 14, 11, HOLO);
-    g.hline(ox + 1, 1, 3, HOLO_EDGE).vline(ox + 1, 2, 2, HOLO_EDGE).hline(ox + 12, 11, 3, HOLO_EDGE).vline(ox + 14, 9, 2, HOLO_EDGE);
+    g.hline(ox + 1, 1, 3, HOLO_EDGE)
+      .vline(ox + 1, 2, 2, HOLO_EDGE)
+      .hline(ox + 12, 11, 3, HOLO_EDGE)
+      .vline(ox + 14, 9, 2, HOLO_EDGE);
     g.hline(ox + 12, 1, 3, HOLO_EDGE).hline(ox + 1, 11, 3, HOLO_EDGE);
     for (let y = 12; y < 15; y++) g.hline(ox + 5 - (14 - y), y, 6 + 2 * (14 - y), HOLO_BEAM);
     g.rrect(ox + 4, 15, 8, 2, P.panelMid, 1);

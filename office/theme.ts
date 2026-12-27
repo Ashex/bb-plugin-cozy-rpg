@@ -11,7 +11,8 @@ import type { Facing, Layout, LayoutOptions, PlantPlacement, Point, PokeKind, Po
 import type { Drawable, Season } from "./life.ts";
 import type { DeskStyle } from "./model.ts";
 
-export type SceneryId = "guild" | "classic" | "neon" | "redwoods" | "beach" | "skyline" | "annex" | "school" | "startup" | "cabin" | "lair" | "spaceship" | "cafe" | "home";
+export type SceneryId =
+  "guild" | "classic" | "neon" | "redwoods" | "beach" | "skyline" | "annex" | "school" | "startup" | "cabin" | "lair" | "spaceship" | "cafe" | "home";
 
 /** Sky gradient for the hour; `night` is 0 by day, 1 at night (it drives lamps and darkness). */
 export interface SkyColors {
@@ -404,7 +405,11 @@ export interface Theme {
    * dress someone by where they are: say, a laptop on the lap at a spot of
    * the plan's own in the desk group.
    */
-  dress?(ctx: CanvasRenderingContext2D, a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look; spot?: string | null; id?: string }, t: number): void;
+  dress?(
+    ctx: CanvasRenderingContext2D,
+    a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look; spot?: string | null; id?: string },
+    t: number,
+  ): void;
 
   /**
    * The office pets, any animal you like: the dog (20×15 sprite, drawn at
@@ -419,7 +424,11 @@ export interface Theme {
    * frame; the "fishtank-stand" prop is under it. Return true when you drew
    * it (false: the classic tank).
    */
-  fishTank?(ctx: CanvasRenderingContext2D, tank: Rect, info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean }): boolean;
+  fishTank?(
+    ctx: CanvasRenderingContext2D,
+    tank: Rect,
+    info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean },
+  ): boolean;
   /**
    * Like `dress`, for you and the visitors (the guard's visor, the courier's
    * bag). For you, `look.figure` is the figure you picked in the settings

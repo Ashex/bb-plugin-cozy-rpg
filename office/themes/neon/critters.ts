@@ -40,7 +40,9 @@ function roboDog(pose: DogPose, facing: "left" | "right", blink: boolean): HTMLC
       g.set(5, 0, lo).set(13, 0, lo).set(4, 0, plate).set(14, 0, plate);
       g.rect(5, 13, 2, 1, lo).rect(11, 13, 2, 1, lo);
       const wag = pose === "wag1" ? -1 : pose === "wag0" ? 1 : 0;
-      g.set(14, 10 + wag, lo).set(15, 9 + wag, lo).set(16, 8 + wag, P.mag);
+      g.set(14, 10 + wag, lo)
+        .set(15, 9 + wag, lo)
+        .set(16, 8 + wag, P.mag);
     } else {
       const step = pose === "walk1" ? 1 : 0;
       g.rrect(2, 5, 13, 6, body, 2);
@@ -143,7 +145,11 @@ export function neonRoomba(): HTMLCanvasElement {
 }
 
 /** The jellyfish tank: deep violet water, glowing jellies drifting up and down. */
-export function neonFishTank(ctx: CanvasRenderingContext2D, tank: Rect, info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean }): boolean {
+export function neonFishTank(
+  ctx: CanvasRenderingContext2D,
+  tank: Rect,
+  info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean },
+): boolean {
   const { x, y, w, h } = tank;
   const t = info.t;
   ctx.fillStyle = OUTLINE;
@@ -192,7 +198,7 @@ export function neonFishTank(ctx: CanvasRenderingContext2D, tank: Rect, info: Pa
   }
   if (info.feeding) {
     ctx.fillStyle = P.yel;
-    for (let k = 0; k < 5; k++) ctx.fillRect(x + 8 + k * 6, y + 2 + Math.round(((t * 6 + k * 3) % (h - 6))), 1, 1);
+    for (let k = 0; k < 5; k++) ctx.fillRect(x + 8 + k * 6, y + 2 + Math.round((t * 6 + k * 3) % (h - 6)), 1, 1);
   }
   ctx.fillStyle = "rgba(255,255,255,0.18)";
   ctx.fillRect(x + 2, y + 3, 1, h - 8);
@@ -200,7 +206,11 @@ export function neonFishTank(ctx: CanvasRenderingContext2D, tank: Rect, info: Pa
 }
 
 /** The visitors' gear. */
-export function neonDressVisitor(ctx: CanvasRenderingContext2D, v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look }, t: number): void {
+export function neonDressVisitor(
+  ctx: CanvasRenderingContext2D,
+  v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look },
+  t: number,
+): void {
   const bob = v.pose === "walk1" || v.pose === "walk3" ? -1 : 0;
   const y0 = v.y + 2 + bob;
   const side = v.facing === "left" || v.facing === "right";

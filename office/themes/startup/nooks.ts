@@ -25,7 +25,12 @@ const px = (ctx: Ctx, c: string, x: number, y: number, w = 1, h = 1) => {
 const CUSHIONS = ["#e8a838", "#3fa8a0", "#e86a5a", "#7a6ad8"];
 const BAGS = ["#4a8fe0", "#ff9a3d", "#ff5fa2", "#4cc27a"];
 const CANVAS = ["#3f8a4a", "#2f6a9a", "#c8483a", "#e8a838"];
-const TOWELS: [string, string][] = [["#43d1f0", "#ffffff"], ["#ffd84a", "#ff9a3d"], ["#ff5fa2", "#ffffff"], ["#4cc27a", "#f4f2ea"]];
+const TOWELS: [string, string][] = [
+  ["#43d1f0", "#ffffff"],
+  ["#ffd84a", "#ff9a3d"],
+  ["#ff5fa2", "#ffffff"],
+  ["#4cc27a", "#f4f2ea"],
+];
 
 /** A white plastic pool lounger, the back propped up behind whoever's on it (14×28). */
 export function lounger(): HTMLCanvasElement {
@@ -196,7 +201,11 @@ export function nookDecor(ctx: Ctx, L: Layout, info: PaintInfo, out: Drawable[])
  * none, a desk usually hides them), a laptop on the lap with stickers on the
  * lid, and the screen's light on their face. `x, y`: the sprite's top left.
  */
-export function laptopOnLap(ctx: Ctx, a: { x: number; y: number; facing: string; pose: string; seed: number; look: Look; spot?: string | null }, t: number): void {
+export function laptopOnLap(
+  ctx: Ctx,
+  a: { x: number; y: number; facing: string; pose: string; seed: number; look: Look; spot?: string | null },
+  t: number,
+): void {
   if (!a.spot?.startsWith(NOOK) || a.facing !== "front" || (a.pose !== "type0" && a.pose !== "type1")) return;
   typing.set(a.spot, t);
   const { x, y, seed } = a;
@@ -214,7 +223,7 @@ export function laptopOnLap(ctx: Ctx, a: { x: number; y: number; facing: string;
   px(ctx, "#9aa2ac", x + 5, y + 20, 8, 1);
   px(ctx, STICKERS[seed % STICKERS.length]!, x + 6, y + 17, 2, 2);
   px(ctx, STICKERS[(seed >>> 3) % STICKERS.length]!, x + 10, y + 18, 2, 1);
-  const flicker = 0.18 + ((Math.floor(t * 3 + (seed % 5)) % 3) * 0.03);
+  const flicker = 0.18 + (Math.floor(t * 3 + (seed % 5)) % 3) * 0.03;
   px(ctx, "#bff4ff", x + 5, y + 15, 8, 1);
   px(ctx, `rgba(150,232,255,${flicker.toFixed(2)})`, x + 5, y + 9, 8, 5);
 }

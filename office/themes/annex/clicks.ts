@@ -127,7 +127,15 @@ function clickLeak(act: SceneryActions): string | null {
   const b = spots.leak;
   if (!b) return null;
   const busy = leak !== null && act.t - leak.t0 < 10;
-  const kind = weighted<"fill" | "gush" | "tune">(busy ? [["gush", 1]] : [["fill", 3], ["gush", 2], ["tune", 2]]);
+  const kind = weighted<"fill" | "gush" | "tune">(
+    busy
+      ? [["gush", 1]]
+      : [
+          ["fill", 3],
+          ["gush", 2],
+          ["tune", 2],
+        ],
+  );
   leak = { kind, t0: act.t };
   mutter(act, b.x + 6, b.y + 8, W[kind === "fill" ? "leakFill" : kind === "gush" ? "leakGush" : "leakTune"], kind === "tune" ? 2.4 : 0.8);
   return kind === "fill" ? "annex-drips" : kind === "gush" ? "annex-gush" : "annex-tune";
@@ -160,10 +168,22 @@ function clickTube(i: number, act: SceneryActions): string | null {
       facing: "back",
       pose: "throw",
       activity: "thumping the light",
-      path: [{ x: reach.aisle, y: top, c: true }, { x: reach.aisle, y: reach.wall }, { x: reach.x, y: reach.wall }],
+      path: [
+        { x: reach.aisle, y: top, c: true },
+        { x: reach.aisle, y: reach.wall },
+        { x: reach.x, y: reach.wall },
+      ],
     };
     const ok = Math.random() < 0.6;
-    const g = act.gather([spot], 5, cues([[0.4, -1, "", "annex-thump"], [1.1, 0, ok ? pick(W.thumpOk) : pick(W.thumpBad)], [3, 0, ok ? "" : pick(W.tubeDie)]]));
+    const g = act.gather(
+      [spot],
+      5,
+      cues([
+        [0.4, -1, "", "annex-thump"],
+        [1.1, 0, ok ? pick(W.thumpOk) : pick(W.thumpBad)],
+        [3, 0, ok ? "" : pick(W.tubeDie)],
+      ]),
+    );
     if (g) {
       tubeFx.set(i, { kind: "thump", t0: act.t, g, ok });
       return "annex-hum";
@@ -241,7 +261,13 @@ function clickStage(act: SceneryActions): string | null {
     const y = Math.round(st.y + st.h / 2 + 10);
     const show: GatherSpot[] = [
       { x: st.x + 10, y, facing: "left", pose: "throw", activity: "doing a one-person show" },
-      ...[0, 1, 2].map((k) => ({ x: st.x - 26 - k * 18, y: y + (k % 2 ? 6 : -2), facing: "right" as const, pose: "stand" as const, activity: "watching the show, politely" })),
+      ...[0, 1, 2].map((k) => ({
+        x: st.x - 26 - k * 18,
+        y: y + (k % 2 ? 6 : -2),
+        facing: "right" as const,
+        pose: "stand" as const,
+        activity: "watching the show, politely",
+      })),
     ];
     const g = act.gather(show, 16, cues(W.show), 2);
     if (g) {
@@ -262,7 +288,13 @@ function clickUrn(act: SceneryActions): string | null {
   if (!busy) {
     // A tea round: a queue forms, mugs in hand, and everyone has a complaint.
     const base = u.y + u.h - 1;
-    const queue: GatherSpot[] = [0, 1, 2, 3].map((k) => ({ x: u.x + 28 + k * 15, y: base + (k % 2), facing: "left", pose: "cup", activity: "queueing for the urn" }));
+    const queue: GatherSpot[] = [0, 1, 2, 3].map((k) => ({
+      x: u.x + 28 + k * 15,
+      y: base + (k % 2),
+      facing: "left",
+      pose: "cup",
+      activity: "queueing for the urn",
+    }));
     const g = act.gather(queue, 11, cues(W.urn), 2);
     if (g) {
       urn = { kind: "round", t0: act.t, r: u, g };
@@ -528,7 +560,7 @@ export function clickOverlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
         const q = Math.min(1, Math.max(0, (k - i * 0.08) / 3.2));
         if (q <= 0) continue;
         const dir = i % 2 ? 1 : -1;
-        const x = Math.round(cx + dir * (4 + (i * 7) % 18) * q + Math.sin(k * 3 + i) * 2 * (1 - q));
+        const x = Math.round(cx + dir * (4 + ((i * 7) % 18)) * q + Math.sin(k * 3 + i) * 2 * (1 - q));
         const y = Math.round(r.y + r.h * 0.45 - Math.sin(q * Math.PI) * 18 + q * (r.h * 0.45));
         ctx.globalAlpha = Math.min(1, (7 - k) / 1.5);
         ctx.fillStyle = OUTLINE;

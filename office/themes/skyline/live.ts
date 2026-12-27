@@ -240,7 +240,15 @@ function floorVase(): HTMLCanvasElement {
       [6, 14, 4, 6],
     ];
     for (const [x0, y0, x1, y1] of stems) g.line(x0, y0, x1, y1, "#a08a6a");
-    for (const [x, y] of [[2, 1], [7, 0], [12, 2], [4, 6], [3, 2], [11, 3], [8, 1]] as const) {
+    for (const [x, y] of [
+      [2, 1],
+      [7, 0],
+      [12, 2],
+      [4, 6],
+      [3, 2],
+      [11, 3],
+      [8, 1],
+    ] as const) {
       g.rect(x - 1, y, 2, 2, "#e8dcc2");
       g.set(x, y - 1, "#f2e9d6");
     }
@@ -285,13 +293,23 @@ function plan(L: Layout): DecorPlan {
     const closed = [...L.rooms.filter((room) => room.walls).map((room) => room.rect), ...outdoors(L)];
     const clearOfEvents = (r: Rect) => apart(r, ev, 8) && closed.every((c) => apart(r, c, 4));
     // Its foot off the walkways, the ways across the open floor included.
-    const ways = (walkwaysOf(L.net) ?? []).map((s) => ({ x: Math.min(s.a.x, s.b.x), y: Math.min(s.a.y, s.b.y), w: Math.abs(s.b.x - s.a.x), h: Math.abs(s.b.y - s.a.y) }));
+    const ways = (walkwaysOf(L.net) ?? []).map((s) => ({
+      x: Math.min(s.a.x, s.b.x),
+      y: Math.min(s.a.y, s.b.y),
+      w: Math.abs(s.b.x - s.a.x),
+      h: Math.abs(s.b.y - s.a.y),
+    }));
     const offWays = (r: Rect) => ways.every((o) => apart({ x: r.x, y: r.y + r.h - 12, w: r.w, h: 12 }, o, 3));
     const place = (kind: DecorKind, within: Rect | undefined, pick: "first" | "last" = "first", anywhere = false) => {
       const { w, h } = DECOR[kind];
       const spots = fp
         .find(w + 2, h, 24, within)
-        .filter((r) => (anywhere ? apart(r, ev, 8) && outdoors(L).every((o) => apart(r, o, 4)) : clearOfEvents(r)) && offWays(r) && !taken.some((o) => Math.abs(o.x - r.x) < 48 && Math.abs(o.y - r.y) < 48));
+        .filter(
+          (r) =>
+            (anywhere ? apart(r, ev, 8) && outdoors(L).every((o) => apart(r, o, 4)) : clearOfEvents(r)) &&
+            offWays(r) &&
+            !taken.some((o) => Math.abs(o.x - r.x) < 48 && Math.abs(o.y - r.y) < 48),
+        );
       const r = pick === "first" ? spots[0] : spots[spots.length - 1];
       if (!r) return false;
       taken.push(r);
@@ -415,4 +433,3 @@ export function skylineLights(L: Layout, info: PaintInfo): Light[] {
   }
   return out;
 }
-

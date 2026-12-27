@@ -71,7 +71,8 @@ function spots(L: Layout): Spots {
 export function eggClickables(L: Layout): SceneryClickable[] {
   const s = spots(L);
   const out: SceneryClickable[] = [];
-  if (s.print) out.push({ id: "egg-print", rect: { x: s.print.x - 2, y: s.print.y - 2, w: s.print.w + 4, h: s.print.h + 4 }, hover: SAY.hover.print, secret: true });
+  if (s.print)
+    out.push({ id: "egg-print", rect: { x: s.print.x - 2, y: s.print.y - 2, w: s.print.w + 4, h: s.print.h + 4 }, hover: SAY.hover.print, secret: true });
   if (s.bridge) out.push({ id: "egg-slug", rect: { x: s.bridge.x - 1, y: s.bridge.y - 6, w: 9, h: 7 }, hover: SAY.hover.slug, secret: true });
   if (s.jar) out.push({ id: "egg-jar", rect: { x: s.jar.x - 1, y: s.jar.y - 1, w: s.jar.w + 2, h: s.jar.h + 2 }, hover: SAY.hover.jar, secret: true });
   return out;
@@ -92,7 +93,11 @@ function start(kind: Kind, act: SceneryActions): string | null {
   if (kind === "giant") {
     if (!s.tree) return null;
     egg = { kind, t0: act.t };
-    for (const [i, p] of act.near(s.tree.x + s.tree.w, s.tree.base - 20, 200).slice(0, 2).entries()) act.say(p.id, pick(SAY.giant), 2.8, 6.4 + i * 1.6);
+    for (const [i, p] of act
+      .near(s.tree.x + s.tree.w, s.tree.base - 20, 200)
+      .slice(0, 2)
+      .entries())
+      act.say(p.id, pick(SAY.giant), 2.8, 6.4 + i * 1.6);
     act.say("boss", SAY.giantBoss, 3, 9.2);
     return "rw-egg-giant";
   }

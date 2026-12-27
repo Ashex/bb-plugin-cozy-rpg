@@ -54,7 +54,9 @@ function boxOf(L: Layout): Rect | null {
   return cached(`annex-egg|box-at|${L.W}x${L.H}|${L.props.length}|${L.spots.length}`, () => {
     // Inside the building (the panel's edges can be the street or the brick outside).
     const s = siteOf(L);
-    const c = floorPlan(L).find(14, 13, 16, { x: s.x + 12, y: 0, w: s.w - 24, h: s.h - 12 }).filter((r) => !onAWay(L, r));
+    const c = floorPlan(L)
+      .find(14, 13, 16, { x: s.x + 12, y: 0, w: s.w - 24, h: s.h - 12 })
+      .filter((r) => !onAWay(L, r));
     return c[Math.floor(c.length * 0.7)] ?? null;
   });
 }
@@ -102,7 +104,11 @@ export function eggTick(act: SceneryActions): void {
   bind(act.L);
   if (box || ghost || snacks || !rarely(act.t, lastEgg)) return;
   const options: (() => string | null)[] = [() => openBox(act), () => kick(act)];
-  if (act.night > 0.5) options.push(() => haunt(act), () => haunt(act));
+  if (act.night > 0.5)
+    options.push(
+      () => haunt(act),
+      () => haunt(act),
+    );
   const sound = pick(options)();
   if (sound) act.play(sound);
 }
@@ -112,13 +118,19 @@ function openBox(act: SceneryActions): string | null {
   if (!b || box) return null;
   box = { t0: act.t };
   lastEgg = act.t;
-  chorus(act, b.x + 7, b.y + 6, [
-    [0.6, pick(["Who opened the box?!", "It said DO NOT OPEN!"])],
-    [2.2, "*cough* *cough*", 1],
-    [5.4, "There's a memo. \"Please do not open this box.\"", 0],
-    [8.8, pick(["Dated 1987. Signed by nobody.", "It's been initialled by six managers."]), 1],
-    [11.6, "Tape it back up. Nobody saw anything.", "boss"],
-  ], 220);
+  chorus(
+    act,
+    b.x + 7,
+    b.y + 6,
+    [
+      [0.6, pick(["Who opened the box?!", "It said DO NOT OPEN!"])],
+      [2.2, "*cough* *cough*", 1],
+      [5.4, 'There\'s a memo. "Please do not open this box."', 0],
+      [8.8, pick(["Dated 1987. Signed by nobody.", "It's been initialled by six managers."]), 1],
+      [11.6, "Tape it back up. Nobody saw anything.", "boss"],
+    ],
+    220,
+  );
   return "egg-dust";
 }
 
@@ -144,12 +156,18 @@ function kick(act: SceneryActions): string | null {
   if (!m || snacks) return null;
   snacks = { t0: act.t };
   lastEgg = act.t;
-  chorus(act, m.v.x + 12, m.v.y + 40, [
-    [0.3, pick(["Don't kick it, it bites back!", "Oof. Right in the coin slot."])],
-    [2.6, "It's raining snacks!", 1],
-    [5.6, pick(["\"Best before 1998.\"", "These crisps are older than me."]), 0],
-    [8.4, "…Still crunchy.", 1],
-  ], 200);
+  chorus(
+    act,
+    m.v.x + 12,
+    m.v.y + 40,
+    [
+      [0.3, pick(["Don't kick it, it bites back!", "Oof. Right in the coin slot."])],
+      [2.6, "It's raining snacks!", 1],
+      [5.6, pick(['"Best before 1998."', "These crisps are older than me."]), 0],
+      [8.4, "…Still crunchy.", 1],
+    ],
+    200,
+  );
   return "egg-kick";
 }
 
@@ -305,14 +323,23 @@ const photo = (state: "all" | "look" | "gone") =>
   });
 
 const clerk = (face: 1 | -1) =>
-  sprite(`clerk-${face}`, 12, 22, (g) => {
-    // A pale see-through clerk: cardigan, tie, half-moon glasses, an armful of forms.
-    g.rect(3, 0, 6, 2, "#dfe9f6").rect(2, 2, 8, 6, "#eef4fb").set(face > 0 ? 7 : 4, 4, "#7a8aa4").set(face > 0 ? 8 : 3, 4, "#7a8aa4");
-    g.rect(2, 8, 8, 9, "#cfdcf0").vline(6, 8, 6, "#a8bad6");
-    g.rect(face > 0 ? 6 : 1, 10, 5, 4, "#f8f8ff").hline(face > 0 ? 6 : 1, 11, 5, "#c8d0e0");
-    // No feet: it fades out at the hem.
-    g.rect(3, 17, 6, 2, "#dfe9f6").set(3, 19, "#dfe9f6").set(6, 19, "#dfe9f6").set(8, 20, "#dfe9f6");
-  }, false);
+  sprite(
+    `clerk-${face}`,
+    12,
+    22,
+    (g) => {
+      // A pale see-through clerk: cardigan, tie, half-moon glasses, an armful of forms.
+      g.rect(3, 0, 6, 2, "#dfe9f6")
+        .rect(2, 2, 8, 6, "#eef4fb")
+        .set(face > 0 ? 7 : 4, 4, "#7a8aa4")
+        .set(face > 0 ? 8 : 3, 4, "#7a8aa4");
+      g.rect(2, 8, 8, 9, "#cfdcf0").vline(6, 8, 6, "#a8bad6");
+      g.rect(face > 0 ? 6 : 1, 10, 5, 4, "#f8f8ff").hline(face > 0 ? 6 : 1, 11, 5, "#c8d0e0");
+      // No feet: it fades out at the hem.
+      g.rect(3, 17, 6, 2, "#dfe9f6").set(3, 19, "#dfe9f6").set(6, 19, "#dfe9f6").set(8, 20, "#dfe9f6");
+    },
+    false,
+  );
 
 const NOTE = "STILL ON LUNCH!";
 const lunchNote = () =>

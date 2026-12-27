@@ -50,7 +50,7 @@ export function lairOutside(ctx: CanvasRenderingContext2D, win: Rect, index: num
   ctx.fillStyle = mix(sea.far, "#ffffff", info.night > 0.5 ? 0.05 : 0.35);
   ctx.fillRect(x, horizon, w, 1);
   // Islands on the horizon, continuous across the windows (placed by panel x).
-  for (let ix = (x - (x % 70)) - 70; ix < x + w + 40; ix += 70) {
+  for (let ix = x - (x % 70) - 70; ix < x + w + 40; ix += 70) {
     const hsh = hash(`isle${ix}`);
     if (hsh % 3 === 0) continue;
     const iw = 10 + (hsh % 16);
@@ -77,7 +77,7 @@ export function lairOutside(ctx: CanvasRenderingContext2D, win: Rect, index: num
     const speed = 3 + r * 2 + (storm ? 8 : 0);
     const gap = storm ? 9 : 16 - r;
     for (let k = 0; k < w + gap; k += gap) {
-      const wx = x + ((k + Math.floor(t * speed) + r * 7 + hash(`w${r}`) % 9) % (w + gap)) - gap / 2;
+      const wx = x + ((k + Math.floor(t * speed) + r * 7 + (hash(`w${r}`) % 9)) % (w + gap)) - gap / 2;
       ctx.fillStyle = storm || (k / gap + r) % 3 === 0 ? sea.foam : mix(sea.near, sea.foam, 0.35);
       ctx.fillRect(Math.round(wx), yy, storm ? 3 : 2 + (r > 2 ? 1 : 0), 1);
     }

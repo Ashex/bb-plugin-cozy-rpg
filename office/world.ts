@@ -32,7 +32,20 @@ import { ctx2d, drawScaled, hash, mix, rng } from "./pixel.ts";
 import { drawPixelText, pixelTextWidth } from "./pixelfont.ts";
 import type { SoundName } from "./sound.ts";
 import { CLASSIC } from "./themes/classic.ts";
-import { withPets, type Call, type GatherCue, type GatherSpot, type Gathering, type Light, type PaintInfo, type PropExtrasState, type SceneryActions, type SceneryClickable, type Theme, type VisitorKind } from "./theme.ts";
+import {
+  withPets,
+  type Call,
+  type GatherCue,
+  type GatherSpot,
+  type Gathering,
+  type Light,
+  type PaintInfo,
+  type PropExtrasState,
+  type SceneryActions,
+  type SceneryClickable,
+  type Theme,
+  type VisitorKind,
+} from "./theme.ts";
 import { drawFigure, figureSprite, isActorSprite, resOf, sameRes } from "./rpg/figure.ts";
 import { actorOf, youActor } from "./rpg/party.ts";
 import { hasMutualPetEntry, mutualPetOf, officePet, petSheetOf, type OfficePet } from "./rpg/pet.ts";
@@ -199,7 +212,13 @@ interface Huddle {
   topic: Topic | null;
   lastSpeaker: string | null;
   /** A scenery's show: what it sees, how long they stay once there, and the cues left to play. */
-  show?: { gathering: { size: number; arrivedAt: number | null; done: boolean; present: boolean[]; ids: string[] }; stay: number; cues: GatherCue[]; next: number; leave: (GatherSpot["leave"] | undefined)[] };
+  show?: {
+    gathering: { size: number; arrivedAt: number | null; done: boolean; present: boolean[]; ids: string[] };
+    stay: number;
+    cues: GatherCue[];
+    next: number;
+    leave: (GatherSpot["leave"] | undefined)[];
+  };
 }
 
 /** The server-room gag: poke at the cables, get zapped, lie down, shuffle off. */
@@ -518,7 +537,17 @@ const GLOW: Record<Highlight, string> = { finished: "#ffb23c", started: "#4fb8ff
 /** How far the highlight rim reaches past the figure, in px. */
 const RIM = 3;
 /** Where the sparkles twinkle, from the top of the figure's head (x from its middle). */
-const SPARKLE_SPOTS: readonly (readonly [number, number])[] = [[-10, 2], [9, 0], [-7, -4], [6, -5], [11, 7], [-12, 9], [0, -7], [-3, -6], [3, -3]];
+const SPARKLE_SPOTS: readonly (readonly [number, number])[] = [
+  [-10, 2],
+  [9, 0],
+  [-7, -4],
+  [6, -5],
+  [11, 7],
+  [-12, 9],
+  [0, -7],
+  [-3, -6],
+  [3, -3],
+];
 const GLOW_HAZE: Record<Highlight, string> = { finished: "#ffdf80", started: "#a0e8ff", drafting: "#e2c6ff" };
 
 const SEATED_KINDS = new Set(["desk", "couch", "beanbag", "armchair", "meeting-seat", "review", "boss-guest", "stool", "bench"]);
@@ -741,7 +770,15 @@ export class World {
   }
 
   private paintInfo(env: Env): PaintInfo {
-    return { t: this.time, hour: env.hour, night: this.skyColors(env.hour).night, weather: env.weather, date: env.date, season: this.season, calls: this.calls() };
+    return {
+      t: this.time,
+      hour: env.hour,
+      night: this.skyColors(env.hour).night,
+      weather: env.weather,
+      date: env.date,
+      season: this.season,
+      calls: this.calls(),
+    };
   }
 
   /** A plan of separate homes: everyone stays home, and get-togethers are video calls. */
@@ -1194,7 +1231,14 @@ export class World {
     for (const a of this.agents.values()) {
       if (a.leaving || !this.settled(a)) continue;
       const lying = this.mishap?.id === a.id && this.mishap.phase === "down";
-      out.push({ id: a.id, x: Math.round(this.drawX(a)), y: Math.round(lying ? a.y - 22 : this.headTop(a)), mood: a.thread.mood, kind: a.thread.waitKind, unopened: a.thread.unopened === true });
+      out.push({
+        id: a.id,
+        x: Math.round(this.drawX(a)),
+        y: Math.round(lying ? a.y - 22 : this.headTop(a)),
+        mood: a.thread.mood,
+        kind: a.thread.waitKind,
+        unopened: a.thread.unopened === true,
+      });
     }
     // Ones waiting on you claim the best spots first.
     const rank = (l: LabelAnchor) => (l.kind && l.kind !== "drafting" ? 0 : 1);
@@ -1265,7 +1309,11 @@ export class World {
     }
     for (const c of this.companionPets.values()) {
       if (c.state === "enter") continue;
-      figures.push({ z: c.y + 0.3, hit: { kind: "atmochi", name: c.pet.name, handle: c.pet.handle, id: c.threadId }, rect: { x: c.x - 8, y: c.y - 17, w: 17, h: 19 } });
+      figures.push({
+        z: c.y + 0.3,
+        hit: { kind: "atmochi", name: c.pet.name, handle: c.pet.handle, id: c.threadId },
+        rect: { x: c.x - 8, y: c.y - 17, w: 17, h: 19 },
+      });
     }
     for (const { hit, rect } of figures.sort((p, q) => q.z - p.z)) out.push({ hit, rect });
     for (const h of this.crew.targets()) out.push({ hit: { kind: "helper", id: h.id, key: h.key }, rect: h.rect });
@@ -1325,10 +1373,19 @@ export class World {
       const y1 = Math.min(L.H - 2, Math.round(t.rect.y + t.rect.h));
       if (x1 - x0 < 3 || y1 - y0 < 3) continue;
       const arm = Math.max(2, Math.min(5, Math.floor(Math.min(x1 - x0, y1 - y0) / 3)));
-      for (const [color, d] of [[OUTLINE, 1], [TARGET_COLOR, 0]] as const) {
+      for (const [color, d] of [
+        [OUTLINE, 1],
+        [TARGET_COLOR, 0],
+      ] as const) {
         ctx.fillStyle = color;
-        for (const [cx, sx] of [[x0, 1], [x1, -1]] as const) {
-          for (const [cy, sy] of [[y0, 1], [y1, -1]] as const) {
+        for (const [cx, sx] of [
+          [x0, 1],
+          [x1, -1],
+        ] as const) {
+          for (const [cy, sy] of [
+            [y0, 1],
+            [y1, -1],
+          ] as const) {
             ctx.fillRect(sx > 0 ? cx + d : cx - arm + 1 + d, cy + d, arm, 1);
             ctx.fillRect(cx + d, sy > 0 ? cy + d : cy - arm + 1 + d, 1, arm);
           }
@@ -1436,7 +1493,16 @@ export class World {
     if (!t) return;
     this.feedingUntil = this.time + 8;
     for (let i = 0; i < 8; i++) {
-      this.particles.push({ kind: "food", x: t.x + 8 + this.rand() * (t.w - 16), y: t.y + 3, vx: 0, vy: 2 + this.rand() * 2, life: 0, max: 8, color: "#c98a4a" });
+      this.particles.push({
+        kind: "food",
+        x: t.x + 8 + this.rand() * (t.w - 16),
+        y: t.y + 3,
+        vx: 0,
+        vy: 2 + this.rand() * 2,
+        life: 0,
+        max: 8,
+        color: "#c98a4a",
+      });
     }
     this.emit("bubble", false);
   }
@@ -1451,7 +1517,17 @@ export class World {
     const night = this.skyColors(this.hour).night > 0.5;
     const wx = this.weather;
     const classic: SoundName =
-      wx === "storm" ? "thunder" : wx === "rain" || wx === "drizzle" ? "rainfall" : wx === "snow" || wx === "cloudy" ? "wind" : wx === "fog" ? "foghorn" : night ? "crickets" : "birds";
+      wx === "storm"
+        ? "thunder"
+        : wx === "rain" || wx === "drizzle"
+          ? "rainfall"
+          : wx === "snow" || wx === "cloudy"
+            ? "wind"
+            : wx === "fog"
+              ? "foghorn"
+              : night
+                ? "crickets"
+                : "birds";
     const sound = this.theme.outdoor?.(wx, night) ?? classic;
     this.emit(sound, false);
     const seg = L.segments.find((sg) => win.x >= sg.x0 && win.x < sg.x1);
@@ -1461,8 +1537,10 @@ export class World {
     for (let i = 0; i < 7; i++) {
       const x = win.x + 6 + this.rand() * (win.w - 12);
       const fall = Math.max(0.6, (floor - sill) / 22);
-      if (wx === "snow") this.particles.push({ kind: "snow", x, y: sill, vx: (this.rand() - 0.5) * 6, vy: 10 + this.rand() * 6, life: 0, max: fall * 1.6, color: "#ffffff" });
-      else if (wx === "rain" || wx === "drizzle" || wx === "storm") this.particles.push({ kind: "drop", x, y: sill, vx: 0, vy: 40, life: 0, max: 0.5 + this.rand() * 0.3, color: "#9fc8ff" });
+      if (wx === "snow")
+        this.particles.push({ kind: "snow", x, y: sill, vx: (this.rand() - 0.5) * 6, vy: 10 + this.rand() * 6, life: 0, max: fall * 1.6, color: "#ffffff" });
+      else if (wx === "rain" || wx === "drizzle" || wx === "storm")
+        this.particles.push({ kind: "drop", x, y: sill, vx: 0, vy: 40, life: 0, max: 0.5 + this.rand() * 0.3, color: "#9fc8ff" });
       else if (i < 3) {
         const autumn = month >= 8 && month <= 10;
         const color = autumn ? ["#e0913a", "#c95f2c", "#e8c14a"][i % 3]! : "#86e07f";
@@ -1540,7 +1618,17 @@ export class World {
         break;
       case "cooler":
         for (let i = 0; i < 6; i++) {
-          this.particles.push({ kind: "bubble", x: r.x + 6 + this.rand() * 5, y: r.y + 12, vx: 0, vy: -5 - this.rand() * 4, life: 0, max: 2.4, color: "#e6f7ff", minY: r.y + 3 });
+          this.particles.push({
+            kind: "bubble",
+            x: r.x + 6 + this.rand() * 5,
+            y: r.y + 12,
+            vx: 0,
+            vy: -5 - this.rand() * 4,
+            life: 0,
+            max: 2.4,
+            color: "#e6f7ff",
+            minY: r.y + 3,
+          });
         }
         this.emit("glug", false);
         break;
@@ -1550,7 +1638,16 @@ export class World {
         break;
       case "plant":
         for (let i = 0; i < 7; i++) {
-          this.particles.push({ kind: "drop", x: r.x + 3 + this.rand() * (r.w - 6), y: r.y - 6 - this.rand() * 6, vx: 0, vy: 26, life: 0, max: 0.5, color: "#7fc4ff" });
+          this.particles.push({
+            kind: "drop",
+            x: r.x + 3 + this.rand() * (r.w - 6),
+            y: r.y - 6 - this.rand() * 6,
+            vx: 0,
+            vy: 26,
+            life: 0,
+            max: 0.5,
+            color: "#7fc4ff",
+          });
         }
         for (let i = 0; i < 3; i++) {
           this.particles.push({ kind: "leaf", x: r.x + r.w / 2, y: r.y + 4, vx: (this.rand() - 0.5) * 12, vy: -8, life: 0, max: 1.4, color: "#86e07f", g: 18 });
@@ -1617,14 +1714,32 @@ export class World {
           if (who) this.say(who.id, this.rand() < 0.5 ? "I'll take a look!" : "Ooh, blinky lights.", 2.4);
         }
         for (let i = 0; i < 10; i++) {
-          this.particles.push({ kind: "sparkle", x: r.x + this.rand() * r.w, y: r.y + 4 + this.rand() * (r.h - 10), vx: 0, vy: -6, life: 0, max: 0.6 + this.rand() * 0.6, color: this.rand() < 0.5 ? "#7fd1ff" : "#c39bff" });
+          this.particles.push({
+            kind: "sparkle",
+            x: r.x + this.rand() * r.w,
+            y: r.y + 4 + this.rand() * (r.h - 10),
+            vx: 0,
+            vy: -6,
+            life: 0,
+            max: 0.6 + this.rand() * 0.6,
+            color: this.rand() < 0.5 ? "#7fd1ff" : "#c39bff",
+          });
         }
         break;
       case "couch": {
         this.anim.set("couch", t + 1.2);
         this.emit("squeak", false);
         for (let i = 0; i < 6; i++) {
-          this.particles.push({ kind: "powder", x: r.x + 6 + this.rand() * (r.w - 12), y: r.y + r.h - 8, vx: (this.rand() - 0.5) * 10, vy: -6 - this.rand() * 4, life: 0, max: 0.9, color: "#e8dcc8" });
+          this.particles.push({
+            kind: "powder",
+            x: r.x + 6 + this.rand() * (r.w - 12),
+            y: r.y + r.h - 8,
+            vx: (this.rand() - 0.5) * 10,
+            vy: -6 - this.rand() * 4,
+            life: 0,
+            max: 0.9,
+            color: "#e8dcc8",
+          });
         }
         break;
       }
@@ -1632,7 +1747,16 @@ export class World {
         this.anim.set(id, t + 0.8);
         this.emit("squish", false);
         for (let i = 0; i < 4; i++) {
-          this.particles.push({ kind: "powder", x: r.x + 4 + this.rand() * (r.w - 8), y: r.y + r.h - 4, vx: (this.rand() - 0.5) * 12, vy: -4, life: 0, max: 0.7, color: "#f0e6f5" });
+          this.particles.push({
+            kind: "powder",
+            x: r.x + 4 + this.rand() * (r.w - 8),
+            y: r.y + r.h - 4,
+            vx: (this.rand() - 0.5) * 12,
+            vy: -4,
+            life: 0,
+            max: 0.7,
+            color: "#f0e6f5",
+          });
         }
         const sleeper = [...this.agents.values()].find((a) => this.settled(a) && a.spot?.id === id);
         if (sleeper) this.say(sleeper.id, this.rand() < 0.5 ? "Five more minutes…" : "Zzz… huh?", 2.4);
@@ -1872,7 +1996,11 @@ export class World {
     const a = this.rand() * Math.PI * 2;
     const d = Math.sqrt(this.rand()) * 6.5;
     const colors = ["#e5484d", "#3e8ed0", "#ffd84a", "#30a46c"];
-    this.darts.push({ x: Math.round(p.rect.x + 10 + Math.cos(a) * d), y: Math.round(p.rect.y + 10 + Math.sin(a) * d), color: colors[this.darts.length % colors.length]! });
+    this.darts.push({
+      x: Math.round(p.rect.x + 10 + Math.cos(a) * d),
+      y: Math.round(p.rect.y + 10 + Math.sin(a) * d),
+      color: colors[this.darts.length % colors.length]!,
+    });
   }
 
   private updateCat(dt: number): void {
@@ -2106,7 +2234,10 @@ export class World {
     const clear = (p: Point) =>
       (wallsOf(net) ?? []).every((r) => inRect(at.x, at.y, r) === inRect(p.x, p.y, r)) &&
       (obstaclesOf(net) ?? []).every((r) => !inRect(p.x, p.y, r) || inRect(at.x, at.y, r));
-    const options = [{ x: at.x + side, y: at.y + 2 }, { x: at.x - side, y: at.y + 2 }];
+    const options = [
+      { x: at.x + side, y: at.y + 2 },
+      { x: at.x - side, y: at.y + 2 },
+    ];
     return options.find(clear) ?? { x: at.x, y: at.y + 2 };
   }
 
@@ -2295,7 +2426,8 @@ export class World {
     } else {
       // Visit someone hanging out, or beg in the kitchen.
       const idle = [...this.agents.values()].filter((a) => this.settled(a) && a.thread.mood === "idle" && a.spot && a.spot.group !== "event");
-      const pick = idle.length > 0 && this.rand() < 0.7 ? idle[Math.floor(this.rand() * idle.length)]!.spot! : L.byId.get(this.rand() < 0.5 ? "fridge" : "couch-1");
+      const pick =
+        idle.length > 0 && this.rand() < 0.7 ? idle[Math.floor(this.rand() * idle.length)]!.spot! : L.byId.get(this.rand() < 0.5 ? "fridge" : "couch-1");
       if (pick) target = besideSpot(pick, 12);
     }
     if (!target) return;
@@ -2489,7 +2621,8 @@ export class World {
       this.golfBall = null;
       const d = this.dog;
       const room = L.boss.room;
-      const around = d.state !== "follow" && d.path.length === 0 && d.goal !== "event" && inRect(d.x, d.y, { x: room.x, y: room.y - 4, w: room.w, h: room.h + 8 });
+      const around =
+        d.state !== "follow" && d.path.length === 0 && d.goal !== "event" && inRect(d.x, d.y, { x: room.x, y: room.y - 4, w: room.w, h: room.h + 8 });
       this.say("boss", around ? "Fore! Fetch!" : pick(["Fore!", "Where did it go?"]), 2.2);
       this.remark(["It went under the desk!", "Fore!"]);
       if (around) {
@@ -2698,7 +2831,16 @@ export class World {
       case "won":
       case "lost":
         if (b && v.phase === "won" && this.rand() < dt * 6) {
-          this.particles.push({ kind: "sparkle", x: b.x + (this.rand() - 0.5) * 22, y: b.y - 18 - this.rand() * 20, vx: 0, vy: -6, life: 0, max: 0.5, color: this.rand() < 0.5 ? "#ffd84a" : "#ffffff" });
+          this.particles.push({
+            kind: "sparkle",
+            x: b.x + (this.rand() - 0.5) * 22,
+            y: b.y - 18 - this.rand() * 20,
+            vx: 0,
+            vy: -6,
+            life: 0,
+            max: 0.5,
+            color: this.rand() < 0.5 ? "#ffd84a" : "#ffffff",
+          });
         }
         if (b && v.phase === "lost" && this.rand() < dt * 7) {
           // Drizzle from your own little rain cloud.
@@ -2814,7 +2956,17 @@ export class World {
       if (n.pause > 0) {
         n.pause -= dt;
         if (n.kind === "janitor") {
-          if (this.rand() < dt * 3) this.particles.push({ kind: "sparkle", x: n.x + 6 + this.rand() * 8, y: n.y - 2 - this.rand() * 4, vx: 0, vy: -3, life: 0, max: 0.6, color: "#d9f4ff" });
+          if (this.rand() < dt * 3)
+            this.particles.push({
+              kind: "sparkle",
+              x: n.x + 6 + this.rand() * 8,
+              y: n.y - 2 - this.rand() * 4,
+              vx: 0,
+              vy: -3,
+              life: 0,
+              max: 0.6,
+              color: "#d9f4ff",
+            });
           if (this.rand() < dt * 0.06) this.emit("whistle", true);
         } else if (n.kind === "technician") {
           const j = n.job;
@@ -3044,7 +3196,16 @@ export class World {
     this.eventChatter(ev);
     if (ev.kind === "holiday" && this.rand() < 0.25) {
       // A little indoor snow around the tree.
-      this.particles.push({ kind: "snow", x: ev.area.x + this.rand() * ev.area.w, y: ev.area.y - 4, vx: 0, vy: 7 + this.rand() * 4, life: 0, max: Math.max(3, ev.area.h / 9), color: "#ffffff" });
+      this.particles.push({
+        kind: "snow",
+        x: ev.area.x + this.rand() * ev.area.w,
+        y: ev.area.y - 4,
+        vx: 0,
+        vy: 7 + this.rand() * 4,
+        life: 0,
+        max: Math.max(3, ev.area.h / 9),
+        color: "#ffffff",
+      });
     }
     void L;
   }
@@ -3168,13 +3329,32 @@ export class World {
     switch (ev.kind) {
       case "lanterns":
         if (this.rand() < dt * 5) {
-          this.particles.push({ kind: "sparkle", x: c.x - 4 + this.rand() * 8, y: c.y - 10, vx: (this.rand() - 0.5) * 6, vy: -14 - this.rand() * 8, life: 0, max: 0.9 + this.rand() * 0.6, color: this.rand() < 0.5 ? "#ffcf6a" : "#ff8a3d" });
+          this.particles.push({
+            kind: "sparkle",
+            x: c.x - 4 + this.rand() * 8,
+            y: c.y - 10,
+            vx: (this.rand() - 0.5) * 6,
+            vy: -14 - this.rand() * 8,
+            life: 0,
+            max: 0.9 + this.rand() * 0.6,
+            color: this.rand() < 0.5 ? "#ffcf6a" : "#ff8a3d",
+          });
         }
         break;
       case "thanksgiving":
         if (this.rand() < dt * 1.4) {
           const colors = ["#e5484d", "#ff8a3d", "#d9a531", "#b0632a"];
-          this.particles.push({ kind: "leaf", x: ev.area.x + this.rand() * ev.area.w, y: ev.area.y, vx: (this.rand() - 0.5) * 8, vy: 6, life: 0, max: Math.max(3, ev.area.h / 8), color: colors[Math.floor(this.rand() * colors.length)]!, g: 1 });
+          this.particles.push({
+            kind: "leaf",
+            x: ev.area.x + this.rand() * ev.area.w,
+            y: ev.area.y,
+            vx: (this.rand() - 0.5) * 8,
+            vy: 6,
+            life: 0,
+            max: Math.max(3, ev.area.h / 8),
+            color: colors[Math.floor(this.rand() * colors.length)]!,
+            g: 1,
+          });
         }
         break;
       case "valentines":
@@ -3189,7 +3369,16 @@ export class World {
           const a = pick()!;
           for (let i = 0; i < 10; i++) {
             const ang = (i / 10) * Math.PI * 2;
-            this.particles.push({ kind: "confetti", x: a.x, y: a.y - 30, vx: Math.cos(ang) * 18, vy: Math.sin(ang) * 12 - 16, life: 0, max: 1.4, color: i % 3 === 0 ? "#ffd84a" : i % 2 ? "#30a46c" : "#86e07f" });
+            this.particles.push({
+              kind: "confetti",
+              x: a.x,
+              y: a.y - 30,
+              vx: Math.cos(ang) * 18,
+              vy: Math.sin(ang) * 12 - 16,
+              life: 0,
+              max: 1.4,
+              color: i % 3 === 0 ? "#ffd84a" : i % 2 ? "#30a46c" : "#86e07f",
+            });
           }
           ev.nextFx = t + 3.5 + this.rand() * 3;
         }
@@ -3198,7 +3387,16 @@ export class World {
         for (const a of people) {
           if (a.seed % 2 !== 0 || this.rand() > dt * 9) continue;
           const hx = a.x + (a.facing === "left" ? -6 : 6);
-          this.particles.push({ kind: "sparkle", x: hx, y: a.y - 31, vx: (this.rand() - 0.5) * 16, vy: (this.rand() - 0.7) * 14, life: 0, max: 0.35 + this.rand() * 0.3, color: this.rand() < 0.5 ? "#fff3a3" : "#ffd84a" });
+          this.particles.push({
+            kind: "sparkle",
+            x: hx,
+            y: a.y - 31,
+            vx: (this.rand() - 0.5) * 16,
+            vy: (this.rand() - 0.7) * 14,
+            life: 0,
+            max: 0.35 + this.rand() * 0.3,
+            color: this.rand() < 0.5 ? "#fff3a3" : "#ffd84a",
+          });
         }
         break;
       case "holi":
@@ -3208,7 +3406,16 @@ export class World {
           const col = colors[Math.floor(this.rand() * colors.length)]!;
           for (let i = 0; i < 9; i++) {
             const ang = this.rand() * Math.PI * 2;
-            this.particles.push({ kind: "powder", x: a.x, y: a.y - 18, vx: Math.cos(ang) * (8 + this.rand() * 12), vy: Math.sin(ang) * 8 - 6, life: 0, max: 1 + this.rand() * 0.6, color: col });
+            this.particles.push({
+              kind: "powder",
+              x: a.x,
+              y: a.y - 18,
+              vx: Math.cos(ang) * (8 + this.rand() * 12),
+              vy: Math.sin(ang) * 8 - 6,
+              life: 0,
+              max: 1 + this.rand() * 0.6,
+              color: col,
+            });
           }
           ev.splash.set(a.id, (ev.splash.get(a.id) ?? 0) + 1);
           ev.nextFx = t + 0.9 + this.rand() * 1.3;
@@ -3223,16 +3430,31 @@ export class World {
           const options = people.filter((a) => a.id !== holder);
           const to = options[Math.floor(this.rand() * options.length)]!;
           const fromAgent = holder ? this.agents.get(holder) : undefined;
-          ev.ball = { from: fromAgent ? { x: fromAgent.x, y: fromAgent.y - 30 } : { x: c.x, y: c.y - 20 }, to: { x: to.x, y: to.y - 30 }, at: t, holder: to.id };
+          ev.ball = {
+            from: fromAgent ? { x: fromAgent.x, y: fromAgent.y - 30 } : { x: c.x, y: c.y - 20 },
+            to: { x: to.x, y: to.y - 30 },
+            at: t,
+            holder: to.id,
+          };
           this.emit("toss", true);
           ev.nextFx = t + 2.2 + this.rand() * 1.5;
         }
         break;
       case "snowday":
         if (this.rand() < 0.25) {
-          this.particles.push({ kind: "snow", x: ev.area.x + this.rand() * ev.area.w, y: ev.area.y - 4, vx: 0, vy: 7 + this.rand() * 4, life: 0, max: Math.max(3, ev.area.h / 9), color: "#ffffff" });
+          this.particles.push({
+            kind: "snow",
+            x: ev.area.x + this.rand() * ev.area.w,
+            y: ev.area.y - 4,
+            vx: 0,
+            vy: 7 + this.rand() * 4,
+            life: 0,
+            max: Math.max(3, ev.area.h / 9),
+            color: "#ffffff",
+          });
         }
-        if (this.rand() < dt * 2) this.particles.push({ kind: "steam", x: c.x + 11 + this.rand() * 2, y: c.y - 8, vx: 0, vy: -5, life: 0, max: 1.4, color: "#ffffff" });
+        if (this.rand() < dt * 2)
+          this.particles.push({ kind: "steam", x: c.x + 11 + this.rand() * 2, y: c.y - 8, vx: 0, vy: -5, life: 0, max: 1.4, color: "#ffffff" });
         break;
       case "lunarnewyear":
         if (t > ev.nextFx) {
@@ -3240,7 +3462,16 @@ export class World {
           const fx = c.x + (this.rand() - 0.5) * ev.area.w * 0.7;
           for (let i = 0; i < 12; i++) {
             const ang = (i / 12) * Math.PI * 2;
-            this.particles.push({ kind: "sparkle", x: fx, y: c.y - 18, vx: Math.cos(ang) * 22, vy: Math.sin(ang) * 16 - 6, life: 0, max: 0.5 + this.rand() * 0.3, color: i % 3 ? "#e5484d" : "#ffd84a" });
+            this.particles.push({
+              kind: "sparkle",
+              x: fx,
+              y: c.y - 18,
+              vx: Math.cos(ang) * 22,
+              vy: Math.sin(ang) * 16 - 6,
+              life: 0,
+              max: 0.5 + this.rand() * 0.3,
+              color: i % 3 ? "#e5484d" : "#ffd84a",
+            });
           }
           ev.nextFx = t + 2.5 + this.rand() * 3;
         }
@@ -3248,7 +3479,17 @@ export class World {
       case "maifest":
         if (this.rand() < dt * 1.5) {
           const petals = ["#ff9fb2", "#ffd84a", "#fbfaf5", "#c39bff"];
-          this.particles.push({ kind: "leaf", x: c.x + (this.rand() - 0.5) * 30, y: c.y - 40, vx: (this.rand() - 0.5) * 14, vy: 4, life: 0, max: 3, color: petals[Math.floor(this.rand() * petals.length)]!, g: 2 });
+          this.particles.push({
+            kind: "leaf",
+            x: c.x + (this.rand() - 0.5) * 30,
+            y: c.y - 40,
+            vx: (this.rand() - 0.5) * 14,
+            vy: 4,
+            life: 0,
+            max: 3,
+            color: petals[Math.floor(this.rand() * petals.length)]!,
+            g: 2,
+          });
         }
         break;
       case "oktoberfest":
@@ -3268,7 +3509,17 @@ export class World {
             const ty = c.y + (this.rand() - 0.5) * ev.area.h * 0.5;
             const sx = c.x;
             const sy = c.y - 16;
-            this.particles.push({ kind: "bag", x: sx, y: sy, vx: (tx - sx) / T, vy: (ty - sy) / T - 0.5 * 110 * T, life: 0, max: T, color: colors[i % colors.length]!, g: 110 });
+            this.particles.push({
+              kind: "bag",
+              x: sx,
+              y: sy,
+              vx: (tx - sx) / T,
+              vy: (ty - sy) / T - 0.5 * 110 * T,
+              life: 0,
+              max: T,
+              color: colors[i % colors.length]!,
+              g: 110,
+            });
           }
           if (this.rand() < 0.35) this.burst(c.x + (this.rand() - 0.5) * 40, c.y - 26, "confetti", 8);
           ev.nextFx = t + 1.1 + this.rand() * 1.4;
@@ -3296,7 +3547,17 @@ export class World {
       const sy = a.y - 18;
       const tx = board.x + (this.rand() - 0.5) * 6;
       const ty = board.y - 10;
-      this.particles.push({ kind: "bag", x: sx, y: sy, vx: (tx - sx) / T, vy: (ty - sy) / T - 0.5 * 120 * T, life: 0, max: T, color: ev.turn % 2 ? "#e5484d" : "#3e8ed0", g: 120 });
+      this.particles.push({
+        kind: "bag",
+        x: sx,
+        y: sy,
+        vx: (tx - sx) / T,
+        vy: (ty - sy) / T - 0.5 * 120 * T,
+        life: 0,
+        max: T,
+        color: ev.turn % 2 ? "#e5484d" : "#3e8ed0",
+        g: 120,
+      });
       ev.throwAt = this.time;
       this.emit("toss", true);
       return;
@@ -3373,7 +3634,17 @@ export class World {
       f.y += (baseY + Math.sin(f.phase * 1.3) * 2 - f.y) * Math.min(1, dt * 2);
     }
     if (this.rand() < dt * 1.2) {
-      this.particles.push({ kind: "bubble", x: T.x + 6 + this.rand() * (T.w - 12), y: T.y + T.h - 4, vx: 0, vy: -6, life: 0, max: 2.6, color: "#d9f4ff", minY: T.y + 2 });
+      this.particles.push({
+        kind: "bubble",
+        x: T.x + 6 + this.rand() * (T.w - 12),
+        y: T.y + T.h - 4,
+        vx: 0,
+        vy: -6,
+        life: 0,
+        max: 2.6,
+        color: "#d9f4ff",
+        minY: T.y + 2,
+      });
     }
   }
 
@@ -3523,7 +3794,10 @@ export class World {
     const id = ++this.huddleSeq;
     const fromHall = (x: number, y: number): Point[] => {
       const hy = L.net.halls.reduce((b, h) => (Math.abs(h - y) < Math.abs(b - y) ? h : b));
-      return [{ x, y: hy, c: true }, { x, y }];
+      return [
+        { x, y: hy, c: true },
+        { x, y },
+      ];
     };
     const made: Spot[] = spots.slice(0, n).map((sp, i) => ({
       id: `huddle-${id}-${i}`,
@@ -3627,7 +3901,10 @@ export class World {
           facing: f,
           pose: "stand" as const,
           activity: "chatting in the hallway",
-          path: [{ x: x + dx, y: hy, c: true }, { x: x + dx, y: hy + dy }],
+          path: [
+            { x: x + dx, y: hy, c: true },
+            { x: x + dx, y: hy + dy },
+          ],
         }));
       }
       case "couch":
@@ -3818,7 +4095,21 @@ export class World {
     const cost = (p: Point) => Math.abs(p.x - cx) + Math.abs(p.y - sy) * 0.6;
     const way = (open.length > 0 ? open : ways).reduce((b, p) => (cost(p) < cost(b) ? p : b));
     const x = way.x < r.x ? r.x + 14 : r.x + r.w - 14;
-    return { id, kind: "huddle", group: "lounge", x, y: sy, facing: "back", pose: "stand", activity, path: [{ x: way.x, y: way.y, c: true }, { x: way.x, y: sy }, { x, y: sy }] };
+    return {
+      id,
+      kind: "huddle",
+      group: "lounge",
+      x,
+      y: sy,
+      facing: "back",
+      pose: "stand",
+      activity,
+      path: [
+        { x: way.x, y: way.y, c: true },
+        { x: way.x, y: sy },
+        { x, y: sy },
+      ],
+    };
   }
 
   /** Send someone idle to mess with the server cables (a random idle agent unless given). */
@@ -3857,7 +4148,8 @@ export class World {
         }
         break;
       case "fiddle":
-        if (this.rand() < dt * 3) this.particles.push({ kind: "sparkle", x: hands.x + (this.rand() - 0.5) * 8, y: hands.y - 4, vx: 0, vy: -4, life: 0, max: 0.35, color: "#ffe066" });
+        if (this.rand() < dt * 3)
+          this.particles.push({ kind: "sparkle", x: hands.x + (this.rand() - 0.5) * 8, y: hands.y - 4, vx: 0, vy: -4, life: 0, max: 0.35, color: "#ffe066" });
         if (t > m.until) {
           m.phase = "zap";
           m.until = t + 1.7;
@@ -3866,7 +4158,16 @@ export class World {
           this.say(a.id, ["BZZZT!", "OUCH!!", "YEOWCH!"][Math.floor(this.rand() * 3)]!, 2);
           for (let i = 0; i < 12; i++) {
             const ang = (i / 12) * Math.PI * 2;
-            this.particles.push({ kind: "sparkle", x: a.x, y: a.y - 14, vx: Math.cos(ang) * 30, vy: Math.sin(ang) * 30, life: 0, max: 0.5, color: i % 2 ? "#9fe8ff" : "#ffffff" });
+            this.particles.push({
+              kind: "sparkle",
+              x: a.x,
+              y: a.y - 14,
+              vx: Math.cos(ang) * 30,
+              vy: Math.sin(ang) * 30,
+              life: 0,
+              max: 0.5,
+              color: i % 2 ? "#9fe8ff" : "#ffffff",
+            });
           }
         }
         break;
@@ -3879,7 +4180,8 @@ export class World {
         }
         break;
       case "down":
-        if (this.rand() < dt * 1.6) this.particles.push({ kind: "powder", x: a.x + (this.rand() - 0.5) * 16, y: a.y - 8, vx: 0, vy: -8, life: 0, max: 1.4, color: "#8a8a92" });
+        if (this.rand() < dt * 1.6)
+          this.particles.push({ kind: "powder", x: a.x + (this.rand() - 0.5) * 16, y: a.y - 8, vx: 0, vy: -8, life: 0, max: 1.4, color: "#8a8a92" });
         if (t > m.until) {
           m.phase = "leave";
           a.slow = true;
@@ -3931,12 +4233,30 @@ export class World {
     if (this.brokenMachine) {
       const p = L.pokeables.find((q) => q.id === (this.brokenMachine === "coffee" ? "coffee" : this.brokenMachine));
       if (p && this.rand() < dt * 1.5) {
-        this.particles.push({ kind: "powder", x: p.rect.x + p.rect.w / 2 + (this.rand() - 0.5) * 6, y: p.rect.y + 4, vx: 0, vy: -7, life: 0, max: 1.3, color: "#8a8a92" });
+        this.particles.push({
+          kind: "powder",
+          x: p.rect.x + p.rect.w / 2 + (this.rand() - 0.5) * 6,
+          y: p.rect.y + 4,
+          vx: 0,
+          vy: -7,
+          life: 0,
+          max: 1.3,
+          color: "#8a8a92",
+        });
       }
     }
     if (this.rackBroken && L.server && this.rand() < dt * 0.9) {
       const r = L.server;
-      this.particles.push({ kind: "sparkle", x: r.x + 8 + this.rand() * (r.w - 16), y: r.y + r.h - 24 + this.rand() * 10, vx: 0, vy: -3, life: 0, max: 0.3, color: "#ffe066" });
+      this.particles.push({
+        kind: "sparkle",
+        x: r.x + 8 + this.rand() * (r.w - 16),
+        y: r.y + r.h - 24 + this.rand() * 10,
+        vx: 0,
+        vy: -3,
+        life: 0,
+        max: 0.3,
+        color: "#ffe066",
+      });
     }
   }
 
@@ -3977,7 +4297,10 @@ export class World {
       const d = desks[Math.floor(this.rand() * desks.length)]!;
       const dx = d.side === "north" ? 12 : -12;
       const x = d.spot.x + dx;
-      options.push({ job: { kind: "pc", facing: d.side === "north" ? "front" : "back", desk: d.index }, stop: [...d.spot.path.slice(0, -1), { x, y: d.spot.y }] });
+      options.push({
+        job: { kind: "pc", facing: d.side === "north" ? "front" : "back", desk: d.index },
+        stop: [...d.spot.path.slice(0, -1), { x, y: d.spot.y }],
+      });
     }
     // A bulb in the string lights, reached with a ladder from an aisle by the wall.
     const top = Math.min(...L.net.halls);
@@ -3985,7 +4308,13 @@ export class World {
     const ax = aisles.length > 0 ? aisles[Math.floor(this.rand() * aisles.length)]! : L.entrance.x + 16;
     const seg = L.segments.find((sg) => ax >= sg.x0 && ax < sg.x1);
     if (seg && ax < L.W - 12) {
-      options.push({ job: { kind: "bulb", facing: "back", ladderX: ax }, stop: [{ x: ax, y: top, c: true }, { x: ax, y: seg.depth + 10 }] });
+      options.push({
+        job: { kind: "bulb", facing: "back", ladderX: ax },
+        stop: [
+          { x: ax, y: top, c: true },
+          { x: ax, y: seg.depth + 10 },
+        ],
+      });
     }
     const machines: { job: Job; stop: Point[] }[] = [];
     const coffee = L.byId.get("coffee");
@@ -3995,7 +4324,10 @@ export class World {
     const cooler = L.byId.get("cooler");
     if (cooler && L.pokeables.some((p) => p.id === "printer")) {
       const px = cooler.x + 29;
-      machines.push({ job: { kind: "printer", facing: "back" }, stop: [...(cooler.path.length > 2 ? cooler.path.slice(0, -1) : cooler.path), { x: px, y: cooler.y }] });
+      machines.push({
+        job: { kind: "printer", facing: "back" },
+        stop: [...(cooler.path.length > 2 ? cooler.path.slice(0, -1) : cooler.path), { x: px, y: cooler.y }],
+      });
     }
     if (machines.length > 0) options.push(machines[Math.floor(this.rand() * machines.length)]!);
     out.push(...this.shuffled(options).slice(0, Math.max(1, 3 - out.length - (this.rand() < 0.5 ? 1 : 0))));
@@ -4071,14 +4403,32 @@ export class World {
 
   private hearts(x: number, y: number, n: number): void {
     for (let i = 0; i < n; i++) {
-      this.particles.push({ kind: "heart", x: x + (this.rand() - 0.5) * 8, y, vx: (this.rand() - 0.5) * 6, vy: -10 - this.rand() * 6, life: 0, max: 1.6 + this.rand(), color: "#ff6b8b" });
+      this.particles.push({
+        kind: "heart",
+        x: x + (this.rand() - 0.5) * 8,
+        y,
+        vx: (this.rand() - 0.5) * 6,
+        vy: -10 - this.rand() * 6,
+        life: 0,
+        max: 1.6 + this.rand(),
+        color: "#ff6b8b",
+      });
     }
   }
 
   private notes(x: number, y: number, n: number): void {
     const colors = ["#6b5a9a", "#c4383f", "#3e8ed0"];
     for (let i = 0; i < n; i++) {
-      this.particles.push({ kind: "note", x: x + (this.rand() - 0.5) * 10, y: y - i * 4, vx: 0, vy: -9 - this.rand() * 4, life: 0, max: 1.8, color: colors[i % colors.length]! });
+      this.particles.push({
+        kind: "note",
+        x: x + (this.rand() - 0.5) * 10,
+        y: y - i * 4,
+        vx: 0,
+        vy: -9 - this.rand() * 4,
+        life: 0,
+        max: 1.8,
+        color: colors[i % colors.length]!,
+      });
     }
   }
 
@@ -4179,14 +4529,16 @@ export class World {
     // Presenting a plan for your review at the whiteboard, now and then
     // turning to point at it.
     if (s.kind === "present" || (a.thread.waitKind === "plan" && s.kind === "meeting-seat")) {
-      if (s.kind === "meeting-seat") return { pose: s.facing === "front" ? "present-plan" : "sit-back", expr: blink ? "blink" : "open", facing: s.facing, seated: s.facing === "front" };
+      if (s.kind === "meeting-seat")
+        return { pose: s.facing === "front" ? "present-plan" : "sit-back", expr: blink ? "blink" : "open", facing: s.facing, seated: s.facing === "front" };
       const point = (t + (a.seed % 7)) % 8 < 1.6;
       return point ? { pose: "draw0", expr: "happy", facing: "left" } : { pose: "present-plan", expr: blink ? "blink" : "happy", facing: "front" };
     }
     // Planners around the table, going through papers and blueprints.
     if (s.kind === "meeting-seat" && mood === "planning") {
       const k = Math.floor((t + (a.seed % 11)) / 2.2) % 4;
-      if (s.facing === "front") return { pose: k === 0 ? "type0" : k === 2 ? "type1" : "read", expr: k === 1 ? "focus" : blink ? "blink" : "open", facing: "front" };
+      if (s.facing === "front")
+        return { pose: k === 0 ? "type0" : k === 2 ? "type1" : "read", expr: k === 1 ? "focus" : blink ? "blink" : "open", facing: "front" };
       return { pose: k === 1 ? "type0" : "sit-back", expr: "open", facing: "back" };
     }
     // Going over a draft with you in your office.
@@ -4407,7 +4759,10 @@ export class World {
       const tone = who?.thread.chairTone ?? "green";
       const chair = this.dressed(`chair|${tone}|${d.side}`, () => th.chair?.(tone, d.side, () => chairCanvas(tone, d.side)) ?? chairCanvas(tone, d.side));
       const vision = atDesk.get(d.index)?.thread.visionPro === true;
-      const scr = this.dressed(`screen|${style}|${d.side}|${d.index % 9}|${vision}`, () => th.screen?.(style, d.side, d.index, vision, () => screenFor(style, d.side, d.index, vision)) ?? screenFor(style, d.side, d.index, vision));
+      const scr = this.dressed(
+        `screen|${style}|${d.side}|${d.index % 9}|${vision}`,
+        () => th.screen?.(style, d.side, d.index, vision, () => screenFor(style, d.side, d.index, vision)) ?? screenFor(style, d.side, d.index, vision),
+      );
       const seated = atDesk.get(d.index);
       const plant = hash(`desk-plant-${d.index}`) % 3 === 0 ? hash(`plant-kind-${d.index}`) : -1;
       items.push({ z: d.y + 26, draw: () => drawScaled(ctx, desk, d.x, d.y) });
@@ -4527,7 +4882,8 @@ export class World {
       let p = { x: a.x, y: a.y };
       for (const q of a.path) {
         const n = Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / 3);
-        for (let k = 0; k <= n; k += 1) ctx.fillRect(Math.round(p.x + ((q.x - p.x) * k) / Math.max(1, n)), Math.round(p.y + ((q.y - p.y) * k) / Math.max(1, n)), 1, 1);
+        for (let k = 0; k <= n; k += 1)
+          ctx.fillRect(Math.round(p.x + ((q.x - p.x) * k) / Math.max(1, n)), Math.round(p.y + ((q.y - p.y) * k) / Math.max(1, n)), 1, 1);
         p = q;
       }
     }
@@ -4568,11 +4924,7 @@ export class World {
       const w = Math.round(p.canvas.width / k);
       const h = Math.round(p.canvas.height / k);
       if (
-        this.theme.propExtras(
-          ctx,
-          { id: p.id, kind: p.kind, x: p.x, y: p.y, w, h, variant: p.variant },
-          getState ? getState() : this.buildPropExtrasState(),
-        )
+        this.theme.propExtras(ctx, { id: p.id, kind: p.kind, x: p.x, y: p.y, w, h, variant: p.variant }, getState ? getState() : this.buildPropExtrasState())
       ) {
         return;
       }
@@ -4648,7 +5000,13 @@ export class World {
           ctx.fillRect(p.x + 2, p.y + 2, 16, 30);
           ctx.fillStyle = "#cfe0ea";
           for (const yy of [10, 18, 25]) ctx.fillRect(p.x + 2, p.y + yy, 16, 1);
-          for (const [dx, dy, c] of [[4, 6, "#ffd84a"], [10, 6, "#86e07f"], [5, 14, "#ff9fb2"], [12, 13, "#7fb8d6"], [7, 21, "#ff8a3d"]] as const) {
+          for (const [dx, dy, c] of [
+            [4, 6, "#ffd84a"],
+            [10, 6, "#86e07f"],
+            [5, 14, "#ff9fb2"],
+            [12, 13, "#7fb8d6"],
+            [7, 21, "#ff8a3d"],
+          ] as const) {
             ctx.fillStyle = c;
             ctx.fillRect(p.x + dx, p.y + dy, 3, 3);
           }
@@ -4709,7 +5067,10 @@ export class World {
       case "boss-desk":
         if ([...this.agents.values()].some((a) => this.settled(a) && a.spot?.kind === "boss-guest")) {
           const cx = p.x + Math.round((p.canvas.width / resOf(p.canvas) - 2) / 2);
-          for (const [dx, rot] of [[-12, 0], [2, 1]] as const) {
+          for (const [dx, rot] of [
+            [-12, 0],
+            [2, 1],
+          ] as const) {
             ctx.fillStyle = OUTLINE;
             ctx.fillRect(cx + dx - 1, p.y + 3 + rot, 11, 9);
             ctx.fillStyle = "#ffffff";
@@ -4730,7 +5091,9 @@ export class World {
   /** Papers and blueprints on the meeting table, with whoever is planning. */
   private drawMeetingTable(ctx: CanvasRenderingContext2D, p: Prop): void {
     const t = this.time;
-    const around = [...this.agents.values()].filter((a) => this.settled(a) && (a.spot?.kind === "meeting-seat" || a.spot?.kind === "present" || a.spot?.kind === "whiteboard"));
+    const around = [...this.agents.values()].filter(
+      (a) => this.settled(a) && (a.spot?.kind === "meeting-seat" || a.spot?.kind === "present" || a.spot?.kind === "whiteboard"),
+    );
     if (around.length === 0) return;
     const seated = around.filter((a) => a.spot!.kind === "meeting-seat");
     const presenting = around.some((a) => a.spot!.kind === "present" && a.thread.waitKind === "plan");
@@ -4771,7 +5134,11 @@ export class World {
     }
     // Sticky notes pile up while a plan waits for you.
     if (presenting) {
-      for (const [dx, dy, c] of [[4, 3, "#ff9fb2"], [56, 12, "#a8e6a1"], [8, 13, "#fff3a3"]] as const) {
+      for (const [dx, dy, c] of [
+        [4, 3, "#ff9fb2"],
+        [56, 12, "#a8e6a1"],
+        [8, 13, "#fff3a3"],
+      ] as const) {
         ctx.fillStyle = OUTLINE;
         ctx.fillRect(p.x + dx - 1, p.y + dy - 1, 7, 6);
         ctx.fillStyle = c;
@@ -4828,7 +5195,13 @@ export class World {
     ctx.fillRect(x - 2, y - 11 + 1, 5, 0.01);
     const off = Math.floor(this.time * (spinning ? 12 : 0.4)) % 7;
     ctx.fillStyle = "#6fbf73";
-    for (const [dx, dy, w] of [[0, 1, 2], [3, 2, 2], [1, 4, 3], [5, 5, 1], [2, 6, 2]] as const) {
+    for (const [dx, dy, w] of [
+      [0, 1, 2],
+      [3, 2, 2],
+      [1, 4, 3],
+      [5, 5, 1],
+      [2, 6, 2],
+    ] as const) {
       const xx = ((dx + off) % 7) - 3;
       ctx.fillRect(x + xx, y - 11 + dy, Math.min(w, 4 - xx), 1);
     }
@@ -4880,7 +5253,21 @@ export class World {
     if (glow) this.drawSparkles(ctx, a, glow, y);
     if (this.theme.dress && m?.phase !== "zap" && !actor) {
       const seatedNow = onChair === true || (settled && s !== null && SEATED_KINDS.has(s.kind));
-      this.theme.dress(ctx, { x: Math.round(a.x - ANCHOR_X), y: Math.round(y - ANCHOR_Y), facing, pose, seed: a.seed, seated: seatedNow, look: this.lookOf(a.thread.look, a.id), spot: settled && s ? s.id : null, id: a.id }, this.time);
+      this.theme.dress(
+        ctx,
+        {
+          x: Math.round(a.x - ANCHOR_X),
+          y: Math.round(y - ANCHOR_Y),
+          facing,
+          pose,
+          seed: a.seed,
+          seated: seatedNow,
+          look: this.lookOf(a.thread.look, a.id),
+          spot: settled && s ? s.id : null,
+          id: a.id,
+        },
+        this.time,
+      );
     }
     if (a.thread.family && !actor) drawLanyard(ctx, Math.round(a.x - ANCHOR_X), Math.round(y - ANCHOR_Y), facing, pose, a.thread.family);
     if (a.thread.isPinned && !actor) {
@@ -5041,11 +5428,51 @@ export class World {
       return c;
     };
     // Two crisp pixels of the glow color, then a softer third of haze.
-    const rim = grown([[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1], [-2, 0], [2, 0], [0, -2], [0, 2]], GLOW[glow]);
+    const rim = grown(
+      [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+        [1, 1],
+        [-2, 0],
+        [2, 0],
+        [0, -2],
+        [0, 2],
+      ],
+      GLOW[glow],
+    );
     const x = ctx2d(rim);
     x.globalCompositeOperation = "destination-over";
     x.globalAlpha = 0.6;
-    x.drawImage(grown([[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -1], [2, -1], [-2, 1], [2, 1], [-1, -2], [1, -2], [-1, 2], [1, 2], [-2, -2], [2, -2], [-2, 2], [2, 2]], GLOW_HAZE[glow]), 0, 0);
+    x.drawImage(
+      grown(
+        [
+          [-3, 0],
+          [3, 0],
+          [0, -3],
+          [0, 3],
+          [-2, -1],
+          [2, -1],
+          [-2, 1],
+          [2, 1],
+          [-1, -2],
+          [1, -2],
+          [-1, 2],
+          [1, 2],
+          [-2, -2],
+          [2, -2],
+          [-2, 2],
+          [2, 2],
+        ],
+        GLOW_HAZE[glow],
+      ),
+      0,
+      0,
+    );
     byGlow.set(glow, rim);
     return rim;
   }
@@ -5121,7 +5548,19 @@ export class World {
     } else if (kind % 3 === 1) {
       // Little fern
       ctx.fillStyle = leaf[0]!;
-      for (const [dx, dy] of [[-3, -6], [-2, -7], [-1, -9], [0, -8], [1, -9], [2, -7], [3, -6], [0, -6], [-1, -5], [1, -5]] as const) ctx.fillRect(x + dx, y + dy, 1, 1);
+      for (const [dx, dy] of [
+        [-3, -6],
+        [-2, -7],
+        [-1, -9],
+        [0, -8],
+        [1, -9],
+        [2, -7],
+        [3, -6],
+        [0, -6],
+        [-1, -5],
+        [1, -5],
+      ] as const)
+        ctx.fillRect(x + dx, y + dy, 1, 1);
       ctx.fillStyle = leaf[2]!;
       ctx.fillRect(x, y - 10, 1, 2);
     } else {
@@ -5299,7 +5738,10 @@ export class World {
       pose = Math.floor(t * 5) % 2 ? "type1" : "type0";
       expr = Math.floor(t / 4) % 4 === 0 ? "open" : "focus";
     }
-    const fancy = !this.bossAt && !(shot && shot.phase !== "rest") && this.theme.pose?.({ kind: "boss", id: "boss", seed: 0, x, y, spot: null, pose, expr, facing }, this.info);
+    const fancy =
+      !this.bossAt &&
+      !(shot && shot.phase !== "rest") &&
+      this.theme.pose?.({ kind: "boss", id: "boss", seed: 0, x, y, spot: null, pose, expr, facing }, this.info);
     if (fancy) ({ pose, expr, facing = facing } = fancy);
     const look = this.youLookNow();
     const sprite = figureSprite({ look, facing, pose, expr, emblem: facing === "back" ? null : youEmblem(this.you) }, this.theme.figure);
@@ -5332,11 +5774,13 @@ export class World {
       const mash = Math.floor(t * 7) % 2 === 0 && Math.floor(t / 1.7) % 4 !== 3;
       return { pose: mash ? "arcade1" : "arcade0", facing: "back", expr: "focus" };
     }
-    if (b.path.length > 0 || !g) return { pose: b.path.length > 0 ? (`walk${Math.floor(b.walked / 4) % 4}` as CharPose) : "stand", facing: b.facing, expr: open };
+    if (b.path.length > 0 || !g)
+      return { pose: b.path.length > 0 ? (`walk${Math.floor(b.walked / 4) % 4}` as CharPose) : "stand", facing: b.facing, expr: open };
     if (g.phase === "aim") return { pose: "putt0", facing: "right", expr: "focus" };
     if (g.phase === "roll") return { pose: t - g.roll!.at < 0.12 ? "putt0" : "putt1", facing: "right", expr: "focus" };
     if (g.outcome === "in") return { pose: Math.floor(t * 4) % 2 ? "cheer" : "raise", facing: "front", expr: "happy" };
-    if (g.outcome === "desk") return g.fetched || g.fetch ? { pose: "stand", facing: "right", expr: "happy" } : { pose: "stand", facing: "front", expr: "surprised" };
+    if (g.outcome === "desk")
+      return g.fetched || g.fetch ? { pose: "stand", facing: "right", expr: "happy" } : { pose: "stand", facing: "front", expr: "surprised" };
     return { pose: "stand", facing: "right", expr: "worried" };
   }
 
@@ -5546,7 +5990,10 @@ export class World {
     const blink = Math.floor(t * 10) % 41 === 0;
     ctx.fillStyle = "rgba(40,20,30,0.16)";
     ctx.fillRect(Math.round(d.x - 7), Math.round(d.y - 1), 14, 2);
-    const dog = this.dressed(`pet|dog|${pose}|${facing}|${blink}`, () => this.theme.pet?.("dog", pose, facing, blink, () => dogSprite(pose, facing, blink)) ?? dogSprite(pose, facing, blink));
+    const dog = this.dressed(
+      `pet|dog|${pose}|${facing}|${blink}`,
+      () => this.theme.pet?.("dog", pose, facing, blink, () => dogSprite(pose, facing, blink)) ?? dogSprite(pose, facing, blink),
+    );
     this.drifted(ctx, this.driftFor("dog", "dog", 0, d.x, d.y), d.x, d.y - 7, () => drawScaled(ctx, dog, Math.round(d.x - 10), Math.round(d.y - 14)));
     if (this.golf?.fetch?.step === 2) {
       // Your golf ball, in its mouth.
@@ -5602,7 +6049,15 @@ export class World {
       ctx.fillRect(bx + 2, by + 3, 6, 1);
       ctx.fillRect(bx + 2, by + 5, 4, 1);
     } else {
-      for (const [dx, dy] of [[2, 4], [3, 5], [4, 6], [5, 5], [6, 4], [7, 3]] as const) ctx.fillRect(bx + dx, by + dy, 1, 1);
+      for (const [dx, dy] of [
+        [2, 4],
+        [3, 5],
+        [4, 6],
+        [5, 5],
+        [6, 4],
+        [7, 3],
+      ] as const)
+        ctx.fillRect(bx + dx, by + dy, 1, 1);
     }
   }
 
@@ -5636,7 +6091,8 @@ export class World {
         marker(this.drawX(a), this.headTop(a) - (bubble ? 20 : 7) + bob);
         // The rest of its family (the thread that spawned it, the ones it spawned).
         if (a.thread.family) {
-          for (const b of this.agents.values()) if (b !== a && !b.leaving && b.thread.family === a.thread.family) marker(this.drawX(b), this.headTop(b) - 7 + bob);
+          for (const b of this.agents.values())
+            if (b !== a && !b.leaving && b.thread.family === a.thread.family) marker(this.drawX(b), this.headTop(b) - 7 + bob);
         }
         break;
       }
@@ -5769,7 +6225,16 @@ export class World {
         ctx.fillStyle = "#3fbf6b";
         ctx.fillRect(x, y, w, h);
         ctx.fillStyle = "#e9ffe9";
-        for (const [dx, dy] of [[-3, 0], [-2, 1], [-1, 2], [0, 1], [1, 0], [2, -1], [3, -2]] as const) ctx.fillRect(cx + dx, cy + dy, 1, 1);
+        for (const [dx, dy] of [
+          [-3, 0],
+          [-2, 1],
+          [-1, 2],
+          [0, 1],
+          [1, 0],
+          [2, -1],
+          [3, -2],
+        ] as const)
+          ctx.fillRect(cx + dx, cy + dy, 1, 1);
         return;
       case "error":
         ctx.fillStyle = "#b8383f";
@@ -5940,7 +6405,10 @@ export class World {
     const blink = Math.floor(this.time * 10) % 37 === 0;
     ctx.fillStyle = "rgba(40,20,30,0.16)";
     ctx.fillRect(Math.round(c.x - 6), Math.round(c.y - 1), 12, 2);
-    const cat = this.dressed(`pet|cat|${pose}|${c.facing}|${blink}`, () => this.theme.pet?.("cat", pose, c.facing, blink, () => catSprite(pose, c.facing, blink)) ?? catSprite(pose, c.facing, blink));
+    const cat = this.dressed(
+      `pet|cat|${pose}|${c.facing}|${blink}`,
+      () => this.theme.pet?.("cat", pose, c.facing, blink, () => catSprite(pose, c.facing, blink)) ?? catSprite(pose, c.facing, blink),
+    );
     this.drifted(ctx, this.driftFor("cat", "cat", 0, c.x, c.y), c.x, c.y - 6, () => drawScaled(ctx, cat, Math.round(c.x - 8), Math.round(c.y - 12)));
     if (c.state === "loaf" && this.rand() < 0.01) {
       this.particles.push({ kind: "zzz", x: c.x + 4, y: c.y - 12, vx: 2, vy: -4, life: 0, max: 2, color: "#ffffff" });
@@ -6153,7 +6621,14 @@ export class World {
           ctx.fillRect(s.x + 1, s.y + 2, 4, 1);
           break;
         case "check":
-          for (const [dx, dy] of [[0, 2], [1, 3], [2, 2], [3, 1], [4, 0]] as const) ctx.fillRect(s.x + dx, s.y + dy, 1, 1);
+          for (const [dx, dy] of [
+            [0, 2],
+            [1, 3],
+            [2, 2],
+            [3, 1],
+            [4, 0],
+          ] as const)
+            ctx.fillRect(s.x + dx, s.y + dy, 1, 1);
           break;
         case "circle":
           ctx.fillRect(s.x + 1, s.y, 3, 1);
@@ -6244,7 +6719,16 @@ export class World {
     }
     const t = this.time;
     if (this.theme.windowWeather === false) {
-      this.theme.outside?.(ctx, win, index, { t, hour: env.hour, night: sky.night, weather: env.weather, date: env.date, season: this.season, sky, windows: this.L!.wall.windows });
+      this.theme.outside?.(ctx, win, index, {
+        t,
+        hour: env.hour,
+        night: sky.night,
+        weather: env.weather,
+        date: env.date,
+        season: this.season,
+        sky,
+        windows: this.L!.wall.windows,
+      });
       return;
     }
     if (sky.night > 0.4) {
@@ -6294,7 +6778,16 @@ export class World {
       ctx.fillRect(Math.round(cx + 3 - big / 2), cy - 2, 6 + big, 2);
     }
     if (this.theme.outside) {
-      this.theme.outside(ctx, win, index, { t, hour: env.hour, night: sky.night, weather: env.weather, date: env.date, season: this.season, sky, windows: this.L!.wall.windows });
+      this.theme.outside(ctx, win, index, {
+        t,
+        hour: env.hour,
+        night: sky.night,
+        weather: env.weather,
+        date: env.date,
+        season: this.season,
+        sky,
+        windows: this.L!.wall.windows,
+      });
     } else this.paintCity(ctx, env, sky, win, index);
     this.paintWeather(ctx, env, sky, win, index);
   }
@@ -6361,7 +6854,7 @@ export class World {
     if (wx === "snow" && this.season !== "holidays" && this.season !== "snowday") {
       ctx.fillStyle = "#ffffff";
       for (let i = 0; i < Math.round(w / 3); i++) {
-        const fx = x + ((i * 13 + Math.round(Math.sin(t * 0.8 + i) * 2)) % w + w) % w;
+        const fx = x + ((((i * 13 + Math.round(Math.sin(t * 0.8 + i) * 2)) % w) + w) % w);
         const fy = y + ((i * 7 + Math.floor(t * 9)) % h);
         ctx.fillRect(fx, fy, 1, 1);
       }
@@ -6375,7 +6868,7 @@ export class World {
         ctx.fillStyle = "#fffbe0";
         let bx = x + w * 0.6;
         for (let by = y; by < y + h - 8; by += 3) {
-          bx += hash(`bolt${Math.floor(this.lightningAt)}-${by}`) % 3 - 1;
+          bx += (hash(`bolt${Math.floor(this.lightningAt)}-${by}`) % 3) - 1;
           ctx.fillRect(Math.round(bx), by, 1, 3);
         }
       }
@@ -6437,7 +6930,12 @@ export class World {
             if (glowPass) {
               if (!on) continue;
               const g = ctx.createRadialGradient(x + 0.5, y + 2.5, 0, x + 0.5, y + 2.5, 6);
-              g.addColorStop(0, `${c}${Math.round(90 * tw * night).toString(16).padStart(2, "0")}`);
+              g.addColorStop(
+                0,
+                `${c}${Math.round(90 * tw * night)
+                  .toString(16)
+                  .padStart(2, "0")}`,
+              );
               g.addColorStop(1, `${c}00`);
               ctx.fillStyle = g;
               ctx.fillRect(x - 6, y - 4, 13, 13);
@@ -6533,7 +7031,12 @@ export class World {
     ctx.fillRect(x, y + 2, w, 5);
     ctx.fillStyle = "#e7d39a";
     ctx.fillRect(x, y + h - 4, w, 4);
-    for (const [sx, hgt] of [[6, 12], [9, 9], [30, 14], [33, 10]] as const) {
+    for (const [sx, hgt] of [
+      [6, 12],
+      [9, 9],
+      [30, 14],
+      [33, 10],
+    ] as const) {
       for (let j = 0; j < hgt; j++) {
         const off = Math.round(Math.sin(t * 1.4 + j * 0.5 + sx) * (j / hgt) * 1.5);
         ctx.fillStyle = j % 3 ? "#3f9a5a" : "#57b86f";
@@ -6562,7 +7065,14 @@ export class World {
   private drawLighting(ctx: CanvasRenderingContext2D, env: Env, desks: Map<number, Agent>): void {
     const L = this.L!;
     const sky = this.skyColors(env.hour);
-    const gloom = env.weather === "storm" ? 0.13 : env.weather === "rain" || env.weather === "fog" || env.weather === "snow" ? 0.08 : env.weather === "clear" || env.weather === "partly" ? 0 : 0.05;
+    const gloom =
+      env.weather === "storm"
+        ? 0.13
+        : env.weather === "rain" || env.weather === "fog" || env.weather === "snow"
+          ? 0.08
+          : env.weather === "clear" || env.weather === "partly"
+            ? 0
+            : 0.05;
     const classic = sky.night * 0.5 + gloom;
     const lit = this.theme.lighting;
     const darkness = lit?.darkness ? lit.darkness(sky.night, env.weather, classic) : classic;
@@ -6610,7 +7120,15 @@ export class World {
       const desk = L.desks[index]!;
       // Work that started since you last looked lights the desk in the cool glow.
       const glow = this.glowOf(a);
-      const tint = glow ? GLOW_HAZE[glow] : a.thread.mood === "needs-you" ? "#ffcf4a" : a.thread.mood === "error" ? "#ff6b6b" : a.thread.mood === "done" ? "#7be08f" : "#8ff0b0";
+      const tint = glow
+        ? GLOW_HAZE[glow]
+        : a.thread.mood === "needs-you"
+          ? "#ffcf4a"
+          : a.thread.mood === "error"
+            ? "#ff6b6b"
+            : a.thread.mood === "done"
+              ? "#7be08f"
+              : "#8ff0b0";
       lights.push([desk.spot.x, desk.side === "north" ? desk.y + 4 : desk.y + 10, 28, 0.85, tint, 0.16]);
     }
     const fridge = L.pokeables.find((p) => p.id === "fridge");
@@ -6658,7 +7176,12 @@ export class World {
     for (const [x, y, r, , color, k] of lights) {
       if (r <= 0 || k <= 0) continue;
       const g = gc.createRadialGradient(x, y, 0, x, y, r * 0.8);
-      g.addColorStop(0, `${color}${Math.round(255 * k * sky.night).toString(16).padStart(2, "0")}`);
+      g.addColorStop(
+        0,
+        `${color}${Math.round(255 * k * sky.night)
+          .toString(16)
+          .padStart(2, "0")}`,
+      );
       g.addColorStop(1, `${color}00`);
       gc.fillStyle = g;
       gc.fillRect(x - r, y - r, r * 2, r * 2);

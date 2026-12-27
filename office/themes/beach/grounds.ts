@@ -90,7 +90,13 @@ export function pool(ctx: CanvasRenderingContext2D, r: Rect): void {
 function mixHex(a: string, b: string, t: number): string {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
   const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
-  return `#${pa.map((v, i) => Math.round(v + (pb[i]! - v) * t).toString(16).padStart(2, "0")).join("")}`;
+  return `#${pa
+    .map((v, i) =>
+      Math.round(v + (pb[i]! - v) * t)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 }
 
 /** The surf along the bottom: wet sand, the shallows, the deep blue. */
@@ -101,7 +107,8 @@ export function sea(ctx: CanvasRenderingContext2D, r: Rect): void {
   const bands = ["#7fe0d8", "#5ccdd2", "#3fb2c8", "#2f8fbf", "#2678b0", "#1f64a0"];
   for (let j = 0; j < h; j++) fill(ctx, x, y + j, w, 1, bands[Math.min(bands.length - 1, Math.floor((j / h) * bands.length))]!);
   const rand = rng(5150);
-  for (let i = 0; i < w / 6; i++) fill(ctx, x + Math.floor(rand() * w), y + 3 + Math.floor(rand() * (h - 3)), 2 + Math.floor(rand() * 3), 1, "rgba(255,255,255,0.35)");
+  for (let i = 0; i < w / 6; i++)
+    fill(ctx, x + Math.floor(rand() * w), y + 3 + Math.floor(rand() * (h - 3)), 2 + Math.floor(rand() * 3), 1, "rgba(255,255,255,0.35)");
 }
 
 /** A raised teak work deck under a pod, with the shade of two sails across it. */
@@ -176,7 +183,18 @@ export function shackEave(ctx: CanvasRenderingContext2D, r: Rect, sign: Rect | n
 export function firePit(ctx: CanvasRenderingContext2D, x: number, y: number): void {
   fill(ctx, x - 9, y - 3, 19, 7, "rgba(60,40,30,0.25)");
   fill(ctx, x - 6, y - 2, 13, 5, "#5a4a40");
-  for (const [dx, dy] of [[-8, 0], [-6, -3], [-2, -4], [2, -4], [6, -3], [8, 0], [6, 3], [2, 4], [-2, 4], [-6, 3]] as const) {
+  for (const [dx, dy] of [
+    [-8, 0],
+    [-6, -3],
+    [-2, -4],
+    [2, -4],
+    [6, -3],
+    [8, 0],
+    [6, 3],
+    [2, 4],
+    [-2, 4],
+    [-6, 3],
+  ] as const) {
     fill(ctx, x + dx - 1, y + dy - 1, 3, 2, "#9a9088");
     fill(ctx, x + dx - 1, y + dy - 1, 2, 1, "#c8beb4");
   }

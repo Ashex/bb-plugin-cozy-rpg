@@ -43,7 +43,13 @@ export { OUTLINE };
 export const NEONS = [P.mag, P.cyan, P.vio, P.yel, P.lime] as const;
 
 /** Build a Grid sprite once, outline it, and bake it to a canvas. */
-export function sprite(key: string, w: number, h: number, draw: (g: Grid) => void, opts: { outline?: boolean; skip?: string[]; post?: (ctx: CanvasRenderingContext2D) => void } = {}): HTMLCanvasElement {
+export function sprite(
+  key: string,
+  w: number,
+  h: number,
+  draw: (g: Grid) => void,
+  opts: { outline?: boolean; skip?: string[]; post?: (ctx: CanvasRenderingContext2D) => void } = {},
+): HTMLCanvasElement {
   return cached(`neon|${key}`, () => {
     const g = new Grid(w, h);
     draw(g);
@@ -93,7 +99,9 @@ export function neonFor(h: number): string {
   return P.mag;
 }
 
-const RAMP = ["#0e0b1a", "#141024", "#1b162f", "#221c3b", "#2b2449", "#362e59", "#443b6c", "#574f84", "#7570a6", "#9d9ac8", "#c8c6e6"].map((c) => parseColor(c));
+const RAMP = ["#0e0b1a", "#141024", "#1b162f", "#221c3b", "#2b2449", "#362e59", "#443b6c", "#574f84", "#7570a6", "#9d9ac8", "#c8c6e6"].map((c) =>
+  parseColor(c),
+);
 
 /**
  * Turn a classic sprite into Neon City stuff: wood and paint become dark
@@ -132,17 +140,24 @@ export function rim(src: HTMLCanvasElement, color: string, mode: "all" | "top" |
   const [cr, cg, cb] = parseColor(color);
   return mapPixels(src, (r, g, b, a, x, y) => {
     if (r !== or || g !== og || b !== ob) return [r, g, b, a];
-    const hit = mode === "top" ? empty(x, y - 1) : mode === "sides" ? empty(x - 1, y) || empty(x + 1, y) : empty(x - 1, y) || empty(x + 1, y) || empty(x, y - 1) || empty(x, y + 1);
+    const hit =
+      mode === "top"
+        ? empty(x, y - 1)
+        : mode === "sides"
+          ? empty(x - 1, y) || empty(x + 1, y)
+          : empty(x - 1, y) || empty(x + 1, y) || empty(x, y - 1) || empty(x, y + 1);
     return hit ? [cr, cg, cb, a] : [r, g, b, a];
   });
 }
 
 /** Only the pixels of `src` that are one of the given colors (an emissive mask). */
 export function only(src: HTMLCanvasElement, colors: string[]): HTMLCanvasElement {
-  const keep = new Set(colors.map((c) => {
-    const [r, g, b] = parseColor(c);
-    return (r << 16) | (g << 8) | b;
-  }));
+  const keep = new Set(
+    colors.map((c) => {
+      const [r, g, b] = parseColor(c);
+      return (r << 16) | (g << 8) | b;
+    }),
+  );
   return mapPixels(src, (r, g, b, a) => (keep.has((r << 16) | (g << 8) | b) ? [r, g, b, a] : [0, 0, 0, 0]));
 }
 

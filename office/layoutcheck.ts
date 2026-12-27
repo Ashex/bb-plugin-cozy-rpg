@@ -44,7 +44,13 @@ export function checkLayout(L: Layout, opts: { threads: number }): string[] {
   for (const w of L.wall?.windows ?? []) if (!inside(w, L)) bad(`window outside the panel: ${JSON.stringify(w)}`);
   const c = L.wall?.clock;
   if (!c || c.x < 0 || c.y < 0 || c.x > L.W || c.y > L.H) bad("clock missing or outside the panel");
-  for (const [name, p] of [["boss.seat", L.boss?.seat], ["boss.dogBed", L.boss?.dogBed], ["boss.lamp", L.boss?.lamp], ["lamp", L.lamp], ["entrance", L.entrance]] as const) {
+  for (const [name, p] of [
+    ["boss.seat", L.boss?.seat],
+    ["boss.dogBed", L.boss?.dogBed],
+    ["boss.lamp", L.boss?.lamp],
+    ["lamp", L.lamp],
+    ["entrance", L.entrance],
+  ] as const) {
     if (!p || p.x < 0 || p.y < 0 || p.x > L.W || p.y > L.H) bad(`${name} missing or outside the panel`);
   }
 
@@ -67,7 +73,8 @@ export function checkLayout(L: Layout, opts: { threads: number }): string[] {
     if (!first?.c || !halls.has(first.y)) bad(`${s.id}: its path must start on a hallway point ({ c: true, y: a hall })`);
     const last = s.path[s.path.length - 1];
     if (!last || last.x !== s.x || last.y !== s.y) bad(`${s.id}: its path must end on the spot`);
-    for (const q of [s, ...s.path]) if (q.x < 0 || q.y < 0 || q.x > L.W || q.y > L.H || !Number.isFinite(q.x + q.y)) bad(`${s.id}: point ${q.x},${q.y} is outside the panel`);
+    for (const q of [s, ...s.path])
+      if (q.x < 0 || q.y < 0 || q.x > L.W || q.y > L.H || !Number.isFinite(q.x + q.y)) bad(`${s.id}: point ${q.x},${q.y} is outside the panel`);
   }
   const count = (pred: (s: Layout["spots"][number]) => boolean) => L.spots.filter(pred).length;
   const need: [string, number, number][] = [
@@ -150,7 +157,10 @@ export function checkLayout(L: Layout, opts: { threads: number }): string[] {
       const others = L.rooms.filter((r) => r.walls && r.kind !== "boss").map((r) => r.rect);
       const door = L.rooms.find((r) => r.kind === "boss")?.doorX ?? way[1]!.x;
       const w: Walker = { x: end.x, y: end.y, path: [], approach: [...way], facing: "front", walked: 0, cut: 10 };
-      for (const [to, target] of [["the arcade", arcade.path], ["your chair", way]] as const) {
+      for (const [to, target] of [
+        ["the arcade", arcade.path],
+        ["your chair", way],
+      ] as const) {
         w.path = route(w, L.net, target);
         let inside = within(w.x, w.y, room, 0);
         for (let k = 0; k < 8000 && w.path.length > 0; k++) {
@@ -180,7 +190,8 @@ export function checkLayout(L: Layout, opts: { threads: number }): string[] {
     const g = toys.green;
     if (g) {
       const r = g.rect;
-      if (r.x < room.x || r.y < room.y || r.x + r.w > room.x + room.w || r.y + r.h > room.y + room.h) bad(`the putting green is outside your office: ${JSON.stringify(r)}`);
+      if (r.x < room.x || r.y < room.y || r.x + r.w > room.x + room.w || r.y + r.h > room.y + room.h)
+        bad(`the putting green is outside your office: ${JSON.stringify(r)}`);
       for (const q of [g.tee, g.cup, ...g.walk]) if (!within(q.x, q.y, room, 2)) bad(`the putting green's ${JSON.stringify(q)} is outside your office`);
       for (const s of L.spots) if (s.x > r.x - 4 && s.x < r.x + r.w + 4 && s.y > r.y - 2 && s.y < r.y + r.h + 2) bad(`${s.id} is on the putting green`);
     }

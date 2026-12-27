@@ -81,7 +81,14 @@ function Choices<T extends string | null>(props: { label: string; value: T; opti
   return (
     <div className="chq-you-chips" role="radiogroup" aria-label={props.label}>
       {props.options.map((o) => (
-        <button key={String(o.id)} type="button" role="radio" aria-checked={o.id === props.value} className={`chq-you-chip${o.id === props.value ? " is-on" : ""}`} onClick={() => props.onPick(o.id)}>
+        <button
+          key={String(o.id)}
+          type="button"
+          role="radio"
+          aria-checked={o.id === props.value}
+          className={`chq-you-chip${o.id === props.value ? " is-on" : ""}`}
+          onClick={() => props.onPick(o.id)}
+        >
           {o.label}
         </button>
       ))}
@@ -105,7 +112,13 @@ function Toggles(props: { label: string; on: readonly Wear[]; options: { id: Wea
 }
 
 /** Color swatches; `auto` adds a first one for "as the scenery dresses you" (null). */
-function Swatches(props: { label: string; value: string | null; options: { color: string; name: string }[]; auto?: string; onPick: (color: string | null) => void }) {
+function Swatches(props: {
+  label: string;
+  value: string | null;
+  options: { color: string; name: string }[];
+  auto?: string;
+  onPick: (color: string | null) => void;
+}) {
   const items: { color: string | null; name: string }[] = props.auto ? [{ color: null, name: props.auto }, ...props.options] : props.options;
   return (
     <div className="chq-you-swatches" role="radiogroup" aria-label={props.label}>
@@ -201,7 +214,11 @@ export function LookEditor(props: { you: You; theme: Theme; onChange: Update; on
           </div>
         </div>
         <div className="chq-look-foot">
-          <button type="button" className="chq-sound-test chq-look-reset" onClick={() => onChange((y) => ({ ...DEFAULT_YOU, figure: y.figure, pronouns: y.pronouns, top: FIGURES.find((f) => f.id === y.figure)!.top }))}>
+          <button
+            type="button"
+            className="chq-sound-test chq-look-reset"
+            onClick={() => onChange((y) => ({ ...DEFAULT_YOU, figure: y.figure, pronouns: y.pronouns, top: FIGURES.find((f) => f.id === y.figure)!.top }))}
+          >
             Start over
           </button>
           <button type="button" className="chq-sound-toggle is-on chq-look-done" onClick={onClose}>

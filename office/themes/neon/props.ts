@@ -17,28 +17,34 @@ const CH = P.chrome;
 const CHH = P.chromeHi;
 
 function couch(): HTMLCanvasElement {
-  return sprite("couch", 84, 28, (g) => {
-    const w = 82;
-    const base = "#4a2f86";
-    const hi = "#6a48b4";
-    const lo = "#2e1d5a";
-    g.rrect(8, 1, w - 16, 15, base, 3);
-    g.rect(10, 2, w - 20, 1, P.mag);
-    g.rect(10, 3, w - 20, 1, hi);
-    for (const sx of [w / 3, (2 * w) / 3]) g.vline(Math.round(sx), 4, 10, lo);
-    // Quilted back: little studs.
-    for (let x = 14; x < w - 12; x += 8) g.set(x, 8, lo).set(x + 4, 11, lo);
-    g.rect(2, 13, w - 2, 9, lo);
-    g.rect(2, 13, w - 2, 1, shade(lo, 0.2));
-    g.rect(4, 14, w - 6, 3, base);
-    g.rrect(1, 5, 10, 17, base, 2);
-    g.rrect(w - 9, 5, 10, 17, base, 2);
-    g.rect(2, 6, 7, 1, P.mag).rect(w - 8, 6, 7, 1, P.mag);
-    g.rect(2, 7, 7, 1, hi).rect(w - 8, 7, 7, 1, hi);
-    // Plinth with a cyan underglow.
-    g.rect(3, 22, w - 4, 2, K1);
-    g.rect(5, 24, w - 8, 1, P.cyan);
-  }, { skip: [P.cyan] });
+  return sprite(
+    "couch",
+    84,
+    28,
+    (g) => {
+      const w = 82;
+      const base = "#4a2f86";
+      const hi = "#6a48b4";
+      const lo = "#2e1d5a";
+      g.rrect(8, 1, w - 16, 15, base, 3);
+      g.rect(10, 2, w - 20, 1, P.mag);
+      g.rect(10, 3, w - 20, 1, hi);
+      for (const sx of [w / 3, (2 * w) / 3]) g.vline(Math.round(sx), 4, 10, lo);
+      // Quilted back: little studs.
+      for (let x = 14; x < w - 12; x += 8) g.set(x, 8, lo).set(x + 4, 11, lo);
+      g.rect(2, 13, w - 2, 9, lo);
+      g.rect(2, 13, w - 2, 1, shade(lo, 0.2));
+      g.rect(4, 14, w - 6, 3, base);
+      g.rrect(1, 5, 10, 17, base, 2);
+      g.rrect(w - 9, 5, 10, 17, base, 2);
+      g.rect(2, 6, 7, 1, P.mag).rect(w - 8, 6, 7, 1, P.mag);
+      g.rect(2, 7, 7, 1, hi).rect(w - 8, 7, 7, 1, hi);
+      // Plinth with a cyan underglow.
+      g.rect(3, 22, w - 4, 2, K1);
+      g.rect(5, 24, w - 8, 1, P.cyan);
+    },
+    { skip: [P.cyan] },
+  );
 }
 
 function coffeeTable(): HTMLCanvasElement {
@@ -57,95 +63,115 @@ function coffeeTable(): HTMLCanvasElement {
 }
 
 function tv(w: number, h: number, standing: boolean): HTMLCanvasElement {
-  return sprite(`tv-${w}-${h}-${standing}`, w + 2, h + (standing ? 22 : 4), (g) => {
-    g.rrect(1, 1, w, h, K1, 1);
-    g.rect(3, 3, w - 4, h - 4, "#07060d");
-    g.rect(2, 1, w - 2, 1, K4);
-    // HUD corner brackets in cyan, a magenta lip, a status LED.
-    for (const [cx, cy, dx, dy] of [[2, 2, 1, 1], [w - 1, 2, -1, 1], [2, h - 1, 1, -1], [w - 1, h - 1, -1, -1]] as const) {
-      for (let i = 0; i < 6; i++) g.set(cx + i * dx, cy, P.cyan).set(cx, cy + i * dy, P.cyan);
-    }
-    g.rect(10, h, w - 18, 1, P.mag);
-    g.set(w - 4, h, P.lime);
-    if (standing) {
-      g.rect(1 + w / 2 - 4, h + 1, 8, 4, K2);
-      g.rect(8, h + 5, w - 14, 14, K1);
-      g.rect(8, h + 5, w - 14, 1, K4);
-      g.rect(8, h + 6, w - 14, 1, P.vio);
-      for (let i = 0; i < 3; i++) {
-        const x = 12 + i * ((w - 26) / 3);
-        g.rect(x, h + 9, (w - 26) / 3 - 4, 8, K2);
-        for (let yy = h + 10; yy < h + 16; yy += 2) g.rect(x + 2, yy, (w - 26) / 3 - 8, 1, K3);
+  return sprite(
+    `tv-${w}-${h}-${standing}`,
+    w + 2,
+    h + (standing ? 22 : 4),
+    (g) => {
+      g.rrect(1, 1, w, h, K1, 1);
+      g.rect(3, 3, w - 4, h - 4, "#07060d");
+      g.rect(2, 1, w - 2, 1, K4);
+      // HUD corner brackets in cyan, a magenta lip, a status LED.
+      for (const [cx, cy, dx, dy] of [
+        [2, 2, 1, 1],
+        [w - 1, 2, -1, 1],
+        [2, h - 1, 1, -1],
+        [w - 1, h - 1, -1, -1],
+      ] as const) {
+        for (let i = 0; i < 6; i++) g.set(cx + i * dx, cy, P.cyan).set(cx, cy + i * dy, P.cyan);
       }
-      g.rect(10, h + 19, 3, 2, K0).rect(w - 10, h + 19, 3, 2, K0);
-      g.rect(12, h + 19, w - 22, 1, P.cyan);
-    } else {
-      g.rect(1 + w / 2 - 6, h + 1, 12, 2, K2);
-    }
-  }, { skip: [P.cyan] });
+      g.rect(10, h, w - 18, 1, P.mag);
+      g.set(w - 4, h, P.lime);
+      if (standing) {
+        g.rect(1 + w / 2 - 4, h + 1, 8, 4, K2);
+        g.rect(8, h + 5, w - 14, 14, K1);
+        g.rect(8, h + 5, w - 14, 1, K4);
+        g.rect(8, h + 6, w - 14, 1, P.vio);
+        for (let i = 0; i < 3; i++) {
+          const x = 12 + i * ((w - 26) / 3);
+          g.rect(x, h + 9, (w - 26) / 3 - 4, 8, K2);
+          for (let yy = h + 10; yy < h + 16; yy += 2) g.rect(x + 2, yy, (w - 26) / 3 - 8, 1, K3);
+        }
+        g.rect(10, h + 19, 3, 2, K0).rect(w - 10, h + 19, 3, 2, K0);
+        g.rect(12, h + 19, w - 22, 1, P.cyan);
+      } else {
+        g.rect(1 + w / 2 - 6, h + 1, 12, 2, K2);
+      }
+    },
+    { skip: [P.cyan] },
+  );
 }
 
 /** The noodle bar counter: red lacquer, a broth pot, a steel sink, a nuker. */
 function kitchenCounter(w: number): HTMLCanvasElement {
-  return sprite(`kcounter-${w}`, w + 2, 36, (g) => {
-    const top = 10;
-    g.rect(1, top, w, 7, "#2e2438");
-    g.rect(1, top, w, 1, "#4a3d5c");
-    g.rect(1, top + 6, w, 1, "#201828");
-    g.rect(1, top + 7, w, 17, "#3a0f22");
-    g.rect(1, top + 7, w, 1, P.red);
-    g.rect(1, top + 8, w, 1, "#5a1430");
-    const signX = Math.round(w / 2) - 13;
-    for (let x = 4; x < w - 6; x += 22) {
-      if (x + 18 > signX - 1 && x < signX + 27) continue;
-      g.rect(x, top + 10, 18, 11, "#2a0a18");
-      g.rect(x, top + 10, 18, 1, "#4a1228");
-      // A painted glyph on every door panel.
-      glyph(x * 3 + w).forEach((row, yy) => {
-        for (let xx = 0; xx < 5; xx++) if (row[xx] === "#") g.set(x + 7 + xx, top + 13 + yy, "#b8862a");
-      });
-    }
-    g.rect(1, top + 23, w, 1, "#1a0610");
-    // A lit "RAMEN" sign on the front.
-    g.rect(signX, top + 10, 26, 11, "#12060c");
-    g.rect(signX, top + 10, 26, 1, P.orange);
-    g.rect(signX, top + 20, 26, 1, P.orange);
-    // Broth pot (the kettle): steel with a lid; steam rises at x+34.
-    g.rrect(30, 6, 11, 9, "#6a6e8e", 2);
-    g.rect(31, 7, 9, 1, "#a9b0d0");
-    g.rect(32, 4, 7, 2, "#4c5070").set(35, 3, "#a9b0d0");
-    g.set(29, 9, "#4c5070").set(41, 9, "#4c5070");
-    // Sink
-    if (w >= 80) {
-      g.rect(42, top + 1, 16, 5, "#6a6e8e");
-      g.rect(43, top + 2, 14, 3, "#3a3e5a");
-      g.rect(49, top - 4, 2, 5, "#a9b0d0").set(50, top - 4, CHH);
-    }
-    // The nuker (microwave): dark box, window, keypad.
-    if (w >= 100) {
-      g.rect(w - 26, 0, 22, 14, K2);
-      g.rect(w - 26, 0, 22, 1, K4);
-      g.rect(w - 24, 2, 13, 10, "#0b0a14");
-      g.rect(w - 24, 2, 13, 1, P.cyanDim);
-      g.rect(w - 9, 3, 3, 8, K0).set(w - 8, 4, P.lime).set(w - 8, 6, P.cyanLo).set(w - 8, 8, P.cyanLo);
-    }
-    // Noodle cups with chopsticks.
-    const cup = (cx: number, band: string) => {
-      g.rect(cx, top - 4, 4, 4, P.white).rect(cx, top - 2, 4, 1, band);
-      g.set(cx + 1, top - 6, "#c9a06a").set(cx + 2, top - 5, "#c9a06a");
-    };
-    cup(w >= 80 ? 60 : 44, P.red);
-    cup(w >= 100 ? w - 34 : w - 8, P.cyanLo);
-  }, {
-    post: (ctx) => {
-      const x = Math.round(w / 2) - 13 + 4;
-      ctx.globalAlpha = 0.4;
-      drawPixelText(ctx, "RAMEN", x, 23, P.red);
-      drawPixelText(ctx, "RAMEN", x + 1, 22, P.red);
-      ctx.globalAlpha = 1;
-      drawPixelText(ctx, "RAMEN", x, 22, "#ffb27a");
+  return sprite(
+    `kcounter-${w}`,
+    w + 2,
+    36,
+    (g) => {
+      const top = 10;
+      g.rect(1, top, w, 7, "#2e2438");
+      g.rect(1, top, w, 1, "#4a3d5c");
+      g.rect(1, top + 6, w, 1, "#201828");
+      g.rect(1, top + 7, w, 17, "#3a0f22");
+      g.rect(1, top + 7, w, 1, P.red);
+      g.rect(1, top + 8, w, 1, "#5a1430");
+      const signX = Math.round(w / 2) - 13;
+      for (let x = 4; x < w - 6; x += 22) {
+        if (x + 18 > signX - 1 && x < signX + 27) continue;
+        g.rect(x, top + 10, 18, 11, "#2a0a18");
+        g.rect(x, top + 10, 18, 1, "#4a1228");
+        // A painted glyph on every door panel.
+        glyph(x * 3 + w).forEach((row, yy) => {
+          for (let xx = 0; xx < 5; xx++) if (row[xx] === "#") g.set(x + 7 + xx, top + 13 + yy, "#b8862a");
+        });
+      }
+      g.rect(1, top + 23, w, 1, "#1a0610");
+      // A lit "RAMEN" sign on the front.
+      g.rect(signX, top + 10, 26, 11, "#12060c");
+      g.rect(signX, top + 10, 26, 1, P.orange);
+      g.rect(signX, top + 20, 26, 1, P.orange);
+      // Broth pot (the kettle): steel with a lid; steam rises at x+34.
+      g.rrect(30, 6, 11, 9, "#6a6e8e", 2);
+      g.rect(31, 7, 9, 1, "#a9b0d0");
+      g.rect(32, 4, 7, 2, "#4c5070").set(35, 3, "#a9b0d0");
+      g.set(29, 9, "#4c5070").set(41, 9, "#4c5070");
+      // Sink
+      if (w >= 80) {
+        g.rect(42, top + 1, 16, 5, "#6a6e8e");
+        g.rect(43, top + 2, 14, 3, "#3a3e5a");
+        g.rect(49, top - 4, 2, 5, "#a9b0d0").set(50, top - 4, CHH);
+      }
+      // The nuker (microwave): dark box, window, keypad.
+      if (w >= 100) {
+        g.rect(w - 26, 0, 22, 14, K2);
+        g.rect(w - 26, 0, 22, 1, K4);
+        g.rect(w - 24, 2, 13, 10, "#0b0a14");
+        g.rect(w - 24, 2, 13, 1, P.cyanDim);
+        g.rect(w - 9, 3, 3, 8, K0)
+          .set(w - 8, 4, P.lime)
+          .set(w - 8, 6, P.cyanLo)
+          .set(w - 8, 8, P.cyanLo);
+      }
+      // Noodle cups with chopsticks.
+      const cup = (cx: number, band: string) => {
+        g.rect(cx, top - 4, 4, 4, P.white).rect(cx, top - 2, 4, 1, band);
+        g.set(cx + 1, top - 6, "#c9a06a").set(cx + 2, top - 5, "#c9a06a");
+      };
+      cup(w >= 80 ? 60 : 44, P.red);
+      cup(w >= 100 ? w - 34 : w - 8, P.cyanLo);
     },
-  });
+    {
+      post: (ctx) => {
+        const x = Math.round(w / 2) - 13 + 4;
+        ctx.globalAlpha = 0.4;
+        drawPixelText(ctx, "RAMEN", x, 23, P.red);
+        drawPixelText(ctx, "RAMEN", x + 1, 22, P.red);
+        ctx.globalAlpha = 1;
+        drawPixelText(ctx, "RAMEN", x, 22, "#ffb27a");
+      },
+    },
+  );
 }
 
 /** The auto-brewer: black and chrome, a magenta display, two spouts. */
@@ -176,18 +202,24 @@ function espresso(): HTMLCanvasElement {
 }
 
 function fridge(): HTMLCanvasElement {
-  return sprite("fridge", 20, 34, (g) => {
-    g.rrect(1, 1, 18, 31, "#24203a", 1);
-    g.rect(2, 1, 16, 1, K5);
-    g.rect(1, 12, 18, 1, K0);
-    g.rect(1, 13, 18, 1, K4);
-    // Glowing handles.
-    g.rect(15, 4, 1, 6, P.cyan).rect(15, 15, 1, 8, P.cyan);
-    // Holo temperature panel and a couple of stickers.
-    g.rect(3, 4, 8, 5, "#0a1a24").rect(4, 5, 2, 3, P.cyan).rect(7, 5, 3, 1, P.cyanLo).rect(7, 7, 2, 1, P.cyanLo);
-    g.rect(3, 16, 4, 4, P.mag).rect(8, 17, 4, 3, P.yel).rect(4, 22, 5, 3, P.vio);
-    g.rect(2, 30, 16, 1, K1);
-  }, { skip: [P.cyan] });
+  return sprite(
+    "fridge",
+    20,
+    34,
+    (g) => {
+      g.rrect(1, 1, 18, 31, "#24203a", 1);
+      g.rect(2, 1, 16, 1, K5);
+      g.rect(1, 12, 18, 1, K0);
+      g.rect(1, 13, 18, 1, K4);
+      // Glowing handles.
+      g.rect(15, 4, 1, 6, P.cyan).rect(15, 15, 1, 8, P.cyan);
+      // Holo temperature panel and a couple of stickers.
+      g.rect(3, 4, 8, 5, "#0a1a24").rect(4, 5, 2, 3, P.cyan).rect(7, 5, 3, 1, P.cyanLo).rect(7, 7, 2, 1, P.cyanLo);
+      g.rect(3, 16, 4, 4, P.mag).rect(8, 17, 4, 3, P.yel).rect(4, 22, 5, 3, P.vio);
+      g.rect(2, 30, 16, 1, K1);
+    },
+    { skip: [P.cyan] },
+  );
 }
 
 function vending(): HTMLCanvasElement {
@@ -222,22 +254,28 @@ function vending(): HTMLCanvasElement {
 }
 
 function meetingTable(): HTMLCanvasElement {
-  return sprite("meeting-table", 68, 30, (g) => {
-    g.rect(1, 1, 66, 20, "#1a1832");
-    g.rect(1, 1, 66, 1, P.cyan);
-    for (let x = 8; x < 66; x += 10) g.vline(x, 3, 16, "#20203e");
-    for (let y = 6; y < 20; y += 6) g.hline(2, y, 64, "#20203e");
-    // The holo emitter in the middle.
-    g.ellipse(33.5, 11, 9, 4, P.cyanDim);
-    g.ellipse(33.5, 11, 7, 2.6, "#122a40");
-    g.ellipse(33.5, 11, 2, 1, P.cyanLo);
-    g.rect(1, 20, 66, 2, K1);
-    g.rect(2, 21, 64, 1, P.mag);
-    g.rect(1, 22, 66, 1, K0);
-    g.rect(3, 23, 3, 5, CH).rect(62, 23, 3, 5, CH);
-    g.rect(4, 4, 3, 4, K4).set(4, 3, P.mag).set(6, 2, P.cyan);
-    g.rect(61, 6, 3, 4, P.white).set(64, 7, P.white);
-  }, { skip: [P.cyan] });
+  return sprite(
+    "meeting-table",
+    68,
+    30,
+    (g) => {
+      g.rect(1, 1, 66, 20, "#1a1832");
+      g.rect(1, 1, 66, 1, P.cyan);
+      for (let x = 8; x < 66; x += 10) g.vline(x, 3, 16, "#20203e");
+      for (let y = 6; y < 20; y += 6) g.hline(2, y, 64, "#20203e");
+      // The holo emitter in the middle.
+      g.ellipse(33.5, 11, 9, 4, P.cyanDim);
+      g.ellipse(33.5, 11, 7, 2.6, "#122a40");
+      g.ellipse(33.5, 11, 2, 1, P.cyanLo);
+      g.rect(1, 20, 66, 2, K1);
+      g.rect(2, 21, 64, 1, P.mag);
+      g.rect(1, 22, 66, 1, K0);
+      g.rect(3, 23, 3, 5, CH).rect(62, 23, 3, 5, CH);
+      g.rect(4, 4, 3, 4, K4).set(4, 3, P.mag).set(6, 2, P.cyan);
+      g.rect(61, 6, 3, 4, P.white).set(64, 7, P.white);
+    },
+    { skip: [P.cyan] },
+  );
 }
 
 /** A lit holo-board: a glowing pale panel (the marker strokes are live). */
@@ -256,21 +294,27 @@ function whiteboard(w: number): HTMLCanvasElement {
 }
 
 function bossDesk(w: number): HTMLCanvasElement {
-  return sprite(`boss-desk-${w}`, w + 2, 30, (g) => {
-    g.rect(1, 1, w, 12, "#1a1428");
-    g.rect(1, 1, w, 1, P.mag);
-    g.rect(1, 13, w, 12, "#110d1c");
-    g.rect(1, 13, w, 1, K4);
-    g.rect(4, 16, w - 8, 7, "#0b0914");
-    g.rect(w / 2 - 6, 18, 12, 3, P.cyan);
-    g.rect(w / 2 - 5, 19, 10, 1, P.cyanHi);
-    // A holo monitor from behind, holo sheets, a nameplate, a mug.
-    g.rect(8, 1, 14, 9, "#1d3550").rect(9, 2, 12, 7, "#24486a");
-    g.rect(9, 2, 12, 1, P.cyanLo);
-    g.rect(26, 4, 9, 7, "#a8e8ff").rect(28, 3, 9, 7, "#d8f6ff").rect(29, 5, 6, 1, P.cyanLo).rect(29, 7, 5, 1, P.cyanLo);
-    g.rect(w - 22, 8, 12, 3, K0).rect(w - 21, 9, 10, 1, P.mag);
-    g.rect(w - 8, 4, 4, 5, P.white).set(w - 6, 5, P.mag);
-  }, { skip: [P.cyan] });
+  return sprite(
+    `boss-desk-${w}`,
+    w + 2,
+    30,
+    (g) => {
+      g.rect(1, 1, w, 12, "#1a1428");
+      g.rect(1, 1, w, 1, P.mag);
+      g.rect(1, 13, w, 12, "#110d1c");
+      g.rect(1, 13, w, 1, K4);
+      g.rect(4, 16, w - 8, 7, "#0b0914");
+      g.rect(w / 2 - 6, 18, 12, 3, P.cyan);
+      g.rect(w / 2 - 5, 19, 10, 1, P.cyanHi);
+      // A holo monitor from behind, holo sheets, a nameplate, a mug.
+      g.rect(8, 1, 14, 9, "#1d3550").rect(9, 2, 12, 7, "#24486a");
+      g.rect(9, 2, 12, 1, P.cyanLo);
+      g.rect(26, 4, 9, 7, "#a8e8ff").rect(28, 3, 9, 7, "#d8f6ff").rect(29, 5, 6, 1, P.cyanLo).rect(29, 7, 5, 1, P.cyanLo);
+      g.rect(w - 22, 8, 12, 3, K0).rect(w - 21, 9, 10, 1, P.mag);
+      g.rect(w - 8, 4, 4, 5, P.white).set(w - 6, 5, P.mag);
+    },
+    { skip: [P.cyan] },
+  );
 }
 
 function bossChair(): HTMLCanvasElement {
@@ -285,23 +329,29 @@ function bossChair(): HTMLCanvasElement {
 }
 
 function reception(): HTMLCanvasElement {
-  return sprite("reception", 36, 22, (g) => {
-    g.rect(1, 6, 34, 6, "#3a3460");
-    g.rect(1, 6, 34, 1, P.cyan);
-    g.rect(1, 12, 34, 9, "#1a1530");
-    g.rect(1, 14, 34, 1, P.cyanLo);
-    g.rect(4, 16, 28, 3, "#120f22");
-    glyph(7).forEach((row, yy) => {
-      if (yy < 3) for (let xx = 0; xx < 5; xx++) if (row[xx] === "#") g.set(15 + xx, 16 + yy, P.vio);
-    });
-    // The bell (chrome, a neon ring) and a ticket dispenser.
-    g.ellipse(9, 4, 3.5, 2.5, CH);
-    g.rect(6, 5, 7, 1, P.mag);
-    g.set(9, 1, CHH).set(8, 3, CHH);
-    g.rect(24, 1, 7, 6, "#2a1430");
-    g.rect(25, 2, 5, 3, "#0a0812");
-    g.set(26, 3, P.red).set(28, 3, P.red);
-  }, { skip: [P.cyan] });
+  return sprite(
+    "reception",
+    36,
+    22,
+    (g) => {
+      g.rect(1, 6, 34, 6, "#3a3460");
+      g.rect(1, 6, 34, 1, P.cyan);
+      g.rect(1, 12, 34, 9, "#1a1530");
+      g.rect(1, 14, 34, 1, P.cyanLo);
+      g.rect(4, 16, 28, 3, "#120f22");
+      glyph(7).forEach((row, yy) => {
+        if (yy < 3) for (let xx = 0; xx < 5; xx++) if (row[xx] === "#") g.set(15 + xx, 16 + yy, P.vio);
+      });
+      // The bell (chrome, a neon ring) and a ticket dispenser.
+      g.ellipse(9, 4, 3.5, 2.5, CH);
+      g.rect(6, 5, 7, 1, P.mag);
+      g.set(9, 1, CHH).set(8, 3, CHH);
+      g.rect(24, 1, 7, 6, "#2a1430");
+      g.rect(25, 2, 5, 3, "#0a0812");
+      g.set(26, 3, P.red).set(28, 3, P.red);
+    },
+    { skip: [P.cyan] },
+  );
 }
 
 function piano(): HTMLCanvasElement {
@@ -351,21 +401,27 @@ function arcade(): HTMLCanvasElement {
 }
 
 function pingpong(): HTMLCanvasElement {
-  return sprite("pingpong", 76, 26, (g) => {
-    const w = 74;
-    g.rect(1, 1, w, 13, "#0f1a30");
-    g.rect(1, 1, w, 1, P.cyan).rect(1, 13, w, 1, P.cyan);
-    g.vline(1, 1, 13, P.cyan).vline(w, 1, 13, P.cyan);
-    g.hline(2, 7, w - 2, P.cyanLo);
-    g.rect(1, 14, w, 3, "#0a0f20");
-    g.rect(2, 16, w - 2, 1, P.mag);
-    const nx = 1 + Math.floor(w / 2);
-    g.rect(nx, 0, 1, 15, P.cyanHi);
-    g.rect(nx - 1, 0, 3, 1, CH);
-    for (let y = 2; y < 14; y += 2) g.set(nx, y, P.cyan);
-    g.rect(4, 17, 2, 7, CH).rect(w - 5, 17, 2, 7, CH);
-    g.rect(nx - 6, 17, 2, 5, K4).rect(nx + 5, 17, 2, 5, K4);
-  }, { skip: [P.cyan] });
+  return sprite(
+    "pingpong",
+    76,
+    26,
+    (g) => {
+      const w = 74;
+      g.rect(1, 1, w, 13, "#0f1a30");
+      g.rect(1, 1, w, 1, P.cyan).rect(1, 13, w, 1, P.cyan);
+      g.vline(1, 1, 13, P.cyan).vline(w, 1, 13, P.cyan);
+      g.hline(2, 7, w - 2, P.cyanLo);
+      g.rect(1, 14, w, 3, "#0a0f20");
+      g.rect(2, 16, w - 2, 1, P.mag);
+      const nx = 1 + Math.floor(w / 2);
+      g.rect(nx, 0, 1, 15, P.cyanHi);
+      g.rect(nx - 1, 0, 3, 1, CH);
+      for (let y = 2; y < 14; y += 2) g.set(nx, y, P.cyan);
+      g.rect(4, 17, 2, 7, CH).rect(w - 5, 17, 2, 7, CH);
+      g.rect(nx - 6, 17, 2, 5, K4).rect(nx + 5, 17, 2, 5, K4);
+    },
+    { skip: [P.cyan] },
+  );
 }
 
 function beanbag(color: string, body: string, top: string): HTMLCanvasElement {
@@ -450,17 +506,23 @@ function dartboard(): HTMLCanvasElement {
 }
 
 function fishtankStand(): HTMLCanvasElement {
-  return sprite("fishtank-stand", 42, 22, (g) => {
-    g.rect(1, 1, 40, 18, K2);
-    g.rect(1, 1, 40, 1, P.cyan);
-    g.rect(1, 2, 40, 1, K4);
-    g.rect(4, 6, 34, 10, K1);
-    g.rect(4, 6, 34, 1, K3);
-    glyph(23).forEach((row, yy) => {
-      for (let xx = 0; xx < 5; xx++) if (row[xx] === "#") g.set(18 + xx, 8 + yy, P.cyanLo);
-    });
-    g.rect(2, 19, 3, 2, K0).rect(37, 19, 3, 2, K0);
-  }, { skip: [P.cyan] });
+  return sprite(
+    "fishtank-stand",
+    42,
+    22,
+    (g) => {
+      g.rect(1, 1, 40, 18, K2);
+      g.rect(1, 1, 40, 1, P.cyan);
+      g.rect(1, 2, 40, 1, K4);
+      g.rect(4, 6, 34, 10, K1);
+      g.rect(4, 6, 34, 1, K3);
+      glyph(23).forEach((row, yy) => {
+        for (let xx = 0; xx < 5; xx++) if (row[xx] === "#") g.set(18 + xx, 8 + yy, P.cyanLo);
+      });
+      g.rect(2, 19, 3, 2, K0).rect(37, 19, 3, 2, K0);
+    },
+    { skip: [P.cyan] },
+  );
 }
 
 /** Server rack for the core: panels and drive bays with glowing vents (drive LEDs are live). */
@@ -527,20 +589,26 @@ function kitchenIsland(width: number): HTMLCanvasElement {
 }
 
 function planter(width: number): HTMLCanvasElement {
-  return sprite(`planter-${width}`, width, 20, (g) => {
-    g.rect(1, 12, width - 2, 7, K2);
-    g.rect(1, 12, width - 2, 1, K4);
-    g.rect(2, 14, width - 4, 1, P.cyanLo);
-    g.rect(2, 11, width - 4, 1, "#0f2a2a");
-    const leaves = ["#1fd8b0", "#3affd8", "#148a7a", "#a052ff"];
-    for (let x = 3; x < width - 3; x += 3) {
-      const h = 3 + ((x * 7) % 5);
-      const c = leaves[((x / 3) | 0) % 7 === 3 ? 3 : ((x / 3) | 0) % 3]!;
-      g.rect(x, 12 - h, 1, h, c);
-      g.rect(x + 1, 11 - h, 1, 2, c);
-      if (((x / 3) | 0) % 5 === 1) g.set(x + 1, 10 - h, P.cyanHi);
-    }
-  }, { skip: ["#1fd8b0", "#3affd8", "#148a7a", "#a052ff", P.cyanHi] });
+  return sprite(
+    `planter-${width}`,
+    width,
+    20,
+    (g) => {
+      g.rect(1, 12, width - 2, 7, K2);
+      g.rect(1, 12, width - 2, 1, K4);
+      g.rect(2, 14, width - 4, 1, P.cyanLo);
+      g.rect(2, 11, width - 4, 1, "#0f2a2a");
+      const leaves = ["#1fd8b0", "#3affd8", "#148a7a", "#a052ff"];
+      for (let x = 3; x < width - 3; x += 3) {
+        const h = 3 + ((x * 7) % 5);
+        const c = leaves[((x / 3) | 0) % 7 === 3 ? 3 : ((x / 3) | 0) % 3]!;
+        g.rect(x, 12 - h, 1, h, c);
+        g.rect(x + 1, 11 - h, 1, 2, c);
+        if (((x / 3) | 0) % 5 === 1) g.set(x + 1, 10 - h, P.cyanHi);
+      }
+    },
+    { skip: ["#1fd8b0", "#3affd8", "#148a7a", "#a052ff", P.cyanHi] },
+  );
 }
 
 function loungeTable(): HTMLCanvasElement {
@@ -667,11 +735,29 @@ function woodenChair(name: string): HTMLCanvasElement {
 
 // Data archive shelves: dark steel racks of glowing cartridges.
 const SHELF_MAP: Record<string, string> = {
-  "#885c47": K2, "#b38857": K3, "#cfa86d": K4, "#301c1c": K0, "#35191f": K0, "#4f4651": K1,
-  "#b84349": P.mag, "#903039": P.magLo, "#658eb1": P.cyan, "#607b94": P.cyanLo, "#63a159": P.lime, "#497d3f": P.limeLo,
-  "#ad954d": P.yel, "#8b7336": P.yelLo,
-  "#cac6b9": "#9d9ac8", "#e1e3e9": "#c8c6e6", "#dfd6ca": "#b0aed6", "#e7c4c9": P.magHi, "#d9e2e9": "#c8c6e6",
-  "#f1f1db": "#e2e0f6", "#dfeee2": P.cyanHi, "#e2c2c9": P.magHi, "#b5bfc7": "#7570a6",
+  "#885c47": K2,
+  "#b38857": K3,
+  "#cfa86d": K4,
+  "#301c1c": K0,
+  "#35191f": K0,
+  "#4f4651": K1,
+  "#b84349": P.mag,
+  "#903039": P.magLo,
+  "#658eb1": P.cyan,
+  "#607b94": P.cyanLo,
+  "#63a159": P.lime,
+  "#497d3f": P.limeLo,
+  "#ad954d": P.yel,
+  "#8b7336": P.yelLo,
+  "#cac6b9": "#9d9ac8",
+  "#e1e3e9": "#c8c6e6",
+  "#dfd6ca": "#b0aed6",
+  "#e7c4c9": P.magHi,
+  "#d9e2e9": "#c8c6e6",
+  "#f1f1db": "#e2e0f6",
+  "#dfeee2": P.cyanHi,
+  "#e2c2c9": P.magHi,
+  "#b5bfc7": "#7570a6",
 };
 
 function libraryShelf(name: string): HTMLCanvasElement {
@@ -704,11 +790,27 @@ function bin(): HTMLCanvasElement {
 
 function bookshelf(classic: () => HTMLCanvasElement): HTMLCanvasElement {
   return rim(
-    recolorNear(classic(), {
-      "#b97c46": K2, "#d9a066": K4, "#6e4528": K0, "#8a5a34": K1, "#c86b4a": K3,
-      "#d9776a": P.mag, "#7fb8d6": P.cyan, "#f2c14e": P.yel, "#86c97f": P.lime, "#a98bd8": P.vio, "#ef6f9a": P.magHi, "#e9e2d6": "#c8c6e6",
-      "#5aa9d6": P.cyanLo, "#6fb36a": "#1fb8a0", "#5a9a55": "#127068",
-    }, 2),
+    recolorNear(
+      classic(),
+      {
+        "#b97c46": K2,
+        "#d9a066": K4,
+        "#6e4528": K0,
+        "#8a5a34": K1,
+        "#c86b4a": K3,
+        "#d9776a": P.mag,
+        "#7fb8d6": P.cyan,
+        "#f2c14e": P.yel,
+        "#86c97f": P.lime,
+        "#a98bd8": P.vio,
+        "#ef6f9a": P.magHi,
+        "#e9e2d6": "#c8c6e6",
+        "#5aa9d6": P.cyanLo,
+        "#6fb36a": "#1fb8a0",
+        "#5a9a55": "#127068",
+      },
+      2,
+    ),
     P.magLo,
     "top",
   );

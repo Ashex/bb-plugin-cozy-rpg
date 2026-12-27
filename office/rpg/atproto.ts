@@ -42,7 +42,10 @@ export function normalizeIdentifier(raw: string): string | null {
   if (!s) return null;
   const profile = /^https?:\/\/[^/]+\/profile\/([^/?#]+)/i.exec(s);
   if (profile) s = decodeURIComponent(profile[1]!);
-  s = s.replace(/^at:\/\//i, "").replace(/^@/, "").replace(/\/.*$/, "");
+  s = s
+    .replace(/^at:\/\//i, "")
+    .replace(/^@/, "")
+    .replace(/\/.*$/, "");
   if (isDid(s)) return s;
   s = s.toLowerCase();
   return s.length <= 253 && HANDLE_RE.test(s) ? s : null;
@@ -155,7 +158,12 @@ export async function fetchMutualActors(fetcher: Fetcher, did: string, signal?: 
   const seen = new Set<string>();
   const candidates = follows.filter((f) => f.did !== did && withSprite.has(f.did) && !seen.has(f.did) && seen.add(f.did));
   if (candidates.length === 0) return [];
-  const back = await fetchFollowedBy(fetcher, did, candidates.map((c) => c.did), signal);
+  const back = await fetchFollowedBy(
+    fetcher,
+    did,
+    candidates.map((c) => c.did),
+    signal,
+  );
   return candidates.filter((c) => back.has(c.did)).slice(0, MAX_MUTUALS);
 }
 

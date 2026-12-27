@@ -267,15 +267,33 @@ export const SOUNDS: Record<string, SoundRecipe> = {
   // The alphorn's call, its two echoes off the peaks (softer, later), and a yodel from across the valley.
   "cab-alphorn": (k) => {
     const f0 = 92.5;
-    const call: [number, number, number][] = [[4, 0, 0.7], [6, 0.7, 0.5], [5, 1.2, 0.4], [6, 1.6, 0.5], [8, 2.1, 1.1]];
-    for (const [echo, vol] of [[0, 0.16], [1.7, 0.06], [3.4, 0.025]] as const) {
+    const call: [number, number, number][] = [
+      [4, 0, 0.7],
+      [6, 0.7, 0.5],
+      [5, 1.2, 0.4],
+      [6, 1.6, 0.5],
+      [8, 2.1, 1.1],
+    ];
+    for (const [echo, vol] of [
+      [0, 0.16],
+      [1.7, 0.06],
+      [3.4, 0.025],
+    ] as const) {
       for (const [n, at, dur] of call) {
         k.tone(f0 * n, echo + at, dur, "triangle", vol, f0 * n * 0.995);
         k.tone(f0 * n * 2, echo + at + 0.02, dur * 0.8, "sine", vol * 0.25);
       }
     }
     // The yodel: flipping between the chest voice and the head voice.
-    const yo: [number, number][] = [[392, 0.18], [587, 0.14], [392, 0.14], [659, 0.22], [523, 0.14], [784, 0.3], [659, 0.4]];
+    const yo: [number, number][] = [
+      [392, 0.18],
+      [587, 0.14],
+      [392, 0.14],
+      [659, 0.22],
+      [523, 0.14],
+      [784, 0.3],
+      [659, 0.4],
+    ];
     let at = 5.6;
     for (const [f, dur] of yo) {
       k.tone(f, at, dur, "sine", 0.035, f * 1.01);

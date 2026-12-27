@@ -145,13 +145,17 @@ function tv(w: number, h: number, standing: boolean): HTMLCanvasElement {
     g.rect(1 + w / 2 - 4, h + 1, 8, 4, "#3a3530");
     g.rect(8, h + 5, w - 14, 14, "#7a6a50");
     g.rect(8, h + 5, w - 14, 2, "#8c7b5c");
-    g.rect(12, h + 9, 26, 6, "#2a2824").rect(14, h + 11, 6, 1, "#5f8f5a").rect(30, h + 11, 6, 1, "#3a3834");
+    g.rect(12, h + 9, 26, 6, "#2a2824")
+      .rect(14, h + 11, 6, 1, "#5f8f5a")
+      .rect(30, h + 11, 6, 1, "#3a3834");
     for (let i = 0; i < 4; i++) g.rect(44 + i * 6, h + 9 + (i % 2), 5, 8 - (i % 2), i % 2 ? "#2f2c28" : "#3a3632");
     g.rect(10, h + 19, 3, 2, P.woodDk).rect(w - 10, h + 19, 3, 2, P.woodDk);
   } else {
     // A strip of knobs under the screen.
     g.rect(w / 2 - 14, h + 1, 28, 2, "#4a3828");
-    g.set(w / 2 - 10, h + 1, P.metalHi).set(w / 2 - 6, h + 1, P.metalHi).set(w / 2 + 8, h + 1, "#8e3b32");
+    g.set(w / 2 - 10, h + 1, P.metalHi)
+      .set(w / 2 - 6, h + 1, P.metalHi)
+      .set(w / 2 + 8, h + 1, "#8e3b32");
   }
   return done(g);
 }
@@ -202,7 +206,9 @@ function kitchenCounter(w: number): HTMLCanvasElement {
     g.rect(42, top + 1, 16, 5, "#9a9a92");
     g.rect(43, top + 2, 14, 3, "#7a7a72");
     g.rect(49, top - 4, 2, 5, "#8c8e86").set(50, top - 4, "#b0b2aa");
-    g.rect(44, top - 1, 3, 3, "#c8bc97").rect(47, top, 3, 2, "#7a8a6a").rect(52, top - 1, 3, 3, "#a87a6a");
+    g.rect(44, top - 1, 3, 3, "#c8bc97")
+      .rect(47, top, 3, 2, "#7a8a6a")
+      .rect(52, top - 1, 3, 3, "#a87a6a");
     g.rect(55, top + 1, 3, 2, "#c4c23a").set(55, top + 2, "#5f8f5a");
   }
   // A tired microwave (the window is live).
@@ -215,7 +221,10 @@ function kitchenCounter(w: number): HTMLCanvasElement {
   }
   // Mugs nobody claims, and a jar of instant.
   g.rect(w >= 80 ? 60 : 24, top - 4, 3, 4, "#8a9aa0").rect(w >= 100 ? w - 34 : w - 8, top - 4, 3, 4, "#a87a6a");
-  if (w >= 100) g.rect(w - 40, top - 6, 4, 6, "#4a3424").rect(w - 40, top - 6, 4, 1, "#c9b98a").rect(w - 40, top - 3, 4, 1, "#c4383f");
+  if (w >= 100)
+    g.rect(w - 40, top - 6, 4, 6, "#4a3424")
+      .rect(w - 40, top - 6, 4, 1, "#c9b98a")
+      .rect(w - 40, top - 3, 4, 1, "#c4383f");
   return done(g);
 }
 
@@ -398,7 +407,11 @@ function whiteboard(w: number): HTMLCanvasElement {
   g.rect(4, 26, 5, 6, "#d6cdb0");
   // A yellowed DO NOT ERASE note, curling.
   g.rect(w - 9, 4, 6, 6, "#e2d27a").set(w - 4, 9, "#c9b85c");
-  g.set(w - 8, 6, "#8e3b32").set(w - 7, 6, "#8e3b32").set(w - 6, 6, "#8e3b32").set(w - 8, 8, "#8e3b32").set(w - 6, 8, "#8e3b32");
+  g.set(w - 8, 6, "#8e3b32")
+    .set(w - 7, 6, "#8e3b32")
+    .set(w - 6, 6, "#8e3b32")
+    .set(w - 8, 8, "#8e3b32")
+    .set(w - 6, 8, "#8e3b32");
   g.rect(1, 35, w, 2, P.metalDk);
   g.rect(8, 34, 6, 1, "#7a3a30").rect(20, 34, 3, 1, "#2f2c28");
   // Legs: one bent and taped.
@@ -452,7 +465,10 @@ function glassFront(w: number, gapX: number, wood: boolean): HTMLCanvasElement {
   // A crack, taped across.
   const cx = Math.round(w * 0.3);
   if (!(gapX >= 0 && cx >= gapX - 12 && cx < gapX + 12)) {
-    g.set(cx, 3, "#eef2ee").set(cx + 1, 4, "#eef2ee").set(cx + 1, 5, "#eef2ee").set(cx + 2, 6, "#eef2ee");
+    g.set(cx, 3, "#eef2ee")
+      .set(cx + 1, 4, "#eef2ee")
+      .set(cx + 1, 5, "#eef2ee")
+      .set(cx + 2, 6, "#eef2ee");
     g.rect(cx - 2, 4, 6, 2, P.tape);
   }
   // Notes stuck on the office partition.
@@ -1014,7 +1030,11 @@ function propSprite(p: PropPlacement, L: Layout, classic: () => HTMLCanvasElemen
         // Overflowing, as ever.
         const c = shabby(classic(), 13, 0.1);
         const ctx = ctx2d(c);
-        for (const [x, y] of [[5, 1], [8, 0], [10, 2]] as const) {
+        for (const [x, y] of [
+          [5, 1],
+          [8, 0],
+          [10, 2],
+        ] as const) {
           ctx.fillStyle = OUTLINE;
           ctx.fillRect(x - 1, y - 1 + 1, 5, 4);
           ctx.fillStyle = P.paper;

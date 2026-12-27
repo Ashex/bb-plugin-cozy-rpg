@@ -43,7 +43,20 @@ const HOVER = {
   fountain: "The fountain · toss a coin and make a wish",
 };
 
-const SPECIALS = ["MAPLE OAT LATTE", "CARDAMOM BUN", "SMOKED CHAI", "HONEY LAVENDER", "FIG AND RYE", "BROWN BUTTER MOCHA", "ORANGE CORTADO", "PEAR TART", "SESAME LATTE", "COLD BREW TONIC", "DATE SCONE", "MINT MOCHA"];
+const SPECIALS = [
+  "MAPLE OAT LATTE",
+  "CARDAMOM BUN",
+  "SMOKED CHAI",
+  "HONEY LAVENDER",
+  "FIG AND RYE",
+  "BROWN BUTTER MOCHA",
+  "ORANGE CORTADO",
+  "PEAR TART",
+  "SESAME LATTE",
+  "COLD BREW TONIC",
+  "DATE SCONE",
+  "MINT MOCHA",
+];
 const NAMES = ["SAM", "JO", "KAI", "RIO", "NOOR", "ANA", "LEO", "MIA", "TEO", "ZED", "IVY", "OLA"];
 const DRINKS = ["FLAT WHITE", "CORTADO", "OAT LATTE", "CHAI", "MOCHA", "AMERICANO"];
 
@@ -246,7 +259,16 @@ function clickPastry(act: SceneryActions, plan: CafePlan): string {
   const c = plan.counter;
   const p = c.pastry;
   const busy = pastry?.g && !pastry.g.done;
-  const kind = busy ? weighted<"sample" | "warm">([["sample", 1], ["warm", 1]]) : weighted<"croissant" | "sample" | "warm">([["croissant", 3], ["sample", 2], ["warm", 1]]);
+  const kind = busy
+    ? weighted<"sample" | "warm">([
+        ["sample", 1],
+        ["warm", 1],
+      ])
+    : weighted<"croissant" | "sample" | "warm">([
+        ["croissant", 3],
+        ["sample", 2],
+        ["warm", 1],
+      ]);
   if (kind === "croissant") {
     // The nearest free person comes over for it.
     const coffee = act.L.byId.get("coffee");
@@ -254,7 +276,14 @@ function clickPastry(act: SceneryActions, plan: CafePlan): string {
       const x = Math.round(p.x + p.w / 2);
       const lane = coffee.path[coffee.path.length - 2]!.y;
       const y = coffee.y + 3;
-      const spot: GatherSpot = { x, y, facing: "back", pose: "stand", activity: "claiming the last croissant", path: [coffee.path[0]!, coffee.path[1]!, { x, y: lane }, { x, y }] };
+      const spot: GatherSpot = {
+        x,
+        y,
+        facing: "back",
+        pose: "stand",
+        activity: "claiming the last croissant",
+        path: [coffee.path[0]!, coffee.path[1]!, { x, y: lane }, { x, y }],
+      };
       const g = act.gather([spot], 5, [{ at: 0.3, who: 0, say: pick(LINES.croissant), seconds: 2.6 }]);
       if (g) {
         pastry = { kind, t0: act.t, g };
@@ -269,7 +298,11 @@ function clickPastry(act: SceneryActions, plan: CafePlan): string {
 }
 
 function clickTips(act: SceneryActions, plan: CafePlan): string {
-  const kind = weighted<"coins" | "bill" | "bell">([["coins", 3], ["bill", 2], ["bell", 1]]);
+  const kind = weighted<"coins" | "bill" | "bell">([
+    ["coins", 3],
+    ["bill", 2],
+    ["bell", 1],
+  ]);
   tips = { kind, t0: act.t };
   mutter(act, plan.counter.tips.x, plan.counter.y + 46, LINES.tips, 0.9, 80);
   return kind === "bell" ? "chime" : kind === "coins" ? "cafe-coins" : "clink";
@@ -306,8 +339,20 @@ function stageSpots(L: Layout, plan: CafePlan, seated: boolean): GatherSpot[] {
       activity: "playing the open mic",
       lift: seated ? 6 : 3,
       path: below
-        ? [{ x: side, y: hy, c: true }, { x: side, y: front }, { x: px, y: front }, { x: px, y: py }]
-        : [{ x: ax, y: hy, c: true }, { x: ax, y: laneY }, { x: side, y: laneY }, { x: side, y: front }, { x: px, y: front }, { x: px, y: py }],
+        ? [
+            { x: side, y: hy, c: true },
+            { x: side, y: front },
+            { x: px, y: front },
+            { x: px, y: py },
+          ]
+        : [
+            { x: ax, y: hy, c: true },
+            { x: ax, y: laneY },
+            { x: side, y: laneY },
+            { x: side, y: front },
+            { x: px, y: front },
+            { x: px, y: py },
+          ],
     },
   ];
   const seats: [number, number, GatherSpot["pose"]][] = [
@@ -320,7 +365,18 @@ function stageSpots(L: Layout, plan: CafePlan, seated: boolean): GatherSpot[] {
   for (const [dx, dy, pose] of seats) {
     const x = px + dx;
     const y = audY + dy;
-    const path = below ? [{ x, y: hy, c: true }, { x, y }] : [{ x: ax, y: hy, c: true }, { x: ax, y: laneY }, { x: side, y: laneY }, { x: side, y }, { x, y }];
+    const path = below
+      ? [
+          { x, y: hy, c: true },
+          { x, y },
+        ]
+      : [
+          { x: ax, y: hy, c: true },
+          { x: ax, y: laneY },
+          { x: side, y: laneY },
+          { x: side, y },
+          { x, y },
+        ];
     out.push({ x, y, facing: "back", pose, activity: "listening to the open mic", path });
   }
   return out;
@@ -333,7 +389,12 @@ function clickStage(act: SceneryActions, plan: CafePlan): string | null {
     mutter(act, s.x + s.w / 2, s.y + s.h + 20, ["Shh, they're playing.", "Encore!", "Next up after this."], 0.3, 80);
     return "cheer";
   }
-  const kind = weighted<"folk" | "poetry" | "uke" | "squeal">([["folk", 3], ["poetry", 2], ["uke", 2], ["squeal", 1]]);
+  const kind = weighted<"folk" | "poetry" | "uke" | "squeal">([
+    ["folk", 3],
+    ["poetry", 2],
+    ["uke", 2],
+    ["squeal", 1],
+  ]);
   if (kind !== "squeal") {
     const spots = stageSpots(act.L, plan, kind !== "poetry");
     const cues: GatherCue[] =
@@ -389,7 +450,20 @@ function clickFire(act: SceneryActions, plan: CafePlan): string | null {
       pose: "cup",
       activity: "warming up by the fire",
       // From the hallway below, up past the sofa's end (the way to the sofa).
-      path: hy > f.y + f.h ? [{ x: L.couch.x - 6, y: hy, c: true }, { x: L.couch.x - 6, y: lane }, { x, y: lane }, { x, y }] : [{ x: ax, y: hy, c: true }, { x: ax, y: lane }, { x, y: lane }, { x, y }],
+      path:
+        hy > f.y + f.h
+          ? [
+              { x: L.couch.x - 6, y: hy, c: true },
+              { x: L.couch.x - 6, y: lane },
+              { x, y: lane },
+              { x, y },
+            ]
+          : [
+              { x: ax, y: hy, c: true },
+              { x: ax, y: lane },
+              { x, y: lane },
+              { x, y },
+            ],
     });
     // Clear of the coffee table in front of the hearth.
     const spots = [at(f.x + 4, f.y + f.h + 4, "back"), at(f.x + f.w - 4, f.y + f.h + 4, "back"), at(f.x - 7, f.y + f.h + 12, "right")];
@@ -419,7 +493,11 @@ function clickFountain(act: SceneryActions, plan: CafePlan): string | null {
   const f = plan.fountain;
   const t = plan.terrace;
   if (!f || !t || (splash && act.t - splash.t0 < 6)) return null;
-  const kind = weighted<"wish" | "boat" | "pigeon">([["wish", 3], ["boat", 2], ["pigeon", 2]]);
+  const kind = weighted<"wish" | "boat" | "pigeon">([
+    ["wish", 3],
+    ["boat", 2],
+    ["pigeon", 2],
+  ]);
   if (kind === "pigeon") {
     splash = { kind, t0: act.t };
     mutter(act, f.x, f.y + f.ry + 20, LINES.pigeon, 1.2, 90);
@@ -437,16 +515,35 @@ function clickFountain(act: SceneryActions, plan: CafePlan): string | null {
     facing: "right",
     pose: "stand",
     activity: kind === "wish" ? "making a wish at the fountain" : "sailing a paper boat",
-    path: [{ x: door, y: hall, c: true }, { x: door, y: lane }, { x, y: lane }, { x, y }],
+    path: [
+      { x: door, y: hall, c: true },
+      { x: door, y: lane },
+      { x, y: lane },
+      { x, y },
+    ],
   };
-  const g = act.gather([spot], kind === "wish" ? 6 : 12, [{ at: kind === "wish" ? 1.4 : 0.8, who: 0, say: pick(kind === "wish" ? LINES.wish : LINES.boat), seconds: 2.6, sound: kind === "wish" ? "clink" : undefined }]);
+  const g = act.gather([spot], kind === "wish" ? 6 : 12, [
+    {
+      at: kind === "wish" ? 1.4 : 0.8,
+      who: 0,
+      say: pick(kind === "wish" ? LINES.wish : LINES.boat),
+      seconds: 2.6,
+      sound: kind === "wish" ? "clink" : undefined,
+    },
+  ]);
   if (!g) return null;
   splash = { kind, t0: act.t, g };
   return "click";
 }
 
 function clickCups(act: SceneryActions, plan: CafePlan): string {
-  const art = weighted<Art>([["heart", 3], ["rosetta", 3], ["tulip", 2], ["swan", 2], ["abstract", 1]]);
+  const art = weighted<Art>([
+    ["heart", 3],
+    ["rosetta", 3],
+    ["tulip", 2],
+    ["swan", 2],
+    ["abstract", 1],
+  ]);
   latte = { t0: act.t, art, name: `${pick(DRINKS)} FOR ${pick(NAMES)}!` };
   const c = plan.counter.cups;
   mutter(act, c.x + c.w / 2, plan.counter.y + 44, art === "abstract" ? LINES.abstract : LINES.cups, 1.5, 90);

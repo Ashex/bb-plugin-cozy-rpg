@@ -50,7 +50,25 @@ export interface BugsState extends Play {
 export const bugAt = (s: BugsState, i: number) => ({ x: s.fx + (i % COLS) * GX, y: s.fy + Math.floor(i / COLS) * GY });
 
 export function initBugs(seed: number): BugsState {
-  return { status: "play", score: 0, lives: 3, tick: 0, seed, sfx: [], x: SW / 2, alive: new Array<number>(COLS * ROWS).fill(1), fx: FX0, fy: FY0, dir: 1, march: 30, shot: null, drops: [], booms: [], hurt: 0, reload: 90 };
+  return {
+    status: "play",
+    score: 0,
+    lives: 3,
+    tick: 0,
+    seed,
+    sfx: [],
+    x: SW / 2,
+    alive: new Array<number>(COLS * ROWS).fill(1),
+    fx: FX0,
+    fy: FY0,
+    dir: 1,
+    march: 30,
+    shot: null,
+    drops: [],
+    booms: [],
+    hurt: 0,
+    reload: 90,
+  };
 }
 
 /** Ticks between the swarm's steps: quicker as it thins out. */
@@ -181,7 +199,7 @@ const BUGS: { rows: [string[], string[]]; colors: Record<string, string> }[] = [
       [".a.......a.", "..a.....a..", "...hhhhh...", "l.ssslsss.l", ".lshslshsl.", "l.ssslsss.l", "..ssslsss..", "...ss.ss..."],
       [".a.......a.", "..a.....a..", "...hhhhh...", ".lssslsssl.", "l.shslshs.l", ".lssslsssl.", "..ssslsss..", "...ss.ss..."],
     ],
-    colors: { a: C.grey, h: "#3f7a5c", l: "#2f5e46", s: C.green, },
+    colors: { a: C.grey, h: "#3f7a5c", l: "#2f5e46", s: C.green },
   },
 ];
 const ROW_KIND = [0, 1, 1, 2];
@@ -190,7 +208,8 @@ const bug = (kind: number, frame: number) => {
   const b = BUGS[kind]!;
   return sprite(`bug-${kind}-${frame}`, b.rows[frame]!, b.colors);
 };
-const zapper = () => sprite("bug-zapper", ["....www....", "....wbw....", "...bbbbb...", ".bbbbbbbbb.", "bbybbbbbybb", "bbbbbbbbbbb"], { w: C.white, b: C.blue, y: C.yellow });
+const zapper = () =>
+  sprite("bug-zapper", ["....www....", "....wbw....", "...bbbbb...", ".bbbbbbbbb.", "bbybbbbbybb", "bbbbbbbbbbb"], { w: C.white, b: C.blue, y: C.yellow });
 
 /** A few fixed stars behind the swarm. */
 const STARS = Array.from({ length: 24 }, (_, i) => ({ x: (i * 67 + 13) % SW, y: TOP + ((i * 41 + 7) % (SH - TOP - 20)), p: i % 5 }));

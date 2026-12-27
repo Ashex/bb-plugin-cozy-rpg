@@ -193,7 +193,10 @@ const onLine = (l: SkiLift, x: number, y: number) => lineOf_(l, x, y) !== null;
 function rideDown(l: SkiLift): Point[] {
   const w = l.way;
   if (w.length < 2) return [];
-  const back = w.slice(0, -1).reverse().map((p) => ({ ...p }));
+  const back = w
+    .slice(0, -1)
+    .reverse()
+    .map((p) => ({ ...p }));
   if (l.axis === "y") return [{ x: l.top.x + DOWN_DX, y: l.top.y }, { x: l.bottom.x + DOWN_DX, y: l.bottom.y }, ...back];
   return [{ x: l.top.x, y: l.top.y + DOWN_DY }, { x: l.bottom.x, y: l.bottom.y + DOWN_DY }, ...back];
 }
@@ -222,7 +225,11 @@ export function liftPose(p: PoseOf, info: PaintInfo): { pose: CharPose; expr: Ex
 }
 
 /** On someone riding: the chair (its back, or the safety bar and footrest), the hanger up to the cable, legs dangling. */
-export function liftRider(ctx: Ctx, a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; look: Look; spot?: string | null }, t: number): void {
+export function liftRider(
+  ctx: Ctx,
+  a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; look: Look; spot?: string | null },
+  t: number,
+): void {
   if (looks.size > 40 && !looks.has(a.seed)) looks.delete(looks.keys().next().value!);
   looks.set(a.seed, a.look);
   const l = cur;
@@ -338,11 +345,17 @@ function chairAt(ctx: Ctx, x: number, g: number, front: boolean, sw: number, ver
 }
 
 const wheelSprite = () =>
-  sprite("lift-wheel", 19, 7, (g) => {
-    g.ellipse(9, 3, 9, 3, OUTLINE);
-    g.ellipse(9, 3, 8, 2, "#6d7077");
-    g.ellipse(9, 3, 5, 1, "#a5a8ae");
-  }, false);
+  sprite(
+    "lift-wheel",
+    19,
+    7,
+    (g) => {
+      g.ellipse(9, 3, 9, 3, OUTLINE);
+      g.ellipse(9, 3, 8, 2, "#6d7077");
+      g.ellipse(9, 3, 5, 1, "#a5a8ae");
+    },
+    false,
+  );
 
 function bullWheel(ctx: Ctx, cx: number, cy: number, t: number, turning: boolean): void {
   px(ctx, OUTLINE, cx - 9, cy - 9, 19, 7);
@@ -657,7 +670,16 @@ function skierAt(l: SkiLift, r: Run, t: number): At {
     const c = curve(l, r, uw, len, uk);
     const k = e - tw;
     const mode = k < FALL ? "fall" : k < FALL + DOWN ? "down" : "up";
-    return { mode, x: c.x, y: c.y, h: 0, facing: "front", pose: mode === "up" ? (Math.floor(k * 3) % 2 ? "raise" : "stand") : "stand", turn: 0, k: mode === "fall" ? k / FALL : k };
+    return {
+      mode,
+      x: c.x,
+      y: c.y,
+      h: 0,
+      facing: "front",
+      pose: mode === "up" ? (Math.floor(k * 3) % 2 ? "raise" : "stand") : "stand",
+      turn: 0,
+      k: mode === "fall" ? k / FALL : k,
+    };
   }
   u = (e - (r.kind === "wipeout" && e >= tw ? pause : 0)) * V;
   if (u < len) {
@@ -665,7 +687,8 @@ function skierAt(l: SkiLift, r: Run, t: number): At {
     const turn = Math.abs(c.d) < 0.6 ? 0 : Math.sign(c.d);
     if (r.kind === "jump" && u >= uk && u < uk + 34) {
       const k = (u - uk) / 34;
-      const facing: Facing = r.trick === "spin" ? (["front", "right", "back", "left"] as const)[Math.min(3, Math.floor(k * 4))]! : l.axis === "y" ? "front" : "left";
+      const facing: Facing =
+        r.trick === "spin" ? (["front", "right", "back", "left"] as const)[Math.min(3, Math.floor(k * 4))]! : l.axis === "y" ? "front" : "left";
       return { mode: "air", x: c.x, y: c.y, h: Math.round(Math.sin(k * Math.PI) * 15), facing, pose: r.trick === "grab" ? "raise" : "cheer", turn: 0, k };
     }
     let facing: Facing;
@@ -765,7 +788,14 @@ export function speech(ctx: Ctx, x: number, y: number, text: string): void {
   drawPixelText(ctx, text, bx + 3, y + 1, OUTLINE);
 }
 
-function gear(ctx: Ctx, r: { board: boolean; look: { accent: string } }, s: Pick<At, "mode" | "facing" | "turn">, X: number, Y: number, vertical: boolean): void {
+function gear(
+  ctx: Ctx,
+  r: { board: boolean; look: { accent: string } },
+  s: Pick<At, "mode" | "facing" | "turn">,
+  X: number,
+  Y: number,
+  vertical: boolean,
+): void {
   // X, Y: feet (minus the height off the snow).
   if (s.mode === "walk") {
     if (r.board) {
@@ -918,8 +948,23 @@ function skierDecor(ctx: Ctx, l: SkiLift, info: PaintInfo, out: Drawable[]): voi
 
 /** Send someone down the piste; onlookers near the bottom say something as it happens. */
 function startRun(act: SceneryActions, l: SkiLift, kind?: RunKind): void {
-  const k = kind ?? weighted<RunKind>([["run", 2], ["jump", 3], ["wipeout", 2]]);
-  skier = { t0: act.t, kind: k, board: Math.random() < 0.4, trick: Math.random() < 0.5 ? "spin" : "grab", look: runLook(), sign: 0, last: null, sprayed: new Set() };
+  const k =
+    kind ??
+    weighted<RunKind>([
+      ["run", 2],
+      ["jump", 3],
+      ["wipeout", 2],
+    ]);
+  skier = {
+    t0: act.t,
+    kind: k,
+    board: Math.random() < 0.4,
+    trick: Math.random() < 0.5 ? "spin" : "grab",
+    look: runLook(),
+    sign: 0,
+    last: null,
+    sprayed: new Set(),
+  };
   const { len, uk, uw } = lengths(l);
   const near = act.near(l.finish.x, l.finish.y, 320);
   const a = near[0];
@@ -983,7 +1028,8 @@ const ACCENTS = [C.red, C.mustard, "#e86aa8", "#3a8ad8", "#4fbf7a"];
 /** Down the fall line (u) and across it, from the top of the piste. */
 const alongOf = (l: SkiLift, x: number, y: number) => (l.axis === "y" ? y - l.start.y : l.start.x - x);
 const acrossOf = (l: SkiLift, x: number, y: number) => (l.axis === "y" ? x - l.start.x : y - l.start.y);
-const at = (l: SkiLift, u: number, c: number): Point => (l.axis === "y" ? { x: Math.round(l.start.x + c), y: Math.round(l.start.y + u) } : { x: Math.round(l.start.x - u), y: Math.round(l.start.y + c) });
+const at = (l: SkiLift, u: number, c: number): Point =>
+  l.axis === "y" ? { x: Math.round(l.start.x + c), y: Math.round(l.start.y + u) } : { x: Math.round(l.start.x - u), y: Math.round(l.start.y + c) };
 
 const ease = (k: number) => {
   const q = Math.max(0, Math.min(1, k));
@@ -1164,7 +1210,10 @@ function partyPose(l: SkiLift, p: PoseOf, info: PaintInfo): { pose: CharPose; ex
 const inside = (r: Rect, x: number, y: number) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 
 /** Off the kicker: drawn higher (their shadow stays on the snow); on foot on the piste, wobbling. */
-export function liftDrift(who: { kind: string; id: string; seed: number; x: number; y: number }, info: PaintInfo): { dx: number; dy: number; tilt?: number } | null {
+export function liftDrift(
+  who: { kind: string; id: string; seed: number; x: number; y: number },
+  info: PaintInfo,
+): { dx: number; dy: number; tilt?: number } | null {
   const l = cur;
   if (!l || who.kind !== "agent") return null;
   if (wobbly.has(who.id)) {
@@ -1223,7 +1272,7 @@ function partyStep(act: SceneryActions, l: SkiLift, p: Party): void {
     const watcher = near[0];
     if (watcher) {
       if (p.riders.some((r) => r.jump)) act.say(watcher.id, pick(["Whoa, big air!", "Did you see that?!", "Sick jump!"]), 2.4, uk / V0 + 0.4);
-      else act.say(watcher.id, pick(["Nice turns!", "Look at them go!", "Smooth."]), 2.4, len / V0 * 0.6);
+      else act.say(watcher.id, pick(["Nice turns!", "Look at them go!", "Smooth."]), 2.4, (len / V0) * 0.6);
     }
   }
   if (t - p.goneAt > 90) drop();
@@ -1296,7 +1345,15 @@ export function liftClick(id: string, act: SceneryActions): string | null {
     const sound = run();
     if (sound) return sound;
   }
-  const kind = weighted<"ride" | "stop" | "special">(riding ? [["special", 1]] : [["ride", 5], ["stop", 2], ["special", 1]]);
+  const kind = weighted<"ride" | "stop" | "special">(
+    riding
+      ? [["special", 1]]
+      : [
+          ["ride", 5],
+          ["stop", 2],
+          ["special", 1],
+        ],
+  );
   if (kind === "ride") {
     const spot: GatherSpot = {
       x: l.wave.x,

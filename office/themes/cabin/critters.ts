@@ -160,7 +160,11 @@ const TROUT: [string, string, string][] = [
 ];
 
 /** Cold clear water over river pebbles, a mossy stone, swaying grass and trout. */
-export function troutTank(ctx: CanvasRenderingContext2D, tank: Rect, info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean }): boolean {
+export function troutTank(
+  ctx: CanvasRenderingContext2D,
+  tank: Rect,
+  info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean },
+): boolean {
   const { x, y, w, h } = tank;
   const t = info.t;
   ctx.fillStyle = OUTLINE;
@@ -188,7 +192,12 @@ export function troutTank(ctx: CanvasRenderingContext2D, tank: Rect, info: Paint
   ctx.fillStyle = "#c4402e";
   for (let i = 0; i < 8; i++) ctx.fillRect(x + w - 16 + i, y + h - 5 - Math.round(i * 0.5), 1, 1);
   // Grass swaying in the current.
-  for (const [sx, hgt] of [[3, 10], [19, 12], [22, 8], [w - 5, 11]] as const) {
+  for (const [sx, hgt] of [
+    [3, 10],
+    [19, 12],
+    [22, 8],
+    [w - 5, 11],
+  ] as const) {
     if (sx >= w - 1) continue;
     for (let j = 0; j < hgt; j++) {
       const off = Math.round(Math.sin(t * 1.4 + j * 0.5 + sx) * (j / hgt) * 1.6);

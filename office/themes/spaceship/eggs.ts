@@ -68,7 +68,12 @@ function ventRect(L: Layout): Rect | null {
 function rollPath(L: Layout, v: Rect): Point[] {
   const y = v.y + 2;
   const cx = v.x + 6;
-  return [{ x: cx, y }, { x: Math.min(L.W - 24, cx + 170), y: y - 4 }, { x: Math.max(24, cx - 210), y: y - 4 }, { x: cx, y }];
+  return [
+    { x: cx, y },
+    { x: Math.min(L.W - 24, cx + 170), y: y - 4 },
+    { x: Math.max(24, cx - 210), y: y - 4 },
+    { x: cx, y },
+  ];
 }
 
 // ------------------------------------------------------------------ clicks
@@ -159,7 +164,9 @@ function ballSprite(frame: number): HTMLCanvasElement {
     const g = new Grid(10, 10);
     // A clear exercise ball, a hamster scrambling inside it.
     g.ellipse(5, 5, 5, 5, "#bfe8f5").ellipse(5, 5, 4, 4, "#d9f3fa");
-    g.ellipse(5, 6, 3, 2, "#e6a35a").set(frame % 2 ? 7 : 3, 5, "#f6efe4").set(frame % 2 ? 7 : 3, 4, "#2a2a30");
+    g.ellipse(5, 6, 3, 2, "#e6a35a")
+      .set(frame % 2 ? 7 : 3, 5, "#f6efe4")
+      .set(frame % 2 ? 7 : 3, 4, "#2a2a30");
     g.set(frame % 2 ? 3 : 7, 8, "#f2a7b8").set(5, 8, "#f2a7b8");
     g.set(2, 2, P.white).set(3, 1, P.white);
     return done(g);
@@ -280,7 +287,8 @@ function drawScreen(ctx: Ctx, v: Rect, k: number, t: number): void {
       const p = (kk * 0.7 + i / 3) % 1;
       const bx = v.x + 16 + ((i * 53) % Math.max(1, v.w - 32));
       const by = v.y + 18 + ((i * 29) % Math.max(1, v.h - 36));
-      for (let a = 0; a < 8; a++) fill(ctx, Math.round(bx + Math.cos(a * 0.785) * p * 12), Math.round(by + Math.sin(a * 0.785) * p * 8), 1, 1, colors[(i + a) % colors.length]!);
+      for (let a = 0; a < 8; a++)
+        fill(ctx, Math.round(bx + Math.cos(a * 0.785) * p * 12), Math.round(by + Math.sin(a * 0.785) * p * 8), 1, 1, colors[(i + a) % colors.length]!);
     }
   }
   ctx.restore();
@@ -300,9 +308,9 @@ export function eggOverlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
   const kk = k - COUNT;
   for (let i = 0; i < 70; i++) {
     const h = (Math.imul(i + 1, 2654435761) >>> 0) / 4294967296;
-    const h2 = (Math.imul(i + 7, 40503) >>> 0) % 1000 / 1000;
+    const h2 = ((Math.imul(i + 7, 40503) >>> 0) % 1000) / 1000;
     const x = r.x + h * r.w + Math.sin(info.t * 3 + i) * 3;
-    const y = r.y - 10 + (kk * (26 + h2 * 30) + h2 * 40) % (r.h + 20);
+    const y = r.y - 10 + ((kk * (26 + h2 * 30) + h2 * 40) % (r.h + 20));
     if (kk < 0.3 + h2 * 0.6) continue;
     fill(ctx, Math.round(x), Math.round(y), 1 + (i % 2), 1 + ((i >> 1) % 2), colors[i % colors.length]!);
   }

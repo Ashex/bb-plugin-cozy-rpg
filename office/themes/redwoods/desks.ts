@@ -31,7 +31,8 @@ export function desk(style: DeskStyle): HTMLCanvasElement {
         [40, 20],
         [12, 21],
         [27, 22],
-      ] as const) g.rect(x, y, 2, 1, "#5a5248");
+      ] as const)
+        g.rect(x, y, 2, 1, "#5a5248");
     }
     for (const x of [3, 41]) {
       g.rect(x, 27, 4, 5, w.leg);
@@ -85,7 +86,9 @@ const LAPTOP: Record<Exclude<Flat, "big">, { body: string; hi: string; lo: strin
 
 /** A field notebook with an elastic band and an enamel mug, near the sitter. */
 function notebookAndMug(g: Grid, x: number, y: number): void {
-  g.rect(x, y, 6, 4, "#c9a46a").rect(x, y, 6, 1, "#dcb880").rect(x + 4, y, 1, 4, "#5a3a22");
+  g.rect(x, y, 6, 4, "#c9a46a")
+    .rect(x, y, 6, 1, "#dcb880")
+    .rect(x + 4, y, 1, 4, "#5a3a22");
   g.line(x + 7, y + 3, x + 9, y, "#3a3a3a");
   mugAt(g, x + 11, y, C.cream, C.blueEnamel);
 }
@@ -93,9 +96,14 @@ function notebookAndMug(g: Grid, x: number, y: number): void {
 /** A sticker on a laptop lid: a little pine in a circle, a tent or a mountain. */
 function sticker(g: Grid, x: number, y: number, c: string, kind: number): void {
   if (kind === 0) {
-    g.set(x + 1, y, c).rect(x, y + 1, 3, 1, c).set(x + 1, y + 2, "#6a4a2a");
+    g.set(x + 1, y, c)
+      .rect(x, y + 1, 3, 1, c)
+      .set(x + 1, y + 2, "#6a4a2a");
   } else if (kind === 1) {
-    g.set(x + 1, y, c).rect(x, y + 1, 3, 1, c).set(x, y + 2, c).set(x + 2, y + 2, c);
+    g.set(x + 1, y, c)
+      .rect(x, y + 1, 3, 1, c)
+      .set(x, y + 2, c)
+      .set(x + 2, y + 2, c);
   } else {
     g.rect(x, y, 3, 3, c).set(x + 1, y + 1, "#f6f0e2");
   }
@@ -219,7 +227,8 @@ function ruggedFront(): Grid {
     [15, 1],
     [2, 9],
     [15, 9],
-  ] as const) g.set(x, y, "#e07a3a");
+  ] as const)
+    g.set(x, y, "#e07a3a");
   g.rect(1, 10, 16, 3, "#6a744e");
   for (let i = 0; i < 6; i++) g.set(3 + i * 2, 11, "#4a5236");
   g.outline(OUTLINE);
@@ -235,7 +244,8 @@ function ruggedBack(): Grid {
     [15, 1],
     [2, 9],
     [15, 9],
-  ] as const) g.set(x, y, "#e07a3a");
+  ] as const)
+    g.set(x, y, "#e07a3a");
   sticker(g, 7, 4, "#e8c872", 1);
   g.outline(OUTLINE);
   return g;

@@ -38,24 +38,13 @@ export interface ThreadLike {
   model?: string | null;
 }
 
-const WORKING_INDICATORS = new Set([
-  "runtime",
-  "background-agent",
-  "background-command",
-  "workflow",
-  "queued-waiting",
-  "working-draft",
-]);
+const WORKING_INDICATORS = new Set(["runtime", "background-agent", "background-command", "workflow", "queued-waiting", "working-draft"]);
 
 const BUSY_STATUSES = new Set(["starting", "active", "stopping"]);
 
 export function isBusy(t: ThreadLike): boolean {
   const a = t.activity;
-  return (
-    BUSY_STATUSES.has(t.status) ||
-    WORKING_INDICATORS.has(t.indicator) ||
-    a.workflows + a.backgroundAgents + a.backgroundCommands > 0
-  );
+  return BUSY_STATUSES.has(t.status) || WORKING_INDICATORS.has(t.indicator) || a.workflows + a.backgroundAgents + a.backgroundCommands > 0;
 }
 
 export function moodOf(t: ThreadLike): Mood {

@@ -44,7 +44,10 @@ const luma = (c: string) => {
   return r * 0.3 + g * 0.59 + b * 0.11;
 };
 
-export function skylineDress(ctx: CanvasRenderingContext2D, a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look?: Look }): void {
+export function skylineDress(
+  ctx: CanvasRenderingContext2D,
+  a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look?: Look },
+): void {
   const blazer = a.seed % 5 < 2;
   const scarf = !blazer && a.seed % 7 === 3;
   if (!blazer && !scarf) return;

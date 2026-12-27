@@ -31,7 +31,22 @@ test("word swaps replace whole words and phrases, longest first", () => {
 test("every scenery is registered once, and unknown ids fall back to classic", () => {
   const ids = THEMES.map((t) => t.id);
   assert.equal(new Set(ids).size, ids.length);
-  assert.deepEqual([...ids].sort(), ["annex", "beach", "cabin", "cafe", "classic", "guild", "home", "lair", "neon", "redwoods", "school", "skyline", "spaceship", "startup"]);
+  assert.deepEqual([...ids].sort(), [
+    "annex",
+    "beach",
+    "cabin",
+    "cafe",
+    "classic",
+    "guild",
+    "home",
+    "lair",
+    "neon",
+    "redwoods",
+    "school",
+    "skyline",
+    "spaceship",
+    "startup",
+  ]);
   assert.equal(themeById("nope").id, "classic");
   assert.equal(themeById("neon").id, "neon");
   for (const t of THEMES) assert.ok(t.name && t.icon && t.blurb, `${t.id} has a name, icon and blurb`);
@@ -46,7 +61,8 @@ test("each scenery calls its pets by the same names everywhere", () => {
     if (t.labels?.npc?.cat) assert.ok(t.labels.npc.cat.startsWith(cat), `${t.id}: the cat's hover text names ${cat}`);
     const others = ["Biscuit", "Pixel"].filter((n) => n !== dog && n !== cat);
     const texts = [...Object.values(t.labels?.poke ?? {}), ...Object.values(t.labels?.npc ?? {}), ...Object.values(t.labels?.words ?? {})];
-    for (const text of texts) for (const n of others) assert.ok(!new RegExp(`\\b${n}\\b`).test(text ?? ""), `${t.id}: "${text}" names ${n}, not this scenery's pet`);
+    for (const text of texts)
+      for (const n of others) assert.ok(!new RegExp(`\\b${n}\\b`).test(text ?? ""), `${t.id}: "${text}" names ${n}, not this scenery's pet`);
   }
 });
 
@@ -71,13 +87,19 @@ test("Startup House: 28 busy threads all have a place to work at 666×474 and 39
     lastReadAt: null,
     latestAttentionAt: 0,
   }));
-  for (const [w, h] of [[666, 474], [390, 844]] as const) {
+  for (const [w, h] of [
+    [666, 474],
+    [390, 844],
+  ] as const) {
     const size = layoutSize(w, h);
     const L = theme.layout!(size.W, size.H, { threads: 28, portrait: size.portrait })!;
     const { spots, overflow } = assignSpots(busy, L.spots, new Map(), new Map(), 1_800_000_000_000);
     assert.deepEqual(overflow, [], `${w}×${h}: nobody's left out`);
     const at = busy.map((t) => L.byId.get(spots.get(t.id)!)!);
-    assert.ok(at.every((s) => s.group === "desk"), `${w}×${h}: everyone works in the desk group`);
+    assert.ok(
+      at.every((s) => s.group === "desk"),
+      `${w}×${h}: everyone works in the desk group`,
+    );
     // The real desks fill first; the rest squeeze in with laptops, typing away facing you.
     const desks = at.filter((s) => s.kind === "desk");
     assert.equal(desks.length, L.desks.length, `${w}×${h}: every desk is taken`);
@@ -109,13 +131,19 @@ test("Mountain Cabin: 28 busy threads all have a place to work at 666×474 and 3
     lastReadAt: null,
     latestAttentionAt: 0,
   }));
-  for (const [w, h] of [[666, 474], [390, 844]] as const) {
+  for (const [w, h] of [
+    [666, 474],
+    [390, 844],
+  ] as const) {
     const size = layoutSize(w, h);
     const L = theme.layout!(size.W, size.H, { threads: 28, portrait: size.portrait })!;
     const { spots, overflow } = assignSpots(busy, L.spots, new Map(), new Map(), 1_800_000_000_000);
     assert.deepEqual(overflow, [], `${w}×${h}: nobody's left out`);
     const at = busy.map((t) => L.byId.get(spots.get(t.id)!)!);
-    assert.ok(at.every((s) => s.group === "desk"), `${w}×${h}: everyone works in the desk group`);
+    assert.ok(
+      at.every((s) => s.group === "desk"),
+      `${w}×${h}: everyone works in the desk group`,
+    );
     // The real desks fill first; the rest squeeze in with laptops, typing away facing you.
     const desks = at.filter((s) => s.kind === "desk");
     assert.equal(desks.length, L.desks.length, `${w}×${h}: every desk is taken`);
@@ -224,7 +252,15 @@ test("Starlight Bazaar: GuildPlan metadata populates cleanly across wide, short,
   assert.equal(guild.name, "Starlight Bazaar");
   assert.equal(planOf(buildLayout(666, 474, { threads: 12 })), null);
 
-  for (const [w, h] of [[600, 300], [666, 474], [900, 420], [1200, 520], [600, 698], [390, 844], [345, 640]] as const) {
+  for (const [w, h] of [
+    [600, 300],
+    [666, 474],
+    [900, 420],
+    [1200, 520],
+    [600, 698],
+    [390, 844],
+    [345, 640],
+  ] as const) {
     const size = layoutSize(w, h);
     const L = guild.layout!(size.W, size.H, { threads: 12, portrait: size.portrait })!;
     const plan = planOf(L);
@@ -295,17 +331,33 @@ test("Starlight Bazaar: all 32-bit hooks, clickables, guide, sounds, and 2x fami
   }
 
   // Clickables across wide, short, tall, and portrait sizes: eggs first, unique IDs, in bounds.
-  for (const [w, h] of [[600, 300], [666, 474], [900, 420], [1200, 520], [600, 698], [390, 844]] as const) {
+  for (const [w, h] of [
+    [600, 300],
+    [666, 474],
+    [900, 420],
+    [1200, 520],
+    [600, 698],
+    [390, 844],
+  ] as const) {
     const size = layoutSize(w, h);
     const L = guild.layout!(size.W, size.H, { threads: 12, portrait: size.portrait })!;
     const clicks = guild.clickables!(L);
     const ids = clicks.map((c) => c.id);
     assert.equal(new Set(ids).size, ids.length, `${w}×${h}: clickable ids are unique`);
     assert.deepEqual(ids.slice(0, 3), ["egg-mimic", "egg-sprite", "egg-beacon"], `${w}×${h}: hidden eggs precede visible clickables`);
-    assert.ok(clicks.slice(0, 3).every((c) => c.secret === true), `${w}×${h}: eggs marked secret`);
+    assert.ok(
+      clicks.slice(0, 3).every((c) => c.secret === true),
+      `${w}×${h}: eggs marked secret`,
+    );
     assert.ok(ids.includes("fountain"), `${w}×${h}: wishing fountain clickable`);
-    assert.ok(ids.some((id) => id.startsWith("crystal-")), `${w}×${h}: crystal pylon clickable`);
-    assert.ok(ids.some((id) => id.startsWith("merchant-")), `${w}×${h}: bazaar merchant clickable`);
+    assert.ok(
+      ids.some((id) => id.startsWith("crystal-")),
+      `${w}×${h}: crystal pylon clickable`,
+    );
+    assert.ok(
+      ids.some((id) => id.startsWith("merchant-")),
+      `${w}×${h}: bazaar merchant clickable`,
+    );
     for (const c of clicks) {
       const r = c.rect;
       assert.ok(r.w > 0 && r.h > 0 && r.x >= 0 && r.y >= 0 && r.x + r.w <= L.W && r.y + r.h <= L.H, `${w}×${h}: ${c.id} stays on panel`);
@@ -371,7 +423,8 @@ test("Starlight Bazaar: all 32-bit hooks, clickables, guide, sounds, and 2x fami
   const plan = planOf(sampleL)!;
   const idleInfo = { t: 10, hour: 12, night: 0, weather: "clear" as const, date: new Date(2026, 0, 1), season: null };
   const drawables = guild.decor!(fakeCtx, sampleL, idleInfo);
-  const expectedIdle = 1 + plan.stalls.length + plan.merchants.length + plan.crystals.length + plan.lanternPosts.length + plan.nooks.length + 2 + plan.moogles.length + 3;
+  const expectedIdle =
+    1 + plan.stalls.length + plan.merchants.length + plan.crystals.length + plan.lanternPosts.length + plan.nooks.length + 2 + plan.moogles.length + 3;
   assert.equal(drawables.length, expectedIdle, "decor emits each bazaar prop and easter egg exactly once (no double-merge)");
 
   // Confirm click routes egg-* to egg sounds and bazaar clickables to click sounds.
@@ -494,14 +547,16 @@ test("Starlight Bazaar: 22-size x 3-headcount geometry invariants hold cleanly",
       for (const room of L.rooms) {
         if (!room.walls) continue;
         const r = room.rect;
-        const hitsRoom =
-          fBox.x < r.x + r.w && r.x < fBox.x + fBox.w && fBox.y < r.y + r.h && r.y < fBox.y + fBox.h;
+        const hitsRoom = fBox.x < r.x + r.w && r.x < fBox.x + fBox.w && fBox.y < r.y + r.h && r.y < fBox.y + fBox.h;
         assert.equal(hitsRoom, false, `${tag}: fountain does not overlap walled ${room.kind} room`);
       }
 
       if (compact) {
         assert.ok(L.arcade, `${tag}: has the Rune-Shrine Arcade`);
-        assert.ok(L.pokeables.some((p) => p.kind === "microwave"), `${tag}: has the Tavern Hearth Oven`);
+        assert.ok(
+          L.pokeables.some((p) => p.kind === "microwave"),
+          `${tag}: has the Tavern Hearth Oven`,
+        );
       }
 
       // Nothing on the north wall hangs over anything else.
@@ -551,10 +606,7 @@ test("Starlight Bazaar: 22-size x 3-headcount geometry invariants hold cleanly",
 
       // Every stall, merchant, crystal, and lanternPost is strictly inside (0..L.W, 0..L.H).
       for (const st of plan.stalls) {
-        assert.ok(
-          st.x > 0 && st.y > 0 && st.x + st.w < L.W && st.y + st.h < L.H,
-          `${tag}: stall (${st.x},${st.y} ${st.w}×${st.h}) strictly in bounds`,
-        );
+        assert.ok(st.x > 0 && st.y > 0 && st.x + st.w < L.W && st.y + st.h < L.H, `${tag}: stall (${st.x},${st.y} ${st.w}×${st.h}) strictly in bounds`);
       }
       for (const m of plan.merchants) {
         assert.ok(m.x > 0 && m.x < L.W && m.y > 0 && m.y < L.H, `${tag}: merchant ${m.id} strictly in bounds`);
@@ -562,8 +614,7 @@ test("Starlight Bazaar: 22-size x 3-headcount geometry invariants hold cleanly",
       for (const c of plan.crystals) {
         assert.ok(c.x > 0 && c.x < L.W && c.y > 0 && c.y < L.H, `${tag}: crystal (${c.x},${c.y}) strictly in bounds`);
         if (c.tall) {
-          const overlapsFountainRim =
-            Math.abs(c.x - f.x) < f.rx + 12 && c.y - 22 < f.y + f.ry && c.y > f.y - f.ry;
+          const overlapsFountainRim = Math.abs(c.x - f.x) < f.rx + 12 && c.y - 22 < f.y + f.ry && c.y > f.y - f.ry;
           assert.equal(overlapsFountainRim, false, `${tag}: tall crystal (${c.x},${c.y}) clears fountain rim`);
         }
         // As drawn: 12px wide, 19px (tall) or 14px above its foot and 3px below.
@@ -587,10 +638,7 @@ test("Starlight Bazaar: 22-size x 3-headcount geometry invariants hold cleanly",
       assert.equal(new Set(ids).size, ids.length, `${tag}: clickable ids are unique`);
       for (const c of clicks) {
         const r = c.rect;
-        assert.ok(
-          r.w > 0 && r.h > 0 && r.x >= 0 && r.y >= 0 && r.x + r.w <= L.W && r.y + r.h <= L.H,
-          `${tag}: clickable ${c.id} rect in bounds`,
-        );
+        assert.ok(r.w > 0 && r.h > 0 && r.x >= 0 && r.y >= 0 && r.x + r.w <= L.W && r.y + r.h <= L.H, `${tag}: clickable ${c.id} rect in bounds`);
       }
     }
   }
@@ -680,23 +728,10 @@ test("Starlight Bazaar: 2x figures, propExtras, whiteboardPlan, and real engine 
       whiteboardPlan: true,
       bossGuest: true,
     };
-    const handledKinds = [
-      "meeting-table",
-      "ai-rack",
-      "server-rack",
-      "fridge",
-      "kitchen-counter",
-      "vending",
-      "printer",
-      "boss-desk",
-    ] as const;
+    const handledKinds = ["meeting-table", "ai-rack", "server-rack", "fridge", "kitchen-counter", "vending", "printer", "boss-desk"] as const;
     for (const kind of handledKinds) {
       const before = fillRectCalls;
-      const handled = guild.propExtras!(
-        ctx,
-        { id: `p-${kind}`, kind, x: 100, y: 100, w: kind === "kitchen-counter" ? 116 : 68, h: 36 },
-        activeState,
-      );
+      const handled = guild.propExtras!(ctx, { id: `p-${kind}`, kind, x: 100, y: 100, w: kind === "kitchen-counter" ? 116 : 68, h: 36 }, activeState);
       assert.equal(handled, true, `GUILD.propExtras handles ${kind}`);
       assert.ok(fillRectCalls > before, `GUILD.propExtras paints pixels for ${kind}`);
     }
@@ -774,7 +809,11 @@ function recordingCtx() {
   const stack: number[] = [];
   let scale = 1;
   let rects = 0;
-  const finite = (args: unknown[]) => assert.ok(args.every((a) => Number.isFinite(a)), `finite coordinates: ${args.join()}`);
+  const finite = (args: unknown[]) =>
+    assert.ok(
+      args.every((a) => Number.isFinite(a)),
+      `finite coordinates: ${args.join()}`,
+    );
   const ctx = {
     fillStyle: "",
     globalAlpha: 1,
@@ -784,7 +823,10 @@ function recordingCtx() {
     scale: (k: number) => (scale *= k),
     fillRect: (...a: number[]) => {
       finite(a);
-      assert.ok(a.every((v) => Number.isInteger(v * scale * 2)), `fillRect(${a.join()}) lands on the 2x pixel grid`);
+      assert.ok(
+        a.every((v) => Number.isInteger(v * scale * 2)),
+        `fillRect(${a.join()}) lands on the 2x pixel grid`,
+      );
       rects++;
     },
     drawImage: (sprite: HTMLCanvasElement, x: number, y: number, w: number, h: number) => {
@@ -796,7 +838,15 @@ function recordingCtx() {
   return { ctx: ctx as unknown as CanvasRenderingContext2D, images, rects: () => rects, depth: () => stack.length };
 }
 
-const COMPANION_SIZES = [[540, 350], [540, 355], [640, 360], [666, 474], [900, 420], [1200, 520], [390, 844]] as const;
+const COMPANION_SIZES = [
+  [540, 350],
+  [540, 355],
+  [640, 360],
+  [666, 474],
+  [900, 420],
+  [1200, 520],
+  [390, 844],
+] as const;
 const isCompanion = (id: string) => id === "chocobo" || id === "moogle-tent" || id.startsWith("moogle-");
 const bazaar = (w: number, h: number) => {
   const guild = themeById("guild");
@@ -804,7 +854,15 @@ const bazaar = (w: number, h: number) => {
   return guild.layout!(size.W, size.H, { threads: 12, portrait: size.portrait })!;
 };
 const paintInfo = (t: number, night = 0) => ({ t, hour: 12, night, weather: "clear" as const, date: new Date(2026, 0, 1), season: null });
-const clickAt = (L: ReturnType<typeof bazaar>, t: number) => ({ ...paintInfo(t), L, at: { x: 0, y: 0 }, gather: () => null, near: () => [], say: () => {}, play: () => {} });
+const clickAt = (L: ReturnType<typeof bazaar>, t: number) => ({
+  ...paintInfo(t),
+  L,
+  at: { x: 0, y: 0 },
+  gather: () => null,
+  near: () => [],
+  say: () => {},
+  play: () => {},
+});
 
 test("Starlight Bazaar: every Chocobo and Moogle frame unpacks to its exact 2x pixels, mirrored or not", () => {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -865,12 +923,19 @@ test("Starlight Bazaar: Boco, the tent and the Moogles can be clicked at every s
 test("Starlight Bazaar: clicking a companion plays its own sound, with valid notes", () => {
   const guild = themeById("guild");
   const L = bazaar(900, 420);
-  for (const [id, sound] of [["chocobo", "chocobo-kweh"], ["moogle-tent", "moogle-tent"], ["moogle-0", "moogle-kupo"]] as const) {
+  for (const [id, sound] of [
+    ["chocobo", "chocobo-kweh"],
+    ["moogle-tent", "moogle-tent"],
+    ["moogle-0", "moogle-kupo"],
+  ] as const) {
     assert.equal(guild.click!(id, clickAt(L, 5)), sound);
     let notes = 0;
     const check = (...nums: (number | undefined)[]) => {
       notes++;
-      assert.ok(nums.every((n) => n === undefined || (Number.isFinite(n) && n >= 0)), `${sound}: ${nums.join()}`);
+      assert.ok(
+        nums.every((n) => n === undefined || (Number.isFinite(n) && n >= 0)),
+        `${sound}: ${nums.join()}`,
+      );
     };
     guild.sounds![sound]!({
       tone: (freq, start, dur, _type, vol, slideTo) => {
@@ -889,7 +954,11 @@ test("Starlight Bazaar: clicking a companion plays its own sound, with valid not
 test("Starlight Bazaar: companions keep to their floor all day, on the pixel grid, and react to clicks", () => {
   const guild = themeById("guild");
   withPixelCanvases(() => {
-    for (const [w, h] of [[540, 355], [900, 420], [390, 844]] as const) {
+    for (const [w, h] of [
+      [540, 355],
+      [900, 420],
+      [390, 844],
+    ] as const) {
       const L = bazaar(w, h);
       const plan = planOf(L)!;
       const boco = plan.chocobo!;
@@ -914,7 +983,10 @@ test("Starlight Bazaar: companions keep to their floor all day, on the pixel gri
       }
       for (const k of ["left_0", "left_1", "left_2", "front_1", "sleep"] as const) assert.ok(seen.has(decodeCritterSprite(CHOCOBO_FRAMES[k])), `Boco's ${k}`);
       assert.ok(seen.has(decodeCritterSprite(CHOCOBO_FRAMES.left_0, true)), "Boco trots right mirrored");
-      assert.ok(seen.has(decodeCritterSprite(MOOGLE_FRAMES.white.wave)) && seen.has(decodeCritterSprite(MOOGLE_FRAMES.lavender.sleep)), "Mog waves, Stiltz naps");
+      assert.ok(
+        seen.has(decodeCritterSprite(MOOGLE_FRAMES.white.wave)) && seen.has(decodeCritterSprite(MOOGLE_FRAMES.lavender.sleep)),
+        "Mog waves, Stiltz naps",
+      );
 
       // Clicked mid-stride, Boco chirps, then carries on from where he stopped.
       const before = paint(45.2)[0]!;
@@ -924,7 +996,10 @@ test("Starlight Bazaar: companions keep to their floor all day, on the pixel gri
       const during = paint(45.4);
       assert.equal(during[0]!.sprite, decodeCritterSprite(CHOCOBO_FRAMES.chirp));
       assert.ok(during[0]!.y + during[0]!.h < boco.y - 1, "Boco is off the ground");
-      assert.ok(during.some((i) => i.sprite === decodeCritterSprite(MOOGLE_FRAMES.white.sparkle)), "Mog sparkles");
+      assert.ok(
+        during.some((i) => i.sprite === decodeCritterSprite(MOOGLE_FRAMES.white.sparkle)),
+        "Mog sparkles",
+      );
       const bubbles = recordingCtx();
       const quiet = recordingCtx();
       guild.overlay!(bubbles.ctx, L, paintInfo(46));
@@ -941,7 +1016,10 @@ test("Starlight Bazaar: a companion never says the same line twice running, and 
   const L = bazaar(900, 420);
   const said = (t: number) => {
     const rec: string[] = [];
-    const ctx = new Proxy({}, { get: (_t, p) => (p === "fillRect" ? (...a: number[]) => rec.push(a.join()) : () => {}), set: () => true }) as unknown as CanvasRenderingContext2D;
+    const ctx = new Proxy(
+      {},
+      { get: (_t, p) => (p === "fillRect" ? (...a: number[]) => rec.push(a.join()) : () => {}), set: () => true },
+    ) as unknown as CanvasRenderingContext2D;
     guild.overlay!(ctx, L, paintInfo(t));
     return rec.join("|");
   };

@@ -39,7 +39,10 @@ function coffeeTable(): HTMLCanvasElement {
     g.rect(1, 7, 36, 2, C.beamLo);
     g.rect(5, 9, 4, 4, C.beamDk).rect(29, 9, 4, 4, C.beamDk);
     for (const x of [6, 11]) {
-      g.rect(x, 1, 3, 3, C.red).set(x, 1, C.cream).set(x + 1, 1, "#7a4a2a").set(x + 3, 2, C.red);
+      g.rect(x, 1, 3, 3, C.red)
+        .set(x, 1, C.cream)
+        .set(x + 1, 1, "#7a4a2a")
+        .set(x + 3, 2, C.red);
     }
     g.rect(17, 3, 5, 3, C.creamHi).rect(20, 2, 4, 3, "#f4f2ee").set(21, 3, C.red);
     g.ellipse(30, 4, 3, 1.4, C.copper).set(29, 3, C.copperHi);
@@ -348,20 +351,30 @@ function counter(width: number): HTMLCanvasElement {
   return sprite(`kcounter-${width}`, width + 2, 36, (g) => {
     const w = width;
     const top = 10;
-    g.rect(1, top, w, 5, C.pine).rect(1, top, w, 1, C.pineHi).rect(1, top + 4, w, 1, C.pineLo);
+    g.rect(1, top, w, 5, C.pine)
+      .rect(1, top, w, 1, C.pineHi)
+      .rect(1, top + 4, w, 1, C.pineLo);
     g.rect(1, top + 5, w, 19, C.pineLo);
     for (let x = 3; x < w - 3; x += 20) {
       const dw = Math.min(18, w - 3 - x);
-      g.rect(x, top + 7, dw, 15, C.pine).rect(x, top + 7, dw, 1, C.pineHi).rect(x, top + 21, dw, 1, C.pineDk);
+      g.rect(x, top + 7, dw, 15, C.pine)
+        .rect(x, top + 7, dw, 1, C.pineHi)
+        .rect(x, top + 21, dw, 1, C.pineDk);
       const hx = x + Math.floor(dw / 2);
-      if (dw > 8) g.set(hx - 1, top + 11, C.beamDk).set(hx + 1, top + 11, C.beamDk).rect(hx - 1, top + 12, 3, 1, C.beamDk).set(hx, top + 13, C.beamDk);
+      if (dw > 8)
+        g.set(hx - 1, top + 11, C.beamDk)
+          .set(hx + 1, top + 11, C.beamDk)
+          .rect(hx - 1, top + 12, 3, 1, C.beamDk)
+          .set(hx, top + 13, C.beamDk);
     }
     g.rect(1, top + 24, w, 2, C.pineDeep);
     // The wood range: black iron with brass rails, the firebox glowing.
     const sx = 27;
     g.rect(sx, top - 1, 22, 26, C.iron).rect(sx, top - 1, 22, 2, C.ironHi);
     g.rect(sx + 1, top + 1, 20, 1, C.brass);
-    g.rect(sx + 3, top + 6, 7, 6, C.ironLo).rect(sx + 4, top + 9, 5, 2, "#f07a2a").set(sx + 5, top + 9, "#ffcf5a");
+    g.rect(sx + 3, top + 6, 7, 6, C.ironLo)
+      .rect(sx + 4, top + 9, 5, 2, "#f07a2a")
+      .set(sx + 5, top + 9, "#ffcf5a");
     g.rect(sx + 12, top + 6, 8, 14, C.ironLo).rect(sx + 13, top + 7, 6, 1, C.ironHi);
     g.rect(sx + 14, top + 12, 3, 1, C.brass);
     // The kettle on the hob (steam comes out at x+34).
@@ -371,14 +384,23 @@ function counter(width: number): HTMLCanvasElement {
       // The copper sink and a pot of herbs.
       g.rect(53, top + 1, 15, 4, C.copper).rect(54, top + 2, 13, 2, C.copperLo);
       g.rect(59, top - 5, 2, 6, C.brass).rect(59, top - 5, 4, 1, C.brass);
-      g.rect(70, top - 4, 5, 4, "#c97a4f").set(71, top - 6, C.mossHi).set(72, top - 7, C.moss).set(73, top - 6, C.mossHi).set(74, top - 5, C.moss);
-      g.rect(5, top - 6, 4, 6, "#cfe6f5").rect(5, top - 6, 4, 1, C.red).rect(11, top - 5, 4, 5, "#e9d6a8").rect(11, top - 5, 4, 1, C.cream);
+      g.rect(70, top - 4, 5, 4, "#c97a4f")
+        .set(71, top - 6, C.mossHi)
+        .set(72, top - 7, C.moss)
+        .set(73, top - 6, C.mossHi)
+        .set(74, top - 5, C.moss);
+      g.rect(5, top - 6, 4, 6, "#cfe6f5")
+        .rect(5, top - 6, 4, 1, C.red)
+        .rect(11, top - 5, 4, 5, "#e9d6a8")
+        .rect(11, top - 5, 4, 1, C.cream);
     }
     if (w >= 100) {
       // The warming oven at the right end (the office's microwave).
       g.rect(w - 26, 0, 22, 14, C.iron).rect(w - 26, 0, 22, 1, C.ironHi);
       g.rect(w - 24, 2, 13, 10, C.ironLo).rect(w - 23, 3, 11, 1, C.ironHi);
-      g.rect(w - 9, 3, 3, 8, C.ironLo).set(w - 8, 4, C.brass).set(w - 8, 7, C.brass);
+      g.rect(w - 9, 3, 3, 8, C.ironLo)
+        .set(w - 8, 4, C.brass)
+        .set(w - 8, 7, C.brass);
       g.rect(w - 22, 7, 7, 1, C.brass);
     }
   });
@@ -453,7 +475,9 @@ function island(width: number): HTMLCanvasElement {
     g.rect(3, 16, 3, 9, C.pineDk).rect(w - 4, 16, 3, 9, C.pineDk);
     g.rect(3, 19, w - 4, 1, C.pineDk);
     g.rect(5, 4, 8, 4, "#d8a868").rect(6, 4, 6, 1, "#ecc488");
-    g.rect(w - 18, 5, 10, 4, C.beamHi).rect(w - 16, 4, 6, 3, "#f2d870").set(w - 14, 5, "#d8b850");
+    g.rect(w - 18, 5, 10, 4, C.beamHi)
+      .rect(w - 16, 4, 6, 3, "#f2d870")
+      .set(w - 14, 5, "#d8b850");
   });
 }
 
@@ -526,7 +550,9 @@ function planter(width: number): HTMLCanvasElement {
   // A long pine trough of alpine flowers between the desk rows: blue gentians, edelweiss.
   return sprite(`planter-${width}`, width, 20, (g) => {
     const w = width;
-    g.rect(1, 10, w - 2, 8, C.pineLo).rect(1, 10, w - 2, 1, C.pineHi).rect(1, 17, w - 2, 1, C.pineDk);
+    g.rect(1, 10, w - 2, 8, C.pineLo)
+      .rect(1, 10, w - 2, 1, C.pineHi)
+      .rect(1, 17, w - 2, 1, C.pineDk);
     for (let x = 6; x < w - 2; x += 12) g.vline(x, 11, 6, C.pineDk);
     g.rect(2, 8, w - 4, 2, "#5a4232");
     for (let x = 3; x < w - 4; x += 4) {
@@ -534,7 +560,12 @@ function planter(width: number): HTMLCanvasElement {
       g.vline(x, 4 + (k % 3), 5 - (k % 3), C.moss);
       g.set(x + 1, 6 + (k % 2), C.mossHi);
       if (k < 2) g.rect(x - 1, 3 + (k % 3), 2, 2, "#3a5ad8").set(x - 1, 3 + (k % 3), "#6a8af0");
-      else if (k === 3) g.set(x, 3, C.creamHi).set(x - 1, 4, C.creamHi).set(x + 1, 4, C.creamHi).set(x, 5, C.creamHi).set(x, 4, "#e8d27a");
+      else if (k === 3)
+        g.set(x, 3, C.creamHi)
+          .set(x - 1, 4, C.creamHi)
+          .set(x + 1, 4, C.creamHi)
+          .set(x, 5, C.creamHi)
+          .set(x, 4, "#e8d27a");
     }
   });
 }
@@ -775,16 +806,29 @@ export function plant(name: string): HTMLCanvasElement | null {
       return sprite("plant-gentian", 16, 32, (g) => {
         g.rect(3, 24, 10, 7, C.stoneLo).rect(3, 24, 10, 1, C.stoneHi).rect(3, 30, 10, 1, C.stoneDk);
         for (let x = 4; x < 13; x += 2) g.vline(x, 16 + (x % 3), 8 - (x % 3), C.moss);
-        for (const [x, y] of [[4, 14], [7, 12], [10, 13], [12, 16], [6, 17]] as const) g.rect(x, y, 2, 3, "#2f4ec8").set(x, y, "#5a7af0");
+        for (const [x, y] of [
+          [4, 14],
+          [7, 12],
+          [10, 13],
+          [12, 16],
+          [6, 17],
+        ] as const)
+          g.rect(x, y, 2, 3, "#2f4ec8").set(x, y, "#5a7af0");
         g.set(9, 19, C.creamHi).set(8, 20, C.creamHi).set(10, 20, C.creamHi).set(9, 21, C.creamHi).set(9, 20, "#e8d27a");
       });
     case "CACTUS":
       return sprite("plant-houseleek", 16, 32, (g) => {
         g.rect(1, 24, 14, 7, C.stone).rect(1, 24, 14, 1, C.stoneHi).rect(1, 30, 14, 1, C.stoneDk);
         g.rect(2, 25, 12, 1, "#5a4232");
-        for (const [cx, cy, c] of [[5, 22, "#7aa66a"], [11, 22, "#8ab07a"], [8, 19, "#6a9a5a"]] as const) {
+        for (const [cx, cy, c] of [
+          [5, 22, "#7aa66a"],
+          [11, 22, "#8ab07a"],
+          [8, 19, "#6a9a5a"],
+        ] as const) {
           g.ellipse(cx, cy, 3, 2, c);
-          g.set(cx, cy - 1, "#b8d8a0").set(cx - 2, cy, "#c06a6a").set(cx + 2, cy, "#c06a6a");
+          g.set(cx, cy - 1, "#b8d8a0")
+            .set(cx - 2, cy, "#c06a6a")
+            .set(cx + 2, cy, "#c06a6a");
         }
         g.vline(8, 10, 8, C.moss).set(8, 9, "#e86aa8").set(7, 10, "#e86aa8").set(9, 10, "#e86aa8");
       });

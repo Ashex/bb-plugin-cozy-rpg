@@ -238,7 +238,7 @@ function wall(ctx: CanvasRenderingContext2D, L: Layout): void {
     rect(ctx, x0, 0, w, 6, "#cfc7ab");
     rect(ctx, x0, 5, w, 1, "#a99f82");
     rect(ctx, x0, 6, w, 1, "rgba(60,48,30,0.25)");
-    for (let x = x0 + 4 + (i * 7) % 18; x < sg.x1; x += 20) {
+    for (let x = x0 + 4 + ((i * 7) % 18); x < sg.x1; x += 20) {
       rect(ctx, x, 0, 1, 6, "#a99f82");
       const roll = r();
       if (roll < 0.18 && x + 20 < sg.x1) {
@@ -382,7 +382,8 @@ function room(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
     case "waiting": {
       // The corridor: scuffed speckled lino and a rubber runner.
       lino(ctx, r, "#77745f", "#72705b", 16, seed);
-      for (let k = 0; k < (r.w * r.h) / 25; k++) rect(ctx, r.x + Math.floor(rr() * r.w), r.y + Math.floor(rr() * r.h), 1, 1, rr() < 0.5 ? "#67644f" : "#87836d");
+      for (let k = 0; k < (r.w * r.h) / 25; k++)
+        rect(ctx, r.x + Math.floor(rr() * r.w), r.y + Math.floor(rr() * r.h), 1, 1, rr() < 0.5 ? "#67644f" : "#87836d");
       for (let k = 0; k < (r.w * r.h) / 900; k++) {
         const sx = r.x + Math.floor(rr() * (r.w - 8));
         const sy = r.y + Math.floor(rr() * r.h);
@@ -395,7 +396,8 @@ function room(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
       // Kitchenette: cracked lino tiles, a dark patch by the fridge.
       lino(ctx, r, "#9a8f72", "#83785e", 10, seed);
       blob(ctx, r.x + r.w - 40, r.y + 18, 10, 4, "rgba(60,44,24,0.25)", seed + 2);
-      for (let k = 0; k < 4; k++) blob(ctx, r.x + 8 + Math.floor(rr() * (r.w - 16)), r.y + 20 + Math.floor(rr() * (r.h - 26)), 2 + rr() * 2, 1.5, "rgba(60,40,20,0.3)", seed + 10 + k);
+      for (let k = 0; k < 4; k++)
+        blob(ctx, r.x + 8 + Math.floor(rr() * (r.w - 16)), r.y + 20 + Math.floor(rr() * (r.h - 26)), 2 + rr() * 2, 1.5, "rgba(60,40,20,0.3)", seed + 10 + k);
       break;
     }
     case "lounge": {
@@ -435,7 +437,8 @@ function room(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
     case "server": {
       // The cupboard: bare concrete and cable spaghetti.
       rect(ctx, r.x, r.y, r.w, r.h, "#4a4943");
-      for (let k = 0; k < (r.w * r.h) / 12; k++) rect(ctx, r.x + Math.floor(rr() * r.w), r.y + Math.floor(rr() * r.h), 1, 1, rr() < 0.5 ? "#55544d" : "#403f3a");
+      for (let k = 0; k < (r.w * r.h) / 12; k++)
+        rect(ctx, r.x + Math.floor(rr() * r.w), r.y + Math.floor(rr() * r.h), 1, 1, rr() < 0.5 ? "#55544d" : "#403f3a");
       for (let y = r.y + 10; y < r.y + r.h; y += 14) rect(ctx, r.x, y, r.w, 1, "#3d3c37");
       const colors = ["#6b6b66", "#3e5a7a", "#a89a3a", "#7a3a30", "#8a8a84"];
       for (let c = 0; c < 6; c++) {
@@ -491,7 +494,7 @@ function roomWalls(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
     for (let y = r.y + 6; y < r.y + r.h - 6; y += 17) rect(ctx, x + 1, y, 1, 3, wood ? "#a89a74" : "#8f9a94");
   }
   if (!atWall) {
-    const gap = room.doorSide === "top" ? room.doorX ?? -1 : -1;
+    const gap = room.doorSide === "top" ? (room.doorX ?? -1) : -1;
     for (let x = r.x - 2; x < r.x + r.w + 1; x++) {
       if (gap >= 0 && x >= gap - 9 && x < gap + 9) continue;
       rect(ctx, x, r.y - 8, 1, 2, frame);
@@ -628,7 +631,9 @@ function calendar(ctx: CanvasRenderingContext2D, c: Rect): void {
   g.rect(1, 7, c.w, 1, "#5e2c25");
   g.rect(1, c.h - 1, c.w, 2, "#c9c0a4");
   // Curled bottom corner, old pages bunched behind.
-  g.set(c.w, c.h, null).set(c.w - 1, c.h, "#bfb595").set(c.w, c.h - 1, "#bfb595");
+  g.set(c.w, c.h, null)
+    .set(c.w - 1, c.h, "#bfb595")
+    .set(c.w, c.h - 1, "#bfb595");
   g.rect(2, c.h + 1, c.w - 2, 1, "#b8ae8f");
   g.outline(OUTLINE);
   put(ctx, g, c.x - 1, c.y - 1);
@@ -687,8 +692,13 @@ function legend(ctx: CanvasRenderingContext2D, n: Rect): void {
   g.rect(1, 1, n.w, n.h, "#e2d27a");
   g.rect(1, 1, n.w, 2, "#cdb95c");
   const qx = Math.floor(n.w / 2) - 1;
-  g.rect(qx, 4, 3, 1, "#5e5026").set(qx + 2, 5, "#5e5026").set(qx + 1, 6, "#5e5026").set(qx + 1, 8, "#5e5026");
-  g.set(n.w, n.h, null).set(n.w - 1, n.h, "#bfae58").set(n.w, n.h - 1, "#bfae58");
+  g.rect(qx, 4, 3, 1, "#5e5026")
+    .set(qx + 2, 5, "#5e5026")
+    .set(qx + 1, 6, "#5e5026")
+    .set(qx + 1, 8, "#5e5026");
+  g.set(n.w, n.h, null)
+    .set(n.w - 1, n.h, "#bfae58")
+    .set(n.w, n.h - 1, "#bfae58");
   g.outline(OUTLINE);
   put(ctx, g, n.x - 1, n.y - 1);
   rect(ctx, n.x + Math.floor(n.w / 2), n.y, 2, 2, "#4c5d70");
@@ -712,8 +722,10 @@ function painting(ctx: CanvasRenderingContext2D, p: Layout["wall"]["paintings"][
     for (let i = 2; i < w - 2; i++) {
       const k = (j - 2) / (h - 4);
       let c: string;
-      if (kind === 0) c = k < 0.5 ? "#a9b2b0" : k < 0.62 ? "#8e9c9a" : "#9a9478"; // a faded seascape
-      else if (kind === 1) c = k < 0.45 ? "#b8b39a" : "#8f9670"; // a faded field
+      if (kind === 0)
+        c = k < 0.5 ? "#a9b2b0" : k < 0.62 ? "#8e9c9a" : "#9a9478"; // a faded seascape
+      else if (kind === 1)
+        c = k < 0.45 ? "#b8b39a" : "#8f9670"; // a faded field
       else c = "#c9bf9e"; // a faded certificate
       g.set(1 + off + i, 1 + j, c);
     }
@@ -741,7 +753,10 @@ function clock(ctx: CanvasRenderingContext2D, k: { x: number; y: number; r: numb
     const a = (i / 12) * Math.PI * 2;
     g.set(c + Math.round(Math.sin(a) * (r - 2.6)), c - Math.round(Math.cos(a) * (r - 2.6)), i % 3 === 0 ? "#2f2b26" : "#a89e84");
   }
-  g.set(c + 3, c - 5, "#a89e84").set(c + 4, c - 4, "#a89e84").set(c + 4, c - 3, "#a89e84").set(c + 5, c - 2, "#a89e84");
+  g.set(c + 3, c - 5, "#a89e84")
+    .set(c + 4, c - 4, "#a89e84")
+    .set(c + 4, c - 3, "#a89e84")
+    .set(c + 5, c - 2, "#a89e84");
   g.outline(OUTLINE);
   put(ctx, g, x - c, y - c);
 }

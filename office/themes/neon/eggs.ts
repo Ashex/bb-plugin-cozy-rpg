@@ -95,14 +95,23 @@ function start(kind: Kind, act: SceneryActions): string | null {
   const s = spots(L);
   if (kind === "reboot") {
     egg = { kind, t0: act.t };
-    for (const [i, p] of act.near(L.W / 2, L.H / 2, L.W).slice(0, 2).entries()) act.say(p.id, pick(SAY.crashed), 2.6, 4.9 + i * 0.6);
+    for (const [i, p] of act
+      .near(L.W / 2, L.H / 2, L.W)
+      .slice(0, 2)
+      .entries())
+      act.say(p.id, pick(SAY.crashed), 2.6, 4.9 + i * 0.6);
     act.say("boss", pick(SAY.rebooted), 3, 6.4);
     return "nc-egg-reboot";
   }
   if (kind === "cat") {
     egg = { kind, t0: act.t };
     const win = L.wall.windows[0];
-    if (win) for (const [i, p] of act.near(win.x + win.w / 2, win.y + win.h, 220).slice(0, 2).entries()) act.say(p.id, pick(SAY.cat), 2.8, 2.2 + i * 2.4);
+    if (win)
+      for (const [i, p] of act
+        .near(win.x + win.w / 2, win.y + win.h, 220)
+        .slice(0, 2)
+        .entries())
+        act.say(p.id, pick(SAY.cat), 2.8, 2.2 + i * 2.4);
     act.say("boss", SAY.catBoss, 2.6, 7.6);
     return "nc-egg-purr";
   }
@@ -232,7 +241,7 @@ function drawReboot(ctx: Ctx, L: Layout, k: number, t: number): void {
       const y = h % H;
       ctx.fillStyle = [P.mag, P.cyan, P.lime, P.white][h % 4]!;
       ctx.globalAlpha = 0.35;
-      ctx.fillRect(0, y, W, 1 + (h >>> 8) % 4);
+      ctx.fillRect(0, y, W, 1 + ((h >>> 8) % 4));
       ctx.globalAlpha = 1;
     }
     return;

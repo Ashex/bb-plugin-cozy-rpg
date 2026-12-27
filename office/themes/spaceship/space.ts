@@ -336,7 +336,21 @@ function iceField(ctx: CanvasRenderingContext2D, r: Rect, t: number): void {
       const x = Math.round(i * c + ((h >>> 8) % c) - off);
       const y = j * c + ((h >>> 16) % c);
       const big = (h >>> 5) % 3 === 0;
-      const pts = big ? [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1], [1, 2], [-1, 1]] : [[0, 0], [1, 0], [0, 1]];
+      const pts = big
+        ? [
+            [0, 0],
+            [1, 0],
+            [0, 1],
+            [1, 1],
+            [2, 1],
+            [1, 2],
+            [-1, 1],
+          ]
+        : [
+            [0, 0],
+            [1, 0],
+            [0, 1],
+          ];
       for (const [dx, dy] of pts) {
         const px = x + dx!;
         const py = y + dy!;
@@ -484,7 +498,7 @@ export function portholeView(ctx: CanvasRenderingContext2D, r: Rect, index: numb
   const p = ((t + index * 37) % lap) / lap;
   if (index % 2 === SHIP.system % 2) {
     const s = planet(body, 5, index);
-    ctx.drawImage(s, Math.round(r.x + r.w + 6 - p * (r.w + 20 + s.width)), Math.round(r.y + 4 + (index * 5) % 8));
+    ctx.drawImage(s, Math.round(r.x + r.w + 6 - p * (r.w + 20 + s.width)), Math.round(r.y + 4 + ((index * 5) % 8)));
   }
   weatherIn(ctx, r, t, phenomenon(weather), index + 1);
   drawEva(ctx, r, t, W);
@@ -572,7 +586,12 @@ export function viewscreen(ctx: CanvasRenderingContext2D, v: Rect, t: number, we
   stations(ctx, v, t, sys);
   // The HUD: corner ticks, a reticle, the system's name and a faint scanline.
   ctx.fillStyle = "rgba(127,227,255,0.55)";
-  for (const [x, y, dx, dy] of [[v.x + 2, v.y + 2, 1, 1], [v.x + v.w - 3, v.y + 2, -1, 1], [v.x + 2, v.y + v.h - 3, 1, -1], [v.x + v.w - 3, v.y + v.h - 3, -1, -1]] as const) {
+  for (const [x, y, dx, dy] of [
+    [v.x + 2, v.y + 2, 1, 1],
+    [v.x + v.w - 3, v.y + 2, -1, 1],
+    [v.x + 2, v.y + v.h - 3, 1, -1],
+    [v.x + v.w - 3, v.y + v.h - 3, -1, -1],
+  ] as const) {
     ctx.fillRect(Math.min(x, x + dx * 4), y, 5, 1);
     ctx.fillRect(x, Math.min(y, y + dy * 4), 1, 5);
   }
@@ -656,7 +675,13 @@ function callerSprite(i: number): HTMLCanvasElement {
       g.ellipse(4, 6, 3.5, 3.5, c.skin).ellipse(19, 6, 3.5, 3.5, c.skin);
       g.ellipse(4, 6, 2, 2, c.accent).ellipse(19, 6, 2, 2, c.accent);
       g.ellipse(11.5, 11, 8, 7, c.skin);
-      for (const [x, y] of [[5, 13], [18, 13], [6, 15], [17, 15]] as const) g.set(x, y, c.hi);
+      for (const [x, y] of [
+        [5, 13],
+        [18, 13],
+        [6, 15],
+        [17, 15],
+      ] as const)
+        g.set(x, y, c.hi);
     } else if (i === 2) {
       // A crest of petals and a narrow chin.
       for (let k = 0; k < 5; k++) g.ellipse(5 + k * 3.4, 3, 1.8, 3, k % 2 ? c.accent : c.hi);
@@ -666,7 +691,13 @@ function callerSprite(i: number): HTMLCanvasElement {
       // A wide face, freckles and little horns.
       g.rect(4, 1, 2, 3, c.hi).rect(18, 1, 2, 3, c.hi);
       g.rrect(3, 3, 18, 14, c.skin, 4);
-      for (const [x, y] of [[6, 11], [8, 12], [16, 11], [18, 12]] as const) g.set(x, y, c.lo);
+      for (const [x, y] of [
+        [6, 11],
+        [8, 12],
+        [16, 11],
+        [18, 12],
+      ] as const)
+        g.set(x, y, c.lo);
     }
     g.ellipse(9, 6.5, 3, 2, c.hi);
     g.outline(OUTLINE);
@@ -687,7 +718,8 @@ export function drawHail(ctx: CanvasRenderingContext2D, v: Rect, k: number, who:
   const fade = Math.min(1, k / 0.5, (8 - k) / 0.5);
   if (k < 0.5 || k > 7.6) {
     // Static as the channel opens and closes.
-    for (let i = 0; i < 160; i++) fill(ctx, v.x + ((i * 37 + Math.floor(t * 97)) % v.w), v.y + ((i * 53 + Math.floor(t * 61)) % v.h), 2, 1, i % 3 ? "#9aa6c0" : "#f4f6ff");
+    for (let i = 0; i < 160; i++)
+      fill(ctx, v.x + ((i * 37 + Math.floor(t * 97)) % v.w), v.y + ((i * 53 + Math.floor(t * 61)) % v.h), 2, 1, i % 3 ? "#9aa6c0" : "#f4f6ff");
   }
   ctx.globalAlpha = fade;
   fill(ctx, v.x, v.y, v.w, v.h, c.bg);
@@ -741,7 +773,7 @@ function stations(ctx: CanvasRenderingContext2D, v: Rect, t: number, sys: StarSy
     drawPixelText(ctx, "OPS", x + 3, y + 3, "#ffc857");
     for (let i = 0; i < 4; i++) {
       const full = Math.min(1, ops * 1.5 - i * 0.25);
-      const len = Math.max(0, Math.round((w - 20) * full * (0.6 + 0.4 * ((i * 37) % 10) / 10)));
+      const len = Math.max(0, Math.round((w - 20) * full * (0.6 + (0.4 * ((i * 37) % 10)) / 10)));
       fill(ctx, x + 3, y + 10 + i * 4, len, 2, i % 2 ? "#8ff0b5" : "#7fe3ff");
     }
     if (ops > 1.6) drawPixelText(ctx, "OK", x + w - 11, y + 3, "#8ff0b5");

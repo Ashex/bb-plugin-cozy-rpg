@@ -22,7 +22,13 @@ export function skylineDesk(style: DeskStyle): HTMLCanvasElement {
     g.rect(0, 10, 48, 1, OUTLINE);
     g.rect(0, 11, 48, 14, d.top);
     g.rect(0, 11, 48, 1, d.hi);
-    for (const [y, x, w] of [[14, 2, 20], [17, 20, 22], [21, 6, 14], [19, 33, 13]] as const) g.rect(x, y, w, 1, shade(d.top, -0.04));
+    for (const [y, x, w] of [
+      [14, 2, 20],
+      [17, 20, 22],
+      [21, 6, 14],
+      [19, 33, 13],
+    ] as const)
+      g.rect(x, y, w, 1, shade(d.top, -0.04));
     g.rect(0, 24, 48, 1, d.lo);
     g.rect(0, 25, 48, 1, d.edge);
     g.rect(0, 26, 48, 1, OUTLINE);
@@ -190,7 +196,15 @@ function olive(): HTMLCanvasElement {
       if (g.get(x, y) === null) continue;
       g.set(x, y, r() < 0.45 ? C.oliveHi : C.olive);
     }
-    for (const [x, y] of [[2, 6], [13, 5], [6, 2], [10, 1], [1, 10], [14, 10]] as const) g.set(x, y, C.olive);
+    for (const [x, y] of [
+      [2, 6],
+      [13, 5],
+      [6, 2],
+      [10, 1],
+      [1, 10],
+      [14, 10],
+    ] as const)
+      g.set(x, y, C.olive);
     g.outline(OUTLINE);
   });
 }
@@ -225,7 +239,13 @@ function cactus(): HTMLCanvasElement {
   return sprite("plant-CACTUS", 16, 32, (g) => {
     g.rect(3, 22, 10, 8, "#f1ede6");
     g.rect(3, 22, 10, 1, "#ffffff");
-    for (const [x, y, c] of [[5, 25, "#c98f74"], [9, 27, "#5d6067"], [11, 24, "#9fb1a0"], [6, 28, "#8e8980"]] as const) g.set(x, y, c);
+    for (const [x, y, c] of [
+      [5, 25, "#c98f74"],
+      [9, 27, "#5d6067"],
+      [11, 24, "#9fb1a0"],
+      [6, 28, "#8e8980"],
+    ] as const)
+      g.set(x, y, c);
     g.rect(4, 21, 8, 1, "#4a3a2c");
     const c1 = "#5e8a5a";
     const c2 = "#7aa874";
@@ -256,7 +276,13 @@ function hanging(): HTMLCanvasElement {
     g.rect(3, 9, 10, 1, "#ffffff");
     g.rect(4, 14, 8, 1, "#d9d4cb");
     const r = rng(5);
-    for (const [x0, len] of [[4, 14], [7, 10], [10, 16], [12, 9], [5, 7]] as const) {
+    for (const [x0, len] of [
+      [4, 14],
+      [7, 10],
+      [10, 16],
+      [12, 9],
+      [5, 7],
+    ] as const) {
       for (let k = 0; k < len; k++) {
         const x = x0 + Math.round(Math.sin(k * 0.7 + x0) * 1);
         const y = 13 + k;

@@ -263,7 +263,14 @@ export function terraceLights(L: Layout, info: PaintInfo): Light[] {
   if (f) {
     const flick = 0.82 + Math.sin(info.t * 9) * 0.06 + Math.sin(info.t * 3.7) * 0.08;
     const boost = fireBoost(info.t);
-    out.push([f.x + f.w / 2, f.y + 4 - boost * 4, Math.max(40, f.w * 0.9) * (1 + boost * 0.5), Math.min(1, flick + boost * 0.25), "#ff9a45", 0.28 + boost * 0.2]);
+    out.push([
+      f.x + f.w / 2,
+      f.y + 4 - boost * 4,
+      Math.max(40, f.w * 0.9) * (1 + boost * 0.5),
+      Math.min(1, flick + boost * 0.25),
+      "#ff9a45",
+      0.28 + boost * 0.2,
+    ]);
   }
   for (const [i, b] of T.bulbs.entries()) if (i % 3 === 1) out.push([b.x, b.y + 16, 26, 0.45, "#ffd9a0", 0.06]);
   const tub = planOf(L)?.tub;

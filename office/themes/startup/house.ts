@@ -188,7 +188,11 @@ function pool(ctx: Ctx, r: Rect): void {
   // The skimmer lid and a couple of leaves floating.
   rect(ctx, x + w - 8, y - 3, 5, 2, "#d0c8b4");
   rect(ctx, x + w - 7, y - 3, 3, 1, "#e2dccb");
-  for (const [lx, ly] of [[0.3, 0.4], [0.7, 0.65], [0.55, 0.2]] as const) {
+  for (const [lx, ly] of [
+    [0.3, 0.4],
+    [0.7, 0.65],
+    [0.55, 0.2],
+  ] as const) {
     rect(ctx, x + Math.round(w * lx), y + Math.round(h * ly), 2, 1, "#9a8a3a");
     rect(ctx, x + Math.round(w * lx) + 1, y + Math.round(h * ly) + 1, 1, 1, "#7a6a2a");
   }
@@ -291,7 +295,10 @@ function outerWalls(ctx: Ctx, L: Layout, plan: StartupPlan): void {
   const { x0, x1, back } = plan.lot;
   const yTop = (x: number) => L.segments.find((sg) => x >= sg.x0 && x < sg.x1)?.depth ?? L.segments[0]!.depth;
   const bottom = Math.min(back + 1, L.H);
-  for (const [x, side] of [[x0, -1], [x1 - 5, 1]] as const) {
+  for (const [x, side] of [
+    [x0, -1],
+    [x1 - 5, 1],
+  ] as const) {
     const t = Math.min(yTop(x0), yTop(x1 - 1)) - 6;
     // The eave: a strip of roof tiles just outside the wall.
     if ((side < 0 && x0 >= 4) || (side > 0 && x1 <= L.W - 4)) {
@@ -326,7 +333,10 @@ function sideYards(ctx: Ctx, L: Layout, plan: StartupPlan): void {
   const bottom = plan.patio ? plan.patio.y : L.H;
   const rr = rng(9091);
   // The neighbours' fences along the panel's edges, a hedge inside them.
-  for (const [fx, w] of [[0, x0], [x1, L.W - x1]] as const) {
+  for (const [fx, w] of [
+    [0, x0],
+    [x1, L.W - x1],
+  ] as const) {
     if (w < 8) continue;
     const edge = fx === 0 ? 0 : L.W - 3;
     for (let y = front; y < L.H - 5; y += 4) {
@@ -451,7 +461,14 @@ function wallColor(L: Layout, x0: number, x1: number, depth: number): { base: st
 /** What hangs on the front wall (fixtures, windows, the TV): stay clear of it. */
 function busyOnWall(L: Layout): Rect[] {
   const w = L.wall;
-  const out: Rect[] = [w.pinboard, w.calendar, w.status, w.legendNote, { x: w.door.x - 4, y: w.door.y - 14, w: w.door.w + 8, h: w.door.h + 16 }, { x: w.clock.x - 12, y: 0, w: 24, h: 30 }];
+  const out: Rect[] = [
+    w.pinboard,
+    w.calendar,
+    w.status,
+    w.legendNote,
+    { x: w.door.x - 4, y: w.door.y - 14, w: w.door.w + 8, h: w.door.h + 16 },
+    { x: w.clock.x - 12, y: 0, w: 24, h: 30 },
+  ];
   for (const win of w.windows) out.push({ x: win.x - 3, y: win.y - 3, w: win.w + 6, h: win.h + 8 });
   for (const p of w.paintings) out.push({ x: p.x - 2, y: 0, w: 20, h: 40 });
   const seg = L.segments.find((s) => L.tv.x >= s.x0 && L.tv.x < s.x1);
@@ -477,7 +494,7 @@ function wall(ctx: Ctx, L: Layout): void {
     const col = wallColor(L, sg.x0, sg.x1, d);
     rect(ctx, sg.x0, M, w, d - M, col.base);
     // Drywall seams and the odd nail pop.
-    for (let x = sg.x0 + 30 + (i * 17) % 20; x < sg.x1 - 4; x += 48) rect(ctx, x, M + 3, 1, d - M - 10, shade(col.base, -0.03));
+    for (let x = sg.x0 + 30 + ((i * 17) % 20); x < sg.x1 - 4; x += 48) rect(ctx, x, M + 3, 1, d - M - 10, shade(col.base, -0.03));
     speck(ctx, { x: sg.x0, y: M + 3, w, h: d - M - 10 }, [shade(col.base, -0.05), shade(col.base, 0.05)], 0.02, 31 + i);
     // Crown molding and the ceiling shadow.
     rect(ctx, sg.x0, M, w, 3, C.trim);
@@ -489,7 +506,7 @@ function wall(ctx: Ctx, L: Layout): void {
       rect(ctx, sg.x0, ty, w, 16, "#f6f4ee");
       for (let y = ty; y < ty + 16; y += 4) {
         rect(ctx, sg.x0, y + 3, w, 1, "#d9d6cc");
-        for (let x = sg.x0 + ((y - ty) / 4) % 2 * 4; x < sg.x1; x += 8) rect(ctx, x, y, 1, 3, "#d9d6cc");
+        for (let x = sg.x0 + (((y - ty) / 4) % 2) * 4; x < sg.x1; x += 8) rect(ctx, x, y, 1, 3, "#d9d6cc");
       }
     }
     // The baseboard.
@@ -679,15 +696,21 @@ function roomWalls(ctx: Ctx, room: Room, L: Layout): void {
   const seg = L.segments.find((sg) => r.x >= sg.x0 && r.x < sg.x1);
   const atWall = seg !== undefined && r.y <= seg.depth + 1;
   if (room.kind === "server") {
-    cage(ctx, r, room.doorSide === "top" ? room.doorX ?? -1 : -1);
+    cage(ctx, r, room.doorSide === "top" ? (room.doorX ?? -1) : -1);
     return;
   }
   // Drywall on both sides, a cap along the top with your door, if it's not the front wall.
   const top = r.y - (atWall ? 2 : 8);
   for (const x of [r.x - 2, r.x + r.w - 1]) vWall(ctx, x + 1, top, r.y + r.h - 9, false);
   if (!atWall) {
-    const gap = room.doorSide === "top" ? room.doorX ?? -1 : -1;
-    const runsOf = gap >= 0 ? [[r.x - 2, gap - 10], [gap + 10, r.x + r.w + 1]] : [[r.x - 2, r.x + r.w + 1]];
+    const gap = room.doorSide === "top" ? (room.doorX ?? -1) : -1;
+    const runsOf =
+      gap >= 0
+        ? [
+            [r.x - 2, gap - 10],
+            [gap + 10, r.x + r.w + 1],
+          ]
+        : [[r.x - 2, r.x + r.w + 1]];
     for (const [a, b] of runsOf) hWall(ctx, a!, b!, r.y - 6, false);
     if (gap >= 0) {
       doorFrame(ctx, gap - 10, r.y - 6, true);
@@ -803,7 +826,10 @@ function partitions(ctx: Ctx, L: Layout): void {
   for (const c of plan.cells) {
     const r = c.r;
     const edge = (horizontal: boolean, at: number, from: number, to: number) => doorways(L, plan, horizontal, at, from, to);
-    for (const [on, y] of [[c.sides.t, r.y], [c.sides.b, r.y + r.h + 1]] as const) {
+    for (const [on, y] of [
+      [c.sides.t, r.y],
+      [c.sides.b, r.y + r.h + 1],
+    ] as const) {
       if (!on) continue;
       const gaps = edge(true, y, r.x, r.x + r.w);
       const mid = r.x + r.w / 2;
@@ -819,7 +845,10 @@ function partitions(ctx: Ctx, L: Layout): void {
         if (b < r.x + r.w - 2) doorFrame(ctx, b, y, true);
       }
     }
-    for (const [on, x] of [[c.sides.l, r.x + 1], [c.sides.r, r.x + r.w - 2]] as const) {
+    for (const [on, x] of [
+      [c.sides.l, r.x + 1],
+      [c.sides.r, r.x + r.w - 2],
+    ] as const) {
       if (!on) continue;
       const gaps = edge(false, x, r.y, r.y + r.h);
       const out = outdoors(plan, x + 8, r.y + r.h / 2) || outdoors(plan, x - 8, r.y + r.h / 2);
@@ -879,7 +908,9 @@ function pinboard(ctx: Ctx, r: Rect): void {
   g.rect(3, 3, w - 4, 1, "#e8ecf0");
   // The marker tray.
   g.rect(2, h, w - 2, 2, "#b3bac2");
-  g.rect(10, h - 1, 6, 1, "#e5544b").rect(18, h - 1, 6, 1, "#3a74c4").rect(w - 20, h - 1, 5, 1, "#2e2c36");
+  g.rect(10, h - 1, 6, 1, "#e5544b")
+    .rect(18, h - 1, 6, 1, "#3a74c4")
+    .rect(w - 20, h - 1, 5, 1, "#2e2c36");
   g.outline(OUTLINE);
   // Ghosts of old diagrams around the edges (the notes cover the middle).
   const ink = ["#8fb0de", "#e0a0a0", "#a8d0a8", "#c8c8d0"];
@@ -889,10 +920,15 @@ function pinboard(ctx: Ctx, r: Rect): void {
     const by = 5 + Math.floor(rr() * (h - 14));
     const c = ink[i % ink.length]!;
     if (i % 3 === 0) {
-      g.rect(bx, by, 10, 1, c).rect(bx, by + 5, 10, 1, c).rect(bx, by, 1, 6, c).rect(bx + 9, by, 1, 6, c);
-      g.rect(bx + 10, by + 2, 5, 1, c).set(bx + 14, by + 1, c).set(bx + 14, by + 3, c);
+      g.rect(bx, by, 10, 1, c)
+        .rect(bx, by + 5, 10, 1, c)
+        .rect(bx, by, 1, 6, c)
+        .rect(bx + 9, by, 1, 6, c);
+      g.rect(bx + 10, by + 2, 5, 1, c)
+        .set(bx + 14, by + 1, c)
+        .set(bx + 14, by + 3, c);
     } else if (i % 3 === 1) {
-      for (let k = 0; k < 10; k++) g.set(bx + k, by + 6 - Math.floor(k * k / 16), c);
+      for (let k = 0; k < 10; k++) g.set(bx + k, by + 6 - Math.floor((k * k) / 16), c);
     } else g.rect(bx, by + 3, 8, 1, c).rect(bx + 1, by + 5, 6, 1, c);
   }
   put(ctx, g, x - 1, y - 1);
@@ -954,7 +990,10 @@ function legend(ctx: Ctx, n: Rect): void {
   g.rect(1, 1, n.w, n.h, "#fff3a3");
   g.rect(1, 1, n.w, 2, "#f5dc6a");
   const qx = Math.floor(n.w / 2) - 1;
-  g.rect(qx, 4, 3, 1, "#6b5a2e").set(qx + 2, 5, "#6b5a2e").set(qx + 1, 6, "#6b5a2e").set(qx + 1, 8, "#6b5a2e");
+  g.rect(qx, 4, 3, 1, "#6b5a2e")
+    .set(qx + 2, 5, "#6b5a2e")
+    .set(qx + 1, 6, "#6b5a2e")
+    .set(qx + 1, 8, "#6b5a2e");
   g.outline(OUTLINE);
   put(ctx, g, n.x - 1, n.y - 1);
   rect(ctx, n.x + 2, n.y, 3, 1, "#e8dcae");
@@ -1027,4 +1066,3 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
   clock,
   pods: () => undefined,
 };
-

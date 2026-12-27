@@ -184,7 +184,8 @@ export function wallItems(L: Layout): WallItem[] {
       for (const sg of [L.segments[1], L.segments[0], L.segments[2]]) {
         if (!sg) continue;
         for (const y of [12, 18, 24]) {
-          for (let x = sg.x0 + 10; x + 10 < sg.x1 - 6; x += 2) if (y + 12 < sg.depth - 20 && free({ x: x - 2, y: y - 2, w: 13, h: 13 })) return { x, y, w: 9, h: 9 };
+          for (let x = sg.x0 + 10; x + 10 < sg.x1 - 6; x += 2)
+            if (y + 12 < sg.depth - 20 && free({ x: x - 2, y: y - 2, w: 13, h: 13 })) return { x, y, w: 9, h: 9 };
         }
       }
       return null;
@@ -252,8 +253,13 @@ function drawLockers(ctx: CanvasRenderingContext2D, it: WallItem): void {
     g.rect(x + 4, 14, 1, 4, "#cfd5dc").set(x + 4, 14, "#ffffff");
     for (let v = 0; v < 3; v++) g.rect(x + 1, it.h - 9 + v * 2, 4, 1, lo);
     const r = noise(it.seed, i, 4);
-    if (r < 0.3) g.rect(x + 1, 19, 3, 2, ["#fff3a3", "#ffd1e0", "#d1f0ff"][i % 3]!); // a note
-    else if (r < 0.45) g.set(x + 2, 20, C.yellowHi).set(x + 1, 21, C.yellowHi).set(x + 3, 21, C.yellowHi).set(x + 2, 22, C.yellowHi); // a star sticker
+    if (r < 0.3)
+      g.rect(x + 1, 19, 3, 2, ["#fff3a3", "#ffd1e0", "#d1f0ff"][i % 3]!); // a note
+    else if (r < 0.45)
+      g.set(x + 2, 20, C.yellowHi)
+        .set(x + 1, 21, C.yellowHi)
+        .set(x + 3, 21, C.yellowHi)
+        .set(x + 2, 22, C.yellowHi); // a star sticker
   }
   g.rect(0, it.h - 2, it.w, 2, "#4b5563");
   g.rect(0, it.h, it.w, 1, "rgba(40,30,40,0.25)");
@@ -279,7 +285,9 @@ function drawCubbies(ctx: CanvasRenderingContext2D, it: WallItem): void {
       g.rect(x + 3, 6, 5, 5, bag);
       g.rect(x + 3, 6, 5, 2, shade(bag, 0.2));
       g.rect(x + 4, 9, 3, 2, shade(bag, -0.2));
-      g.set(x + 5, 4, OUTLINE).set(x + 4, 4, OUTLINE).set(x + 6, 4, OUTLINE);
+      g.set(x + 5, 4, OUTLINE)
+        .set(x + 4, 4, OUTLINE)
+        .set(x + 6, 4, OUTLINE);
     } else if (r < 0.85) {
       // A lunchbox
       g.rect(x + 2, 8, 7, 4, OUTLINE);
@@ -287,7 +295,9 @@ function drawCubbies(ctx: CanvasRenderingContext2D, it: WallItem): void {
       g.rect(x + 4, 7, 3, 1, OUTLINE);
     } else {
       // Books
-      g.rect(x + 2, 6, 2, 6, BOOKS[i % BOOKS.length]!).rect(x + 4, 7, 2, 5, BOOKS[(i + 3) % BOOKS.length]!).rect(x + 6, 6, 2, 6, BOOKS[(i + 5) % BOOKS.length]!);
+      g.rect(x + 2, 6, 2, 6, BOOKS[i % BOOKS.length]!)
+        .rect(x + 4, 7, 2, 5, BOOKS[(i + 3) % BOOKS.length]!)
+        .rect(x + 6, 6, 2, 6, BOOKS[(i + 5) % BOOKS.length]!);
     }
   }
   g.rect(1, it.h - 2, it.w - 2, 1, C.mapleLo);
@@ -368,7 +378,13 @@ function drawPoster(ctx: CanvasRenderingContext2D, it: WallItem): void {
       rect(ctx, x, y, w, h, OUTLINE);
       rect(ctx, x + 1, y + 1, w - 2, h - 2, "#2a2f5a");
       rect(ctx, x + 2, y + 4, 3, 3, C.yellow);
-      const pl = [["#c9a27a", 1], ["#e8b06a", 2], [C.blue, 2], [C.red, 1], ["#e3c08a", 3]] as const;
+      const pl = [
+        ["#c9a27a", 1],
+        ["#e8b06a", 2],
+        [C.blue, 2],
+        [C.red, 1],
+        ["#e3c08a", 3],
+      ] as const;
       let px = x + 6;
       for (const [c, s] of pl) {
         rect(ctx, px, y + 6 - Math.floor(s / 2), s, s, c);
@@ -682,7 +698,7 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
       rect(ctx, x + 1, r.y - (atWall ? 2 : 6), 1, r.h + (atWall ? 2 : 6), pane);
     }
     if (!atWall) {
-      const gap = room.doorSide === "top" ? room.doorX ?? -1 : -1;
+      const gap = room.doorSide === "top" ? (room.doorX ?? -1) : -1;
       for (let x = r.x - 2; x < r.x + r.w + 1; x++) {
         if (gap >= 0 && x >= gap - 9 && x < gap + 9) continue;
         rect(ctx, x, r.y - 8, 1, 2, frame);
@@ -722,15 +738,30 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
     const sx = 4;
     if (index % 3 === 0) {
       // An apple and a sprout cup.
-      g.rect(sx, h - 1, 4, 3, "#e5544b").set(sx + 1, h - 1, "#f2837a").set(sx + 2, h - 2, "#7a5236").set(sx + 3, h - 2, C.green);
-      g.rect(w - 6, h - 1, 3, 3, "#ffffff").set(w - 6, h, C.blue).set(w - 5, h - 2, C.green).set(w - 6, h - 3, C.greenHi).set(w - 4, h - 3, C.greenHi);
+      g.rect(sx, h - 1, 4, 3, "#e5544b")
+        .set(sx + 1, h - 1, "#f2837a")
+        .set(sx + 2, h - 2, "#7a5236")
+        .set(sx + 3, h - 2, C.green);
+      g.rect(w - 6, h - 1, 3, 3, "#ffffff")
+        .set(w - 6, h, C.blue)
+        .set(w - 5, h - 2, C.green)
+        .set(w - 6, h - 3, C.greenHi)
+        .set(w - 4, h - 3, C.greenHi);
     } else if (index % 3 === 1) {
       // Books and a pencil cup.
-      g.rect(sx, h - 1, 6, 1, C.red).rect(sx, h, 6, 1, C.blue).rect(sx + 1, h - 2, 5, 1, C.yellow);
-      g.rect(w - 6, h - 1, 3, 3, C.purple).set(w - 6, h - 2, C.yellow).set(w - 4, h - 3, C.red);
+      g.rect(sx, h - 1, 6, 1, C.red)
+        .rect(sx, h, 6, 1, C.blue)
+        .rect(sx + 1, h - 2, 5, 1, C.yellow);
+      g.rect(w - 6, h - 1, 3, 3, C.purple)
+        .set(w - 6, h - 2, C.yellow)
+        .set(w - 4, h - 3, C.red);
     } else {
       // Sprout cups.
-      for (const cx of [sx, sx + 5, w - 8]) g.rect(cx, h - 1, 3, 3, "#ffffff").set(cx + 1, h - 2, C.green).set(cx, h - 3, C.greenHi).set(cx + 2, h - 3, C.greenHi);
+      for (const cx of [sx, sx + 5, w - 8])
+        g.rect(cx, h - 1, 3, 3, "#ffffff")
+          .set(cx + 1, h - 2, C.green)
+          .set(cx, h - 3, C.greenHi)
+          .set(cx + 2, h - 3, C.greenHi);
     }
     stamp(ctx, g, x - 1, y - 1);
   },
@@ -792,7 +823,9 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
     g.rect(3, d.h - 3, d.w, 1, C.steelHi);
     g.rect(d.w - 2, 24, 3, 1, C.steelLo).set(d.w - 2, 25, C.steelLo);
     // A paper star with a name on it.
-    g.set(d.w - 4, 11, C.yellow).rect(d.w - 5, 12, 3, 1, C.yellow).set(d.w - 4, 13, C.yellow);
+    g.set(d.w - 4, 11, C.yellow)
+      .rect(d.w - 5, 12, 3, 1, C.yellow)
+      .set(d.w - 4, 13, C.yellow);
     g.outline(OUTLINE);
     stamp(ctx, g, d.x - 3, d.y - 3);
     plusSign(ctx, d);
@@ -805,7 +838,12 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
     for (let yy = 5; yy < n.h; yy += 2) g.rect(1, yy, n.w, 1, "#d6e6f5");
     const qx = Math.floor(n.w / 2) - 1;
     const ink = C.blueLo;
-    g.rect(qx, 4, 3, 1, ink).set(qx + 2, 5, ink).set(qx + 2, 6, ink).set(qx + 1, 7, ink).set(qx + 1, 9, ink).set(qx, 5, ink);
+    g.rect(qx, 4, 3, 1, ink)
+      .set(qx + 2, 5, ink)
+      .set(qx + 2, 6, ink)
+      .set(qx + 1, 7, ink)
+      .set(qx + 1, 9, ink)
+      .set(qx, 5, ink);
     g.outline(OUTLINE);
     stamp(ctx, g, n.x - 1, n.y - 1);
     rect(ctx, n.x + Math.floor(n.w / 2), n.y, 2, 2, C.red);

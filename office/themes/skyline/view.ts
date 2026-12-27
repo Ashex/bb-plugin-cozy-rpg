@@ -148,7 +148,7 @@ function drawView(ctx: CanvasRenderingContext2D, win: Rect, index: number, phase
   const lit = (x: number, y: number) => P.litChance > 0 && hash(`lit${gx0 + x},${y}`) % 1000 < P.litChance * 1000;
   const litColor = (x: number, y: number) => P.lit[hash(`lc${gx0 + x},${y}`) % P.lit.length]!;
   // Far shore: low distant city on the horizon.
-  for (let x = 0; x < w; ) {
+  for (let x = 0; x < w;) {
     const g = gx0 + x;
     const bw = 2 + (hash(`fw${g}`) % 4);
     const bh = 1 + (hash(`fh${g}`) % 4) + (hash(`ft${g}`) % 9 === 0 ? 4 : 0);
@@ -160,7 +160,7 @@ function drawView(ctx: CanvasRenderingContext2D, win: Rect, index: number, phase
   rect(ctx, 0, yh, w, 1, P.shore);
   // The river, with glints.
   rect(ctx, 0, yh + 1, w, 3, P.river);
-  for (let x = (hash(`rv${index}`) % 5); x < w; x += 6) rect(ctx, x, yh + 2 + (x % 2), 2, 1, P.riverHi);
+  for (let x = hash(`rv${index}`) % 5; x < w; x += 6) rect(ctx, x, yh + 2 + (x % 2), 2, 1, P.riverHi);
   // A suspension bridge across the river in the middle window.
   if (index % 3 === 1 && w >= 24) {
     const t0 = Math.round(w * 0.22);
@@ -182,7 +182,7 @@ function drawView(ctx: CanvasRenderingContext2D, win: Rect, index: number, phase
   }
   // Rooftops below: mid layer, then the near layer.
   const layer = (top: number, spread: number, minW: number, varW: number, seed: string, near: boolean) => {
-    for (let x = -4; x < w; ) {
+    for (let x = -4; x < w;) {
       const g = gx0 + x;
       const bw = minW + (hash(`${seed}w${g}`) % varW);
       const by = top + (hash(`${seed}h${g}`) % spread);
@@ -431,7 +431,7 @@ function drawStreet(ctx: CanvasRenderingContext2D, lp: Rect, phase: Phase, snow:
   const wet = (x: number, bw: number) => river !== null && x + bw > river[0] && x < river[1];
   // Rooftops across the avenue (smaller, farther) and on our side (closer, with the odd tower top).
   const roofs = (y0: number, y1: number, minW: number, varW: number, key: string, near: boolean) => {
-    for (let x = -3; x < w; ) {
+    for (let x = -3; x < w;) {
       const g = seed + x;
       let bw = minW + (hash(`${key}w${g}`) % varW);
       if (wet(x, bw)) {

@@ -47,7 +47,10 @@ function husky(pose: DogPose, facing: "left" | "right", blink: boolean): HTMLCan
       g.rect(5, 13, 2, 1, furLo).rect(11, 13, 2, 1, furLo);
       const wag = pose === "wag1" ? -1 : pose === "wag0" ? 1 : 0;
       // The husky's tail curls up over its back.
-      g.set(14, 8 + wag, fur).set(15, 7 + wag, fur).set(15, 6 + wag, white).set(14, 5 + wag, white);
+      g.set(14, 8 + wag, fur)
+        .set(15, 7 + wag, fur)
+        .set(15, 6 + wag, white)
+        .set(14, 5 + wag, white);
     } else {
       const step = pose === "walk1" ? 1 : 0;
       g.rrect(2, 5, 13, 6, fur, 2);
@@ -147,7 +150,11 @@ export function mower(): HTMLCanvasElement {
 
 // ------------------------------------------------------------------ the trout pond
 
-export function pond(ctx: Ctx, tank: Rect, info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean }): boolean {
+export function pond(
+  ctx: Ctx,
+  tank: Rect,
+  info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean },
+): boolean {
   const { x, y, w, h } = tank;
   const t = info.t;
   const night = info.night;

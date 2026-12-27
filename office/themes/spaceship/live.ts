@@ -133,8 +133,12 @@ function troughSprite(w: number): HTMLCanvasElement {
         g.set(x + 1, 3, P.leafHi);
       } else {
         g.vline(x + 1, 2, 10, P.leafLo);
-        g.set(x, 4, P.leaf).set(x + 2, 6, P.leaf).set(x, 8, P.leaf);
-        g.set(x + 2, 3, P.red).set(x - 1, 7, P.red).set(x + 3, 9, "#ff9a7a");
+        g.set(x, 4, P.leaf)
+          .set(x + 2, 6, P.leaf)
+          .set(x, 8, P.leaf);
+        g.set(x + 2, 3, P.red)
+          .set(x - 1, 7, P.red)
+          .set(x + 3, 9, "#ff9a7a");
       }
     }
     return done(g);
@@ -152,7 +156,10 @@ function towerSprite(): HTMLCanvasElement {
     g.rect(8, 0, 10, 3, P.steelDk);
     g.rect(10, 2, 7, 1, P.grow);
     for (let y = 8; y < 28; y += 6) {
-      for (const [x, dir] of [[3, -1], [12, 1]] as const) {
+      for (const [x, dir] of [
+        [3, -1],
+        [12, 1],
+      ] as const) {
         g.ellipse(x + 1.5, y, 2.5, 2, P.leaf);
         g.set(x + 1 + dir, y - 1, P.leafHi);
       }
@@ -351,7 +358,6 @@ function bridgeConsole(ctx: CanvasRenderingContext2D, plan: ShipPlan, t: number)
   }
 }
 
-
 /** Zero-g: everyone (and the pets) floats well up, bobbing slowly, drifting sideways with a little tilt. */
 function drift(who: DriftOf, info: PaintInfo): { dx: number; dy: number; tilt: number } | null {
   const up = floatK(info.t);
@@ -366,7 +372,6 @@ function drift(who: DriftOf, info: PaintInfo): { dx: number; dy: number; tilt: n
     tilt: up * 0.2 * Math.sin(t * 0.8 + ph),
   };
 }
-
 
 // ------------------------------------------------------------------ the bridge
 
@@ -587,7 +592,7 @@ function decor(ctx: CanvasRenderingContext2D, L: Layout, info: PaintInfo): Drawa
         if (k >= 0 && k < 2.2) {
           // Beams sweep the chamber, sparkles gather.
           fill(ctx, syn.x + 4, syn.y + 5, 10, 9, `rgba(127,227,255,${0.25 + 0.2 * Math.sin(t * 20)})`);
-          const by = syn.y + 5 + Math.floor(((t * 14) % 9));
+          const by = syn.y + 5 + Math.floor((t * 14) % 9);
           fill(ctx, syn.x + 4, by, 10, 1, "#c8f6ff");
           for (let i = 0; i < 3; i++) fill(ctx, cx - 3 + ((i * 5 + Math.floor(t * 9)) % 7), syn.y + 7 + ((i * 3 + Math.floor(t * 7)) % 6), 1, 1, "#ffffff");
         } else if (k >= 2.2) {
@@ -646,7 +651,14 @@ function decor(ctx: CanvasRenderingContext2D, L: Layout, info: PaintInfo): Drawa
         }
         if (grow > 0) {
           // Shoots racing up, leaves unfurling, the odd tomato.
-          const slots = tower ? [[2, 8], [14, 14], [2, 20], [14, 26]] : Array.from({ length: Math.floor((r.w - 8) / 9) }, (_, i) => [6 + i * 9, 6]);
+          const slots = tower
+            ? [
+                [2, 8],
+                [14, 14],
+                [2, 20],
+                [14, 26],
+              ]
+            : Array.from({ length: Math.floor((r.w - 8) / 9) }, (_, i) => [6 + i * 9, 6]);
           slots.forEach(([dx, dy], i) => {
             const hgt = Math.round(grow * (4 + (i % 3) * 2));
             const x = r.x + dx!;
@@ -763,7 +775,7 @@ function floaters(ctx: CanvasRenderingContext2D, L: Layout, t: number): void {
   for (let i = 0; i < things; i++) {
     const h = hash(`float${i}`);
     const d = L.desks[i % Math.max(1, L.desks.length)];
-    const bx = d ? d.x + 6 + (h % 36) : (h % L.W);
+    const bx = d ? d.x + 6 + (h % 36) : h % L.W;
     const by = d ? d.y + 4 + ((h >>> 8) % 10) : 100 + ((h >>> 8) % 200);
     const x = Math.round(bx + Math.sin(t * 0.7 + i) * 9 * env);
     const y = Math.round(by - env * (16 + ((h >>> 4) % 16)) + Math.cos(t * 1.1 + i) * 3);
@@ -899,7 +911,9 @@ function wallLights(ctx: CanvasRenderingContext2D, L: Layout, info: PaintInfo & 
       fill(ctx, x, 2, 6, 2, c);
       fill(ctx, x, 1, 6, 1, OUTLINE);
     } else if ((night > 0.3 || info.party) && !(broken && !flick)) {
-      ctx.fillStyle = `${c}${Math.round(40 + (info.party ? 60 : 0) * night).toString(16).padStart(2, "0")}`;
+      ctx.fillStyle = `${c}${Math.round(40 + (info.party ? 60 : 0) * night)
+        .toString(16)
+        .padStart(2, "0")}`;
       ctx.fillRect(x - 2, 4, 10, 3);
     }
   }
@@ -985,7 +999,10 @@ function pose(p: PoseOf, info: PaintInfo): { pose: CharPose; expr: Expression; f
   return { pose: k === 3 ? "type0" : "sit-back", expr: p.expr, facing: "back" };
 }
 
-export const LIVE: Pick<Theme, "sky" | "outside" | "outdoor" | "wallLights" | "underlay" | "decor" | "overlay" | "lighting" | "doorOpen" | "openWindow" | "boardInk" | "pose" | "drift"> = {
+export const LIVE: Pick<
+  Theme,
+  "sky" | "outside" | "outdoor" | "wallLights" | "underlay" | "decor" | "overlay" | "lighting" | "doorOpen" | "openWindow" | "boardInk" | "pose" | "drift"
+> = {
   // Space is dark whatever the hour; the hour only sets the ship's shift (night dims the lights).
   sky: (_hour, classic) => ({ top: "#05070f", bottom: "#0b1024", night: classic.night }),
   outside: (ctx, win, index, info) => portholeView(ctx, win, index, info.t, info.weather, deckW),

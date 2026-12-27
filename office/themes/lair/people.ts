@@ -45,7 +45,10 @@ function painter(ctx: CanvasRenderingContext2D, x: number, y: number, facing: Fa
 const NO_FRONT = new Set<CharPose>(["present", "present-plan", "read", "cup"]);
 
 /** The jumpsuit's belt, zip and shoulder patch. */
-export function lairDress(ctx: CanvasRenderingContext2D, a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look }): void {
+export function lairDress(
+  ctx: CanvasRenderingContext2D,
+  a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look },
+): void {
   const bob = a.pose === "walk1" || a.pose === "walk3" ? -1 : 0;
   const px = painter(ctx, a.x, a.y, a.facing, bob);
   const tx = 5;
@@ -65,7 +68,10 @@ export function lairDress(ctx: CanvasRenderingContext2D, a: { x: number; y: numb
 }
 
 /** Extras on you and the visitors. */
-export function lairDressVisitor(ctx: CanvasRenderingContext2D, v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look }): void {
+export function lairDressVisitor(
+  ctx: CanvasRenderingContext2D,
+  v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look },
+): void {
   const bob = v.pose === "walk1" || v.pose === "walk3" ? -1 : 0;
   const px = painter(ctx, v.x, v.y, v.facing, bob);
   const front = v.facing === "front";

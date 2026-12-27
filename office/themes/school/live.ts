@@ -261,7 +261,11 @@ function drawText(g: Grid, s: string, x: number, y: number, colors: string[]): v
 
 function balls(): HTMLCanvasElement {
   return sprite("dodgeballs", 22, 8, (g) => {
-    for (const [x, y, c] of [[3, 4, C.red], [10, 3, C.red], [17, 4, C.blue]] as const) {
+    for (const [x, y, c] of [
+      [3, 4, C.red],
+      [10, 3, C.red],
+      [17, 4, C.blue],
+    ] as const) {
       g.ellipse(x, y, 2.6, 2.6, c);
       g.set(x - 1, y - 1, "#ffffff");
     }

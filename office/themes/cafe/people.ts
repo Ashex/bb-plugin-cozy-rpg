@@ -182,7 +182,11 @@ function takeaway(px: Px, facing: Facing): void {
 }
 
 /** Vests, flannel, sweaters, scarves and totes; bobbles on beanies; a takeaway cup in hand. */
-export function cafeDress(ctx: Ctx, a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look; spot?: string | null }, t: number): void {
+export function cafeDress(
+  ctx: Ctx,
+  a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look; spot?: string | null },
+  t: number,
+): void {
   const { facing, pose, seed, look } = a;
   if (pose === "nap" || pose === "slump") return;
   if (a.spot?.startsWith(NOOK) && facing === "front" && (pose === "type0" || pose === "type1")) {

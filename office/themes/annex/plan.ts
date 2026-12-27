@@ -110,7 +110,12 @@ function buildChairRows(b: Builder, r: Rect, hallY: number, seats: number): void
         y,
         facing: "front",
         pose: "sit-front",
-        path: [{ x: aisleX, y: hallY, c: true }, { x: aisleX, y: laneY }, { x, y: laneY }, { x, y }],
+        path: [
+          { x: aisleX, y: hallY, c: true },
+          { x: aisleX, y: laneY },
+          { x, y: laneY },
+          { x, y },
+        ],
         activity: "waiting for you",
         lift: 2,
       });
@@ -137,7 +142,11 @@ function serverWay(net: Network, server: Rect | null, cooler: Spot | undefined):
   const cost = (p: Point) => Math.abs(p.x - cx) + Math.abs(p.y - sy) * 0.6;
   const way = ways.reduce((a, p) => (cost(p) < cost(a) ? p : a));
   const x = way.x < server.x ? server.x + 14 : server.x + server.w - 14;
-  return [{ x: way.x, y: way.y }, { x: way.x, y: sy }, { x, y: sy }];
+  return [
+    { x: way.x, y: way.y },
+    { x: way.x, y: sy },
+    { x, y: sy },
+  ];
 }
 
 function extras(L: Layout): Point[][] {
@@ -145,7 +154,11 @@ function extras(L: Layout): Point[][] {
   const cooler = L.byId.get("cooler");
   const way = serverWay(L.net, L.server, cooler);
   if (way) out.push(way);
-  if (cooler) out.push([{ x: cooler.x + 29, y: cooler.path[0]!.y }, { x: cooler.x + 29, y: cooler.y }]);
+  if (cooler)
+    out.push([
+      { x: cooler.x + 29, y: cooler.path[0]!.y },
+      { x: cooler.x + 29, y: cooler.y },
+    ]);
   out.push(L.entrancePath);
   return out;
 }
@@ -173,7 +186,8 @@ function done(L: Layout, cells: Cell[], site: Site): Layout {
   const e = L.eventArea;
   const ex = e.x + e.w / 2;
   const ey = e.y + e.h / 2;
-  if (cells.some((c) => c.kind === "hall" && ex >= c.r.x && ex <= c.r.x + c.r.w && ey >= c.r.y && ey <= c.r.y + c.r.h)) L.words = { "in the lounge": "in the old hall" };
+  if (cells.some((c) => c.kind === "hall" && ex >= c.r.x && ex <= c.r.x + c.r.w && ey >= c.r.y && ey <= c.r.y + c.r.h))
+    L.words = { "in the lounge": "in the old hall" };
   return L;
 }
 
@@ -217,7 +231,8 @@ function deskRow(b: Builder, cells: Cell[], r: Rect, acc: Access, need: number):
   const use = clamp(Math.ceil(need / 2), 1, cols);
   const x = r.x + r.w - use * 48;
   buildPods(b, { x, y: r.y, w: use * 48, h: POD_H }, acc);
-  if (x - 4 - r.x >= 24) cells.push({ kind: "junk", r: { x: r.x, y: r.y + 6, w: x - 4 - r.x, h: POD_H - 12 }, sides: { t: false, b: false, l: false, r: false } });
+  if (x - 4 - r.x >= 24)
+    cells.push({ kind: "junk", r: { x: r.x, y: r.y + 6, w: x - 4 - r.x, h: POD_H - 12 }, sides: { t: false, b: false, l: false, r: false } });
   return use * 2;
 }
 
@@ -328,7 +343,9 @@ function wide(PW: number, PH: number, threads: number): Layout {
   // Two corridors when the building is tall enough, one when it isn't.
   const twoFloors = H >= 420;
   const topRows = twoFloors && wantRows >= 3 && H >= 560 ? 2 : !twoFloors && wantRows >= 2 && H >= 360 ? 2 : 1;
-  const h1 = twoFloors ? Math.max(d1 + topRows * POD_H + HALF, 178) : clamp(Math.max(Math.round(H * 0.56), topRows >= 2 ? d1 + 2 * POD_H + HALF : 0), d1 + POD_H + HALF, H - 110);
+  const h1 = twoFloors
+    ? Math.max(d1 + topRows * POD_H + HALF, 178)
+    : clamp(Math.max(Math.round(H * 0.56), topRows >= 2 ? d1 + 2 * POD_H + HALF : 0), d1 + POD_H + HALF, H - 110);
   const bottomH = twoFloors ? clamp(Math.round((H - h1) * 0.42), 100, 200) : 0;
   const h2 = twoFloors ? H - 6 - bottomH - HALF : h1;
   const net: Network = { halls: twoFloors ? [h1, h2] : [h1], aisles: [a12, a23] };
@@ -434,7 +451,8 @@ function wide(PW: number, PH: number, threads: number): Layout {
     const bossRoom: Rect = { x: c3x, y: lowY + 2, w: c3w, h: clamp(lowH - 4, 96, 230) };
     boss = buildBoss(b, bossRoom, h2);
     cells.push({ kind: "walled", r: bossRoom, sides: { t: false, b: false, l: false, r: false } });
-    if (H - 6 - (bossRoom.y + bossRoom.h) >= 30) storage(cells, { x: c3x, y: bossRoom.y + bossRoom.h + 8, w: c3w, h: H - 4 - (bossRoom.y + bossRoom.h + 8) }, { t: true, b: false, l: true, r: false });
+    if (H - 6 - (bossRoom.y + bossRoom.h) >= 30)
+      storage(cells, { x: c3x, y: bossRoom.y + bossRoom.h + 8, w: c3w, h: H - 4 - (bossRoom.y + bossRoom.h + 8) }, { t: true, b: false, l: true, r: false });
 
     tvParts = buildLounge(b, lounge, centerAcc, wallTv, games === null);
   } else {
@@ -452,8 +470,13 @@ function wide(PW: number, PH: number, threads: number): Layout {
     const kw = c1w - serverW - 12;
     kitchen = { x: c1x, y: lowY + 26, w: kw, h: Math.min(92, H - 6 - (lowY + 26)) };
     buildKitchen(b, kitchen, { hallY: h1, aisleX: c1x + kw + 6 });
-    cells.push({ kind: "kitchen", r: { x: c1x - 2, y: lowY, w: kw + 2, h: kitchen.y + kitchen.h - lowY }, sides: { t: true, b: kitchen.y + kitchen.h < H - 12, l: false, r: true } });
-    if (kitchen.y + kitchen.h + 30 <= H - 4) storage(cells, { x: c1x - 2, y: kitchen.y + kitchen.h + 2, w: kw + 2, h: H - 4 - (kitchen.y + kitchen.h + 2) }, { t: true, b: false, l: false, r: true });
+    cells.push({
+      kind: "kitchen",
+      r: { x: c1x - 2, y: lowY, w: kw + 2, h: kitchen.y + kitchen.h - lowY },
+      sides: { t: true, b: kitchen.y + kitchen.h < H - 12, l: false, r: true },
+    });
+    if (kitchen.y + kitchen.h + 30 <= H - 4)
+      storage(cells, { x: c1x - 2, y: kitchen.y + kitchen.h + 2, w: kw + 2, h: H - 4 - (kitchen.y + kitchen.h + 2) }, { t: true, b: false, l: false, r: true });
     const sh = Math.min(56, lowH - 4);
     const server: Rect = { x: c1x + kw + 12, y: H - 6 - sh, w: serverW - 2, h: sh };
     buildServerRoom(b, server);
@@ -573,7 +596,8 @@ function portrait(PW: number, PH: number, threads: number): Layout {
   const hasRest = rows.some((r) => r.kind === "games" || r.kind === "library");
   for (const { row, rect, hallY } of plan) {
     const acc: Access = { hallY, aisleX };
-    const cell = (kind: CellKind, sides = { t: rect.y > top, b: true, l: false, r: true }) => cells.push({ kind, r: { x: x0 - 2, y: rect.y, w: rect.w + 2, h: rect.h }, sides });
+    const cell = (kind: CellKind, sides = { t: rect.y > top, b: true, l: false, r: true }) =>
+      cells.push({ kind, r: { x: x0 - 2, y: rect.y, w: rect.w + 2, h: rect.h }, sides });
     switch (row.kind) {
       case "podA":
       case "podB":
@@ -631,7 +655,7 @@ function portrait(PW: number, PH: number, threads: number): Layout {
   const couch = tvParts!.couch;
   const loungeFloor = { x: lounge!.x + 10, y: couch.y + 30, w: lounge!.w - 20, h: Math.max(30, lounge!.y + lounge!.h - couch.y - 30) };
   const h0 = hall as Rect | null;
-  const eventArea = h0 ? { x: h0.x + 10, y: h0.y + 8, w: h0.w - 20, h: h0.h - 14 } : games ?? loungeFloor;
+  const eventArea = h0 ? { x: h0.x + 10, y: h0.y + 8, w: h0.w - 20, h: h0.h - 14 } : (games ?? loungeFloor);
   const L = finish(b, W, H, true, segments, net, {
     meeting: meeting!,
     whiteboard: whiteboard!,

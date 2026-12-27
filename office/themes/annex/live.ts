@@ -180,7 +180,7 @@ function outside(ctx: CanvasRenderingContext2D, win: Rect, index: number, info: 
     ctx.fillRect(px - 1, py - 2, 1, 1);
   }
   // A red bus trundling along the street below, passing every window in turn.
-  const bx = ((t % 70) * 26) - 120;
+  const bx = (t % 70) * 26 - 120;
   if (bx + 72 > win.x && bx < win.x + win.w) {
     const by = win.y + win.h - 9;
     ctx.fillStyle = OUTLINE;
@@ -217,7 +217,7 @@ function tubeLevel(i: number, L: Layout, list: Tube[], info: WallLightsInfo | Pa
   const party = "party" in info && info.party;
   if (party) {
     const beat = Math.floor(t * 7);
-    return (i + beat) % 3 === 0 ? 1 : (hash(`p${i}-${beat}`) % 4 === 0 ? 0.9 : 0.15);
+    return (i + beat) % 3 === 0 ? 1 : hash(`p${i}-${beat}`) % 4 === 0 ? 0.9 : 0.15;
   }
   // Someone clicked it (or thumped it).
   const kick = tubeKick(L, i, t);
@@ -374,7 +374,10 @@ function pile(seed: number): HTMLCanvasElement {
     };
     tower(1, 8, 9 + (seed % 3) * 2, seed % 2 ? 1 : -1);
     tower(9, 7, 6 + (seed % 2) * 2, 0);
-    if (seed % 3 !== 1) g.rect(10, 13 - (seed % 2) * 2, 7, 3, "#6a7a5a").rect(10, 13 - (seed % 2) * 2, 7, 1, "#7f8f6a").rect(12, 14 - (seed % 2) * 2, 3, 1, P.paper);
+    if (seed % 3 !== 1)
+      g.rect(10, 13 - (seed % 2) * 2, 7, 3, "#6a7a5a")
+        .rect(10, 13 - (seed % 2) * 2, 7, 1, "#7f8f6a")
+        .rect(12, 14 - (seed % 2) * 2, 3, 1, P.paper);
     g.outline(OUTLINE);
     return g.toCanvas();
   });
@@ -455,7 +458,10 @@ function crtStack(seed: number): HTMLCanvasElement {
   return cached(`annex|deco|crts|${seed % 2}`, () => {
     // Dead monitors stacked two high, a tangle of leads.
     const g = new Grid(18, 24);
-    for (const [y, dx] of [[11, 0], [1, 1 + (seed % 2)]] as const) {
+    for (const [y, dx] of [
+      [11, 0],
+      [1, 1 + (seed % 2)],
+    ] as const) {
       g.rect(1 + dx, y + 1, 14, 10, P.beigeLo);
       g.rect(1 + dx, y + 1, 14, 1, P.beige);
       g.rect(3 + dx, y + 3, 10, 6, "#2a2a26");
@@ -572,7 +578,9 @@ function clutter(L: Layout): Item[] {
     const items: Item[] = [];
     const taken: Rect[] = [];
     const overlap = (a: Rect, b: Rect, m = 0) => a.x < b.x + b.w + m && a.x + a.w + m > b.x && a.y < b.y + b.h + m && a.y + a.h + m > b.y;
-    const plants: Rect[] = L.plants.filter((pl) => pl.sprite !== "HANGING_PLANT").map((pl) => ({ x: pl.x, y: pl.y, w: pl.sprite === "LARGE_PLANT" ? 32 : 16, h: pl.sprite === "LARGE_PLANT" ? 48 : 32 }));
+    const plants: Rect[] = L.plants
+      .filter((pl) => pl.sprite !== "HANGING_PLANT")
+      .map((pl) => ({ x: pl.x, y: pl.y, w: pl.sprite === "LARGE_PLANT" ? 32 : 16, h: pl.sprite === "LARGE_PLANT" ? 48 : 32 }));
     const clash = (r: Rect) => taken.some((o) => overlap(r, o, 4)) || plants.some((o) => overlap(r, o, 2));
     // Keep off the event floor and wherever the gags and the handyman walk,
     // and off the ways people cut across the floor.
@@ -613,7 +621,7 @@ function clutter(L: Layout): Item[] {
       if (c.kind !== "junk") continue;
       const rs = rng(hash(`junk-${c.r.x}-${c.r.y}`));
       for (let bottom = c.r.y + Math.min(32, c.r.h); bottom <= c.r.y + c.r.h; bottom += 34) {
-        for (let x = c.r.x + c.r.w - 1; x > c.r.x + 2; ) {
+        for (let x = c.r.x + c.r.w - 1; x > c.r.x + 2;) {
           const k = rs();
           const seed = Math.floor(rs() * 1000);
           const canvas = k < 0.5 ? cabinet(seed) : k < 0.8 ? boxStack(seed) : k < 0.9 ? crtStack(seed) : pile(seed);
@@ -630,11 +638,25 @@ function clutter(L: Layout): Item[] {
       if (c.kind !== "storage") continue;
       const rs = rng(hash(`store-${c.r.x}-${c.r.y}`));
       for (let bottom = c.r.y + Math.min(30, c.r.h - 2); bottom <= c.r.y + c.r.h - 2; bottom += 28) {
-        for (let x = c.r.x + 5; x < c.r.x + c.r.w - 8; ) {
+        for (let x = c.r.x + 5; x < c.r.x + c.r.w - 8;) {
           const k = rs();
           const seed = Math.floor(rs() * 1000);
-          const kind: Kind = k < 0.42 ? "boxes" : k < 0.56 ? "cabinet" : k < 0.68 ? "crts" : k < 0.76 ? "copier" : k < 0.86 ? "chairs" : k < 0.93 ? "carpet" : "deadplant";
-          const canvas = kind === "boxes" ? boxStack(seed) : kind === "cabinet" ? cabinet(seed) : kind === "crts" ? crtStack(seed) : kind === "copier" ? copier() : kind === "chairs" ? chairStack() : kind === "carpet" ? rolledCarpet() : deadPlant();
+          const kind: Kind =
+            k < 0.42 ? "boxes" : k < 0.56 ? "cabinet" : k < 0.68 ? "crts" : k < 0.76 ? "copier" : k < 0.86 ? "chairs" : k < 0.93 ? "carpet" : "deadplant";
+          const canvas =
+            kind === "boxes"
+              ? boxStack(seed)
+              : kind === "cabinet"
+                ? cabinet(seed)
+                : kind === "crts"
+                  ? crtStack(seed)
+                  : kind === "copier"
+                    ? copier()
+                    : kind === "chairs"
+                      ? chairStack()
+                      : kind === "carpet"
+                        ? rolledCarpet()
+                        : deadPlant();
           if (x + canvas.width > c.r.x + c.r.w - 3) break;
           const at = { x, y: Math.min(bottom, c.r.y + c.r.h - 2) - canvas.height, w: canvas.width, h: canvas.height };
           if (at.y >= c.r.y + 3 && add(kind, canvas, at)) x += canvas.width + 1 + Math.floor(rs() * 3);
@@ -650,7 +672,19 @@ function clutter(L: Layout): Item[] {
     // Every room's walls lined with whatever came out of the last office move.
     const lining: Kind[] = ["cabinet", "boxes", "pile", "boxes", "crts", "cabinet", "deadplant", "boxes", "chair", "pile", "coatstand", "cabinet"];
     const sprite = (kind: Kind, seed: number) =>
-      kind === "boxes" ? boxStack(seed) : kind === "cabinet" ? cabinet(seed) : kind === "pile" ? pile(seed) : kind === "crts" ? crtStack(seed) : kind === "chair" ? brokenChair() : kind === "deadplant" ? deadPlant() : coatStand();
+      kind === "boxes"
+        ? boxStack(seed)
+        : kind === "cabinet"
+          ? cabinet(seed)
+          : kind === "pile"
+            ? pile(seed)
+            : kind === "crts"
+              ? crtStack(seed)
+              : kind === "chair"
+                ? brokenChair()
+                : kind === "deadplant"
+                  ? deadPlant()
+                  : coatStand();
     for (const c of building?.cells ?? []) {
       if (!["break", "kitchen", "hall", "waiting", "games", "archive", "nook"].includes(c.kind)) continue;
       const rl = rng(hash(`line-${c.kind}-${c.r.x}-${c.r.y}`));
@@ -661,13 +695,13 @@ function clutter(L: Layout): Item[] {
       };
       // Along the bottom, then up both sides.
       const floorY = Math.min(c.r.y + c.r.h - 1, site.h - 5);
-      for (let x = c.r.x + 4; x < c.r.x + c.r.w - 8; ) {
+      for (let x = c.r.x + 4; x < c.r.x + c.r.w - 8;) {
         const { kind, canvas } = next();
         if (add(kind, canvas, { x, y: floorY - canvas.height, w: canvas.width, h: canvas.height })) x += canvas.width + 1 + Math.floor(rl() * 4);
         else x += 5;
       }
       for (const left of [true, false]) {
-        for (let bottom = floorY - 25; bottom > c.r.y + 34; ) {
+        for (let bottom = floorY - 25; bottom > c.r.y + 34;) {
           const { kind, canvas } = next();
           const x = left ? c.r.x + 4 : c.r.x + c.r.w - 4 - canvas.width;
           if (add(kind, canvas, { x, y: bottom - canvas.height, w: canvas.width, h: canvas.height })) bottom -= canvas.height - 6;
@@ -688,21 +722,53 @@ function clutter(L: Layout): Item[] {
     for (const rm of L.rooms) {
       if (!rm.walls) continue;
       const q = rm.rect;
-      solids.push({ x: q.x - 3, y: q.y - 3, w: q.w + 6, h: 3 }, { x: q.x - 3, y: q.y, w: 3, h: q.h }, { x: q.x + q.w, y: q.y, w: 3, h: q.h }, { x: q.x - 3, y: q.y + q.h, w: q.w + 6, h: 3 });
+      solids.push(
+        { x: q.x - 3, y: q.y - 3, w: q.w + 6, h: 3 },
+        { x: q.x - 3, y: q.y, w: 3, h: q.h },
+        { x: q.x + q.w, y: q.y, w: 3, h: q.h },
+        { x: q.x - 3, y: q.y + q.h, w: q.w + 6, h: 3 },
+      );
     }
     for (const sg of L.segments) solids.push({ x: sg.x0, y: 0, w: sg.x1 - sg.x0, h: sg.depth });
     solids.push({ x: site.x - 10, y: 0, w: 10, h: site.h }, { x: site.x + site.w, y: 0, w: 10, h: site.h }, { x: site.x, y: site.h, w: site.w, h: 10 });
     const hugs = (s: Rect) => solids.some((o) => s.x - 5 < o.x + o.w && s.x + s.w + 5 > o.x && s.y - 5 < o.y + o.h && s.y + s.h + 5 > o.y);
     const spots = all.filter(hugs).sort((a, b) => (hash(`${a.x},${a.y}`) % 97) - (hash(`${b.x},${b.y}`) % 97));
     const r = rng(hash(`annex-clutter-${L.W}x${L.H}`));
-    const order: Kind[] = ["boxes", "cabinet", "pile", "deadplant", "boxes", "chair", "cabinet", "pile", "coatstand", "boxes", "pile", "cabinet", "boxes", "pile"];
+    const order: Kind[] = [
+      "boxes",
+      "cabinet",
+      "pile",
+      "deadplant",
+      "boxes",
+      "chair",
+      "cabinet",
+      "pile",
+      "coatstand",
+      "boxes",
+      "pile",
+      "cabinet",
+      "boxes",
+      "pile",
+    ];
     let placed = 0;
     for (const s of spots) {
       if (placed >= n) break;
       const kind = order[placed % order.length]!;
       const seed = Math.floor(r() * 1000);
       const canvas =
-        kind === "boxes" ? boxStack(seed) : kind === "cabinet" ? cabinet(seed) : kind === "pile" ? pile(seed) : kind === "chair" ? brokenChair() : kind === "deadplant" ? deadPlant() : kind === "sign" ? wetSign() : coatStand();
+        kind === "boxes"
+          ? boxStack(seed)
+          : kind === "cabinet"
+            ? cabinet(seed)
+            : kind === "pile"
+              ? pile(seed)
+              : kind === "chair"
+                ? brokenChair()
+                : kind === "deadplant"
+                  ? deadPlant()
+                  : kind === "sign"
+                    ? wetSign()
+                    : coatStand();
       // Sit it at the bottom of the free box so it stands on the floor there.
       const at = { x: s.x + Math.floor((20 - canvas.width) / 2), y: s.y + 30 - canvas.height, w: canvas.width, h: canvas.height };
       if (add(kind, canvas, at)) placed++;

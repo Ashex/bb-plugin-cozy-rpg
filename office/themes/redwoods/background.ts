@@ -187,7 +187,9 @@ function deck(ctx: Ctx, r: Rect, pal: Boards, seed: number, plank = 5): void {
   const g = new Grid(r.w, r.h);
   boards(g, 0, 0, r.w, r.h, pal, plank, seed);
   // Edge beam
-  g.rect(0, 0, r.w, 1, pal.gap).rect(0, r.h - 2, r.w, 1, pal.lo).rect(0, r.h - 1, r.w, 1, pal.gap);
+  g.rect(0, 0, r.w, 1, pal.gap)
+    .rect(0, r.h - 2, r.w, 1, pal.lo)
+    .rect(0, r.h - 1, r.w, 1, pal.gap);
   g.rect(0, 0, 1, r.h, pal.gap).rect(r.w - 1, 0, 1, r.h, pal.gap);
   paintGrid(ctx, g, r.x, r.y);
 }
@@ -259,7 +261,8 @@ function flagstones(ctx: Ctx, r: Rect): void {
 function grassLawn(ctx: Ctx, r: Rect): void {
   const rr = rng(hash(`lawn-${r.x}-${r.y}`));
   for (let y = r.y; y < r.y + r.h; y += 3) {
-    for (let x = r.x; x < r.x + r.w; x += 3) rect(ctx, x, y, Math.min(3, r.x + r.w - x), Math.min(3, r.y + r.h - y), ((x * 7 + y * 3) >> 2) % 3 === 0 ? "#6f9a44" : "#77a24a");
+    for (let x = r.x; x < r.x + r.w; x += 3)
+      rect(ctx, x, y, Math.min(3, r.x + r.w - x), Math.min(3, r.y + r.h - y), ((x * 7 + y * 3) >> 2) % 3 === 0 ? "#6f9a44" : "#77a24a");
   }
   for (let i = 0; i < (r.w * r.h) / 14; i++) {
     const x = r.x + Math.floor(rr() * r.w);
@@ -410,7 +413,7 @@ function tentWalls(ctx: Ctx, room: Room, atWall: boolean): void {
     ctx.fillRect(x + dir * 9, y0 + 6, 1, 1);
   }
   if (!atWall) {
-    const gap = room.doorSide === "top" ? room.doorX ?? -1 : -1;
+    const gap = room.doorSide === "top" ? (room.doorX ?? -1) : -1;
     for (let x = r.x - 2; x < r.x + r.w + 1; x++) {
       if (gap >= 0 && x >= gap - 9 && x < gap + 9) continue;
       rect(ctx, x, r.y - 8, 1, 1, C.logDk);
@@ -432,7 +435,7 @@ function hutWalls(ctx: Ctx, room: Room, atWall: boolean): void {
     rect(ctx, x, top, 1, h, "#4a5646");
   }
   if (!atWall) {
-    const gap = room.doorSide === "top" ? room.doorX ?? -1 : -1;
+    const gap = room.doorSide === "top" ? (room.doorX ?? -1) : -1;
     for (let x = r.x - 2; x < r.x + r.w + 1; x++) {
       if (gap >= 0 && x >= gap - 9 && x < gap + 9) continue;
       // Solar panels along the roof edge.
@@ -457,7 +460,7 @@ function cabinWalls(ctx: Ctx, room: Room, atWall: boolean): void {
     for (let y = top + 5; y < top + h; y += 9) rect(ctx, x + 1, y, 1, 2, C.logDk);
   }
   if (!atWall) {
-    const gap = room.doorSide === "top" ? room.doorX ?? -1 : -1;
+    const gap = room.doorSide === "top" ? (room.doorX ?? -1) : -1;
     const g = new Grid(r.w + 8, 9);
     hlog(g, 0, 0, r.w + 8, 4, hash(`cab-${r.x}`), false);
     hlog(g, 0, 4, r.w + 8, 4, hash(`cab2-${r.x}`), false);
@@ -489,7 +492,9 @@ function pinboard(ctx: Ctx, r: Rect): void {
   // Turn the bark texture horizontal on the top and bottom rails.
   for (let i = 1; i <= w; i++) {
     g.set(i, 1, C.barkLt).set(i, 2, C.barkHi).set(i, 3, C.barkMid);
-    g.set(i, h - 2, C.barkMid).set(i, h - 1, C.bark).set(i, h, C.barkDk);
+    g.set(i, h - 2, C.barkMid)
+      .set(i, h - 1, C.bark)
+      .set(i, h, C.barkDk);
   }
   g.rect(4, 4, w - 6, h - 6, "#c99a64");
   for (let i = 0; i < 260; i++) g.set(4 + ((i * 37) % (w - 6)), 4 + ((i * 53 + (i >> 3)) % (h - 6)), i % 3 ? "#b8875a" : "#d9ad78");
@@ -500,7 +505,9 @@ function pinboard(ctx: Ctx, r: Rect): void {
     [2, h - 1],
     [w - 1, h - 1],
   ] as const) {
-    g.set(cx - 1, cy - 1, C.canvasHi).set(cx, cy, C.canvasHi).set(cx + 1, cy + 1, C.canvasHi);
+    g.set(cx - 1, cy - 1, C.canvasHi)
+      .set(cx, cy, C.canvasHi)
+      .set(cx + 1, cy + 1, C.canvasHi);
     g.set(cx + 1, cy - 1, C.canvas).set(cx - 1, cy + 1, C.canvas);
   }
   g.outline(OUTLINE);
@@ -517,7 +524,11 @@ function calendar(ctx: Ctx, c: Rect): void {
   g.outline(OUTLINE);
   // Hung from a nail by twine.
   const mid = Math.floor((c.w + 2) / 2);
-  g.set(mid, 0, C.ironHi).set(mid - 1, 1, "#9a7a4e").set(mid + 1, 1, "#9a7a4e").set(mid - 2, 2, "#9a7a4e").set(mid + 2, 2, "#9a7a4e");
+  g.set(mid, 0, C.ironHi)
+    .set(mid - 1, 1, "#9a7a4e")
+    .set(mid + 1, 1, "#9a7a4e")
+    .set(mid - 2, 2, "#9a7a4e")
+    .set(mid + 2, 2, "#9a7a4e");
   paintGrid(ctx, g, c.x - 1, c.y - 3);
 }
 
@@ -537,7 +548,10 @@ function legend(ctx: Ctx, n: Rect): void {
   g.rect(1, 1, n.w, 2, "#e2c46a");
   g.set(n.w, n.h, "#e8d590").set(n.w - 1, n.h, "#e8d590");
   const qx = Math.floor(n.w / 2) - 1;
-  g.rect(qx, 4, 3, 1, "#6b4a2e").set(qx + 2, 5, "#6b4a2e").set(qx + 1, 6, "#6b4a2e").set(qx + 1, 8, "#6b4a2e");
+  g.rect(qx, 4, 3, 1, "#6b4a2e")
+    .set(qx + 2, 5, "#6b4a2e")
+    .set(qx + 1, 6, "#6b4a2e")
+    .set(qx + 1, 8, "#6b4a2e");
   g.outline(OUTLINE);
   paintGrid(ctx, g, n.x - 1, n.y - 1);
   rect(ctx, n.x + Math.floor(n.w / 2), n.y, 2, 2, C.plaid);
@@ -558,10 +572,17 @@ function cuckooClock(ctx: Ctx, k: { x: number; y: number; r: number }): void {
   ] as const) {
     for (let j = 0; j < len; j++) g.set(wx, cy + r + 2 + j, j % 2 ? C.brass : "#a8822a");
     const wy = cy + r + 2 + len;
-    g.rect(wx - 1, wy, 3, 4, C.walnut).set(wx, wy, C.walnutHi).set(wx - 1, wy + 2, C.walnutLo).set(wx + 1, wy + 1, C.walnutLo).set(wx, wy + 4, C.walnutLo);
+    g.rect(wx - 1, wy, 3, 4, C.walnut)
+      .set(wx, wy, C.walnutHi)
+      .set(wx - 1, wy + 2, C.walnutLo)
+      .set(wx + 1, wy + 1, C.walnutLo)
+      .set(wx, wy + 4, C.walnutLo);
   }
   // Pendulum leaf
-  g.set(cx, cy + r + 2, C.brass).set(cx, cy + r + 3, C.brass).rect(cx - 1, cy + r + 4, 3, 2, "#5a8a4a").set(cx, cy + r + 6, "#3f6b3a");
+  g.set(cx, cy + r + 2, C.brass)
+    .set(cx, cy + r + 3, C.brass)
+    .rect(cx - 1, cy + r + 4, 3, 2, "#5a8a4a")
+    .set(cx, cy + r + 6, "#3f6b3a");
   // House body
   g.rect(cx - r - 3, top + 2, r * 2 + 7, r * 2 + 3, C.walnut);
   g.rect(cx - r - 3, top + 2, 1, r * 2 + 3, C.walnutHi);
@@ -716,4 +737,3 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
   legend: (ctx, n) => legend(ctx, n),
   clock: (ctx, k) => cuckooClock(ctx, k),
 };
-

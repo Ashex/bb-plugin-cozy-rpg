@@ -258,7 +258,8 @@ const SFX: Record<string, SoundRecipe> = {
       [233, 0.04],
       [277, 0.035],
       [330, 0.03],
-    ] as const) k.tone(f, 0, 0.55, "sawtooth", v, f * 0.94);
+    ] as const)
+      k.tone(f, 0, 0.55, "sawtooth", v, f * 0.94);
     k.noise(0, 0.15, 0.08, 500);
   },
   "rw-owl": (k) => {

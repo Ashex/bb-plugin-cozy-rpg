@@ -137,7 +137,16 @@ export function PartyRow(props: { party: Party | null; onSave: (handle: string, 
       </span>
       <div className="chq-you-chips" role="radiogroup" aria-label="Who plays your threads">
         {CREW.map((c) => (
-          <button key={c.id} type="button" role="radio" aria-checked={c.id === crew} title={c.hint} className={`chq-you-chip${c.id === crew ? " is-on" : ""}`} disabled={busy} onClick={() => c.id !== crew && save(saved, c.id)}>
+          <button
+            key={c.id}
+            type="button"
+            role="radio"
+            aria-checked={c.id === crew}
+            title={c.hint}
+            className={`chq-you-chip${c.id === crew ? " is-on" : ""}`}
+            disabled={busy}
+            onClick={() => c.id !== crew && save(saved, c.id)}
+          >
             {c.label}
           </button>
         ))}

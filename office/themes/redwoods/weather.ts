@@ -34,7 +34,9 @@ function settle(info: PaintInfo): void {
 /** Places that stay dry or bare: rooms and tents (they have roofs), fixtures, the creek. */
 function covered(L: Layout): Rect[] {
   const d = campData(L);
-  const out: Rect[] = L.rooms.filter((r) => r.kind !== "lounge" && r.kind !== "games" && r.kind !== "garden" && r.kind !== "library").map((r) => ({ x: r.rect.x - 2, y: r.rect.y - 8, w: r.rect.w + 4, h: r.rect.h + 8 }));
+  const out: Rect[] = L.rooms
+    .filter((r) => r.kind !== "lounge" && r.kind !== "games" && r.kind !== "garden" && r.kind !== "library")
+    .map((r) => ({ x: r.rect.x - 2, y: r.rect.y - 8, w: r.rect.w + 4, h: r.rect.h + 8 }));
   for (const t of d?.tents ?? []) out.push({ x: t.x - 6, y: t.y - 10, w: t.w + 12, h: t.h + 12 });
   const w = L.wall;
   for (const r of [w.pinboard, w.calendar, w.status, w.door, w.legendNote, ...w.windows]) out.push({ x: r.x - 3, y: r.y - 3, w: r.w + 6, h: r.h + 6 });
@@ -117,13 +119,13 @@ function puddles(L: Layout): Puddle[] {
     const bridges = d?.bridges ?? [];
     const wallMin = Math.min(...L.segments.map((s) => s.depth));
     for (const [i, hy] of L.net.halls.entries()) {
-      for (let x = 30 + (i * 47) % 60; x < L.W - 20; x += 80 + (ih(x, i) % 70)) {
+      for (let x = 30 + ((i * 47) % 60); x < L.W - 20; x += 80 + (ih(x, i) % 70)) {
         const p: Puddle = { x, y: hy + ((ih(x, i + 9) % 5) - 2), rx: 5 + (ih(x, i + 3) % 6), ry: 2 + (ih(x, i + 5) % 2) };
         if (clear(p) && !bridges.some((b) => Math.abs(b.x + b.w / 2 - x) < 18)) out.push(p);
       }
     }
     for (const [i, ax] of L.net.aisles.entries()) {
-      for (let y = wallMin + 30 + (i * 31) % 40; y < L.H - 12; y += 90 + (ih(y, i) % 80)) {
+      for (let y = wallMin + 30 + ((i * 31) % 40); y < L.H - 12; y += 90 + (ih(y, i) % 80)) {
         if (L.net.halls.some((hy) => Math.abs(hy - y) < 16)) continue;
         const p: Puddle = { x: ax + ((ih(y, i + 2) % 5) - 2), y, rx: 4 + (ih(y, i + 4) % 3), ry: 2 };
         if (clear(p)) out.push(p);
@@ -330,7 +332,7 @@ export function weatherOver(ctx: Ctx, L: Layout, info: PaintInfo): void {
       const speed = (big ? 16 : 9) + (i % 4) * 2;
       const y = ((i * 37.3 + t * speed) % (H + 10)) - 5;
       const sway = Math.sin(t * 0.8 + i * 1.7) * 3;
-      const x = ((((i * 61.7 + sway + t * 3) % W) + W) % W);
+      const x = (((i * 61.7 + sway + t * 3) % W) + W) % W;
       ctx.fillStyle = night ? "rgba(214,222,240,0.85)" : "rgba(255,255,255,0.92)";
       ctx.fillRect(Math.round(x), Math.round(y), big ? 2 : 1, big ? 2 : 1);
     }
@@ -363,4 +365,3 @@ export function weatherOver(ctx: Ctx, L: Layout, info: PaintInfo): void {
     ctx.globalAlpha = 1;
   }
 }
-

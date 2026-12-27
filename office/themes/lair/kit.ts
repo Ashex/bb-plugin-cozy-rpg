@@ -79,7 +79,9 @@ export function sprite(key: string, w: number, h: number, draw: (g: Grid) => voi
 
 /** "#rrggbb" + alpha (0..1) → "#rrggbbaa". */
 export function alpha(color: string, a: number): string {
-  return `${color}${Math.max(0, Math.min(255, Math.round(a * 255))).toString(16).padStart(2, "0")}`;
+  return `${color}${Math.max(0, Math.min(255, Math.round(a * 255)))
+    .toString(16)
+    .padStart(2, "0")}`;
 }
 
 export function clamp(v: number, lo: number, hi: number): number {

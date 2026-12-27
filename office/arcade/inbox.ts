@@ -41,7 +41,23 @@ export interface InboxState extends Play {
 export const brickAt = (i: number) => ({ x: 1 + (i % COLS) * PITCH_X, y: BY0 + Math.floor(i / COLS) * PITCH_Y, w: BW, h: BH });
 
 export function initInbox(seed: number): InboxState {
-  return { status: "play", score: 0, lives: 3, tick: 0, seed, sfx: [], bricks: new Array<number>(COLS * ROWS).fill(1), px: SW / 2, bx: SW / 2, by: PY - R, vx: 0, vy: 0, speed: SPEED0, served: false, wait: 20 };
+  return {
+    status: "play",
+    score: 0,
+    lives: 3,
+    tick: 0,
+    seed,
+    sfx: [],
+    bricks: new Array<number>(COLS * ROWS).fill(1),
+    px: SW / 2,
+    bx: SW / 2,
+    by: PY - R,
+    vx: 0,
+    vy: 0,
+    speed: SPEED0,
+    served: false,
+    wait: 20,
+  };
 }
 
 /** The first unread letter the ball touches, or -1. */

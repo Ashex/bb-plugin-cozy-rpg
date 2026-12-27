@@ -55,7 +55,10 @@ function pingPong(): HTMLCanvasElement {
     g.rect(nx, 0, 1, 15, "#ecebe7");
     for (let y = 2; y < 14; y += 2) g.set(nx, y, "#b8bcc2");
     g.rect(nx - 1, 0, 3, 1, C.brass);
-    g.rect(4, 17, 3, 7, C.walLo).rect(4, 17, 1, 7, C.wal).rect(w - 5, 17, 3, 7, C.walLo).rect(w - 5, 17, 1, 7, C.wal);
+    g.rect(4, 17, 3, 7, C.walLo)
+      .rect(4, 17, 1, 7, C.wal)
+      .rect(w - 5, 17, 3, 7, C.walLo)
+      .rect(w - 5, 17, 1, 7, C.wal);
     g.rect(nx - 6, 17, 2, 5, C.steel).rect(nx + 5, 17, 2, 5, C.steel);
     g.outline(OUTLINE);
   });
@@ -195,7 +198,15 @@ function meetingTable(): HTMLCanvasElement {
   return sprite("meeting-table", 68, 30, (g) => {
     g.rect(1, 1, 66, 20, C.wal);
     g.rect(1, 1, 66, 1, C.walHi);
-    for (const [y, x, w] of [[4, 6, 20], [7, 30, 26], [11, 10, 18], [15, 36, 22], [17, 4, 14], [9, 48, 14]] as const) g.rect(x, y, w, 1, "#66402d");
+    for (const [y, x, w] of [
+      [4, 6, 20],
+      [7, 30, 26],
+      [11, 10, 18],
+      [15, 36, 22],
+      [17, 4, 14],
+      [9, 48, 14],
+    ] as const)
+      g.rect(x, y, w, 1, "#66402d");
     g.rect(1, 20, 66, 1, C.walLo);
     g.rect(1, 21, 66, 1, C.walDk);
     g.rect(10, 22, 3, 5, C.steel).rect(55, 22, 3, 5, C.steel);
@@ -280,7 +291,9 @@ function glassFront(w: number, gapX: number, wood: boolean): HTMLCanvasElement {
     }
     for (let x = 4; x < w; x += 30) {
       if (open(x) || open(x + 3)) continue;
-      g.set(x, 3, "#ffffffcc").set(x + 1, 2, "#ffffffaa").set(x + 3, 7, "#ffffff88");
+      g.set(x, 3, "#ffffffcc")
+        .set(x + 1, 2, "#ffffffaa")
+        .set(x + 3, 7, "#ffffff88");
     }
     if (gapX >= 0) {
       for (const x of [gapX - 10, gapX + 9]) if (x >= 0 && x < w) g.vline(x, 0, 11, frame);
@@ -311,7 +324,13 @@ function libraryTable(): HTMLCanvasElement {
   return sprite("library-table", 32, 32, (g) => {
     g.rect(2, 6, 28, 21, C.oak);
     g.rect(2, 6, 28, 1, C.oakHi);
-    for (const [y, x, w] of [[10, 5, 12], [15, 12, 14], [20, 4, 10], [23, 16, 10]] as const) g.rect(x, y, w, 1, "#ccad80");
+    for (const [y, x, w] of [
+      [10, 5, 12],
+      [15, 12, 14],
+      [20, 4, 10],
+      [23, 16, 10],
+    ] as const)
+      g.rect(x, y, w, 1, "#ccad80");
     g.rect(2, 26, 28, 2, C.oakLo).rect(2, 27, 28, 1, C.oakDk);
     g.rect(4, 28, 2, 3, BLACK).rect(26, 28, 2, 3, BLACK);
     // An open book and a brass reading lamp.
@@ -377,7 +396,7 @@ function planter(width: number): HTMLCanvasElement {
     for (let x = 3; x < width - 3; x += 2) {
       if ((x + 2) % 20 < 9) continue;
       const h = 4 + ((x * 7) % 6);
-      const c = blades[(x / 2) % blades.length | 0]!;
+      const c = blades[((x / 2) % blades.length) | 0]!;
       for (let k = 0; k < h; k++) g.set(x + (k > h - 3 ? ((x / 2) % 2 ? 1 : -1) : 0), 10 - k, c);
     }
   });
@@ -389,7 +408,12 @@ function kitchenIsland(width: number): HTMLCanvasElement {
     g.rect(1, 1, w, 11, C.marb);
     g.rect(1, 1, w, 1, C.marbHi);
     for (let x = 6; x < w; x += 17) {
-      g.set(x, 3, C.vein).set(x + 1, 4, C.vein).set(x + 2, 4, C.vein).set(x + 3, 5, C.vein).set(x + 5, 6, C.vein).set(x + 6, 7, C.vein);
+      g.set(x, 3, C.vein)
+        .set(x + 1, 4, C.vein)
+        .set(x + 2, 4, C.vein)
+        .set(x + 3, 5, C.vein)
+        .set(x + 5, 6, C.vein)
+        .set(x + 6, 7, C.vein);
     }
     g.rect(1, 12, w, 2, C.marbLo);
     g.rect(1, 14, w, 8, C.wal);
@@ -397,12 +421,22 @@ function kitchenIsland(width: number): HTMLCanvasElement {
     g.rect(1, 14, w, 1, C.walHi);
     g.rect(2, 22, w - 2, 2, "#1b1d21");
     // Espresso cups, a bowl of lemons, a vase of olive branches.
-    for (const x of [8, 13]) g.rect(x, 5, 3, 2, "#ffffff").set(x + 3, 5, "#ffffff").set(x + 1, 7, C.marbLo);
+    for (const x of [8, 13])
+      g.rect(x, 5, 3, 2, "#ffffff")
+        .set(x + 3, 5, "#ffffff")
+        .set(x + 1, 7, C.marbLo);
     g.ellipse(w - 14, 6, 5, 2.4, C.char);
     g.ellipse(w - 14, 5.5, 4, 1.4, C.charHi);
-    g.set(w - 16, 4, "#f2d14a").set(w - 13, 4, "#e9c43c").set(w - 15, 5, "#f7dc6a").set(w - 12, 5, "#f2d14a");
+    g.set(w - 16, 4, "#f2d14a")
+      .set(w - 13, 4, "#e9c43c")
+      .set(w - 15, 5, "#f7dc6a")
+      .set(w - 12, 5, "#f2d14a");
     g.rect(w - 30, 4, 3, 5, "#e9e6e0").set(w - 30, 4, "#ffffff");
-    g.set(w - 29, 3, C.olive).set(w - 30, 2, C.oliveHi).set(w - 28, 2, C.olive).set(w - 31, 1, C.oliveLo).set(w - 27, 1, C.oliveHi);
+    g.set(w - 29, 3, C.olive)
+      .set(w - 30, 2, C.oliveHi)
+      .set(w - 28, 2, C.olive)
+      .set(w - 31, 1, C.oliveLo)
+      .set(w - 27, 1, C.oliveHi);
     g.outline(OUTLINE);
   });
 }
@@ -413,7 +447,11 @@ function kitchenCounter(width: number): HTMLCanvasElement {
     const top = 10;
     g.rect(1, top, w, 6, C.marb);
     g.rect(1, top, w, 1, C.marbHi);
-    for (let x = 9; x < w; x += 23) g.set(x, top + 2, C.vein).set(x + 1, top + 3, C.vein).set(x + 3, top + 3, C.vein).set(x + 4, top + 4, C.vein);
+    for (let x = 9; x < w; x += 23)
+      g.set(x, top + 2, C.vein)
+        .set(x + 1, top + 3, C.vein)
+        .set(x + 3, top + 3, C.vein)
+        .set(x + 4, top + 4, C.vein);
     g.rect(1, top + 5, w, 2, C.marbLo);
     g.rect(1, top + 7, w, 17, C.char);
     g.rect(1, top + 7, w, 1, C.charHi);
@@ -434,10 +472,19 @@ function kitchenCounter(width: number): HTMLCanvasElement {
       // Undermount sink with a matte black faucet.
       g.rect(44, top + 1, 15, 4, "#c9ced4");
       g.rect(45, top + 2, 13, 2, "#a3aab3");
-      g.rect(51, top - 5, 2, 6, BLACK).rect(51, top - 5, 4, 1, BLACK).set(54, top - 4, BLACK);
+      g.rect(51, top - 5, 2, 6, BLACK)
+        .rect(51, top - 5, 4, 1, BLACK)
+        .set(54, top - 4, BLACK);
       // Olive oil and a pot of basil.
-      g.rect(62, top - 6, 2, 6, "#9aa34a").set(62, top - 7, "#3a3d44").set(63, top - 7, "#3a3d44");
-      g.rect(66, top - 3, 5, 3, C.terra).set(67, top - 5, C.leafHi).set(68, top - 6, C.leaf).set(69, top - 5, C.leafHi).set(70, top - 4, C.leaf).set(66, top - 4, C.leaf);
+      g.rect(62, top - 6, 2, 6, "#9aa34a")
+        .set(62, top - 7, "#3a3d44")
+        .set(63, top - 7, "#3a3d44");
+      g.rect(66, top - 3, 5, 3, C.terra)
+        .set(67, top - 5, C.leafHi)
+        .set(68, top - 6, C.leaf)
+        .set(69, top - 5, C.leafHi)
+        .set(70, top - 4, C.leaf)
+        .set(66, top - 4, C.leaf);
     }
     if (w >= 100) {
       g.rect(w - 26, 0, 22, 14, BLACK);
@@ -524,7 +571,13 @@ function whiteboard(w: number): HTMLCanvasElement {
     g.rect(1, 1, w, 34, "#c5cdd4");
     g.rect(2, 2, w - 2, 32, "#edf2f5");
     g.rect(3, 3, w - 4, 30, "#fbfcfd");
-    for (const [x, y] of [[2, 2], [w - 1, 2], [2, 33], [w - 1, 33]] as const) g.set(x, y, C.chromeLo);
+    for (const [x, y] of [
+      [2, 2],
+      [w - 1, 2],
+      [2, 33],
+      [w - 1, 33],
+    ] as const)
+      g.set(x, y, C.chromeLo);
     g.set(w - 8, 5, "#ffffff").set(w - 9, 6, "#e8eef2");
     g.rect(1, 35, w, 2, C.steel).rect(1, 35, w, 1, C.steelHi);
     g.rect(8, 34, 6, 1, "#2a2c31").rect(16, 34, 6, 1, "#3e8ed0").rect(24, 34, 6, 1, C.terra);
@@ -678,7 +731,12 @@ function bossDesk(w: number): HTMLCanvasElement {
   return sprite(`boss-desk-${w}`, w + 2, 30, (g) => {
     g.rect(1, 1, w, 12, "#4a2c1e");
     g.rect(1, 1, w, 1, "#6e4632");
-    for (const [y, x, l] of [[4, 4, 14], [7, 24, 20], [10, 10, 16]] as const) g.rect(x, y, Math.min(l, w - x - 2), 1, "#43271a");
+    for (const [y, x, l] of [
+      [4, 4, 14],
+      [7, 24, 20],
+      [10, 10, 16],
+    ] as const)
+      g.rect(x, y, Math.min(l, w - x - 2), 1, "#43271a");
     g.rect(1, 13, w, 12, "#3a2216");
     g.rect(1, 13, w, 1, "#5a3828");
     for (let x = 4; x < w - 2; x += 3) g.vline(x, 15, 9, "#331d12");
@@ -688,7 +746,9 @@ function bossDesk(w: number): HTMLCanvasElement {
     g.rect(8, 1, 14, 9, "#c3c8cf").rect(9, 2, 12, 7, "#d9dde2").rect(14, 4, 2, 2, "#ffffff");
     g.rect(26, 4, 12, 7, "#2a2c31").rect(26, 4, 12, 1, "#3d4048");
     g.rect(w - 24, 9, 10, 2, C.brass).rect(w - 23, 10, 8, 1, C.brassLo);
-    g.rect(w - 8, 5, 3, 4, "#d8eaf2").set(w - 8, 5, "#ffffff").rect(w - 8, 8, 3, 1, "#c48a52");
+    g.rect(w - 8, 5, 3, 4, "#d8eaf2")
+      .set(w - 8, 5, "#ffffff")
+      .rect(w - 8, 8, 3, 1, "#c48a52");
     g.outline(OUTLINE);
   });
 }

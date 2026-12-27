@@ -138,7 +138,8 @@ export function bulkheadsOf(r: Rect, L: Layout, plan: ShipPlan | null): Bulkhead
   const hallAbove = L.net.halls.some((h) => h < r.y && r.y - h < 30);
   const hallBelow = L.net.halls.some((h) => h > r.y + r.h && h - (r.y + r.h) < 30);
   const out: Bulkhead[] = [];
-  const add = (horizontal: boolean, at: number, from: number, to: number, face: boolean) => out.push({ horizontal, at, from, to, face, gaps: openings(L, horizontal, at, from, to) });
+  const add = (horizontal: boolean, at: number, from: number, to: number, face: boolean) =>
+    out.push({ horizontal, at, from, to, face, gaps: openings(L, horizontal, at, from, to) });
   if (!atWall && !(hosts && hallAbove)) add(true, r.y - 3, r.x - 2, r.x + r.w + 2, true);
   if (r.y + r.h < L.H - 8 - (plan?.edgeY ?? 0) && !(hosts && hallBelow)) add(true, r.y + r.h + 2, r.x - 2, r.x + r.w + 2, true);
   if (r.x > E + 8) add(false, r.x - 3, r.y - 2, r.y + r.h + 2, false);
@@ -216,13 +217,33 @@ function buildBridge(b: Builder, r: Rect, hallY: number, plan: ShipPlan): Layout
   // Plotting stations at the forward console: their plans go up on the viewscreen.
   for (const [i, k] of [0.34, 0.74].entries()) {
     const x = Math.round(r.x + r.w * k);
-    add({ id: `board-${i}`, kind: "whiteboard", group: "meeting", x, y: yb, facing: "back", pose: "draw", path: path(x, yb, laneB), activity: "plotting a plan on the viewscreen" });
+    add({
+      id: `board-${i}`,
+      kind: "whiteboard",
+      group: "meeting",
+      x,
+      y: yb,
+      facing: "back",
+      pose: "draw",
+      path: path(x, yb, laneB),
+      activity: "plotting a plan on the viewscreen",
+    });
   }
   // Helm and ops, facing the screen; a station on the starboard wall on a grand bridge.
   if (size !== "mini") {
     for (const [i, dx] of [-24, 24].entries()) {
       const x = cx + dx;
-      add({ id: `meet-${i}`, kind: "meeting-seat", group: "meeting", x, y: yf, facing: "back", pose: "sit-back", path: path(x, yf, laneM), activity: i ? "at ops on the bridge" : "at the helm" });
+      add({
+        id: `meet-${i}`,
+        kind: "meeting-seat",
+        group: "meeting",
+        x,
+        y: yf,
+        facing: "back",
+        pose: "sit-back",
+        path: path(x, yf, laneM),
+        activity: i ? "at ops on the bridge" : "at the helm",
+      });
       b.prop(`meet-chair-${i}`, "meeting-chair-back", x - 8, yf - 14, yf + 2);
       const rect = { x: x - 12, y: yf - 24, w: 24, h: 14 };
       plan.consoles.push({ kind: i ? "ops" : "helm", rect });
@@ -231,8 +252,21 @@ function buildBridge(b: Builder, r: Rect, hallY: number, plan: ShipPlan): Layout
     plan.helm = plan.consoles[0]!.rect;
     if (size === "grand" && r.w >= 210) {
       // A station on the starboard wall, the science station to port.
-      for (const [id, x, kind] of [["meet-2", r.x + r.w - 18, "side"], ["meet-3", r.x + 40, "science"]] as const) {
-        add({ id, kind: "meeting-seat", group: "meeting", x, y: yf - 2, facing: "back", pose: "sit-back", path: path(x, yf - 2, laneM), activity: kind === "science" ? "at the science station" : "at a bridge station" });
+      for (const [id, x, kind] of [
+        ["meet-2", r.x + r.w - 18, "side"],
+        ["meet-3", r.x + 40, "science"],
+      ] as const) {
+        add({
+          id,
+          kind: "meeting-seat",
+          group: "meeting",
+          x,
+          y: yf - 2,
+          facing: "back",
+          pose: "sit-back",
+          path: path(x, yf - 2, laneM),
+          activity: kind === "science" ? "at the science station" : "at a bridge station",
+        });
         b.prop(`${id.replace("meet", "meet-chair")}`, "meeting-chair-back", x - 8, yf - 16, yf);
         const rect = { x: x - 11, y: yf - 26, w: 22, h: 14 };
         plan.consoles.push({ kind: kind === "science" ? "science" : "side", rect });
@@ -252,9 +286,27 @@ function buildBridge(b: Builder, r: Rect, hallY: number, plan: ShipPlan): Layout
   plan.captain = { x: cx - 11, y: ys - 12, w: 22, h: 12 };
   for (const [i, dx] of [-24, 24].entries()) {
     const x = cx + dx;
-    add({ id: `boss-guest-${i}`, kind: "boss-guest", group: "boss", x, y: ys, facing: "back", pose: "sit-back", path: path(x, ys, laneM), activity: "going over a draft with you" });
+    add({
+      id: `boss-guest-${i}`,
+      kind: "boss-guest",
+      group: "boss",
+      x,
+      y: ys,
+      facing: "back",
+      pose: "sit-back",
+      path: path(x, ys, laneM),
+      activity: "going over a draft with you",
+    });
     b.prop(`guest-chair-${i}`, "guest-chair", x - 8, ys - 14, ys + 2);
-    plan.seats.push({ id: `boss-guest-${i}`, kind: "officer", x, y: ys, facing: "back", path: path(x, ys, laneM), rect: { x: x - 8, y: ys - 6, w: 16, h: 12 } });
+    plan.seats.push({
+      id: `boss-guest-${i}`,
+      kind: "officer",
+      x,
+      y: ys,
+      facing: "back",
+      path: path(x, ys, laneM),
+      rect: { x: x - 8, y: ys - 6, w: 16, h: 12 },
+    });
   }
   // Side panels between your chair and theirs.
   for (const x of [cx - 15, cx + 11]) plan.panels.push({ x, y: ys - 12, w: 4, h: 12 });
@@ -262,7 +314,17 @@ function buildBridge(b: Builder, r: Rect, hallY: number, plan: ShipPlan): Layout
   for (const [i, dx] of [52, -52].entries()) {
     const x = cx + dx;
     if (x < doorX + 18 || x > r.x + r.w - 14) continue;
-    add({ id: `present-${i}`, kind: "present", group: "present", x, y: ys - 6, facing: "front", pose: "stand", path: path(x, ys - 6, laneM), activity: "presenting a plan for your review" });
+    add({
+      id: `present-${i}`,
+      kind: "present",
+      group: "present",
+      x,
+      y: ys - 6,
+      facing: "front",
+      pose: "stand",
+      path: path(x, ys - 6, laneM),
+      activity: "presenting a plan for your review",
+    });
   }
   // The curved rail behind the command area: your "desk".
   const railX = Math.max(r.x + 30, cx - 56);
@@ -273,7 +335,17 @@ function buildBridge(b: Builder, r: Rect, hallY: number, plan: ShipPlan): Layout
   // The raised rear deck with the tactical station (red alert), on a grand bridge.
   if (size === "grand") {
     const y = desk.y + 34;
-    add({ id: "board-2", kind: "whiteboard", group: "meeting", x: cx, y, facing: "back", pose: "draw", path: path(cx, y, y + 6), activity: "at the tactical station" });
+    add({
+      id: "board-2",
+      kind: "whiteboard",
+      group: "meeting",
+      x: cx,
+      y,
+      facing: "back",
+      pose: "draw",
+      path: path(cx, y, y + 6),
+      activity: "at the tactical station",
+    });
     plan.seats.push({ id: "board-2", kind: "tactical", x: cx, y, facing: "back", path: path(cx, y, y + 6), rect: { x: cx - 8, y: y - 22, w: 16, h: 22 } });
     // On the rear deck: a panel either side of tactical, a display bank along the back wall.
     for (const x of [cx - 46, cx + 32]) {
@@ -357,7 +429,12 @@ function buildMuster(b: Builder, r: Rect, acc: Access, maxRows: number): void {
         y,
         facing: "front",
         pose: "sit-front",
-        path: [{ x: acc.aisleX, y: acc.hallY, c: true }, { x: acc.aisleX, y: y - 22 }, { x, y: y - 22 }, { x, y }],
+        path: [
+          { x: acc.aisleX, y: acc.hallY, c: true },
+          { x: acc.aisleX, y: y - 22 },
+          { x, y: y - 22 },
+          { x, y },
+        ],
         activity: "waiting for you",
         lift: 2,
       });
@@ -429,7 +506,18 @@ function buildHydroponics(b: Builder, r: Rect, acc: Access, plan: ShipPlan): voi
       [0, -8],
       [1, 8],
     ] as const) {
-      b.spot({ id: `garden-${i}-${k}`, kind: "bench", group: "lounge", x: cx + dx, y, facing: "front", pose: "sit-front", path: via(acc, y - 22, cx + dx, y), activity: "enjoying the garden", lift: 2 });
+      b.spot({
+        id: `garden-${i}-${k}`,
+        kind: "bench",
+        group: "lounge",
+        x: cx + dx,
+        y,
+        facing: "front",
+        pose: "sit-front",
+        path: via(acc, y - 22, cx + dx, y),
+        activity: "enjoying the garden",
+        lift: 2,
+      });
     }
   }
 }
@@ -456,7 +544,20 @@ function utilitiesAt(b: Builder, x: number, baseY: number, hallY: number): void 
   b.poke("printer", "printer", { x: x + 22, y: baseY - 26, w: 30, h: 26 });
   b.prop("bin", "bin", x + 54, baseY - 14, baseY + 1);
   b.poke("bin", "bin", { x: x + 54, y: baseY - 14, w: 16, h: 16 });
-  b.spot({ id: "cooler", kind: "cooler", group: "break", x: x + 8, y: baseY + 4, facing: "back", pose: "cup", path: [{ x: x + 8, y: hallY, c: true }, { x: x + 8, y: baseY + 4 }], activity: "chatting at the water cooler" });
+  b.spot({
+    id: "cooler",
+    kind: "cooler",
+    group: "break",
+    x: x + 8,
+    y: baseY + 4,
+    facing: "back",
+    pose: "cup",
+    path: [
+      { x: x + 8, y: hallY, c: true },
+      { x: x + 8, y: baseY + 4 },
+    ],
+    activity: "chatting at the water cooler",
+  });
 }
 
 /** The food synthesizer stands on the galley counter between the kettle and the microwave. */
@@ -477,7 +578,17 @@ function freeRuns(segments: WallSegment[], busy: [number, number][], minDepth = 
   for (const s of segments) {
     if (s.depth < minDepth) continue;
     let runs: [number, number][] = [[s.x0 + 6, s.x1 - 6]];
-    for (const [a, z] of busy) runs = runs.flatMap(([p, q]) => (z <= p || a >= q ? [[p, q] as [number, number]] : ([[p, a], [z, q]] as [number, number][]).filter(([u, v]) => v - u > 0)));
+    for (const [a, z] of busy)
+      runs = runs.flatMap(([p, q]) =>
+        z <= p || a >= q
+          ? [[p, q] as [number, number]]
+          : (
+              [
+                [p, a],
+                [z, q],
+              ] as [number, number][]
+            ).filter(([u, v]) => v - u > 0),
+      );
     for (const [p, q] of runs) out.push({ x0: p, x1: q, depth: s.depth });
   }
   return out;
@@ -528,7 +639,9 @@ function suitLocker(L: Layout, plan: ShipPlan): void {
   const x1 = Math.min(L.W - plan.edgeX - 2, d.x + d.w + 120);
   const near = { x: d.x + d.w / 2, y: d.y + d.h + 30 };
   // Close to the airlock if there's floor for it, else the nearest free floor on the deck.
-  plan.airlock = freeFloor(L, 16, 32, near, { x: x0, y: 0, w: x1 - x0, h: d.y + d.h + 140 }) ?? freeFloor(L, 16, 32, near, { x: plan.edgeX + 2, y: 0, w: L.W - 2 * plan.edgeX - 4, h: L.H - plan.edgeY });
+  plan.airlock =
+    freeFloor(L, 16, 32, near, { x: x0, y: 0, w: x1 - x0, h: d.y + d.h + 140 }) ??
+    freeFloor(L, 16, 32, near, { x: plan.edgeX + 2, y: 0, w: L.W - 2 * plan.edgeX - 4, h: L.H - plan.edgeY });
 }
 
 // ------------------------------------------------------------------ floor space (for small fixtures)
@@ -575,7 +688,20 @@ const SIZE: Partial<Record<PropPlacement["kind"], [number, number]>> = {
 function freeFloor(L: Layout, w: number, h: number, near: Point, within: Rect): Rect | null {
   const taken: Rect[] = [];
   for (const p of L.props) {
-    const [sw, sh] = SIZE[p.kind] ?? [(p.w ?? 16) + 2, p.kind === "glass-front" ? 11 : p.kind === "kitchen-counter" ? 36 : p.kind === "kitchen-island" ? 26 : p.kind === "planter" ? 20 : p.kind === "putting-green" ? 14 : 30];
+    const [sw, sh] = SIZE[p.kind] ?? [
+      (p.w ?? 16) + 2,
+      p.kind === "glass-front"
+        ? 11
+        : p.kind === "kitchen-counter"
+          ? 36
+          : p.kind === "kitchen-island"
+            ? 26
+            : p.kind === "planter"
+              ? 20
+              : p.kind === "putting-green"
+                ? 14
+                : 30,
+    ];
     taken.push({ x: p.x - 2, y: p.y - 2, w: sw + 4, h: sh + 4 });
   }
   for (const pl of L.plants) taken.push({ x: pl.x, y: pl.y, w: pl.sprite === "LARGE_PLANT" ? 32 : 16, h: Math.max(16, pl.z - pl.y + 2) });
@@ -770,7 +896,8 @@ function widePlan(W: number, H: number, threads: number): Layout {
   if (hydro) {
     const y = stern ? hy + 12 : hy + 12 + belowH + 16;
     buildHydroponics(b, { x: c2x, y, w: c2w, h: FB - 6 - y }, { hallY: hy, aisleX: a12 }, plan);
-  } else if (stern && fullBelow >= 50 && !b.rooms.some((r) => r.kind === "library")) buildQuarters(b, { x: c2x, y: hy + 14, w: c2w, h: fullBelow - 2 }, { hallY: hy, aisleX: a12 });
+  } else if (stern && fullBelow >= 50 && !b.rooms.some((r) => r.kind === "library"))
+    buildQuarters(b, { x: c2x, y: hy + 14, w: c2w, h: fullBelow - 2 }, { hallY: hy, aisleX: a12 });
 
   // The bow: the bridge under the viewscreen (your office); the muster station below it,
   // the engine room under the bridge when there's height to spare.
@@ -800,7 +927,8 @@ function widePlan(W: number, H: number, threads: number): Layout {
     if (!b.server && c1w - 80 >= 60) plan.core = buildEngine(b, { x: c1x + 78, y: FB - 4 - sh, w: c1w - 80, h: sh }, false);
     else {
       const row = ["PLANT", "POT", "PLANT_2", "CACTUS"] as const;
-      for (let i = 0, x = c1x + 84; x + 16 <= c1x + c1w - 4 && i < row.length; i++, x += 34) b.plant(row[i]!, x, row[i] === "POT" ? FB - 20 : FB - 36, i % 2 === 0);
+      for (let i = 0, x = c1x + 84; x + 16 <= c1x + c1w - 4 && i < row.length; i++, x += 34)
+        b.plant(row[i]!, x, row[i] === "POT" ? FB - 20 : FB - 36, i % 2 === 0);
     }
   }
   // Short panels: the engine room in the gap under the crew stations, or under your cabin.
@@ -841,7 +969,8 @@ function widePlan(W: number, H: number, threads: number): Layout {
     if (slot.w >= 72) eventArea = buildCargo(slot, plan);
   }
   const loungeFree = lounge.y + lounge.h - (tvParts.couch.y + tvParts.couch.h + 6);
-  eventArea ??= loungeFree >= 70 || games === null ? { x: lounge.x + 16, y: tvParts.couch.y + tvParts.couch.h + 4, w: lounge.w - 32, h: Math.max(26, loungeFree) } : games;
+  eventArea ??=
+    loungeFree >= 70 || games === null ? { x: lounge.x + 16, y: tvParts.couch.y + tvParts.couch.h + 4, w: lounge.w - 32, h: Math.max(26, loungeFree) } : games;
   const L = finish(b, W, H, false, segments, net, {
     meeting,
     whiteboard,
@@ -996,7 +1125,8 @@ function portraitPlan(W: number, H: number, threads: number): Layout | null {
         const sTop = waiting.y + waiting.h + 6;
         const sw = Math.min(waiting.x + waiting.w - (x0 + 78), 180);
         utilitiesAt(b, x0 + 2, rect.y + rect.h - 4, above);
-        if (sw >= 60 && rect.y + rect.h - sTop >= 34) plan.core = buildEngine(b, { x: x0 + 78, y: sTop, w: sw, h: Math.min(52, rect.y + rect.h - sTop) }, false);
+        if (sw >= 60 && rect.y + rect.h - sTop >= 34)
+          plan.core = buildEngine(b, { x: x0 + 78, y: sTop, w: sw, h: Math.min(52, rect.y + rect.h - sTop) }, false);
         break;
       }
     }

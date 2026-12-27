@@ -155,7 +155,12 @@ function fight(d: Duel, k: number): { a: Point & { up: number }; h: Point & { up
   if (k >= 4 && k < 4.6) aUp = Math.sin((Math.PI * (k - 4)) / 0.6) * 8;
   if (k >= 13 && k < 13.5) hUp = Math.sin((Math.PI * (k - 13)) / 0.5) * 9;
   const vault = k > SWAP - FIGHT - 0.2 && k < SWAP - FIGHT + 1.2;
-  return { a: { x: ax, y: d.lane, up: aUp }, h: { x: hx, y: d.lane, up: hUp }, legs: wave < 0.35 ? 2 : Math.floor(k * 5) % 2 ? 1 : 0, meet: k >= 1 && !vault && wave < 0.14 };
+  return {
+    a: { x: ax, y: d.lane, up: aUp },
+    h: { x: hx, y: d.lane, up: hUp },
+    legs: wave < 0.35 ? 2 : Math.floor(k * 5) % 2 ? 1 : 0,
+    meet: k >= 1 && !vault && wave < 0.14,
+  };
 }
 
 /** Walking from a to b at 30 px/s from `start`: where they are, and whether they've got there. */
@@ -236,7 +241,8 @@ function castAt(d: Duel, t: number): Cast | null {
   // The hat: off over the top of the slip and back down onto his head.
   const span = UP + 0.6 - SLIP;
   const hu = (T - SLIP) / span;
-  const hat = T >= SLIP && hu < 1 ? { x: end.a.x, y: d.lane - 32 - Math.sin(Math.PI * hu) * 26, flip: Math.floor(T * 7) % 2 === 1 } : { x: NaN, y: NaN, flip: false };
+  const hat =
+    T >= SLIP && hu < 1 ? { x: end.a.x, y: d.lane - 32 - Math.sin(Math.PI * hu) * 26, flip: Math.floor(T * 7) % 2 === 1 } : { x: NaN, y: NaN, flip: false };
   // The mug: drifting (or, with gravity on, rolling) in from the side, then off and away.
   let cup: Cast["cup"] = null;
   const zeroG = fk > 0.2;
@@ -340,7 +346,18 @@ function admiralHat(): HTMLCanvasElement {
     const g = new Grid(16, 8);
     g.rect(0, 6, 16, 2, A.hat).hline(0, 7, 16, A.gold).set(0, 5, A.hat).set(15, 5, A.hat);
     g.rrect(4, 2, 8, 5, A.hat, 2).hline(5, 2, 5, A.hatHi).hline(4, 5, 8, A.gold).set(9, 3, A.gold);
-    for (const [x, y, hi] of [[4, 1, 0], [3, 0, 0], [2, 0, 1], [3, 1, 1], [2, 1, 0], [1, 1, 0], [1, 2, 1], [0, 2, 0], [0, 3, 0]] as const) g.set(x, y, hi ? A.plumeHi : A.plume);
+    for (const [x, y, hi] of [
+      [4, 1, 0],
+      [3, 0, 0],
+      [2, 0, 1],
+      [3, 1, 1],
+      [2, 1, 0],
+      [1, 1, 0],
+      [1, 2, 1],
+      [0, 2, 0],
+      [0, 3, 0],
+    ] as const)
+      g.set(x, y, hi ? A.plumeHi : A.plume);
     return done(g);
   });
 }
@@ -581,7 +598,8 @@ export function duelDecor(ctx: CanvasRenderingContext2D, L: Layout, plan: ShipPl
         fill(ctx, -1, 0, 2, 1, "#ff9a3d");
         ctx.restore();
         // A few drops of coffee keeping it company.
-        for (let i = 0; i < 3; i++) fill(ctx, Math.round(m.x + Math.sin(t * 2 + i * 2.1) * 5), Math.round(m.y - 3 + Math.cos(t * 1.7 + i) * 3), 1, 1, "#6b3f22");
+        for (let i = 0; i < 3; i++)
+          fill(ctx, Math.round(m.x + Math.sin(t * 2 + i * 2.1) * 5), Math.round(m.y - 3 + Math.cos(t * 1.7 + i) * 3), 1, 1, "#6b3f22");
       },
     });
   }

@@ -66,7 +66,11 @@ function spots(L: Layout): Spots {
 function clearSpot(L: Layout, y: number): { x: number; y: number } | null {
   const A = L.eventArea;
   // Fixtures, desks and the roomba's home corner (it would sit on the feather).
-  const taken: Rect[] = [...L.pokeables.map((p) => p.rect), ...L.desks.map((d) => ({ x: d.x, y: d.y - 12, w: 48, h: 60 })), { x: A.x + A.w - 24, y: A.y + A.h - 14, w: 28, h: 18 }];
+  const taken: Rect[] = [
+    ...L.pokeables.map((p) => p.rect),
+    ...L.desks.map((d) => ({ x: d.x, y: d.y - 12, w: 48, h: 60 })),
+    { x: A.x + A.w - 24, y: A.y + A.h - 14, w: 28, h: 18 },
+  ];
   for (let x = Math.round(L.W * 0.72); x > 20; x -= 12) {
     if (!taken.some((r) => x + 8 > r.x && x - 2 < r.x + r.w && y + 3 > r.y && y - 3 < r.y + r.h)) return { x, y };
   }
@@ -76,7 +80,8 @@ function clearSpot(L: Layout, y: number): { x: number; y: number } | null {
 export function eggClickables(L: Layout): SceneryClickable[] {
   const s = spots(L);
   const out: SceneryClickable[] = [];
-  if (s.button) out.push({ id: "egg-button", rect: { x: s.button.x - 1, y: s.button.y - 1, w: s.button.w + 2, h: s.button.h + 2 }, hover: SAY.hover.button, secret: true });
+  if (s.button)
+    out.push({ id: "egg-button", rect: { x: s.button.x - 1, y: s.button.y - 1, w: s.button.w + 2, h: s.button.h + 2 }, hover: SAY.hover.button, secret: true });
   if (s.light) out.push({ id: "egg-light", rect: { x: s.light.x - 4, y: s.light.y - 4, w: 9, h: 8 }, hover: SAY.hover.light, secret: true });
   if (s.feather) out.push({ id: "egg-feather", rect: { x: s.feather.x - 2, y: s.feather.y - 3, w: 10, h: 6 }, hover: SAY.hover.feather, secret: true });
   return out;
@@ -97,13 +102,22 @@ function start(kind: Kind, act: SceneryActions): string | null {
   const s = spots(L);
   egg = { kind, t0: act.t };
   if (kind === "sway") {
-    for (const [i, p] of act.near(L.W / 2, L.H / 2, L.W).slice(0, 2).entries()) act.say(p.id, pick(SAY.sway), 2.6, 1.4 + i * 2.6);
+    for (const [i, p] of act
+      .near(L.W / 2, L.H / 2, L.W)
+      .slice(0, 2)
+      .entries())
+      act.say(p.id, pick(SAY.sway), 2.6, 1.4 + i * 2.6);
     act.say("boss", SAY.swayBoss, 2.6, 6.6);
     return "sl-egg-sway";
   }
   if (kind === "saucer") {
     const win = L.wall.windows[L.wall.windows.length - 1];
-    if (win) for (const [i, p] of act.near(win.x, win.y + 80, 260).slice(0, 2).entries()) act.say(p.id, pick(SAY.saucer), 2.8, 5.2 + i * 2.4);
+    if (win)
+      for (const [i, p] of act
+        .near(win.x, win.y + 80, 260)
+        .slice(0, 2)
+        .entries())
+        act.say(p.id, pick(SAY.saucer), 2.8, 5.2 + i * 2.4);
     act.say("boss", SAY.saucerBoss, 2.6, 10);
     return "sl-egg-saucer";
   }
@@ -154,7 +168,9 @@ function spr(key: string, w: number, h: number, draw: (g: Grid) => void, outline
 
 const buttonSprite = (down: boolean) =>
   spr(`button-${down}`, 5, 8, (g) => {
-    g.rect(0, 0, 5, 5, C.steel).rect(1, down ? 2 : 1, 3, 3, "#e5484d").set(1, down ? 2 : 1, "#ff9a9a");
+    g.rect(0, 0, 5, 5, C.steel)
+      .rect(1, down ? 2 : 1, 3, 3, "#e5484d")
+      .set(1, down ? 2 : 1, "#ff9a9a");
     // The little sign under it.
     g.rect(0, 6, 5, 2, C.plasterHi).hline(1, 7, 3, "#e5484d");
   });

@@ -14,7 +14,17 @@ import { createRoot } from "react-dom/client";
 import { OfficeView } from "../office/OfficeView.tsx";
 import { showCatalog } from "./catalog.ts";
 import type { Party, PetDaySetting } from "../contract.ts";
-import { fetchAtmochiPet, fetchAtmochiSprite, fetchMutualActors, fetchProfile, fetchSprite, fetchSpriteActors, normalizeIdentifier, resolveDid, type Fetcher } from "../office/rpg/atproto.ts";
+import {
+  fetchAtmochiPet,
+  fetchAtmochiSprite,
+  fetchMutualActors,
+  fetchProfile,
+  fetchSprite,
+  fetchSpriteActors,
+  normalizeIdentifier,
+  resolveDid,
+  type Fetcher,
+} from "../office/rpg/atproto.ts";
 import { setParty, setSheetLoader } from "../office/rpg/party.ts";
 import { setMutualPets, setOfficePet, setPetLoader } from "../office/rpg/pet.ts";
 import { DEFAULT_PET_DAY, PET_DAYS } from "../office/rpg/petDay.ts";
@@ -69,16 +79,41 @@ if (q.get("catalog") === "1") {
   const onPetDay = q.get("petday") === "1";
   // So the announcement shows on every load.
   if (onPetDay) localStorage.removeItem(`${key}:pet-day-announced`);
-  const standIns = onPetDay ? ["Juniper", "Rowan", "Sorrel", "Tansy", "Yarrow", "Bramble"].map((name, i) => ({ did: `did:plc:${"abcdef"[i]!.repeat(24)}`, handle: `${name.toLowerCase()}.example`, displayName: name })) : [];
+  const standIns = onPetDay
+    ? ["Juniper", "Rowan", "Sorrel", "Tansy", "Yarrow", "Bramble"].map((name, i) => ({
+        did: `did:plc:${"abcdef"[i]!.repeat(24)}`,
+        handle: `${name.toLowerCase()}.example`,
+        displayName: name,
+      }))
+    : [];
   const giveBlobPets = (mutuals: Party["mutuals"]) => {
     const colors = ["lavender", "mint", "peach", "sky", "butter", "rose"];
-    setMutualPets(Object.fromEntries(mutuals.map((m, i) => [m.did, { did: m.did, handle: m.handle, name: `${m.displayName}'s blob`, form: "blob", color: colors[i % colors.length]!, spriteCid: null, animationSpeed: 200 }])));
+    setMutualPets(
+      Object.fromEntries(
+        mutuals.map((m, i) => [
+          m.did,
+          {
+            did: m.did,
+            handle: m.handle,
+            name: `${m.displayName}'s blob`,
+            form: "blob",
+            color: colors[i % colors.length]!,
+            spriteCid: null,
+            animationSpeed: 200,
+          },
+        ]),
+      ),
+    );
   };
   const loadParty = async (handle: string, crew: Party["crew"], petDay: PetDaySetting = defaultPetDay): Promise<Party> => {
     const id = normalizeIdentifier(handle);
     const did = id ? await resolveDid(fetcher, id) : null;
     if (!did) return { handle, crew, ...stamp(petDay), you: null, mutuals: [], pet: null, error: handle ? `Couldn't find @${handle}.` : null };
-    const [profile, sprite, mutuals] = await Promise.all([fetchProfile(fetcher, did), fetchSprite(fetcher, did).catch(() => null), fetchMutualActors(fetcher, did).catch(() => [])]);
+    const [profile, sprite, mutuals] = await Promise.all([
+      fetchProfile(fetcher, did),
+      fetchSprite(fetcher, did).catch(() => null),
+      fetchMutualActors(fetcher, did).catch(() => []),
+    ]);
     const pet = await fetchAtmochiPet(fetcher, did, profile.handle).catch(() => null);
     // For trying a full hall without the mutuals: any characters from the registry.
     const n = Number(q.get("cast") ?? 0);
@@ -88,7 +123,15 @@ if (q.get("catalog") === "1") {
       const picks = Array.from({ length: Math.min(n, all.length) }, (_, i) => all[(i * step + 3) % all.length]!);
       mutuals.splice(0, mutuals.length, ...picks.map((d, i) => ({ did: d, handle: `adventurer-${i + 1}.example`, displayName: `Adventurer ${i + 1}` })));
     }
-    return { handle, crew, ...stamp(petDay), you: { ...profile, hasSprite: sprite !== null }, mutuals, pet, error: sprite ? null : `@${profile.handle} has no rpg.actor sprite yet.` };
+    return {
+      handle,
+      crew,
+      ...stamp(petDay),
+      you: { ...profile, hasSprite: sprite !== null },
+      mutuals,
+      pet,
+      error: sprite ? null : `@${profile.handle} has no rpg.actor sprite yet.`,
+    };
   };
   const show = (party: Party | null) => {
     if (party) {
@@ -101,31 +144,34 @@ if (q.get("catalog") === "1") {
   };
   const onParty = (handle: string, crew: Party["crew"], petDay?: PetDaySetting) => loadParty(handle, crew, petDay).then(show);
   const render = (party: Party | null) =>
-  root.render(
-    <OfficeView
-      party={party}
-      onParty={onParty}
-      storageKey={key}
-      threads={[]}
-      loading={false}
-      usage={null}
-      usageLoading={false}
-      news={[]}
-      newsSource=""
-      newsEnabled={false}
-      inbox={{ enabled: false, available: false, sources: [], items: [] }}
-      weather={null}
-      onRecap={async () => null}
-      onOpenThread={noop}
-      onNewThread={noop}
-      onOpenUrl={noop}
-      onRefreshUsage={noop}
-      buddyOn={false}
-      onBuddy={noop}
-    />,
-  );
+    root.render(
+      <OfficeView
+        party={party}
+        onParty={onParty}
+        storageKey={key}
+        threads={[]}
+        loading={false}
+        usage={null}
+        usageLoading={false}
+        news={[]}
+        newsSource=""
+        newsEnabled={false}
+        inbox={{ enabled: false, available: false, sources: [], items: [] }}
+        weather={null}
+        onRecap={async () => null}
+        onOpenThread={noop}
+        onNewThread={noop}
+        onOpenUrl={noop}
+        onRefreshUsage={noop}
+        buddyOn={false}
+        onBuddy={noop}
+      />,
+    );
   render(null);
   const crew = q.get("crew") === "generic" ? "generic" : "mutuals";
-  if (q.has("actor")) void onParty(q.get("actor")!, crew).catch(() => show({ handle: q.get("actor")!, crew, ...stamp(defaultPetDay), you: null, mutuals: [], error: "Couldn't reach the network." }));
+  if (q.has("actor"))
+    void onParty(q.get("actor")!, crew).catch(() =>
+      show({ handle: q.get("actor")!, crew, ...stamp(defaultPetDay), you: null, mutuals: [], error: "Couldn't reach the network." }),
+    );
   else show({ handle: "", crew, ...stamp(defaultPetDay), you: null, mutuals: standIns, error: null });
 }

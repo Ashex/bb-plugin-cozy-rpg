@@ -77,7 +77,8 @@ function towelSpot(L: Layout, near: number, beach: { y0: number; y1: number }): 
   // The hermit crab's home corner (the office's roomba dock): it would sit on the flip-flop.
   const A = L.eventArea;
   const dock = { x: A.x + A.w - 24, y: A.y + A.h - 14, w: 28, h: 18 };
-  const blocked = (r: Rect) => [...L.rooms.map((m) => m.rect), ...towels, dock].some((q) => r.x < q.x + q.w + 4 && q.x < r.x + r.w + 4 && r.y < q.y + q.h + 4 && q.y < r.y + r.h + 4);
+  const blocked = (r: Rect) =>
+    [...L.rooms.map((m) => m.rect), ...towels, dock].some((q) => r.x < q.x + q.w + 4 && q.x < r.x + r.w + 4 && r.y < q.y + q.h + 4 && q.y < r.y + r.h + 4);
   for (let d = 0; d < L.W; d += 10) {
     for (const cx of [near - d, near + d]) {
       const r = { x: cx - 20, y, w: 38, h: 12 };
@@ -130,7 +131,11 @@ function start(kind: Kind, act: SceneryActions): string | null {
   if (kind === "sunbather") {
     if (!s.towel) return null;
     egg = { kind, t0: act.t };
-    for (const [i, p] of act.near(s.towel.x + s.towel.w / 2, s.towel.y, 240).slice(0, 2).entries()) act.say(p.id, pick(SAY.sunbather), 3, 2.6 + i * 4);
+    for (const [i, p] of act
+      .near(s.towel.x + s.towel.w / 2, s.towel.y, 240)
+      .slice(0, 2)
+      .entries())
+      act.say(p.id, pick(SAY.sunbather), 3, 2.6 + i * 4);
     act.say("boss", SAY.sunbatherBoss, 3, 11);
     return "bv-egg-steps";
   }

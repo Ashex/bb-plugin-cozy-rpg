@@ -195,7 +195,12 @@ export function screenFor(style: DeskStyle, side: "north" | "south", variant = 0
       // Dual flat screens.
       return front
         ? {
-            canvas: once("opus-front", () => layered(32, 32, [[flatFront("black").toCanvas(), 0, 0], [flatFront("black").toCanvas(), 16, 0]])),
+            canvas: once("opus-front", () =>
+              layered(32, 32, [
+                [flatFront("black").toCanvas(), 0, 0],
+                [flatFront("black").toCanvas(), 16, 0],
+              ]),
+            ),
             dx: -8,
             dy: 0,
             screens: [
@@ -203,7 +208,17 @@ export function screenFor(style: DeskStyle, side: "north" | "south", variant = 0
               { x: 18, y: 2, w: 12, h: 9 },
             ],
           }
-        : { canvas: once("opus-back", () => layered(32, 32, [[flatBack("black").toCanvas(), 0, 0], [flatBack("black").toCanvas(), 16, 0]])), dx: -8, dy: 0, screens: [] };
+        : {
+            canvas: once("opus-back", () =>
+              layered(32, 32, [
+                [flatBack("black").toCanvas(), 0, 0],
+                [flatBack("black").toCanvas(), 16, 0],
+              ]),
+            ),
+            dx: -8,
+            dy: 0,
+            screens: [],
+          };
     case "haiku":
       return front
         ? { canvas: cache.get("screen-laptop-front", laptopFront), dx: -1, dy: 12, screens: [{ x: 4, y: 3, w: 10, h: 5 }] }
@@ -222,7 +237,12 @@ export function screenFor(style: DeskStyle, side: "north" | "south", variant = 0
       const kind = (["black", "silver", "black", "big", "white", "silver"] as Flat[])[variant % 6]!;
       const big = kind === "big";
       return front
-        ? { canvas: cache.get(`flat-front-${kind}`, () => flatFront(kind)), dx: big ? -3 : 0, dy: 0, screens: [{ x: 2, y: 2, w: big ? 18 : 12, h: big ? 11 : 9 }] }
+        ? {
+            canvas: cache.get(`flat-front-${kind}`, () => flatFront(kind)),
+            dx: big ? -3 : 0,
+            dy: 0,
+            screens: [{ x: 2, y: 2, w: big ? 18 : 12, h: big ? 11 : 9 }],
+          }
         : { canvas: cache.get(`flat-back-${kind}`, () => flatBack(kind)), dx: big ? -3 : 0, dy: 0, screens: [] };
     }
   }

@@ -155,7 +155,17 @@ export function boards(
 }
 
 /** A plaid patch (buffalo-check style) in two colors plus the dark crossing. */
-export function plaidFill(g: Grid, x: number, y: number, w: number, h: number, a: string = C.plaid, b: string = C.plaidDk, k: string = C.plaidBk, cell = 2): void {
+export function plaidFill(
+  g: Grid,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  a: string = C.plaid,
+  b: string = C.plaidDk,
+  k: string = C.plaidBk,
+  cell = 2,
+): void {
   for (let j = 0; j < h; j++) {
     for (let i = 0; i < w; i++) {
       const ci = Math.floor(i / cell) % 2;

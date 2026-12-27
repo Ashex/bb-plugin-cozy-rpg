@@ -49,7 +49,21 @@ function placeFood(s: NoodleState): void {
 }
 
 export function initNoodle(seed: number): NoodleState {
-  const s: NoodleState = { status: "play", score: 0, lives: 3, tick: 0, seed, sfx: [], body: startBody(), dir: "right", turns: [], food: -1, wait: 12, grow: 0, crash: 0 };
+  const s: NoodleState = {
+    status: "play",
+    score: 0,
+    lives: 3,
+    tick: 0,
+    seed,
+    sfx: [],
+    body: startBody(),
+    dir: "right",
+    turns: [],
+    food: -1,
+    wait: 12,
+    grow: 0,
+    crash: 0,
+  };
   placeFood(s);
   return s;
 }

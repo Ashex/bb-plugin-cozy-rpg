@@ -121,7 +121,11 @@ export function eggClick(id: string, act: SceneryActions): string | null {
       const b = croissantTable(plan);
       if (!b || since(EGG.heistAt, t, RESTOCK) >= 0) return null;
       EGG.heistAt = t;
-      chatter(act, b.x, b.y, 120, [[1.4, LINES.heist[0]!], [3.8, LINES.heist[1]!], [6.2, LINES.heist[2]!]]);
+      chatter(act, b.x, b.y, 120, [
+        [1.4, LINES.heist[0]!],
+        [3.8, LINES.heist[1]!],
+        [6.2, LINES.heist[2]!],
+      ]);
       return "cafe-heist";
     }
     case "egg-note": {
@@ -140,7 +144,11 @@ export function eggClick(id: string, act: SceneryActions): string | null {
       const s = buskSpot(plan);
       if (!s || since(EGG.buskAt, t, BUSK) >= 0) return null;
       EGG.buskAt = t;
-      chatter(act, s.x, s.y, 200, [[5, LINES.busk[0]!], [11, LINES.busk[1]!], [17.5, LINES.busk[2]!]]);
+      chatter(act, s.x, s.y, 200, [
+        [5, LINES.busk[0]!],
+        [11, LINES.busk[1]!],
+        [17.5, LINES.busk[2]!],
+      ]);
       return "cafe-accordion";
     }
   }
@@ -195,11 +203,17 @@ function pigeonSprite(frame: 0 | 1): HTMLCanvasElement {
 }
 
 const noteSprite = () =>
-  sprite("egg-note", 7, 7, (g) => {
-    // A curling yellow sticky note, scrawled in red.
-    g.rect(0, 0, 7, 7, "#f4dc8a").set(6, 6, "#d8bd62").set(5, 6, "#e6cc74");
-    g.hline(1, 2, 5, "#c23544").hline(1, 4, 4, "#c23544");
-  }, false);
+  sprite(
+    "egg-note",
+    7,
+    7,
+    (g) => {
+      // A curling yellow sticky note, scrawled in red.
+      g.rect(0, 0, 7, 7, "#f4dc8a").set(6, 6, "#d8bd62").set(5, 6, "#e6cc74");
+      g.hline(1, 2, 5, "#c23544").hline(1, 4, 4, "#c23544");
+    },
+    false,
+  );
 
 const caseSprite = () =>
   sprite("egg-case", 12, 6, (g) => {
@@ -211,7 +225,10 @@ function accordionSprite(stretch: number): HTMLCanvasElement {
   const w = 8 + stretch;
   return sprite(`egg-accordion-${stretch}`, w, 8, (g) => {
     // Two red end boxes and the pleated bellows between them.
-    g.rect(0, 0, 3, 8, "#c23544").rect(w - 3, 0, 3, 8, "#c23544").set(1, 2, C.chromeHi).set(1, 5, C.chromeHi);
+    g.rect(0, 0, 3, 8, "#c23544")
+      .rect(w - 3, 0, 3, 8, "#c23544")
+      .set(1, 2, C.chromeHi)
+      .set(1, 5, C.chromeHi);
     for (let x = 3; x < w - 3; x++) g.vline(x, 1, 6, x % 2 ? C.cream : C.creamLo);
   });
 }
@@ -232,7 +249,16 @@ const noSignal = () =>
     for (let i = 0; i < 7; i++) g.set(1 + i, i, "#e5484d");
   });
 
-const BUSKER: Look = { key: "cafe-busker", skin: "#e0ac84", hair: "#3b2a22", hairStyle: "crop", shirt: "#2f3a5a", pants: "#2a2a34", accessory: "beanie", accent: "#c23544" };
+const BUSKER: Look = {
+  key: "cafe-busker",
+  skin: "#e0ac84",
+  hair: "#3b2a22",
+  hairStyle: "crop",
+  shirt: "#2f3a5a",
+  pants: "#2a2a34",
+  accessory: "beanie",
+  accent: "#c23544",
+};
 
 // ------------------------------------------------------------------ drawing
 

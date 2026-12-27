@@ -9,18 +9,7 @@ import { bevelRect, crystalShard, ditherRect, Grid, h2, mix, OUTLINE, P, RES, si
 // ------------------------------------------------------------------ 32-bit micro-detail helpers
 
 /** Horizontal or vertical 32-bit wood planking with subtle grain & specular ticks. */
-function woodPlanks(
-  g: Grid,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  hi: string,
-  mid: string,
-  lo: string,
-  step = 6,
-  horizontal = true,
-): void {
+function woodPlanks(g: Grid, x: number, y: number, w: number, h: number, hi: string, mid: string, lo: string, step = 6, horizontal = true): void {
   bevelRect(g, x, y, w, h, mid, hi, lo);
   if (horizontal) {
     for (let py = y + step; py < y + h - 1; py += step) {
@@ -63,17 +52,7 @@ function stoneBlocks(g: Grid, x: number, y: number, w: number, h: number, rowH =
 }
 
 /** Diamond-tufted velvet upholstery field with recessed buttons & top sheen. */
-function tuftedVelvet(
-  g: Grid,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  hi: string,
-  mid: string,
-  lo: string,
-  dk: string,
-): void {
+function tuftedVelvet(g: Grid, x: number, y: number, w: number, h: number, hi: string, mid: string, lo: string, dk: string): void {
   bevelRect(g, x, y, w, h, mid, hi, lo);
   if (h >= 6) g.hline(x + 2, y + 1, w - 4, hi);
   if (h >= 8) g.hline(x + 2, y + h - 2, w - 4, dk);
@@ -95,16 +74,7 @@ function goldStuds(g: Grid, x0: number, y: number, x1: number, step = 6): void {
 }
 
 /** Jewel-toned apothecary potion flask with cork stopper and specular gleam. */
-function potionBottle(
-  g: Grid,
-  x: number,
-  y: number,
-  bw: number,
-  bh: number,
-  hi: string,
-  mid: string,
-  lo: string,
-): void {
+function potionBottle(g: Grid, x: number, y: number, bw: number, bh: number, hi: string, mid: string, lo: string): void {
   const cx = x + Math.floor(bw / 2);
   // Cork & glass neck.
   g.rect(cx - 1, y, 2, 2, P.oakHi);
@@ -251,7 +221,11 @@ function scryingMirrorTv(p: PropPlacement, L: Layout, classic: () => HTMLCanvasE
         const dy = cabY + 8;
         const dh = Math.max(6, cabH - 12);
         bevelRect(g, dx, dy, dw, dh, P.mahogLo, P.mahogHi, P.mahogDk);
-        g.rect(dx + Math.floor(dw / 2) - 3, dy + Math.floor(dh / 2) - 1, 6, 2, P.goldMid).set(dx + Math.floor(dw / 2) - 2, dy + Math.floor(dh / 2) - 1, P.goldHi);
+        g.rect(dx + Math.floor(dw / 2) - 3, dy + Math.floor(dh / 2) - 1, 6, 2, P.goldMid).set(
+          dx + Math.floor(dw / 2) - 2,
+          dy + Math.floor(dh / 2) - 1,
+          P.goldHi,
+        );
       }
       // Carved lion-paw brass feet.
       g.rect(cabX + 4, h - 5, 7, 4, P.goldLo).hline(cabX + 5, h - 5, 5, P.goldHi);
@@ -918,7 +892,9 @@ function elixirAutomaton(classic: () => HTMLCanvasElement): HTMLCanvasElement {
     // Ornate carved lion-claw feet & scalloped open apron arch at bottom (y = 81..86)
     g.hline(6, 81, w - 12, P.goldLo);
     g.rect(4, 81, 9, 5, P.mahogLo).hline(5, 81, 7, P.goldHi).rect(3, 84, 10, 2, P.goldMid);
-    g.rect(w - 13, 81, 9, 5, P.mahogLo).hline(w - 12, 81, 7, P.goldHi).rect(w - 13, 84, 10, 2, P.goldMid);
+    g.rect(w - 13, 81, 9, 5, P.mahogLo)
+      .hline(w - 12, 81, 7, P.goldHi)
+      .rect(w - 13, 84, 10, 2, P.goldMid);
   });
 }
 
@@ -1204,9 +1180,7 @@ function ornatePartitionFront(p: PropPlacement, L: Layout, classic: () => HTMLCa
   // w×11 logical -> 2*w×22 2×: Ornate front partition matching room.walls:
   // "wood" -> carved guild mahogany balustrade with doorway gap;
   // "glass" -> carved magitek-silver crystal lattice rail with archway gap.
-  const room = L.rooms.find(
-    (r) => r.walls && r.rect.x === p.x && r.rect.w === p.w && r.rect.y + r.rect.h - 10 === p.y,
-  );
+  const room = L.rooms.find((r) => r.walls && r.rect.x === p.x && r.rect.w === p.w && r.rect.y + r.rect.h - 10 === p.y);
   const gap = room?.doorSide === "bottom" && room.doorX !== undefined ? room.doorX - room.rect.x : -1;
   const wood = room?.walls === "wood";
   const bw = p.w ?? 100;
@@ -1229,7 +1203,7 @@ function ornatePartitionFront(p: PropPlacement, L: Layout, classic: () => HTMLCa
           g.set(x, 3, P.mahogMid);
           g.set(x, 4, P.goldMid);
           for (let y = 5; y < 17; y++) {
-            g.set(x, y, (x % 8) < 4 ? P.mahogLo : "#33162288");
+            g.set(x, y, x % 8 < 4 ? P.mahogLo : "#33162288");
           }
           g.set(x, 17, P.goldLo);
           g.set(x, 18, P.mahogMid);
@@ -1604,7 +1578,11 @@ function familiarCushion(classic: () => HTMLCanvasElement): HTMLCanvasElement {
     g.ellipse(cx, cy, 14.5, 5.2, P.linenMid);
     g.ellipse(cx - 1, cy - 1, 10, 3.2, P.linenHi);
     // Tiny embroidered gold star motif.
-    g.set(cx, cy, P.goldMid).set(cx - 1, cy, P.goldHi).set(cx + 1, cy, P.goldHi).set(cx, cy - 1, P.goldHi).set(cx, cy + 1, P.goldLo);
+    g.set(cx, cy, P.goldMid)
+      .set(cx - 1, cy, P.goldHi)
+      .set(cx + 1, cy, P.goldHi)
+      .set(cx, cy - 1, P.goldHi)
+      .set(cx, cy + 1, P.goldLo);
   });
 }
 
@@ -1768,7 +1746,9 @@ function alchemistPendulum(classic: () => HTMLCanvasElement): HTMLCanvasElement 
       for (const ox of [10, 14, 18]) {
         g.vline(ox + 1, 4, 8, P.goldLo);
         g.rect(ox, 12, 4, 4, P.crystalMid);
-        g.set(ox, 12, P.crystalGlint).set(ox + 1, 12, P.crystalHi).set(ox + 3, 15, P.crystalDk);
+        g.set(ox, 12, P.crystalGlint)
+          .set(ox + 1, 12, P.crystalHi)
+          .set(ox + 3, 15, P.crystalDk);
       }
       g.outline(OUTLINE, { skip: [air, P.goldLo] });
       for (let y = 4; y < 16; y++) {
@@ -1873,7 +1853,10 @@ function starlightCoreMonolith(classic: () => HTMLCanvasElement): HTMLCanvasElem
     bevelRect(g, 3, 3, r - 4, 12, P.arcaneDk, P.goldHi, P.goldLo);
     g.rect(4, 4, r - 6, 10, P.indigoDeep);
     // Subtle corner crystal filigree inside the top bezel.
-    g.set(4, 4, P.arcaneHi).set(r - 3, 4, P.arcaneHi).set(4, 13, P.crystalHi).set(r - 3, 13, P.crystalHi);
+    g.set(4, 4, P.arcaneHi)
+      .set(r - 3, 4, P.arcaneHi)
+      .set(4, 13, P.crystalHi)
+      .set(r - 3, 13, P.crystalHi);
 
     // Four tiered magitek aether-turbine modules aligned with live fan centers (13, y+3) & (25, y+3)!
     for (let row = 0; row < 4; row++) {
@@ -2136,7 +2119,10 @@ function clockworkScribePress(classic: () => HTMLCanvasElement): HTMLCanvasEleme
     const ry = 18;
     g.ellipse(rx, ry, 4.2, 4.2, P.goldMid);
     g.ellipse(rx, ry, 2.2, 2.2, P.mahogDk);
-    g.set(rx, ry - 5, P.goldHi).set(rx, ry + 5, P.goldHi).set(rx - 5, ry, P.goldHi).set(rx + 5, ry, P.goldHi);
+    g.set(rx, ry - 5, P.goldHi)
+      .set(rx, ry + 5, P.goldHi)
+      .set(rx - 5, ry, P.goldHi)
+      .set(rx + 5, ry, P.goldHi);
     g.set(rx, ry, P.silverHi);
   });
 }
@@ -2204,14 +2190,7 @@ function bazaarPlanterTrough(p: PropPlacement, classic: () => HTMLCanvasElement)
 
 // ------------------------------------------------------------------ 8. Plants (guildPlant)
 
-function ornatePot(
-  g: Grid,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  style: "terra" | "lapis" | "gold" | "bronze",
-): void {
+function ornatePot(g: Grid, x: number, y: number, w: number, h: number, style: "terra" | "lapis" | "gold" | "bronze"): void {
   const [hi, mid, lo, dk, trim] =
     style === "lapis"
       ? [P.sapphireHi, P.sapphireMid, P.sapphireLo, P.sapphireDk, P.goldHi]
@@ -2253,10 +2232,7 @@ function moonBlossom(g: Grid, cx: number, cy: number, cyan = false): void {
  * 32-bit bespoke fantasy botanicals in carved terracotta, glazed lapis, and bronze pots.
  * Matches exact classic Pixel Agents dimensions at 2× pixel density.
  */
-export function guildPlant(
-  sprite: PlantPlacement["sprite"],
-  classic: () => HTMLCanvasElement,
-): HTMLCanvasElement | null {
+export function guildPlant(sprite: PlantPlacement["sprite"], classic: () => HTMLCanvasElement): HTMLCanvasElement | null {
   switch (sprite) {
     case "PLANT":
       // 16×32 -> 32×64 2×: Flowering Moonblossom Bush in a glazed lapis-and-gold urn.

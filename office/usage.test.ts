@@ -67,7 +67,12 @@ const unreadable = (host: string, providerId: string, label: string, message: st
 const same = codex("gooseberry", "88f1f374");
 
 /** The same account's quota, read by a source that names no account. */
-const unnamed: UsageReading = { ...same, providerId: "codex-cli", measurement: { ...same.measurement!, accountKey: null }, fallbackKey: 'codex-cli:["host_khifrg3m3h","codex"]' };
+const unnamed: UsageReading = {
+  ...same,
+  providerId: "codex-cli",
+  measurement: { ...same.measurement!, accountKey: null },
+  fallbackKey: 'codex-cli:["host_khifrg3m3h","codex"]',
+};
 
 test("a quota read on each of several machines is one note", () => {
   const cards = usageCards([antigravity("gooseberry"), antigravity("chapoclack")]);
@@ -89,7 +94,10 @@ test("sources read moments apart keep the higher reading", () => {
   // Gemini 7d and a window that never resets differ between the machines; that's no other quota.
   const cards = usageCards([antigravity("gooseberry", [20, 87, 1, 0]), antigravity("chapoclack", [21, 88, 0, 0])]);
   assert.equal(cards.length, 1);
-  assert.deepEqual(cards[0]!.windows.map((w) => w.usedPercent), [21, 88, 1, 0]);
+  assert.deepEqual(
+    cards[0]!.windows.map((w) => w.usedPercent),
+    [21, 88, 1, 0],
+  );
 });
 
 test("windows that reset on the quarter-hour, or never, tell no account apart", () => {
@@ -98,10 +106,16 @@ test("windows that reset on the quarter-hour, or never, tell no account apart", 
   const weekly = (host: string, used: [number, number], midnight: string): UsageReading => ({
     providerId: "claude-code",
     label: "Claude Code",
-    measurement: { accountKey: null, usage: { status: "ok", windows: [
-      { label: "Weekly limit", usedPercent: used[0], resetsAt: midnight },
-      { label: "Fable", usedPercent: used[1], resetsAt: midnight },
-    ] } },
+    measurement: {
+      accountKey: null,
+      usage: {
+        status: "ok",
+        windows: [
+          { label: "Weekly limit", usedPercent: used[0], resetsAt: midnight },
+          { label: "Fable", usedPercent: used[1], resetsAt: midnight },
+        ],
+      },
+    },
     fallbackKey: `provider-claude-code:["${host}","claude-code"]`,
   });
   assert.equal(usageCards([weekly("gooseberry", [39, 21], "2027-01-01T18:00:00.000Z"), weekly("chapoclack", [4, 0], "2027-01-01T18:00:00.000Z")]).length, 2);
@@ -117,7 +131,13 @@ test("windows that reset on the quarter-hour, or never, tell no account apart", 
 test("two accounts of a provider that names none reset at different moments and stay apart", () => {
   const cards = usageCards([antigravity("gooseberry"), antigravity("chapoclack", [4, 52, 0, 0], "2026-12-27T22:40:00.000Z")]);
   assert.equal(cards.length, 2);
-  assert.deepEqual(cards.map((c) => c.windows.map((w) => w.usedPercent)), [[20, 87, 0, 0], [4, 52, 0, 0]]);
+  assert.deepEqual(
+    cards.map((c) => c.windows.map((w) => w.usedPercent)),
+    [
+      [20, 87, 0, 0],
+      [4, 52, 0, 0],
+    ],
+  );
 });
 
 test("readings that name their account merge by it, across machines and sources", () => {
@@ -125,7 +145,10 @@ test("readings that name their account merge by it, across machines and sources"
   const cards = usageCards([same, other]);
   assert.equal(cards.length, 1);
   assert.deepEqual(cards[0]!.providers, ["Codex", "Codex (pool)"]);
-  assert.deepEqual(cards[0]!.windows.map((w) => w.usedPercent), [2, 1]);
+  assert.deepEqual(
+    cards[0]!.windows.map((w) => w.usedPercent),
+    [2, 1],
+  );
   assert.equal(cards[0]!.plan, "Plus");
   assert.deepEqual(cards[0]!.windows[0]!.usedCents, 12);
   assert.equal(cards[0]!.id, "openai:chatgpt:88f1f374|Current session,Weekly limit");
@@ -135,11 +158,17 @@ test("two accounts that reset at the same moment keep a note each", () => {
   const aligned = "2027-01-01T18:16:20.000Z";
   const cards = usageCards([codex("gooseberry", "a", [39, 21], aligned), codex("chapoclack", "b", [10, 0], aligned)]);
   assert.equal(cards.length, 2);
-  assert.deepEqual(cards.map((c) => c.id), ["openai:chatgpt:a|Current session,Weekly limit", "openai:chatgpt:b|Current session,Weekly limit"]);
+  assert.deepEqual(
+    cards.map((c) => c.id),
+    ["openai:chatgpt:a|Current session,Weekly limit", "openai:chatgpt:b|Current session,Weekly limit"],
+  );
 });
 
 test("an unnamed reading joins the same quota's note that names its account, whichever comes first", () => {
-  for (const order of [[same, unnamed], [unnamed, same]]) {
+  for (const order of [
+    [same, unnamed],
+    [unnamed, same],
+  ]) {
     const cards = usageCards(order);
     assert.equal(cards.length, 1, order[0] === same ? "named first" : "unnamed first");
     assert.deepEqual(cards[0]!.providers, ["Codex"]);
@@ -149,10 +178,16 @@ test("an unnamed reading joins the same quota's note that names its account, whi
 test("a second named account doesn't join a note an unnamed reading joined", () => {
   const other = codex("chapoclack", "9999");
   // Named, unnamed, named: the note is the first account's; unnamed, named, named: likewise.
-  for (const order of [[same, unnamed, other], [unnamed, same, other]]) {
+  for (const order of [
+    [same, unnamed, other],
+    [unnamed, same, other],
+  ]) {
     const cards = usageCards(order);
     assert.equal(cards.length, 2, order.map((r) => r.providerId).join(", "));
-    assert.deepEqual(cards.map((c) => c.providers), [["Codex"], ["Codex"]]);
+    assert.deepEqual(
+      cards.map((c) => c.providers),
+      [["Codex"], ["Codex"]],
+    );
   }
 });
 
@@ -168,7 +203,11 @@ test("a machine where a provider isn't signed in adds no note while another show
 });
 
 test("machines where a provider can't be read share one note per complaint", () => {
-  const cards = usageCards([signedOut("gooseberry", "claude-code", "Claude Code"), signedOut("gaia.haiti", "claude-code", "Claude Code"), unreadable("mars", "claude-code", "Claude Code", "Usage could not be collected from this machine.")]);
+  const cards = usageCards([
+    signedOut("gooseberry", "claude-code", "Claude Code"),
+    signedOut("gaia.haiti", "claude-code", "Claude Code"),
+    unreadable("mars", "claude-code", "Claude Code", "Usage could not be collected from this machine."),
+  ]);
   assert.equal(cards.length, 2);
   const signedOutNote = cards.find((c) => c.status === "signed-out");
   assert.deepEqual(signedOutNote?.providers, ["Claude Code"], "said once");
@@ -213,5 +252,8 @@ test("every note has its own id, whatever mixes", () => {
   ]);
   const ids = cards.map((c) => c.id);
   assert.equal(new Set(ids).size, ids.length, ids.join(" / "));
-  assert.deepEqual(cards.map((c) => c.title), ["Codex", "Codex", AG_NAME, AG_NAME, "Claude Code"]);
+  assert.deepEqual(
+    cards.map((c) => c.title),
+    ["Codex", "Codex", AG_NAME, AG_NAME, "Claude Code"],
+  );
 });

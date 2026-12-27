@@ -145,7 +145,10 @@ function uturn(pts: Point[], walls: readonly Rect[], furniture: readonly Rect[])
       // Only straight on from a walk already heading that way (getting up from
       // the sofa and on to the hearth, or the hearth and down into the seat).
       const ahead = (p: Point | undefined, q: Point | undefined) =>
-        !!p && !!q && Math.abs((q.x - p.x) * (y.y - x.y) - (q.y - p.y) * (y.x - x.x)) < 0.01 * Math.hypot(q.x - p.x, q.y - p.y) * Math.abs(gap) && (q.x - p.x) * (y.x - x.x) + (q.y - p.y) * (y.y - x.y) > 0;
+        !!p &&
+        !!q &&
+        Math.abs((q.x - p.x) * (y.y - x.y) - (q.y - p.y) * (y.x - x.x)) < 0.01 * Math.hypot(q.x - p.x, q.y - p.y) * Math.abs(gap) &&
+        (q.x - p.x) * (y.x - x.x) + (q.y - p.y) * (y.y - x.y) > 0;
       const fromLeg = t <= 0.5 && ahead(pts[i - 1], a);
       const intoLeg = Math.hypot(y.x - d.x, y.y - d.y) < 0.5 && ahead(d, pts[j + 2]);
       if (!fromLeg && !intoLeg) continue;
@@ -315,29 +318,177 @@ export interface EventInfo {
 }
 
 export const EVENTS: Record<EventKind, EventInfo> = {
-  holiday: { title: "Holiday party", tv: "Holiday party! Cocoa and cookies by the tree", banner: "HAPPY HOLIDAYS", start: "jingle", ambient: ["jingle", 26], hours: [11, 23], season: "holidays" },
-  halloween: { title: "Costume party", tv: "Halloween costume party. Trick or treat!", banner: "BOO!", start: "spooky", ambient: ["spooky", 24], hours: [13, 24], season: "halloween" },
-  lanterns: { title: "Lantern walk", tv: "Laternenfest: lantern walk around the St. Martin's fire", banner: "LATERNENFEST", start: "lantern", ambient: ["lantern", 20], hours: [16, 21.5], season: "laternenfest" },
-  thanksgiving: { title: "Thanksgiving dinner", tv: "Thanksgiving dinner in the lounge. Save room for pie!", banner: "HAPPY THANKSGIVING", start: "chime", ambient: ["cheer", 26], hours: [12, 21], season: "thanksgiving" },
-  valentines: { title: "Valentine's party", tv: "Valentine's Day: chocolates and cards in the lounge", banner: "BE MINE", start: "harp", ambient: ["harp", 16], hours: [10, 22], season: "valentines" },
-  stpatricks: { title: "St. Patrick's Day party", tv: "St. Patrick's Day! Wear something green", banner: "ST PATRICK'S DAY", start: "jig", ambient: ["jig", 13], hours: [12, 23], season: "stpatricks" },
-  easter: { title: "Easter egg hunt", tv: "Easter egg hunt in the lounge. How many can you find?", banner: "HAPPY EASTER", start: "giggle", ambient: ["chime", 4.5], hours: [9, 17], season: "easter" },
-  diwali: { title: "Diwali", tv: "Happy Diwali! Lights, rangoli and sweets in the lounge", banner: "HAPPY DIWALI", start: "sitar", ambient: ["sitar", 15], hours: [16, 23], season: "diwali" },
+  holiday: {
+    title: "Holiday party",
+    tv: "Holiday party! Cocoa and cookies by the tree",
+    banner: "HAPPY HOLIDAYS",
+    start: "jingle",
+    ambient: ["jingle", 26],
+    hours: [11, 23],
+    season: "holidays",
+  },
+  halloween: {
+    title: "Costume party",
+    tv: "Halloween costume party. Trick or treat!",
+    banner: "BOO!",
+    start: "spooky",
+    ambient: ["spooky", 24],
+    hours: [13, 24],
+    season: "halloween",
+  },
+  lanterns: {
+    title: "Lantern walk",
+    tv: "Laternenfest: lantern walk around the St. Martin's fire",
+    banner: "LATERNENFEST",
+    start: "lantern",
+    ambient: ["lantern", 20],
+    hours: [16, 21.5],
+    season: "laternenfest",
+  },
+  thanksgiving: {
+    title: "Thanksgiving dinner",
+    tv: "Thanksgiving dinner in the lounge. Save room for pie!",
+    banner: "HAPPY THANKSGIVING",
+    start: "chime",
+    ambient: ["cheer", 26],
+    hours: [12, 21],
+    season: "thanksgiving",
+  },
+  valentines: {
+    title: "Valentine's party",
+    tv: "Valentine's Day: chocolates and cards in the lounge",
+    banner: "BE MINE",
+    start: "harp",
+    ambient: ["harp", 16],
+    hours: [10, 22],
+    season: "valentines",
+  },
+  stpatricks: {
+    title: "St. Patrick's Day party",
+    tv: "St. Patrick's Day! Wear something green",
+    banner: "ST PATRICK'S DAY",
+    start: "jig",
+    ambient: ["jig", 13],
+    hours: [12, 23],
+    season: "stpatricks",
+  },
+  easter: {
+    title: "Easter egg hunt",
+    tv: "Easter egg hunt in the lounge. How many can you find?",
+    banner: "HAPPY EASTER",
+    start: "giggle",
+    ambient: ["chime", 4.5],
+    hours: [9, 17],
+    season: "easter",
+  },
+  diwali: {
+    title: "Diwali",
+    tv: "Happy Diwali! Lights, rangoli and sweets in the lounge",
+    banner: "HAPPY DIWALI",
+    start: "sitar",
+    ambient: ["sitar", 15],
+    hours: [16, 23],
+    season: "diwali",
+  },
   holi: { title: "Holi", tv: "Happy Holi! Mind the colors", banner: "HAPPY HOLI", start: "dhol", ambient: ["dhol", 8], hours: [10, 18], season: "holi" },
-  summer: { title: "Summer party", tv: "Summer party: BBQ and lemonade in the lounge", banner: "SUMMER PARTY", start: "steeldrum", ambient: ["steeldrum", 15], hours: [14, 21.5], season: "summer" },
-  carnival: { title: "Carnival", tv: "Helau! Carnival in the lounge", banner: "HELAU!", start: "tusch", ambient: ["tusch", 13], hours: [11, 23], season: "carnival" },
-  snowday: { title: "Snow day", tv: "Snow day! Hot cocoa and a snowman in the lounge", banner: "SNOW DAY", start: "jingle", ambient: ["bubble", 14], hours: [10, 18], season: "snowday" },
-  lunarnewyear: { title: "Lunar New Year", tv: "Happy Lunar New Year! Dragon dance in the lounge", banner: "LUNAR NEW YEAR", start: "firecracker", ambient: ["firecracker", 11], hours: [11, 21], season: "lunarnewyear" },
-  maifest: { title: "Maifest", tv: "Maifest: dancing around the maypole", banner: "MAIFEST", start: "oompah", ambient: ["oompah", 14], hours: [10, 19], season: "spring" },
-  oktoberfest: { title: "Oktoberfest", tv: "O'zapft is! Oktoberfest in the lounge", banner: "O'ZAPFT IS!", start: "oompah", ambient: ["oompah", 15], hours: [12, 22], season: "oktoberfest" },
-  party: { title: "Office party", tv: "Office party! Snacks and music in the lounge", banner: "PARTY!", start: "party", ambient: ["cheer", 18], hours: [15, 22] },
+  summer: {
+    title: "Summer party",
+    tv: "Summer party: BBQ and lemonade in the lounge",
+    banner: "SUMMER PARTY",
+    start: "steeldrum",
+    ambient: ["steeldrum", 15],
+    hours: [14, 21.5],
+    season: "summer",
+  },
+  carnival: {
+    title: "Carnival",
+    tv: "Helau! Carnival in the lounge",
+    banner: "HELAU!",
+    start: "tusch",
+    ambient: ["tusch", 13],
+    hours: [11, 23],
+    season: "carnival",
+  },
+  snowday: {
+    title: "Snow day",
+    tv: "Snow day! Hot cocoa and a snowman in the lounge",
+    banner: "SNOW DAY",
+    start: "jingle",
+    ambient: ["bubble", 14],
+    hours: [10, 18],
+    season: "snowday",
+  },
+  lunarnewyear: {
+    title: "Lunar New Year",
+    tv: "Happy Lunar New Year! Dragon dance in the lounge",
+    banner: "LUNAR NEW YEAR",
+    start: "firecracker",
+    ambient: ["firecracker", 11],
+    hours: [11, 21],
+    season: "lunarnewyear",
+  },
+  maifest: {
+    title: "Maifest",
+    tv: "Maifest: dancing around the maypole",
+    banner: "MAIFEST",
+    start: "oompah",
+    ambient: ["oompah", 14],
+    hours: [10, 19],
+    season: "spring",
+  },
+  oktoberfest: {
+    title: "Oktoberfest",
+    tv: "O'zapft is! Oktoberfest in the lounge",
+    banner: "O'ZAPFT IS!",
+    start: "oompah",
+    ambient: ["oompah", 15],
+    hours: [12, 22],
+    season: "oktoberfest",
+  },
+  party: {
+    title: "Office party",
+    tv: "Office party! Snacks and music in the lounge",
+    banner: "PARTY!",
+    start: "party",
+    ambient: ["cheer", 18],
+    hours: [15, 22],
+  },
   birthday: { title: "Birthday cake", tv: "Happy birthday! There's cake in the lounge", banner: "HAPPY BIRTHDAY", start: "birthday", hours: [10, 18] },
-  "baby-shower": { title: "Baby shower", tv: "Baby shower in the lounge. Sign the card!", banner: "OH BABY!", start: "party", ambient: ["giggle", 20], hours: [11, 17] },
+  "baby-shower": {
+    title: "Baby shower",
+    tv: "Baby shower in the lounge. Sign the card!",
+    banner: "OH BABY!",
+    start: "party",
+    ambient: ["giggle", 20],
+    hours: [11, 17],
+  },
   lunch: { title: "Team lunch", tv: "Team lunch in the lounge. The food's on its way!", banner: "LUNCH", start: "chime", hours: [11.5, 14] },
   karaoke: { title: "Karaoke", tv: "Karaoke hour. Who's next on the mic?", banner: "KARAOKE", start: "party", ambient: ["piano", 5], hours: [16, 23] },
-  cornhole: { title: "Cornhole tournament", tv: "Cornhole tournament in progress", banner: "CORNHOLE CUP", start: "whistle", ambient: ["toss", 2.6], hours: [12, 19] },
-  darts: { title: "Darts night", tv: "Darts night in the games room", banner: "DARTS NIGHT", start: "whistle", ambient: ["dart", 3.2], hours: [15, 23], needsGames: true },
-  kids: { title: "Bring your kids to work day", tv: "Bring your kids to work day! Mind the little ones", banner: "KIDS DAY", start: "giggle", ambient: ["giggle", 9], hours: [9, 17] },
+  cornhole: {
+    title: "Cornhole tournament",
+    tv: "Cornhole tournament in progress",
+    banner: "CORNHOLE CUP",
+    start: "whistle",
+    ambient: ["toss", 2.6],
+    hours: [12, 19],
+  },
+  darts: {
+    title: "Darts night",
+    tv: "Darts night in the games room",
+    banner: "DARTS NIGHT",
+    start: "whistle",
+    ambient: ["dart", 3.2],
+    hours: [15, 23],
+    needsGames: true,
+  },
+  kids: {
+    title: "Bring your kids to work day",
+    tv: "Bring your kids to work day! Mind the little ones",
+    banner: "KIDS DAY",
+    start: "giggle",
+    ambient: ["giggle", 9],
+    hours: [9, 17],
+  },
   yoga: { title: "Stretch break", tv: "Stretch break: reach for the ceiling", banner: "STRETCH", start: "chime", hours: [7, 12] },
   "ice-cream": { title: "Ice cream social", tv: "Ice cream social. Sprinkles are free", banner: "ICE CREAM", start: "cheer", hours: [12, 18] },
 };
@@ -698,7 +849,7 @@ function drawFoodPlatter(ctx: CanvasRenderingContext2D, food: Food, x: number, y
         ctx.fillRect(x + dx - 2, y, 5, 4);
         ctx.fillStyle = "#f2c14e";
         ctx.fillRect(x + dx - 1, y + 1, 3, 2);
-        ctx.fillStyle = (dx === 0 ? "#e5484d" : "#57b86f");
+        ctx.fillStyle = dx === 0 ? "#e5484d" : "#57b86f";
         ctx.fillRect(x + dx, y + 1, 1, 1);
       }
       break;
@@ -743,7 +894,11 @@ function iceCreamCart(ctx: CanvasRenderingContext2D, x: number, y: number, t: nu
   ctx.fillRect(x - 10, y - 14, 20, 10);
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(x - 10, y - 14, 20, 2);
-  for (const [dx, c] of [[-7, "#ff9fb2"], [-2, "#fff3b8"], [3, "#a8e6a1"]] as const) {
+  for (const [dx, c] of [
+    [-7, "#ff9fb2"],
+    [-2, "#fff3b8"],
+    [3, "#a8e6a1"],
+  ] as const) {
     ctx.fillStyle = c;
     ctx.fillRect(x + dx, y - 17, 3, 3);
   }
@@ -850,7 +1005,12 @@ export function eventDecor(ctx: CanvasRenderingContext2D, plan: EventPlan, t: nu
           ctx.fillRect(c.x - 4, c.y - 9, 9, 5);
           ctx.fillStyle = "#ff6b8b";
           ctx.fillRect(c.x - 3, c.y - 8, 7, 3);
-          for (const [dx, col] of [[-10, "#ffd84a"], [-7, "#86e07f"], [8, "#5ad1ff"], [11, "#ffd84a"]] as const) {
+          for (const [dx, col] of [
+            [-10, "#ffd84a"],
+            [-7, "#86e07f"],
+            [8, "#5ad1ff"],
+            [11, "#ffd84a"],
+          ] as const) {
             ctx.fillStyle = col;
             ctx.fillRect(c.x + dx, c.y - 6, 2, 2);
           }

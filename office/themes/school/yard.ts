@@ -94,7 +94,8 @@ function asphalt(ctx: CanvasRenderingContext2D, r: Rect): void {
 function chips(ctx: CanvasRenderingContext2D, r: Rect): void {
   rect(ctx, r.x, r.y, r.w, r.h, "#c99c64");
   const rand = rng(r.x * 3 + r.y * 5);
-  for (let i = 0; i < (r.w * r.h) / 4; i++) rect(ctx, r.x + Math.floor(rand() * r.w), r.y + Math.floor(rand() * r.h), 2, 1, ["#b5864f", "#dbb27a", "#a8763f"][i % 3]!);
+  for (let i = 0; i < (r.w * r.h) / 4; i++)
+    rect(ctx, r.x + Math.floor(rand() * r.w), r.y + Math.floor(rand() * r.h), 2, 1, ["#b5864f", "#dbb27a", "#a8763f"][i % 3]!);
   rect(ctx, r.x, r.y, r.w, 1, "#8a6a42");
 }
 
@@ -255,7 +256,7 @@ export function paintYard(ctx: CanvasRenderingContext2D, L: Layout, P: SchoolPla
     rect(ctx, x, fy - 3, 2, 8, "#5f6b78");
   }
   for (const x of [0, W - 2]) {
-    for (let y = walkBottom; y < H; y++) rect(ctx, x, y, 2, 1, (y % 3 === 0) ? "#7a828c" : "#9aa3ad");
+    for (let y = walkBottom; y < H; y++) rect(ctx, x, y, 2, 1, y % 3 === 0 ? "#7a828c" : "#9aa3ad");
   }
 }
 
@@ -269,7 +270,8 @@ export function paintPortable(ctx: CanvasRenderingContext2D, r: Rect): void {
   rect(ctx, x + 1, y + 1, w - 2, h - 2, "#d9cdb4");
   rect(ctx, x + 3, y + 3, w - 6, h - 8, "#e9e1cf");
   const rand = rng(r.x + r.y);
-  for (let i = 0; i < (w * h) / 12; i++) rect(ctx, x + 3 + Math.floor(rand() * (w - 6)), y + 3 + Math.floor(rand() * (h - 8)), 1, 1, i % 2 ? "#ddd3bd" : "#f3ede0");
+  for (let i = 0; i < (w * h) / 12; i++)
+    rect(ctx, x + 3 + Math.floor(rand() * (w - 6)), y + 3 + Math.floor(rand() * (h - 8)), 1, 1, i % 2 ? "#ddd3bd" : "#f3ede0");
   // Skirting along the bottom and a little sign.
   rect(ctx, x + 1, y + h - 5, w - 2, 4, "#9aa3ad");
   for (let k = x + 4; k < x + w - 4; k += 4) rect(ctx, k, y + h - 4, 2, 2, "#7a828c");
@@ -297,12 +299,18 @@ export function swingBack(): HTMLCanvasElement {
 }
 
 export function swingFront(): HTMLCanvasElement {
-  return sprite("swing-front", 34, 42, (g) => {
-    for (const sx of [6, 18]) {
-      g.vline(sx, 5, 26, "#9aa3ad");
-      g.vline(sx + 8, 5, 26, "#9aa3ad");
-    }
-  }, false);
+  return sprite(
+    "swing-front",
+    34,
+    42,
+    (g) => {
+      for (const sx of [6, 18]) {
+        g.vline(sx, 5, 26, "#9aa3ad");
+        g.vline(sx + 8, 5, 26, "#9aa3ad");
+      }
+    },
+    false,
+  );
 }
 
 export function slideSprite(): HTMLCanvasElement {
@@ -328,16 +336,22 @@ export function slideSprite(): HTMLCanvasElement {
 
 export function climberSprite(): HTMLCanvasElement {
   // A climbing dome of colored bars.
-  return sprite("climber", 34, 24, (g) => {
-    for (let k = 0; k < 4; k++) {
-      const c = CRAYONS[k * 1 + 1]!;
-      g.ellipse(16.5, 21, 15 - k * 4, 19 - k * 5, c);
-      g.ellipse(16.5, 21, 14 - k * 4, 18 - k * 5, "#00000000");
-    }
-    for (let i = 0; i < g.px.length; i++) if (g.px[i] === "#00000000") g.px[i] = null;
-    for (const x of [8, 16, 25]) g.vline(x, 4 + Math.abs(16 - x) / 2, 18 - Math.abs(16 - x) / 2, C.purple);
-    g.rect(1, 22, 32, 1, null);
-  }, ["#00000000"]);
+  return sprite(
+    "climber",
+    34,
+    24,
+    (g) => {
+      for (let k = 0; k < 4; k++) {
+        const c = CRAYONS[k * 1 + 1]!;
+        g.ellipse(16.5, 21, 15 - k * 4, 19 - k * 5, c);
+        g.ellipse(16.5, 21, 14 - k * 4, 18 - k * 5, "#00000000");
+      }
+      for (let i = 0; i < g.px.length; i++) if (g.px[i] === "#00000000") g.px[i] = null;
+      for (const x of [8, 16, 25]) g.vline(x, 4 + Math.abs(16 - x) / 2, 18 - Math.abs(16 - x) / 2, C.purple);
+      g.rect(1, 22, 32, 1, null);
+    },
+    ["#00000000"],
+  );
 }
 
 export function shadeTree(): HTMLCanvasElement {
@@ -350,7 +364,13 @@ export function shadeTree(): HTMLCanvasElement {
     g.ellipse(17, 14, 13, 10, leaf[1]!);
     g.ellipse(13, 11, 6, 5, leaf[2]!);
     g.ellipse(26, 20, 7, 5, leaf[1]!);
-    for (const [x, y] of [[9, 20], [28, 12], [20, 26], [31, 22]] as const) g.set(x, y, "#e5544b").set(x + 1, y, "#f2837a");
+    for (const [x, y] of [
+      [9, 20],
+      [28, 12],
+      [20, 26],
+      [31, 22],
+    ] as const)
+      g.set(x, y, "#e5544b").set(x + 1, y, "#f2837a");
   });
 }
 

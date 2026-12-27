@@ -46,7 +46,10 @@ test("each cast DID is asked for once: not while in flight, not once answered", 
   h.fetchMissing();
   h.state.cast = ["a", "b", "c"];
   h.fetchMissing();
-  assert.deepEqual(h.calls.map((c) => c.dids), [["a", "b"], ["c"]]);
+  assert.deepEqual(
+    h.calls.map((c) => c.dids),
+    [["a", "b"], ["c"]],
+  );
   await h.calls[0]!.answer("Mochi");
   await h.calls[1]!.answer("Pebble");
   h.fetchMissing();
@@ -89,7 +92,13 @@ test("a rotation mid-request: the old answer is dropped and the new casting aske
   h.state.epoch = 2;
   // A DID still cast after the rotation is asked again, though its old request is still out.
   h.fetchMissing();
-  assert.deepEqual(h.calls.map((c) => c.dids), [["a", "b"], ["a", "b"]]);
+  assert.deepEqual(
+    h.calls.map((c) => c.dids),
+    [
+      ["a", "b"],
+      ["a", "b"],
+    ],
+  );
   await h.calls[0]!.answer("Old");
   assert.equal(h.stored.size, 0);
   // The old request finishing didn't free the new one's DIDs.
@@ -105,7 +114,13 @@ test("an answer outlived by a rotation asks again by itself", async () => {
   h.state.epoch = 2;
   await h.calls[0]!.answer("Old");
   assert.equal(h.stored.size, 0);
-  assert.deepEqual(h.calls.map((c) => c.dids), [["a", "b"], ["a", "b"]]);
+  assert.deepEqual(
+    h.calls.map((c) => c.dids),
+    [
+      ["a", "b"],
+      ["a", "b"],
+    ],
+  );
   await h.calls[1]!.answer("New");
   assert.equal(h.stored.get("b")?.name, "New");
 });

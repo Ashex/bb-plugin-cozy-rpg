@@ -46,7 +46,18 @@ export function NewWindowButton() {
         aria-expanded={at !== null}
         onClick={toggle}
       >
-        <svg className="chq-newwin-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg
+          className="chq-newwin-svg"
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
           <rect x="3" y="5.5" width="13.5" height="15" rx="2" />
           <path d="M3 9.5h13.5" />
           <g className="chq-newwin-arrow">

@@ -51,7 +51,9 @@ function dog(pose: DogPose, facing: "left" | "right", blink: boolean): HTMLCanva
       g.set(9, 4, eye).set(10, 4, eye);
       g.rect(5, 13, 2, 1, lo).rect(11, 13, 2, 1, lo);
       const wag = pose === "wag1" ? -1 : pose === "wag0" ? 1 : 0;
-      g.set(14, 10 + wag, fur).set(15, 9 + wag, fur).set(16, 9 + wag, lo);
+      g.set(14, 10 + wag, fur)
+        .set(15, 9 + wag, fur)
+        .set(16, 9 + wag, lo);
       g.set(4, 7, hi).set(13, 8, hi);
     } else {
       const step = pose === "walk1" ? 1 : 0;
@@ -139,7 +141,11 @@ function roomba(): HTMLCanvasElement {
 }
 
 /** One surviving goldfish in a tank gone green. */
-function fishTank(ctx: CanvasRenderingContext2D, tank: Rect, info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean }): boolean {
+function fishTank(
+  ctx: CanvasRenderingContext2D,
+  tank: Rect,
+  info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean },
+): boolean {
   const { x, y, w, h } = tank;
   const t = info.t;
   ctx.fillStyle = OUTLINE;
@@ -165,7 +171,7 @@ function fishTank(ctx: CanvasRenderingContext2D, tank: Rect, info: PaintInfo & {
   ctx.fillRect(x + 31, y + h - 7, 1, 2);
   // Algae crawling up the glass.
   ctx.fillStyle = "#6a8a3e";
-  for (let i = 0; i < 6; i++) ctx.fillRect(x + (i * 7) % w, y + h - 6 - (i % 3) * 3, 2, 3 + (i % 2) * 3);
+  for (let i = 0; i < 6; i++) ctx.fillRect(x + ((i * 7) % w), y + h - 6 - (i % 3) * 3, 2, 3 + (i % 2) * 3);
   ctx.fillRect(x, y + 3, 1, h - 6);
   ctx.fillRect(x + w - 1, y + 5, 1, h - 9);
   // A plastic weed that has seen things.
@@ -199,7 +205,11 @@ function fishTank(ctx: CanvasRenderingContext2D, tank: Rect, info: PaintInfo & {
 }
 
 /** What visitors carry: a dripping umbrella and a takeaway bag, a torch, a toolbox, your hat. */
-function dressVisitor(ctx: CanvasRenderingContext2D, v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look }, t: number): void {
+function dressVisitor(
+  ctx: CanvasRenderingContext2D,
+  v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look },
+  t: number,
+): void {
   const bob = v.pose === "walk1" || v.pose === "walk3" ? -1 : 0;
   const left = v.facing === "left";
   const handA = v.x + (left ? 6 : 13);

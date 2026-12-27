@@ -38,14 +38,7 @@ const LEATHER = [
 ] as const;
 
 /** Trim & clasp accents harmonizing with jewel tunics. */
-const ACCENTS = [
-  P.goldMid,
-  P.crystalMid,
-  P.silverHi,
-  P.crimsonHi,
-  P.emeraldHi,
-  P.arcaneHi,
-] as const;
+const ACCENTS = [P.goldMid, P.crystalMid, P.silverHi, P.crimsonHi, P.emeraldHi, P.arcaneHi] as const;
 
 /**
  * Dress a built-in fallback adventurer in rich jewel-toned tunics, leather or
@@ -203,9 +196,7 @@ function drawNookSpellScroll(ctx: Ctx, x: number, y: number, seed: number, t: nu
   });
 
   // Soft astral illumination on the adventurer's face (centered on x+5..15, y+6..11).
-  ctx.fillStyle = isViolet
-    ? `rgba(180,126,255,${(0.14 * pulse).toFixed(3)})`
-    : `rgba(120,240,255,${(0.15 * pulse).toFixed(3)})`;
+  ctx.fillStyle = isViolet ? `rgba(180,126,255,${(0.14 * pulse).toFixed(3)})` : `rgba(120,240,255,${(0.15 * pulse).toFixed(3)})`;
   ctx.fillRect(x + 5, y + 6, 10, 5);
 }
 
@@ -282,14 +273,7 @@ export function guildDress(
     }
 
     // 3. Enchanted brow circlet (aligned cleanly to `guildFigure` forehead y=10, x=12..27).
-    if (
-      !back &&
-      !side &&
-      !look.hat &&
-      look.accessory !== "beanie" &&
-      look.hairStyle !== "cap" &&
-      seed % 5 === 0
-    ) {
+    if (!back && !side && !look.hat && look.accessory !== "beanie" && look.hairStyle !== "cap" && seed % 5 === 0) {
       const headDy = pose === "mope" ? 2 : 0;
       px(12, 10 + headDy, 16, 1, P.goldMid);
       px(19, 9 + headDy, 2, 2, P.crystalHi);
@@ -327,11 +311,7 @@ export function guildDress(
  * - `janitor`: warm linen steward apron & brass key-ring
  * - `boss`: gilded Guildmaster shoulder mantle respecting all user settings
  */
-export function guildDressVisitor(
-  ctx: Ctx,
-  v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look },
-  t: number,
-): void {
+export function guildDressVisitor(ctx: Ctx, v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look }, t: number): void {
   const { facing, pose, kind } = v;
   const back = facing === "back";
   const side = facing === "left" || facing === "right";

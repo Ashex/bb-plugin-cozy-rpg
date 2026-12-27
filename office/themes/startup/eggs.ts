@@ -62,7 +62,9 @@ function gongOf(L: Layout): Rect | null {
   if (!gr || typeof document === "undefined") return null;
   return cached(`startup|egg-gong-at|${L.W}x${L.H}|${L.props.length}|${L.spots.length}`, () => {
     const lanes = acrossFloorOf(L);
-    const c = floorPlan(L).find(14, 18, 10, gr).filter((r) => !lanes.some((t) => r.x < t.x + t.w && t.x < r.x + r.w && r.y < t.y + t.h && t.y < r.y + r.h));
+    const c = floorPlan(L)
+      .find(14, 18, 10, gr)
+      .filter((r) => !lanes.some((t) => r.x < t.x + t.w && t.x < r.x + r.w && r.y < t.y + t.h && t.y < r.y + r.h));
     return c[c.length - 1] ?? null;
   });
 }
@@ -73,7 +75,8 @@ export function eggClickables(L: Layout): SceneryClickable[] {
   const m = mailboxOf(L);
   if (m) out.push({ id: "egg-mail", rect: m, hover: "Our mailbox. The flag's up.", secret: true });
   const c = cansOf(L);
-  if (c) out.push({ id: "egg-cans", rect: { x: c.x - 1, y: c.y - 2, w: c.w + 2, h: c.h + 3 }, hover: "The trash cans. One of them is rattling.", secret: true });
+  if (c)
+    out.push({ id: "egg-cans", rect: { x: c.x - 1, y: c.y - 2, w: c.w + 2, h: c.h + 3 }, hover: "The trash cans. One of them is rattling.", secret: true });
   const g = gongOf(L);
   if (g) out.push({ id: "egg-gong", rect: g, hover: "A dusty gong. For when we ship.", secret: true });
   return out;
@@ -92,7 +95,12 @@ export function eggTick(act: SceneryActions): void {
   if (mail || coon || gong || !rarely(act.t, lastEgg)) return;
   const night = act.night > 0.5;
   const options: (() => string | null)[] = [() => letter(act)];
-  if (night) options.push(() => raccoon(act), () => raccoon(act), () => ship(act));
+  if (night)
+    options.push(
+      () => raccoon(act),
+      () => raccoon(act),
+      () => ship(act),
+    );
   else options.push(() => ship(act));
   const sound = pick(options)();
   if (sound) act.play(sound);
@@ -103,13 +111,19 @@ function letter(act: SceneryActions): string | null {
   if (!m || mail) return null;
   mail = { t0: act.t };
   lastEgg = act.t;
-  chorus(act, m.x + 40, m.y + 80, [
-    [1, pick(["MAIL! Real mail!", "The flag's up! Who sends letters?"])],
-    [2.6, pick(["It's the term sheet. I can feel it.", "It's from a VC! It has to be."]), 1],
-    [4.4, "We're going to be a unicorn!", 2],
-    [7.2, "It's… a coupon. Two-for-one pizza.", "boss"],
-    [9.4, pick(["We'll take it.", "Honestly? Still a win.", "Runway extended."])],
-  ], 320);
+  chorus(
+    act,
+    m.x + 40,
+    m.y + 80,
+    [
+      [1, pick(["MAIL! Real mail!", "The flag's up! Who sends letters?"])],
+      [2.6, pick(["It's the term sheet. I can feel it.", "It's from a VC! It has to be."]), 1],
+      [4.4, "We're going to be a unicorn!", 2],
+      [7.2, "It's… a coupon. Two-for-one pizza.", "boss"],
+      [9.4, pick(["We'll take it.", "Honestly? Still a win.", "Runway extended."])],
+    ],
+    320,
+  );
   return "egg-mail";
 }
 
@@ -118,11 +132,17 @@ function raccoon(act: SceneryActions): string | null {
   if (!c || coon) return null;
   coon = { t0: act.t };
   lastEgg = act.t;
-  chorus(act, c.x, c.y - 30, [
-    [2.2, pick(["Was that a raccoon?!", "Something's in the trash again."])],
-    [4.6, pick(["He took the last slice!", "That was MY slice."]), 1],
-    [7, "Honestly, he's here more than the cofounders.", "boss"],
-  ], 260);
+  chorus(
+    act,
+    c.x,
+    c.y - 30,
+    [
+      [2.2, pick(["Was that a raccoon?!", "Something's in the trash again."])],
+      [4.6, pick(["He took the last slice!", "That was MY slice."]), 1],
+      [7, "Honestly, he's here more than the cofounders.", "boss"],
+    ],
+    260,
+  );
   return "egg-rattle";
 }
 
@@ -133,11 +153,17 @@ function ship(act: SceneryActions): string | null {
   lastEgg = act.t;
   const near = act.near(g.x + 7, g.y + 9, 1000);
   near.slice(0, 6).forEach((p, i) => act.say(p.id, pick(["SHIPPED!", "WE SHIPPED!", "Ship it!", "Nobody touch anything!", "It's live!"]), 2.2, 0.4 + i * 0.25));
-  chorus(act, g.x + 7, g.y + 9, [
-    [4.4, "…to staging.", 0],
-    [6.6, pick(["Who's watching the error logs?", "Wait, which branch was that?"]), 1],
-    [8.8, "Ring it again when it's in production.", "boss"],
-  ], 1000);
+  chorus(
+    act,
+    g.x + 7,
+    g.y + 9,
+    [
+      [4.4, "…to staging.", 0],
+      [6.6, pick(["Who's watching the error logs?", "Wait, which branch was that?"]), 1],
+      [8.8, "Ring it again when it's in production.", "boss"],
+    ],
+    1000,
+  );
   return "egg-gong";
 }
 

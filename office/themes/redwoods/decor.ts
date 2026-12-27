@@ -70,7 +70,10 @@ export function decorSprite(kind: DecorKind, seed: number): HTMLCanvasElement {
           [1, 2],
           [4, 1],
         ] as const) {
-          g.rect(x, y, 3, 3, C.walnut).set(x + 1, y, C.walnutHi).set(x, y + 2, C.walnutLo).set(x + 2, y + 1, C.walnutLo);
+          g.rect(x, y, 3, 3, C.walnut)
+            .set(x + 1, y, C.walnutHi)
+            .set(x, y + 2, C.walnutLo)
+            .set(x + 2, y + 1, C.walnutLo);
         }
       });
     case "lantern-stake":
@@ -102,7 +105,8 @@ export function decorSprite(kind: DecorKind, seed: number): HTMLCanvasElement {
           [13, 9],
           [8, 10],
           [6, 4],
-        ] as const) g.set(x, y, v === 1 ? "#3a4a8a" : "#b23a32");
+        ] as const)
+          g.set(x, y, v === 1 ? "#3a4a8a" : "#b23a32");
       });
     case "woodpile":
       return sprite(`decor-woodpile`, 20, 12, (g) => {
@@ -112,7 +116,8 @@ export function decorSprite(kind: DecorKind, seed: number): HTMLCanvasElement {
           [13, 7],
           [5.5, 3.5],
           [10.5, 3.5],
-        ] as const) logEnd(g, x, y, 2.6, 2.4);
+        ] as const)
+          logEnd(g, x, y, 2.6, 2.4);
         g.set(17, 9, C.mossHi).set(1, 10, C.moss);
       });
   }

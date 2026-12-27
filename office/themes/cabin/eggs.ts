@@ -77,7 +77,12 @@ function hornPlace(L: Layout, p: CabinPlan): HornPlace | null {
     const mid = (g: [number, number]) => Math.round((g[0] + g[1]) / 2);
     const g = w.gaps.reduce((b, q) => (Math.abs(mid(q) - x) < Math.abs(mid(b) - x) ? q : b));
     const hall = L.net.halls.filter((h) => h < w.y0).reduce((b, h) => Math.max(b, h), -Infinity);
-    if (Number.isFinite(hall)) path = [{ x: mid(g), y: hall, c: true }, { x: mid(g), y: w.y0 + 6 }, { x, y }];
+    if (Number.isFinite(hall))
+      path = [
+        { x: mid(g), y: hall, c: true },
+        { x: mid(g), y: w.y0 + 6 },
+        { x, y },
+      ];
   }
   return {
     spot: { x, y, facing: "right", pose: "stand", activity: "playing the alphorn", path },
@@ -107,7 +112,13 @@ function driftPlace(L: Layout, p: CabinPlan): Point | null {
   for (const s of L.spots) taken.push({ x: s.x - 10, y: s.y - 26, w: 20, h: 30 });
   const free = (x: number, y: number) => {
     const r = { x: x - 14, y: y - 12, w: 28, h: 16 };
-    return r.x >= 4 && r.x + r.w <= L.W - 4 && r.y >= p.top && r.y + r.h <= L.H - 2 && !taken.some((q) => r.x < q.x + q.w && q.x < r.x + r.w && r.y < q.y + q.h && q.y < r.y + r.h);
+    return (
+      r.x >= 4 &&
+      r.x + r.w <= L.W - 4 &&
+      r.y >= p.top &&
+      r.y + r.h <= L.H - 2 &&
+      !taken.some((q) => r.x < q.x + q.w && q.x < r.x + r.w && r.y < q.y + q.h && q.y < r.y + r.h)
+    );
   };
   // Lowest first (nearest you), then from the middle out.
   for (let y = L.H - 6; y > p.top + 30; y -= 4) {
@@ -252,7 +263,10 @@ const cask = (ctx: Ctx, x: number, y: number) => {
 
 /** A music note (its head's top left at x, y + 4). */
 function note(ctx: Ctx, x: number, y: number): void {
-  for (const [dx, c] of [[1, "#3a4a6a"], [0, "#ffffff"]] as const) {
+  for (const [dx, c] of [
+    [1, "#3a4a6a"],
+    [0, "#ffffff"],
+  ] as const) {
     rect(ctx, x + dx, y + 4 + dx, 3, 2, c);
     rect(ctx, x + 2 + dx, y + dx, 1, 5, c);
     rect(ctx, x + 3 + dx, y + dx, 2, 1, c);

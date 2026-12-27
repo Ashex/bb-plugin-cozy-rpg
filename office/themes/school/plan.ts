@@ -64,7 +64,8 @@ export function planOf(L: Layout): SchoolPlan | null {
 export function onAWay(L: Layout, r: Rect): boolean {
   if (!walkwaysOf(L.net)) learnWalkways(L);
   return (walkwaysOf(L.net) ?? []).some(
-    ({ a: p, b: q }) => r.x < Math.max(p.x, q.x) + 8 && r.x + r.w > Math.min(p.x, q.x) - 8 && r.y < Math.max(p.y, q.y) + 4 && r.y + r.h > Math.min(p.y, q.y) - 8,
+    ({ a: p, b: q }) =>
+      r.x < Math.max(p.x, q.x) + 8 && r.x + r.w > Math.min(p.x, q.x) - 8 && r.y < Math.max(p.y, q.y) + 4 && r.y + r.h > Math.min(p.y, q.y) - 8,
   );
 }
 
@@ -86,7 +87,21 @@ function schoolGarden(b: Builder, r: Rect, walk: number, aisleX: number): void {
   b.prop("cooler", "cooler", fx, fy, fy + 35);
   b.poke("cooler", "cooler", { x: fx, y: fy, w: 16, h: 36 });
   const sy = fy + 38;
-  b.spot({ id: "cooler", kind: "cooler", group: "break", x: fx + 8, y: sy, facing: "back", pose: "cup", path: [{ x: fx + 24, y: walk, c: true }, { x: fx + 24, y: sy }, { x: fx + 8, y: sy }], activity: "chatting at the water cooler" });
+  b.spot({
+    id: "cooler",
+    kind: "cooler",
+    group: "break",
+    x: fx + 8,
+    y: sy,
+    facing: "back",
+    pose: "cup",
+    path: [
+      { x: fx + 24, y: walk, c: true },
+      { x: fx + 24, y: sy },
+      { x: fx + 8, y: sy },
+    ],
+    activity: "chatting at the water cooler",
+  });
   b.prop("yard-bin", "bin", fx + 2, sy + 4, sy + 18);
   b.poke("bin", "bin", { x: fx + 2, y: sy + 4, w: 16, h: 16 });
   // Benches facing you, among the raised beds (the gate and the bus stop are at the right).
@@ -101,7 +116,18 @@ function schoolGarden(b: Builder, r: Rect, walk: number, aisleX: number): void {
       [0, -8],
       [1, 8],
     ] as const) {
-      b.spot({ id: `garden-${i}-${k}`, kind: "bench", group: "lounge", x: cx + dx, y, facing: "front", pose: "sit-front", path: via(acc, y - 22, cx + dx, y), activity: "enjoying the garden", lift: 2 });
+      b.spot({
+        id: `garden-${i}-${k}`,
+        kind: "bench",
+        group: "lounge",
+        x: cx + dx,
+        y,
+        facing: "front",
+        pose: "sit-front",
+        path: via(acc, y - 22, cx + dx, y),
+        activity: "enjoying the garden",
+        lift: 2,
+      });
     }
   }
   if (r.h >= 76) b.plant("PLANT", r.x + 26, r.y + r.h - 32, false);
@@ -113,13 +139,44 @@ function playSpots(b: Builder, swings: Rect | null, slide: Rect | null, walk: nu
     const y = swings.y + swings.h - 4;
     for (const [i, dx] of [9, 21].entries()) {
       const x = swings.x + dx;
-      b.spot({ id: `swing-${i}`, kind: "bench", group: "lounge", x, y, facing: "front", pose: "sit-front", path: [{ x: swings.x + swings.w + 4, y: walk, c: true }, { x: swings.x + swings.w + 4, y: y + 4 }, { x, y: y + 4 }, { x, y }], activity: "on the swings", lift: 4 });
+      b.spot({
+        id: `swing-${i}`,
+        kind: "bench",
+        group: "lounge",
+        x,
+        y,
+        facing: "front",
+        pose: "sit-front",
+        path: [
+          { x: swings.x + swings.w + 4, y: walk, c: true },
+          { x: swings.x + swings.w + 4, y: y + 4 },
+          { x, y: y + 4 },
+          { x, y },
+        ],
+        activity: "on the swings",
+        lift: 4,
+      });
     }
   }
   if (slide) {
     const x = slide.x + 6;
     const y = slide.y + slide.h - 2;
-    b.spot({ id: "slide", kind: "bench", group: "lounge", x, y, facing: "back", pose: "stand", path: [{ x: slide.x - 4, y: walk, c: true }, { x: slide.x - 4, y: y + 4 }, { x, y: y + 4 }, { x, y }], activity: "waiting for a turn on the slide" });
+    b.spot({
+      id: "slide",
+      kind: "bench",
+      group: "lounge",
+      x,
+      y,
+      facing: "back",
+      pose: "stand",
+      path: [
+        { x: slide.x - 4, y: walk, c: true },
+        { x: slide.x - 4, y: y + 4 },
+        { x, y: y + 4 },
+        { x, y },
+      ],
+      activity: "waiting for a turn on the slide",
+    });
   }
 }
 
@@ -297,7 +354,21 @@ function wide(W: number, H: number, threads: number): Layout {
     const loungeFree = loungeTop.y + loungeTop.h - (couch.y + couch.h + 6);
     const loungeFloor: Rect = { x: lounge.x + 16, y: couch.y + couch.h + 4, w: lounge.w - 32, h: Math.max(26, loungeFree) };
     eventArea = loungeFree >= 70 || games === null ? loungeFloor : games;
-    plan = { corridor: hy, front, walk: null, yard: null, field: null, swings: null, slide: null, playground: null, portable: null, garden: null, gate: null, corners, walls: [] };
+    plan = {
+      corridor: hy,
+      front,
+      walk: null,
+      yard: null,
+      field: null,
+      swings: null,
+      slide: null,
+      playground: null,
+      portable: null,
+      garden: null,
+      gate: null,
+      corners,
+      walls: [],
+    };
   }
   b.plant("PLANT_2", a23 - 8, hy - 34);
   if (!serverTop) b.plant("PLANT", W - 18, hy - 26);
@@ -356,7 +427,12 @@ function portrait(W: number, H: number, threads: number): Layout {
     { kind: "games", min: 86, grow: 0.5 },
     { kind: "library", min: 86, grow: 0.3 },
   ] as Row[]) {
-    if (fits(o) && H - 6 - top - used() >= o.min + gap + 60) rows.splice(rows.findIndex((r) => r.kind === "office"), 0, o);
+    if (fits(o) && H - 6 - top - used() >= o.min + gap + 60)
+      rows.splice(
+        rows.findIndex((r) => r.kind === "office"),
+        0,
+        o,
+      );
   }
   const extra = Math.max(0, H - 6 - top - used());
   const growSum = rows.reduce((s, r) => s + r.grow, 0) || 1;
@@ -448,8 +524,31 @@ function portrait(W: number, H: number, threads: number): Layout {
         b.prop("cooler", "cooler", fountainX, fy, fy + 35);
         b.poke("cooler", "cooler", { x: fountainX, y: fy, w: 16, h: 36 });
         const sy = Math.min(fy + 38, H - 4);
-        b.spot({ id: "cooler", kind: "cooler", group: "break", x: fountainX + 8, y: sy, facing: "back", pose: "cup", path: [{ x: fountainX + 22, y: walk, c: true }, { x: fountainX + 22, y: sy }, { x: fountainX + 8, y: sy }], activity: "chatting at the water cooler" });
-        yardPlan = { walk, yard: { x: 0, y: walk + 6, w: W, h: H - (walk + 6) }, field, swings, slide: null, playground: null, garden: null, gate: { x: W - 20, y: H - 4 } };
+        b.spot({
+          id: "cooler",
+          kind: "cooler",
+          group: "break",
+          x: fountainX + 8,
+          y: sy,
+          facing: "back",
+          pose: "cup",
+          path: [
+            { x: fountainX + 22, y: walk, c: true },
+            { x: fountainX + 22, y: sy },
+            { x: fountainX + 8, y: sy },
+          ],
+          activity: "chatting at the water cooler",
+        });
+        yardPlan = {
+          walk,
+          yard: { x: 0, y: walk + 6, w: W, h: H - (walk + 6) },
+          field,
+          swings,
+          slide: null,
+          playground: null,
+          garden: null,
+          gate: { x: W - 20, y: H - 4 },
+        };
         break;
       }
     }
@@ -461,7 +560,8 @@ function portrait(W: number, H: number, threads: number): Layout {
     if (H - 4 - t0 >= 34 && !yardPlan) buildServerRoom(b, { x: w0.x, y: t0, w: w0.w - 6, h: Math.min(48, H - 4 - t0) });
   }
   const yp = yardPlan as Pick<SchoolPlan, "walk" | "yard" | "field" | "swings" | "slide" | "playground" | "garden" | "gate"> | null;
-  const area: Rect = eventArea ?? games ?? { x: lounge!.x + 10, y: tvParts!.couch.y + 30, w: lounge!.w - 20, h: Math.max(30, lounge!.y + lounge!.h - tvParts!.couch.y - 30) };
+  const area: Rect = eventArea ??
+    games ?? { x: lounge!.x + 10, y: tvParts!.couch.y + 30, w: lounge!.w - 20, h: Math.max(30, lounge!.y + lounge!.h - tvParts!.couch.y - 30) };
   const school: SchoolPlan = {
     corridor: net.halls[0]!,
     front,

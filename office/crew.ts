@@ -138,7 +138,12 @@ export class Crew {
     const seed = hash(key);
     // Anonymous (a face of their own) in the thread's shirt; the cap comes with the outfit.
     const face = lookFor(`${key}|helper`, 0);
-    const look: Look = { ...face, accessory: face.accessory === "glasses" ? "glasses" : "none", shirt: w.look.shirt, key: `helper|${face.key}|${w.look.shirt}` };
+    const look: Look = {
+      ...face,
+      accessory: face.accessory === "glasses" ? "glasses" : "none",
+      shirt: w.look.shirt,
+      key: `helper|${face.key}|${w.look.shirt}`,
+    };
     return {
       key,
       threadId: w.id,

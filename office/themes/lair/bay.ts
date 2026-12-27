@@ -50,5 +50,17 @@ export const BAY_DOORS = new WeakSet<Rect>();
 export function miniBay(x: number, base: number, h: number, watch: BaySpot[], polish: BaySpot[], gantry: boolean): Bay {
   const w = rocketSize(h).w;
   const pad: Rect = { x: x - w - 2, y: base - 7, w: 2 * w + 4, h: 14 };
-  return { x, base, h, scale: 0.5, pad, gantry: gantry ? { x: x + Math.round(w * 0.6) + 2, top: base - Math.round(h * 0.82) } : null, bulkhead: null, doors: null, watch, polish, cup: { x: pad.x + 6, y: base - 2 } };
+  return {
+    x,
+    base,
+    h,
+    scale: 0.5,
+    pad,
+    gantry: gantry ? { x: x + Math.round(w * 0.6) + 2, top: base - Math.round(h * 0.82) } : null,
+    bulkhead: null,
+    doors: null,
+    watch,
+    polish,
+    cup: { x: pad.x + 6, y: base - 2 },
+  };
 }

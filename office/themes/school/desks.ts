@@ -33,7 +33,15 @@ export function schoolDesk(style: DeskStyle): HTMLCanvasElement {
     // Book box under the top, between steel legs
     g.rect(7, 27, 34, 3, "#5a4a48");
     g.rect(7, 27, 34, 1, "#6e5c58");
-    for (const [x, c] of [[10, C.red], [12, C.blue], [19, C.yellow], [27, C.green], [29, C.purple], [35, C.orange]] as const) g.rect(x, 28, 1, 2, c);
+    for (const [x, c] of [
+      [10, C.red],
+      [12, C.blue],
+      [19, C.yellow],
+      [27, C.green],
+      [29, C.purple],
+      [35, C.orange],
+    ] as const)
+      g.rect(x, 28, 1, 2, c);
     g.rect(3, 27, 2, 5, C.steelLo).rect(43, 27, 2, 5, C.steelLo);
     g.rect(3, 27, 1, 5, C.steelHi).rect(43, 27, 1, 5, C.steelHi);
   });
@@ -100,9 +108,15 @@ function laptopBack(g: Grid, ox: number, bumper: string, seed: number): void {
     [6, 7 - (seed % 2), "#ffffff"],
   ];
   const [sx, sy, sc] = stickers[0]!;
-  g.set(ox + sx + 1, sy, sc).rect(ox + sx, sy + 1, 3, 1, sc).set(ox + sx, sy + 2, sc).set(ox + sx + 2, sy + 2, sc);
+  g.set(ox + sx + 1, sy, sc)
+    .rect(ox + sx, sy + 1, 3, 1, sc)
+    .set(ox + sx, sy + 2, sc)
+    .set(ox + sx + 2, sy + 2, sc);
   const [hx, hy, hc] = stickers[1]!;
-  g.set(ox + hx, hy, hc).set(ox + hx + 2, hy, hc).rect(ox + hx, hy + 1, 3, 1, hc).set(ox + hx + 1, hy + 2, hc);
+  g.set(ox + hx, hy, hc)
+    .set(ox + hx + 2, hy, hc)
+    .rect(ox + hx, hy + 1, 3, 1, hc)
+    .set(ox + hx + 1, hy + 2, hc);
   const [cx, cy, cc] = stickers[2]!;
   g.rect(ox + cx, cy, 2, 2, cc);
   g.rect(ox + 1, 11, 16, 1, "#c9ced6");
@@ -131,13 +145,18 @@ export function schoolScreen(style: DeskStyle, side: "north" | "south", variant:
   if (vision) {
     // Headset on: just a notebook and a pencil on the desk.
     return front
-      ? { canvas: sprite(`${key}`, 18, 12, (g) => {
-          g.rect(1, 3, 14, 8, C.paper);
-          g.rect(1, 3, 14, 1, C.red);
-          for (let y = 5; y < 10; y += 2) g.rect(3, y, 10, 1, "#c9d8ea");
-          g.vline(8, 3, 8, "#d6d0c2");
-          g.rect(13, 1, 1, 6, C.yellow).set(13, 7, "#e8c9a6");
-        }), dx: 0, dy: 10, screens: [] }
+      ? {
+          canvas: sprite(`${key}`, 18, 12, (g) => {
+            g.rect(1, 3, 14, 8, C.paper);
+            g.rect(1, 3, 14, 1, C.red);
+            for (let y = 5; y < 10; y += 2) g.rect(3, y, 10, 1, "#c9d8ea");
+            g.vline(8, 3, 8, "#d6d0c2");
+            g.rect(13, 1, 1, 6, C.yellow).set(13, 7, "#e8c9a6");
+          }),
+          dx: 0,
+          dy: 10,
+          screens: [],
+        }
       : { canvas: makeCanvas(1, 1, () => undefined), dx: 0, dy: 0, screens: [] };
   }
   switch (style) {
@@ -168,7 +187,12 @@ export function schoolScreen(style: DeskStyle, side: "north" | "south", variant:
     case "haiku":
       // A tablet in a chunky kid-proof case.
       return front
-        ? { canvas: sprite(key, 16, 14, (g) => tabletFront(g, 1, 1, CRAYONS[variant % CRAYONS.length]!)), dx: 0, dy: 10, screens: [{ x: 3, y: 4, w: 10, h: 7 }] }
+        ? {
+            canvas: sprite(key, 16, 14, (g) => tabletFront(g, 1, 1, CRAYONS[variant % CRAYONS.length]!)),
+            dx: 0,
+            dy: 10,
+            screens: [{ x: 3, y: 4, w: 10, h: 7 }],
+          }
         : { canvas: sprite(key, 16, 14, (g) => tabletBack(g, 1, 1, CRAYONS[variant % CRAYONS.length]!)), dx: 0, dy: 10, screens: [] };
     case "gpt":
       // A chunky all-in-one from the computer lab.

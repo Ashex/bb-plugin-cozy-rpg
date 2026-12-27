@@ -65,7 +65,8 @@ function giants(L: Layout): Giant[] {
       const crown = crowned ? top + clamp(Math.round(t.h * 0.34), 18, 36) : 10;
       out.push({ x: t.x, w: t.w, top, base: t.base, crown, perch: crowned ? crown + 3 : clamp(Math.round(t.base * 0.35), 16, t.base - 30) });
     }
-    for (const t of d?.line?.trunks ?? []) if (t.kind === "trunk" && t.w >= 10) out.push({ x: Math.max(0, t.x), w: t.w, top: 0, base: t.d, crown: 10, perch: 16 });
+    for (const t of d?.line?.trunks ?? [])
+      if (t.kind === "trunk" && t.w >= 10) out.push({ x: Math.max(0, t.x), w: t.w, top: 0, base: t.d, crown: 10, perch: 16 });
     return out;
   });
 }
@@ -142,7 +143,11 @@ function campSpots(L: Layout, f: Fire, activity: string): GatherSpot[] {
     facing,
     pose: "stand",
     activity,
-    path: [{ x: side, y: hall, c: true }, { x: side, y }, { x, y }],
+    path: [
+      { x: side, y: hall, c: true },
+      { x: side, y },
+      { x, y },
+    ],
   });
   return [at(f.x - 22, f.y + 2, "right", left), at(f.x + 22, f.y + 2, "left", right), at(f.x + 37, f.y + 12, "left", right)];
 }
@@ -257,7 +262,8 @@ function clickCreek(act: SceneryActions): string | null {
     for (const side of [-1, 1]) {
       const bx = side < 0 ? x - creek.w / 2 - wide - 2 : x + creek.w / 2 + 2;
       const r = { x: bx, y: y - 12, w: wide, h: 14 };
-      if (!act.L.rooms.some((rm) => r.x < rm.rect.x + rm.rect.w && r.x + r.w > rm.rect.x && r.y < rm.rect.y + rm.rect.h && r.y + r.h > rm.rect.y)) return Math.round(bx);
+      if (!act.L.rooms.some((rm) => r.x < rm.rect.x + rm.rect.w && r.x + r.w > rm.rect.x && r.y < rm.rect.y + rm.rect.h && r.y + r.h > rm.rect.y))
+        return Math.round(bx);
     }
     return null;
   };
@@ -339,7 +345,9 @@ const squirrelUp = (step: number) =>
 const woodpecker = (peck: boolean) =>
   spr(`wp-${peck}`, 8, 10, (g) => {
     const dx = peck ? 0 : 1;
-    g.rect(2 + dx, 1, 3, 3, "#2a2a2e").rect(2 + dx, 0, 2, 1, "#d23a2a").set(3 + dx, 2, "#f4f0e4");
+    g.rect(2 + dx, 1, 3, 3, "#2a2a2e")
+      .rect(2 + dx, 0, 2, 1, "#d23a2a")
+      .set(3 + dx, 2, "#f4f0e4");
     g.set(1 + dx, 2, "#c8b070").set(0 + dx, 2, peck ? "#c8b070" : null);
     g.rect(3, 4, 3, 5, "#2a2a2e").rect(4, 5, 1, 3, "#f4f0e4").set(3, 6, "#f4f0e4");
     g.rect(5, 8, 2, 2, "#2a2a2e");
@@ -347,9 +355,9 @@ const woodpecker = (peck: boolean) =>
 
 const pinecone = () =>
   spr("cone", 4, 5, (g) => {
-  g.rect(0, 1, 4, 3, "#8a5a30").rect(1, 0, 2, 5, "#8a5a30");
-  g.set(1, 1, "#b0804a").set(2, 3, "#b0804a").set(1, 3, "#6a4022").set(2, 1, "#6a4022");
-});
+    g.rect(0, 1, 4, 3, "#8a5a30").rect(1, 0, 2, 5, "#8a5a30");
+    g.set(1, 1, "#b0804a").set(2, 3, "#b0804a").set(1, 3, "#6a4022").set(2, 1, "#6a4022");
+  });
 
 /** A blue jay with a dark crest: wings up, down, or folded while it sits. */
 const bird = (wings: "up" | "down" | "folded") =>
@@ -365,7 +373,9 @@ const trout = (tilt: number) =>
   spr(`trout-${tilt}`, 9, 5, (g) => {
     for (let x = 0; x < 8; x++) {
       const y = 2 + Math.round(((x - 4) * tilt) / 5);
-      g.set(x, y, "#8aa07a").set(x, y - 1, x > 1 && x < 7 ? "#a8b890" : null).set(x, y + 1, x > 1 && x < 7 ? "#d8a0a0" : null);
+      g.set(x, y, "#8aa07a")
+        .set(x, y - 1, x > 1 && x < 7 ? "#a8b890" : null)
+        .set(x, y + 1, x > 1 && x < 7 ? "#d8a0a0" : null);
     }
     g.set(7, 2 + Math.round((3 * tilt) / 5) - 1, OUTLINE);
   });
@@ -381,9 +391,9 @@ const frog = (jump: boolean) =>
 
 const boat = () =>
   spr("boat", 9, 6, (g) => {
-  g.rect(0, 3, 9, 1, "#f4f0e4").rect(1, 4, 7, 1, "#e2dccb").rect(2, 5, 5, 1, "#cfc8b4");
-  g.rect(4, 0, 1, 3, "#f4f0e4").set(3, 1, "#e2dccb").set(3, 2, "#e2dccb").set(5, 2, "#cfc8b4");
-});
+    g.rect(0, 3, 9, 1, "#f4f0e4").rect(1, 4, 7, 1, "#e2dccb").rect(2, 5, 5, 1, "#cfc8b4");
+    g.rect(4, 0, 1, 3, "#f4f0e4").set(3, 1, "#e2dccb").set(3, 2, "#e2dccb").set(5, 2, "#cfc8b4");
+  });
 
 const duck = (paddle: boolean) =>
   spr(`duck-${paddle}`, 9, 7, (g) => {
@@ -399,17 +409,17 @@ const cub = (frame: number, flip: boolean) =>
     13,
     12,
     (g) => {
-    const fur = "#6a4a2e";
-    const hi = "#8a6440";
-    g.ellipse(6, 8, 4, 3.4, fur);
-    g.rect(4, 2, 5, 5, fur).set(4, 1, fur).set(8, 1, fur).set(4, 1, hi);
-    g.rect(5, 4, 3, 2, "#a8865a").set(6, 4, OUTLINE).set(5, 3, OUTLINE).set(7, 3, OUTLINE);
-    g.rect(3, 6, 2, 3, hi);
-    // A paw reaching for the water, or a fish caught
-    if (frame === 1) g.rect(9, 7, 3, 2, fur).set(11, 9, fur);
-    else g.rect(8, 7, 2, 3, fur);
-    if (frame === 2) g.rect(6, 5, 5, 1, "#a8b890").set(11, 4, "#a8b890").set(11, 6, "#a8b890").set(7, 6, "#d8a0a0");
-    g.rect(3, 11, 3, 1, fur).rect(7, 11, 3, 1, fur);
+      const fur = "#6a4a2e";
+      const hi = "#8a6440";
+      g.ellipse(6, 8, 4, 3.4, fur);
+      g.rect(4, 2, 5, 5, fur).set(4, 1, fur).set(8, 1, fur).set(4, 1, hi);
+      g.rect(5, 4, 3, 2, "#a8865a").set(6, 4, OUTLINE).set(5, 3, OUTLINE).set(7, 3, OUTLINE);
+      g.rect(3, 6, 2, 3, hi);
+      // A paw reaching for the water, or a fish caught
+      if (frame === 1) g.rect(9, 7, 3, 2, fur).set(11, 9, fur);
+      else g.rect(8, 7, 2, 3, fur);
+      if (frame === 2) g.rect(6, 5, 5, 1, "#a8b890").set(11, 4, "#a8b890").set(11, 6, "#a8b890").set(7, 6, "#d8a0a0");
+      g.rect(3, 11, 3, 1, fur).rect(7, 11, 3, 1, fur);
     },
     flip,
   );
@@ -429,9 +439,9 @@ const guitar = (flip: boolean) =>
 
 const pan = () =>
   spr("pan", 18, 6, (g) => {
-  g.ellipse(6, 3, 5.5, 2.3, "#3a3836").rect(2, 2, 8, 1, "#5a5752");
-  g.rect(11, 2, 7, 1, "#4a3a2a").rect(16, 1, 2, 3, "#6a4a32");
-});
+    g.ellipse(6, 3, 5.5, 2.3, "#3a3836").rect(2, 2, 8, 1, "#5a5752");
+    g.rect(11, 2, 7, 1, "#4a3a2a").rect(16, 1, 2, 3, "#6a4a32");
+  });
 
 const note = () =>
   spr("note", 5, 7, (g) => {
@@ -440,8 +450,8 @@ const note = () =>
 
 const flashlight = () =>
   spr("flashlight", 3, 6, (g) => {
-  g.rect(0, 0, 3, 2, "#f4f0c0").rect(0, 2, 3, 4, "#4a5a6a").set(1, 3, "#8a9aaa");
-});
+    g.rect(0, 0, 3, 2, "#f4f0c0").rect(0, 2, 3, 4, "#4a5a6a").set(1, 3, "#8a9aaa");
+  });
 
 // ------------------------------------------------------------------ drawing
 

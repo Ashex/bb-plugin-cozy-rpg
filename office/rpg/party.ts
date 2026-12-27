@@ -114,11 +114,7 @@ export function putSheet(did: string, sheet: Sheet): void {
  * built-in workers), and `rotationEpoch` rotates thread-to-mutual casting.
  */
 export function setParty(youDid: string | null, members: PartyMember[], rotationEpoch = 0): void {
-  const same =
-    you === youDid &&
-    epoch === rotationEpoch &&
-    crew.length === members.length &&
-    crew.every((m, i) => m.did === members[i]!.did);
+  const same = you === youDid && epoch === rotationEpoch && crew.length === members.length && crew.every((m, i) => m.did === members[i]!.did);
   if (same) return;
   you = youDid;
   crew = members;

@@ -44,7 +44,13 @@ function couch(): HTMLCanvasElement {
     g.rrect(76, 7, 8, 16, v, 2).rect(77, 7, 6, 1, hi).rect(77, 21, 6, 2, lo);
     // Cushions: a leopard one (it's that kind of lair) and a teal one.
     g.rrect(10, 5, 10, 8, "#e0b04a", 1);
-    for (const [x, y] of [[12, 7], [15, 9], [17, 6], [13, 10]] as const) g.set(x, y, "#5a3a1a");
+    for (const [x, y] of [
+      [12, 7],
+      [15, 9],
+      [17, 6],
+      [13, 10],
+    ] as const)
+      g.set(x, y, "#5a3a1a");
     g.rrect(64, 5, 10, 8, C.teal, 1).rect(65, 6, 7, 1, C.tealHi);
     g.outline(OUTLINE);
   });
@@ -249,7 +255,12 @@ function planRolls(classic: HTMLCanvasElement): HTMLCanvasElement {
     g.rect(3, 14, 12, 1, C.steelHi);
     hazardStripes(g, 3, 18, 12, 2);
     g.rect(3, 26, 12, 1, C.steelDk);
-    for (const [x, h, c] of [[4, 12, "#cfe0ee"], [7, 15, "#e9e4d4"], [10, 11, "#9fc4e6"], [12, 14, "#cfe0ee"]] as const) {
+    for (const [x, h, c] of [
+      [4, 12, "#cfe0ee"],
+      [7, 15, "#e9e4d4"],
+      [10, 11, "#9fc4e6"],
+      [12, 14, "#cfe0ee"],
+    ] as const) {
       g.rect(x, 14 - h, 3, h, c);
       g.set(x + 1, 14 - h, shade(c, -0.25));
     }
@@ -291,7 +302,9 @@ function counter(w: number): HTMLCanvasElement {
       g.rect(w - 9, 3, 3, 8, "#22222c").set(w - 8, 4, C.glowGreen);
     }
     // A stack of trays.
-    g.rect(w >= 80 ? 64 : 22, top - 3, 10, 1, "#e0722e").rect(w >= 80 ? 64 : 22, top - 2, 10, 1, "#c45a22").rect(w >= 80 ? 64 : 22, top - 1, 10, 1, "#e0722e");
+    g.rect(w >= 80 ? 64 : 22, top - 3, 10, 1, "#e0722e")
+      .rect(w >= 80 ? 64 : 22, top - 2, 10, 1, "#c45a22")
+      .rect(w >= 80 ? 64 : 22, top - 1, 10, 1, "#e0722e");
     g.outline(OUTLINE);
   });
 }
@@ -307,7 +320,9 @@ function island(w: number): HTMLCanvasElement {
       g.rect(x + 1, 8, 10, 3, pans[i % pans.length]!);
       g.set(x + 3, 8, shade(pans[i % pans.length]!, 0.25));
     }
-    g.rect(2, 1, w - 2, 1, "#d9eef2aa").rect(2, 1, 1, 5, C.steelHi).rect(w - 1, 1, 1, 5, C.steelHi);
+    g.rect(2, 1, w - 2, 1, "#d9eef2aa")
+      .rect(2, 1, 1, 5, C.steelHi)
+      .rect(w - 1, 1, 1, 5, C.steelHi);
     g.rect(1, 14, w, 9, C.steelLo);
     g.rect(1, 14, w, 1, C.steelHi);
     g.rect(1, 16, w, 1, C.steelTop);
@@ -510,7 +525,9 @@ function bossDesk(w: number): HTMLCanvasElement {
     g.ellipse(9.5, 4, 3, 2, C.velvetHi);
     g.rect(8, 3, 2, 1, "#ff9a9a");
     // A gold phone on the right.
-    g.rect(w - 12, 3, 7, 4, C.brass).rect(w - 13, 2, 9, 1, C.brassHi).set(w - 9, 5, C.brassLo);
+    g.rect(w - 12, 3, 7, 4, C.brass)
+      .rect(w - 13, 2, 9, 1, C.brassHi)
+      .set(w - 9, 5, C.brassLo);
     g.outline(OUTLINE);
   });
 }
@@ -610,7 +627,9 @@ function planter(w: number): HTMLCanvasElement {
     for (let x = 2; x < w - 2; x += 5) {
       const h = 5 + ((x * 7) % 6);
       g.rect(x, 12 - h, 1, h, C.leaf);
-      g.set(x - 1, 12 - h + 1, C.leafHi).set(x + 1, 12 - h + 2, C.leafHi).set(x + 2, 12 - h + 4, C.leafLo);
+      g.set(x - 1, 12 - h + 1, C.leafHi)
+        .set(x + 1, 12 - h + 2, C.leafHi)
+        .set(x + 2, 12 - h + 4, C.leafLo);
     }
     g.outline(OUTLINE);
   });

@@ -196,7 +196,8 @@ export const BACKDROP: Partial<BackgroundSteps> = {
           fill(ctx, sg.x0, y, w, 1, C.white);
         }
         const rand = rng(17 + i);
-        for (let k = 0; k < w / 30; k++) fill(ctx, sg.x0 + Math.floor(rand() * w), 5 + Math.floor(rand() * (d - 26) / 5) * 5 + 2, 4 + Math.floor(rand() * 6), 1, "#ece5d6");
+        for (let k = 0; k < w / 30; k++)
+          fill(ctx, sg.x0 + Math.floor(rand() * w), 5 + Math.floor((rand() * (d - 26)) / 5) * 5 + 2, 4 + Math.floor(rand() * 6), 1, "#ece5d6");
       }
       // A teak beam along the ceiling.
       fill(ctx, sg.x0, 0, w, 3, C.teak);
@@ -238,7 +239,9 @@ export const BACKDROP: Partial<BackgroundSteps> = {
       return;
     }
     const borders = [C.aqua, C.coral, C.sea];
-    L.pods.forEach((pod, i) => rug(ctx, { x: pod.x - 4, y: pod.y + 2, w: pod.w + 8, h: pod.h - 2 }, borders[i % borders.length]!, C.white, i % 2 ? "#e0cb98" : "#dcc690", i));
+    L.pods.forEach((pod, i) =>
+      rug(ctx, { x: pod.x - 4, y: pod.y + 2, w: pod.w + 8, h: pod.h - 2 }, borders[i % borders.length]!, C.white, i % 2 ? "#e0cb98" : "#dcc690", i),
+    );
   },
 
   room(ctx, room, L) {
@@ -354,7 +357,8 @@ export const BACKDROP: Partial<BackgroundSteps> = {
         g.ellipse(cx, cy, rw / 2 - 13, rh / 2 - 10, C.coral);
         g.ellipse(cx, cy, rw / 2 - 15, rh / 2 - 11, "#dcc690");
         g.ellipse(cx, cy, rw / 2 - 26, rh / 2 - 18, "#e6d4a4");
-        for (let y = 0; y < rh; y++) for (let x = (y % 3) * 2; x < rw; x += 6) if (g.get(x, y) === "#dcc690" || g.get(x, y) === "#e3cf9c") g.set(x, y, "#cdb57c");
+        for (let y = 0; y < rh; y++)
+          for (let x = (y % 3) * 2; x < rw; x += 6) if (g.get(x, y) === "#dcc690" || g.get(x, y) === "#e3cf9c") g.set(x, y, "#cdb57c");
         paint(ctx, g, c.x + c.w / 2 - rw / 2, c.y - 30);
         break;
       }
@@ -391,7 +395,7 @@ export const BACKDROP: Partial<BackgroundSteps> = {
       }
     }
     if (!atWall) {
-      const gap = room.doorSide === "top" ? room.doorX ?? -1 : -1;
+      const gap = room.doorSide === "top" ? (room.doorX ?? -1) : -1;
       for (let x = r.x - 2; x < r.x + r.w + 1; x++) {
         if (gap >= 0 && x >= gap - 9 && x < gap + 9) continue;
         if (wood && planOf(L)) {
@@ -413,7 +417,7 @@ export const BACKDROP: Partial<BackgroundSteps> = {
         } else {
           fill(ctx, x, r.y - 8, 1, 2, C.bambooLo);
           fill(ctx, x, r.y - 6, 1, 4, (x * 7) % 5 === 0 ? C.thatchLo : C.thatch);
-          fill(ctx, x, r.y - 2, 1, 1, (x % 2) ? C.thatchDk : C.thatch);
+          fill(ctx, x, r.y - 2, 1, 1, x % 2 ? C.thatchDk : C.thatch);
         }
       }
     }
@@ -544,7 +548,10 @@ export const BACKDROP: Partial<BackgroundSteps> = {
     g.rect(1, 1, n.w, n.h, "#fff3b0");
     g.rect(1, 1, n.w, 2, "#f6dc78");
     const qx = Math.floor(n.w / 2) - 1;
-    g.rect(qx, 4, 3, 1, "#6b5a2e").set(qx + 2, 5, "#6b5a2e").set(qx + 1, 6, "#6b5a2e").set(qx + 1, 8, "#6b5a2e");
+    g.rect(qx, 4, 3, 1, "#6b5a2e")
+      .set(qx + 2, 5, "#6b5a2e")
+      .set(qx + 1, 6, "#6b5a2e")
+      .set(qx + 1, 8, "#6b5a2e");
     g.outline(OUTLINE);
     paint(ctx, g, n.x - 1, n.y - 1);
     fill(ctx, n.x + Math.floor(n.w / 2) - 1, n.y - 1, 3, 2, C.pink);
@@ -586,7 +593,18 @@ export const BACKDROP: Partial<BackgroundSteps> = {
     for (let j = 0; j < ih - 2; j++) g.set(px + Math.floor(j / 6), 3 + ih - 1 - j, "#4a2e3a");
     const topY = 5;
     const tx = px + Math.floor((ih - 3) / 6);
-    for (const [dx, dy] of [[-2, 0], [-1, -1], [1, -1], [2, 0], [3, 1], [-3, 1], [0, -1], [1, 1], [-1, 1]] as const) g.set(tx + dx, topY + dy, "#4a2e3a");
+    for (const [dx, dy] of [
+      [-2, 0],
+      [-1, -1],
+      [1, -1],
+      [2, 0],
+      [3, 1],
+      [-3, 1],
+      [0, -1],
+      [1, 1],
+      [-1, 1],
+    ] as const)
+      g.set(tx + dx, topY + dy, "#4a2e3a");
     g.outline(OUTLINE);
     paint(ctx, g, p.x, p.y + 3);
   },
@@ -614,7 +632,12 @@ export const BACKDROP: Partial<BackgroundSteps> = {
         g.set(i, j, ring);
       }
     }
-    for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]] as const) {
+    for (const [dx, dy] of [
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ] as const) {
       g.set(c + dx * Math.round(r - 2.6), c + dy * Math.round(r - 2.6), "#4b3d5c");
       // Rope loops across the ring.
       const rx = c + Math.round((dx - dy) * 0.707 * (r + 0.5));
@@ -625,4 +648,3 @@ export const BACKDROP: Partial<BackgroundSteps> = {
     paint(ctx, g, x - c, y - c);
   },
 };
-

@@ -34,7 +34,18 @@ test("a figure picks its pronouns and top; decorations toggle in a fixed order",
 });
 
 test("your pick changes the look and its sprite key", () => {
-  const you = readYou({ ...DEFAULT_YOU, figure: "nonbinary", skin: "#6e4630", hair: "#f2f2f2", hairStyle: "bun", top: "hoodie", shirt: "#3f8f5a", pattern: "stripes", hat: "beret", wear: ["earrings"] });
+  const you = readYou({
+    ...DEFAULT_YOU,
+    figure: "nonbinary",
+    skin: "#6e4630",
+    hair: "#f2f2f2",
+    hairStyle: "bun",
+    top: "hoodie",
+    shirt: "#3f8f5a",
+    pattern: "stripes",
+    hat: "beret",
+    wear: ["earrings"],
+  });
   const look = youLook(you);
   assert.equal(look.skin, "#6e4630");
   assert.equal(look.hairStyle, "bun");
@@ -49,7 +60,10 @@ test("your pick changes the look and its sprite key", () => {
 
 test("a scenery dresses you, but what you picked stays", () => {
   // A scenery that puts the boss in its own outfit (and would take your glasses off).
-  const theme = { id: "beach" as const, npc: (_k: string, l: Look): Look => ({ ...l, shirt: "#efe6d2", accent: "#ff7a5c", accessory: "none", hairStyle: "cap" }) };
+  const theme = {
+    id: "beach" as const,
+    npc: (_k: string, l: Look): Look => ({ ...l, shirt: "#efe6d2", accent: "#ff7a5c", accessory: "none", hairStyle: "cap" }),
+  };
   const yours = dressYou({ ...DEFAULT_YOU, shirt: "#e5484d", hat: "sunhat" }, theme);
   assert.equal(yours.shirt, "#e5484d", "your shirt color wins");
   assert.equal(yours.accent, "#ff7a5c", "the scenery's accent when you left it");

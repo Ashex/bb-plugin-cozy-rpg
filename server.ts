@@ -207,9 +207,7 @@ export default async function plugin(bb: BbPluginApi) {
       label: "Custom news feed",
       description: "The https:// address of an RSS or Atom feed, for the TV when the source is Custom feed.",
       default: "",
-      experimental_schema: z
-        .string()
-        .refine((v) => v.trim() === "" || feedUrl(v) !== null, "Use the https:// address of an RSS or Atom feed."),
+      experimental_schema: z.string().refine((v) => v.trim() === "" || feedUrl(v) !== null, "Use the https:// address of an RSS or Atom feed."),
     },
     buddy: {
       type: "boolean",
@@ -220,8 +218,7 @@ export default async function plugin(bb: BbPluginApi) {
     inbox: {
       type: "boolean",
       label: "Work Dashboard inbox on the office TV",
-      description:
-        "Show your newest Slack, Teams, GitHub and mail items from the Work Dashboard plugin as a TV channel, when that plugin is installed.",
+      description: "Show your newest Slack, Teams, GitHub and mail items from the Work Dashboard plugin as a TV channel, when that plugin is installed.",
       default: true,
     },
     weather: {
@@ -234,14 +231,14 @@ export default async function plugin(bb: BbPluginApi) {
     weatherPlace: {
       type: "string",
       label: "Weather place",
-      description: "A city (\"Basel\") or latitude,longitude (\"47.56,7.59\") for the weather. Empty: your approximate location from your IP address.",
+      description: 'A city ("Basel") or latitude,longitude ("47.56,7.59") for the weather. Empty: your approximate location from your IP address.',
       default: "",
     },
     rpgHandle: {
       type: "string",
       label: "Your Atmosphere handle",
       description:
-        "Your AT Protocol handle (\"alice.bsky.social\") or DID. Links your rpg.actor character and your atmochi.pet office pet from public records; you never sign in.",
+        'Your AT Protocol handle ("alice.bsky.social") or DID. Links your rpg.actor character and your atmochi.pet office pet from public records; you never sign in.',
       default: "",
       experimental_schema: z.string().refine((v) => v.trim() === "" || normalizeIdentifier(v) !== null, "Use a handle like alice.bsky.social, or a DID."),
     },
@@ -257,8 +254,7 @@ export default async function plugin(bb: BbPluginApi) {
     petDay: {
       type: "select",
       label: "Bring your pet to work day",
-      description:
-        "On this day of the week, cast mutuals who have an atmochi.pet bring their companion into the office.",
+      description: "On this day of the week, cast mutuals who have an atmochi.pet bring their companion into the office.",
       options: [...PET_DAYS],
       experimental_optionLabels: PET_DAY_LABELS,
       default: DEFAULT_PET_DAY,
@@ -266,8 +262,7 @@ export default async function plugin(bb: BbPluginApi) {
     workTalk: {
       type: "boolean",
       label: "Agents chat about their work",
-      description:
-        "When idle agents get together, their speech bubbles sometimes quote what their thread did last. Off: only small talk and tech news.",
+      description: "When idle agents get together, their speech bubbles sometimes quote what their thread did last. Off: only small talk and tech news.",
       default: true,
     },
   });
@@ -290,15 +285,13 @@ export default async function plugin(bb: BbPluginApi) {
 
     const lists = await Promise.all(
       sources.map((source) =>
-        bb.sdk.plugins
-          .callRpc({ pluginId: source.pluginId, method: LIST_METHOD, input: {}, outputSchema: resourceListSchema, signal })
-          .then(
-            (list) => ({ pluginId: source.pluginId, list }),
-            (cause) => {
-              bb.log.warn(`usage list failed for ${source.pluginId}: ${String(cause)}`);
-              return null;
-            },
-          ),
+        bb.sdk.plugins.callRpc({ pluginId: source.pluginId, method: LIST_METHOD, input: {}, outputSchema: resourceListSchema, signal }).then(
+          (list) => ({ pluginId: source.pluginId, list }),
+          (cause) => {
+            bb.log.warn(`usage list failed for ${source.pluginId}: ${String(cause)}`);
+            return null;
+          },
+        ),
       ),
     );
     const jobs: Promise<UsageReading>[] = [];
@@ -355,9 +348,7 @@ export default async function plugin(bb: BbPluginApi) {
   }
 
   async function fetchHn(signal: AbortSignal): Promise<Story[]> {
-    const ids = z
-      .array(z.number())
-      .parse(await fetchJson("https://hacker-news.firebaseio.com/v0/topstories.json", signal));
+    const ids = z.array(z.number()).parse(await fetchJson("https://hacker-news.firebaseio.com/v0/topstories.json", signal));
     const items = await Promise.all(
       ids.slice(0, MAX_STORIES).map((id) =>
         fetchJson(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, signal)
@@ -477,8 +468,7 @@ export default async function plugin(bb: BbPluginApi) {
         const got = await fetchFeedStories(feed, id === "custom" ? null : tv, signal);
         next = { at: Date.now(), ok: true, name: got.name, stories: got.stories };
       } else {
-        const fetchStories =
-          id === "standard" ? fetchStandardReader : id === "lobsters" ? fetchLobsters : id === "dev" ? fetchDev : fetchHn;
+        const fetchStories = id === "standard" ? fetchStandardReader : id === "lobsters" ? fetchLobsters : id === "dev" ? fetchDev : fetchHn;
         const stories = await fetchStories(signal);
         next = { at: Date.now(), ok: true, name: tv, stories };
       }
@@ -500,7 +490,10 @@ export default async function plugin(bb: BbPluginApi) {
     return {
       at: Math.max(...parts.map((p) => p.at)),
       name: NEWS_SOURCES.mix.tv,
-      stories: interleave(parts.map((p) => p.stories), MAX_STORIES),
+      stories: interleave(
+        parts.map((p) => p.stories),
+        MAX_STORIES,
+      ),
     };
   }
 
@@ -514,8 +507,7 @@ export default async function plugin(bb: BbPluginApi) {
   }
   let place: Place | null = null;
   let weatherCache: { key: string; at: number; value: Weather } | null = null;
-  const validCoords = (lat: number, lon: number) =>
-    Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+  const validCoords = (lat: number, lon: number) => Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
 
   /** Where to get the weather for: the configured place, else the IP's city. */
   async function findPlace(setting: string, signal: AbortSignal): Promise<Place | null> {
@@ -595,10 +587,7 @@ export default async function plugin(bb: BbPluginApi) {
       });
       const items = data.items
         .filter((it) => webUrl(it.url) !== null)
-        .sort(
-          (a, b) =>
-            Number(b.unread ?? false) - Number(a.unread ?? false) || b.updatedAt.localeCompare(a.updatedAt),
-        )
+        .sort((a, b) => Number(b.unread ?? false) - Number(a.unread ?? false) || b.updatedAt.localeCompare(a.updatedAt))
         .slice(0, 12)
         .map((it) => ({
           id: it.id,
@@ -610,9 +599,7 @@ export default async function plugin(bb: BbPluginApi) {
           url: it.url,
           unread: it.unread ?? false,
         }));
-      const sources = [
-        ...new Set((data.accounts ?? []).filter((a) => a.state === "ok").map((a) => a.provider)),
-      ];
+      const sources = [...new Set((data.accounts ?? []).filter((a) => a.state === "ok").map((a) => a.provider))];
       return { available: true, sources, items };
     } catch {
       return { available: false, sources: [], items: [] };

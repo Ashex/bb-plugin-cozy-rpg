@@ -45,19 +45,7 @@ export type SpotKind =
 
 export type SpotGroup = "desk" | "meeting" | "present" | "review" | "boss" | "break" | "lounge" | "nap" | "event";
 
-export type Pose =
-  | "stand"
-  | "sit-desk"
-  | "sit-desk-front"
-  | "sit-back"
-  | "sit-front"
-  | "nap"
-  | "paddle"
-  | "cup"
-  | "read"
-  | "draw"
-  | "throw"
-  | "play";
+export type Pose = "stand" | "sit-desk" | "sit-desk-front" | "sit-back" | "sit-front" | "nap" | "paddle" | "cup" | "read" | "draw" | "throw" | "play";
 
 export interface Point {
   x: number;
@@ -505,12 +493,32 @@ export function buildMeeting(b: Builder, r: Rect, hallY: number): Rect {
   const boardY = r.y + 50;
   for (const [i, k] of [0.3, 0.7].entries()) {
     const x = Math.round(board.x + boardW * k);
-    b.spot({ id: `board-${i}`, kind: "whiteboard", group: "meeting", x, y: boardY, facing: "back", pose: "draw", path: lane(x, boardY, boardY + 2), activity: "planning at the whiteboard" });
+    b.spot({
+      id: `board-${i}`,
+      kind: "whiteboard",
+      group: "meeting",
+      x,
+      y: boardY,
+      facing: "back",
+      pose: "draw",
+      path: lane(x, boardY, boardY + 2),
+      activity: "planning at the whiteboard",
+    });
   }
   // Presenters stand beside the board, blueprint in hand, facing you.
   const presentY = boardY - 2;
   for (let i = 0, x = board.x + boardW + 14; i < 2 && x <= r.x + r.w - 10; i++, x += 22) {
-    b.spot({ id: `present-${i}`, kind: "present", group: "present", x, y: presentY, facing: "front", pose: "stand", path: lane(x, presentY, presentY + 8), activity: "presenting a plan for your review" });
+    b.spot({
+      id: `present-${i}`,
+      kind: "present",
+      group: "present",
+      x,
+      y: presentY,
+      facing: "front",
+      pose: "stand",
+      path: lane(x, presentY, presentY + 8),
+      activity: "presenting a plan for your review",
+    });
   }
   const tableX = r.x + Math.round((r.w - 68) / 2) - 6;
   if (r.h >= 150) {
@@ -521,12 +529,32 @@ export function buildMeeting(b: Builder, r: Rect, hallY: number): Rect {
     const bottomY = tableY + 38;
     for (const [i, dx] of [12, 34, 56].entries()) {
       const x = tableX + dx;
-      b.spot({ id: `meet-t${i}`, kind: "meeting-seat", group: "meeting", x, y: topY, facing: "front", pose: "sit-front", path: pastChair(x, topY, tableY - 21, tableY), activity: "going through the plans" });
+      b.spot({
+        id: `meet-t${i}`,
+        kind: "meeting-seat",
+        group: "meeting",
+        x,
+        y: topY,
+        facing: "front",
+        pose: "sit-front",
+        path: pastChair(x, topY, tableY - 21, tableY),
+        activity: "going through the plans",
+      });
       b.prop(`meet-chair-t${i}`, "meeting-chair-front", x - 8, topY - 24, topY - 1);
     }
     for (const [i, dx] of [12, 34, 56].entries()) {
       const x = tableX + dx;
-      b.spot({ id: `meet-${i}`, kind: "meeting-seat", group: "meeting", x, y: bottomY, facing: "back", pose: "sit-back", path: lane(x, bottomY, bottomY + 6), activity: "planning in the meeting room" });
+      b.spot({
+        id: `meet-${i}`,
+        kind: "meeting-seat",
+        group: "meeting",
+        x,
+        y: bottomY,
+        facing: "back",
+        pose: "sit-back",
+        path: lane(x, bottomY, bottomY + 6),
+        activity: "planning in the meeting room",
+      });
       b.prop(`meet-chair-${i}`, "meeting-chair-back", x - 8, bottomY - 14, bottomY + 2);
     }
     if (r.h >= 180) {
@@ -539,7 +567,17 @@ export function buildMeeting(b: Builder, r: Rect, hallY: number): Rect {
     b.prop("meeting-table", "meeting-table", tableX, tableY, tableY + 30);
     for (const [i, dx] of [12, 34, 56].entries()) {
       const x = tableX + dx;
-      b.spot({ id: `meet-${i}`, kind: "meeting-seat", group: "meeting", x, y: seatY, facing: "back", pose: "sit-back", path: lane(x, seatY, seatY + 6), activity: "planning in the meeting room" });
+      b.spot({
+        id: `meet-${i}`,
+        kind: "meeting-seat",
+        group: "meeting",
+        x,
+        y: seatY,
+        facing: "back",
+        pose: "sit-back",
+        path: lane(x, seatY, seatY + 6),
+        activity: "planning in the meeting room",
+      });
       b.prop(`meet-chair-${i}`, "meeting-chair-back", x - 8, seatY - 14, seatY + 2);
     }
   }
@@ -571,7 +609,13 @@ export function buildBoss(b: Builder, r: Rect, hallY: number, keepOut: Rect[] = 
       y: guestY,
       facing: "back",
       pose: "sit-back",
-      path: [{ x: doorX, y: hallY, c: true }, { x: doorX, y: r.y - 3 }, { x: doorX, y: lane }, { x, y: lane }, { x, y: guestY }],
+      path: [
+        { x: doorX, y: hallY, c: true },
+        { x: doorX, y: r.y - 3 },
+        { x: doorX, y: lane },
+        { x, y: lane },
+        { x, y: guestY },
+      ],
       activity: "going over a draft with you",
     });
     b.prop(`guest-chair-${i}`, "guest-chair", x - 8, guestY - 14, guestY + 2);
@@ -650,7 +694,12 @@ export function bossToys(b: Builder, boss: Layout["boss"], keepOut: Rect[] = [])
     .map((pl) => ({ x: pl.x, y: pl.y, w: pl.sprite === "LARGE_PLANT" ? 32 : 16, h: pl.sprite === "LARGE_PLANT" ? 48 : pl.sprite === "POT" ? 16 : 32 }))
     .filter(inRoom);
   // What's on the floor and on top of things (the globe sits on its shelf).
-  const sprites = [...props.map(spriteBox), ...plants, ...keepOut, ...b.pokeables.filter((p) => p.kind !== "boss" && p.kind !== "cradle" && inRoom(p.rect)).map((p) => p.rect)];
+  const sprites = [
+    ...props.map(spriteBox),
+    ...plants,
+    ...keepOut,
+    ...b.pokeables.filter((p) => p.kind !== "boss" && p.kind !== "cradle" && inRoom(p.rect)).map((p) => p.rect),
+  ];
   // Where people and the dog walk in here: the guests' paths, the dog's way to its bed and to you.
   const lines: [Point, Point][] = [];
   const guests = b.spots.filter((sp) => sp.kind === "boss-guest");
@@ -659,7 +708,13 @@ export function bossToys(b: Builder, boss: Layout["boss"], keepOut: Rect[] = [])
   const lane = guests[0]?.path[guests[0].path.length - 3];
   if (lane) {
     lines.push([lane, { x: boss.dogBed.x, y: lane.y }], [{ x: boss.dogBed.x, y: lane.y }, boss.dogBed]);
-    lines.push([lane, { x: desk.x - 4, y: lane.y }], [{ x: desk.x - 4, y: lane.y }, { x: desk.x - 4, y: desk.y + 34 }]);
+    lines.push(
+      [lane, { x: desk.x - 4, y: lane.y }],
+      [
+        { x: desk.x - 4, y: lane.y },
+        { x: desk.x - 4, y: desk.y + 34 },
+      ],
+    );
   }
   const nearLine = (q: Rect, m: number) =>
     lines.some(([a, c]) => overlaps(q, { x: Math.min(a.x, c.x), y: Math.min(a.y, c.y), w: Math.abs(c.x - a.x) + 1, h: Math.abs(c.y - a.y) + 1 }, m));
@@ -766,23 +821,49 @@ export function bossToys(b: Builder, boss: Layout["boss"], keepOut: Rect[] = [])
     let best = Infinity;
     for (const cx of [desk.x - 8, desk.x + desk.w + 8]) {
       for (const turn of [seat.y, inside.y]) {
-        const inRoom = [{ x: door.x, y: turn }, { x: cx, y: turn }, { x: cx, y: seat.y }];
+        const inRoom = [
+          { x: door.x, y: turn },
+          { x: cx, y: turn },
+          { x: cx, y: seat.y },
+        ];
         const ok = [from, ...inRoom].every((q, i, all) => i === 0 || walkable(all[i - 1]!, q, inside.y + 1));
         const len = Math.abs(turn - door.y) + Math.abs(cx - door.x) + Math.abs(turn - seat.y);
         if (ok && len < best) {
           best = len;
-          way = [{ ...hall }, { x: door.x, y: door.y }, ...inRoom, { x: seat.x, y: seat.y }].filter((q, i, all) => i === 0 || q.x !== all[i - 1]!.x || q.y !== all[i - 1]!.y);
+          way = [{ ...hall }, { x: door.x, y: door.y }, ...inRoom, { x: seat.x, y: seat.y }].filter(
+            (q, i, all) => i === 0 || q.x !== all[i - 1]!.x || q.y !== all[i - 1]!.y,
+          );
         }
       }
     }
-    way ??= [{ ...hall }, { x: door.x, y: door.y }, { x: inside.x, y: inside.y }, { x: desk.x - 8, y: inside.y }, { x: desk.x - 8, y: seat.y }, { x: seat.x, y: seat.y }];
+    way ??= [
+      { ...hall },
+      { x: door.x, y: door.y },
+      { x: inside.x, y: inside.y },
+      { x: desk.x - 8, y: inside.y },
+      { x: desk.x - 8, y: seat.y },
+      { x: seat.x, y: seat.y },
+    ];
   }
 
   // The hoop: by the right wall or left of the desk, near the height of the desk, clear of
   // everything (your way to the green and your way out too).
   let hoop: Point | null = null;
   const crosses = (route: Point[], q: Rect, up: number) =>
-    route.some((a, i) => i > 0 && overlaps(q, { x: Math.min(a.x, route[i - 1]!.x), y: Math.min(a.y, route[i - 1]!.y) - up, w: Math.abs(a.x - route[i - 1]!.x) + 1, h: Math.abs(a.y - route[i - 1]!.y) + up + 1 }, 4));
+    route.some(
+      (a, i) =>
+        i > 0 &&
+        overlaps(
+          q,
+          {
+            x: Math.min(a.x, route[i - 1]!.x),
+            y: Math.min(a.y, route[i - 1]!.y) - up,
+            w: Math.abs(a.x - route[i - 1]!.x) + 1,
+            h: Math.abs(a.y - route[i - 1]!.y) + up + 1,
+          },
+          4,
+        ),
+    );
   const onRoute = (q: Rect) => (green !== null && crosses([seat, ...green.walk], q, 24)) || crosses(way?.slice(2) ?? [], q, 0);
   const spots: Rect[] = [];
   for (let y = desk.y; y + 30 <= r.y + r.h - 12; y += 2) spots.push({ x: r.x + r.w - 21, y, w: 16, h: 30 }, { x: desk.x - 30, y, w: 16, h: 30 });
@@ -808,7 +889,10 @@ export function buildWaiting(b: Builder, r: Rect, hallY: number): void {
   b.prop("reception", "reception", recX, r.y + 2, r.y + 20);
   b.poke("bell", "bell", { x: recX, y: r.y - 4, w: 34, h: 24 });
   /** Down the aisle and along a lane to x. */
-  const along = (x: number, laneY: number): Point[] => [{ x: aisleX, y: laneY }, { x, y: laneY }];
+  const along = (x: number, laneY: number): Point[] => [
+    { x: aisleX, y: laneY },
+    { x, y: laneY },
+  ];
   /** Along a lane to the end of a sofa, round it, and along its front to x: nobody climbs over a backrest. */
   const round = (x: number, laneY: number, endX: number, frontY: number): Point[] => [...along(endX, laneY), { x: endX, y: frontY }, { x, y: frontY }];
   // Sofa islands: a lounge table with a sofa facing you, an armchair either
@@ -818,17 +902,17 @@ export function buildWaiting(b: Builder, r: Rect, hallY: number): void {
   const backs: Spot[] = [];
   const seat = (list: Spot[], id: string, x: number, y: number, facing: Facing, pose: Pose, way: Point[], lift: number) => {
     list.push({
-        id,
-        kind: "review",
-        group: "review",
-        x,
-        y,
-        facing,
-        pose,
-        path: [{ x: aisleX, y: hallY, c: true }, ...way, { x, y }],
-        activity: "waiting for you",
-        lift,
-      });
+      id,
+      kind: "review",
+      group: "review",
+      x,
+      y,
+      facing,
+      pose,
+      path: [{ x: aisleX, y: hallY, c: true }, ...way, { x, y }],
+      activity: "waiting for you",
+      lift,
+    });
   };
   let lowest = r.y;
   for (let row = 0, cy = r.y + 50; cy + 30 <= r.y + r.h; row++, cy += 72) {
@@ -894,7 +978,18 @@ export function buildGarden(b: Builder, r: Rect, acc: Access): void {
       [0, -8],
       [1, 8],
     ] as const) {
-      b.spot({ id: `garden-${i}-${k}`, kind: "bench", group: "lounge", x: cx + dx, y, facing: "front", pose: "sit-front", path: via(acc, y - 22, cx + dx, y), activity: "enjoying the garden", lift: 2 });
+      b.spot({
+        id: `garden-${i}-${k}`,
+        kind: "bench",
+        group: "lounge",
+        x: cx + dx,
+        y,
+        facing: "front",
+        pose: "sit-front",
+        path: via(acc, y - 22, cx + dx, y),
+        activity: "enjoying the garden",
+        lift: 2,
+      });
     }
   }
 }
@@ -927,18 +1022,58 @@ export function buildKitchen(b: Builder, r: Rect, acc: Access): void {
   b.poke("kettle", "kettle", { x: cx + 30, y: r.y - 6, w: 12, h: 20 });
   if (cw >= 100) b.poke("microwave", "microwave", { x: cx + cw - 26, y: r.y - 8, w: 22, h: 22 });
   const counterLane = r.y + 30;
-  b.spot({ id: "coffee", kind: "coffee", group: "break", x: cx + 14, y: r.y + 26, facing: "back", pose: "stand", path: via(acc, counterLane, cx + 14, r.y + 26), activity: "making coffee" });
-  b.spot({ id: "tea", kind: "tea", group: "break", x: cx + 35, y: r.y + 26, facing: "back", pose: "stand", path: via(acc, counterLane, cx + 35, r.y + 26), activity: "brewing tea" });
+  b.spot({
+    id: "coffee",
+    kind: "coffee",
+    group: "break",
+    x: cx + 14,
+    y: r.y + 26,
+    facing: "back",
+    pose: "stand",
+    path: via(acc, counterLane, cx + 14, r.y + 26),
+    activity: "making coffee",
+  });
+  b.spot({
+    id: "tea",
+    kind: "tea",
+    group: "break",
+    x: cx + 35,
+    y: r.y + 26,
+    facing: "back",
+    pose: "stand",
+    path: via(acc, counterLane, cx + 35, r.y + 26),
+    activity: "brewing tea",
+  });
   // Fridge and vending machine on the right.
   const fx = r.x + r.w - 46;
   b.prop("fridge", "fridge", fx, r.y - 12, r.y + 22);
   b.poke("fridge", "fridge", { x: fx, y: r.y - 12, w: 20, h: 34 });
-  b.spot({ id: "fridge", kind: "fridge", group: "break", x: fx + 10, y: r.y + 30, facing: "back", pose: "stand", path: via(acc, counterLane + 4, fx + 10, r.y + 30), activity: "raiding the fridge" });
+  b.spot({
+    id: "fridge",
+    kind: "fridge",
+    group: "break",
+    x: fx + 10,
+    y: r.y + 30,
+    facing: "back",
+    pose: "stand",
+    path: via(acc, counterLane + 4, fx + 10, r.y + 30),
+    activity: "raiding the fridge",
+  });
   const vx = r.x + r.w - 24;
   b.prop("vending", "vending", vx, r.y - 18, r.y + 24);
   if (r.h >= 70) b.plant("PLANT_2", r.x + r.w - 16, r.y + r.h - 30);
   b.poke("vending", "vending", { x: vx, y: r.y - 18, w: 22, h: 42 });
-  b.spot({ id: "vending", kind: "vending", group: "break", x: vx + 11, y: r.y + 34, facing: "back", pose: "stand", path: via(acc, counterLane + 6, vx + 11, r.y + 34), activity: "picking a snack" });
+  b.spot({
+    id: "vending",
+    kind: "vending",
+    group: "break",
+    x: vx + 11,
+    y: r.y + 34,
+    facing: "back",
+    pose: "stand",
+    path: via(acc, counterLane + 6, vx + 11, r.y + 34),
+    activity: "picking a snack",
+  });
   // Island with snacks and stools.
   if (r.h >= 70) {
     const iw = Math.min(72, r.w - 40);
@@ -949,7 +1084,17 @@ export function buildKitchen(b: Builder, r: Rect, acc: Access): void {
     for (let i = 0; i < stools; i++) {
       const x = ix + 12 + i * Math.floor((iw - 16) / Math.max(1, stools - 1));
       b.prop(`island-stool-${i}`, "stool", x - 5, iy + 30, iy + 38);
-      b.spot({ id: `stool-${i}`, kind: "stool", group: i % 2 ? "break" : "lounge", x, y: iy + 36, facing: "back", pose: i === 1 ? "cup" : "sit-back", path: via(acc, iy + 46, x, iy + 36), activity: i === 1 ? "having a tea" : "snacking at the island" });
+      b.spot({
+        id: `stool-${i}`,
+        kind: "stool",
+        group: i % 2 ? "break" : "lounge",
+        x,
+        y: iy + 36,
+        facing: "back",
+        pose: i === 1 ? "cup" : "sit-back",
+        path: via(acc, iy + 46, x, iy + 36),
+        activity: i === 1 ? "having a tea" : "snacking at the island",
+      });
     }
   }
 }
@@ -1011,18 +1156,48 @@ export function buildLounge(
   b.prop("coffee-table", "coffee-table", couchX + 22, couchY - 22, couchY - 10);
   const lane = couchY - 8;
   for (const [i, dx] of [20, 41, 62].entries()) {
-    b.spot({ id: `couch-${i + 1}`, kind: "couch", group: "lounge", x: couchX + dx, y: couchY + 13, facing: "back", pose: "sit-back", path: via(acc, lane, couchX + dx, couchY + 13), activity: "watching TV" });
+    b.spot({
+      id: `couch-${i + 1}`,
+      kind: "couch",
+      group: "lounge",
+      x: couchX + dx,
+      y: couchY + 13,
+      facing: "back",
+      pose: "sit-back",
+      path: via(acc, lane, couchX + dx, couchY + 13),
+      activity: "watching TV",
+    });
   }
   // Piano on the left, fish tank on the right.
   const px = r.x + 4;
   const py = couchY - 8;
   b.prop("piano", "piano", px, py, py + 30);
   b.poke("piano", "piano", { x: px, y: py, w: 30, h: 30 });
-  b.spot({ id: "piano", kind: "piano", group: "lounge", x: px + 15, y: py + 40, facing: "back", pose: "play", path: via(acc, py + 46, px + 15, py + 40), activity: "playing the piano" });
+  b.spot({
+    id: "piano",
+    kind: "piano",
+    group: "lounge",
+    x: px + 15,
+    y: py + 40,
+    facing: "back",
+    pose: "play",
+    path: via(acc, py + 46, px + 15, py + 40),
+    activity: "playing the piano",
+  });
   const fishtank: Rect = { x: r.x + r.w - 44, y: couchY - 14, w: 40, h: 24 };
   b.prop("fishtank-stand", "fishtank-stand", fishtank.x - 1, fishtank.y + 24, fishtank.y + 44);
   b.poke("fishtank", "fishtank", { x: fishtank.x, y: fishtank.y, w: 40, h: 44 });
-  b.spot({ id: "fishtank", kind: "fishtank", group: "lounge", x: fishtank.x + 20, y: fishtank.y + 54, facing: "back", pose: "stand", path: via(acc, fishtank.y + 58, fishtank.x + 20, fishtank.y + 54), activity: "watching the fish" });
+  b.spot({
+    id: "fishtank",
+    kind: "fishtank",
+    group: "lounge",
+    x: fishtank.x + 20,
+    y: fishtank.y + 54,
+    facing: "back",
+    pose: "stand",
+    path: via(acc, fishtank.y + 58, fishtank.x + 20, fishtank.y + 54),
+    activity: "watching the fish",
+  });
   // Beside the piano (in the big plant's place) it's reached along the piano's lane, beside
   // the fish tank along the tank's.
   const top = wallTv ? r.y - 4 : r.y + 2;
@@ -1043,7 +1218,17 @@ export function buildLounge(
     for (const [i, bx] of [r.x + 20, r.x + r.w - 20].entries()) {
       b.prop(`beanbag-${i + 1}`, i ? "beanbag-pink" : "beanbag-blue", bx - 13, by - 10, by - 6);
       b.poke(`beanbag-${i + 1}`, "beanbag", { x: bx - 13, y: by - 10, w: 26, h: 14 });
-      b.spot({ id: `beanbag-${i + 1}`, kind: "beanbag", group: "nap", x: bx, y: by, facing: "front", pose: "nap", path: via(acc, by + 5, bx, by), activity: "napping" });
+      b.spot({
+        id: `beanbag-${i + 1}`,
+        kind: "beanbag",
+        group: "nap",
+        x: bx,
+        y: by,
+        facing: "front",
+        pose: "nap",
+        path: via(acc, by + 5, bx, by),
+        activity: "napping",
+      });
     }
   }
   return { tv, screen, speakers, couch, fishtank, arcade: cabinet };
@@ -1056,14 +1241,44 @@ export function buildGames(b: Builder, r: Rect, acc: Access): { pingpong: Rect |
   // Dartboard on a stand at the left, throwers stand a few steps away.
   b.prop("dartboard", "dartboard", r.x + 4, r.y + 2, r.y + 34);
   b.poke("dartboard", "dartboard", { x: r.x + 4, y: r.y + 2, w: 18, h: 32 });
-  b.spot({ id: "darts", kind: "darts", group: "lounge", x: r.x + 40, y: r.y + 36, facing: "left", pose: "throw", path: via(acc, r.y + 44, r.x + 40, r.y + 36), activity: "playing darts" });
+  b.spot({
+    id: "darts",
+    kind: "darts",
+    group: "lounge",
+    x: r.x + 40,
+    y: r.y + 36,
+    facing: "left",
+    pose: "throw",
+    path: via(acc, r.y + 44, r.x + 40, r.y + 36),
+    activity: "playing darts",
+  });
   if (r.w >= 190) {
     const ppW = 74;
     pingpong = { x: r.x + Math.round((r.w - ppW) / 2) + 6, y: r.y + 14, w: ppW, h: 24 };
     b.prop("pingpong", "pingpong", pingpong.x - 1, pingpong.y - 1, pingpong.y + 24);
     b.poke("pingpong", "pingpong", pingpong);
-    b.spot({ id: "pingpong-l", kind: "pingpong", group: "lounge", x: pingpong.x - 11, y: pingpong.y + 18, facing: "right", pose: "paddle", path: via(acc, pingpong.y + 28, pingpong.x - 11, pingpong.y + 18), activity: "playing ping-pong" });
-    b.spot({ id: "pingpong-r", kind: "pingpong", group: "lounge", x: pingpong.x + ppW + 11, y: pingpong.y + 18, facing: "left", pose: "paddle", path: via(acc, pingpong.y + 28, pingpong.x + ppW + 11, pingpong.y + 18), activity: "playing ping-pong" });
+    b.spot({
+      id: "pingpong-l",
+      kind: "pingpong",
+      group: "lounge",
+      x: pingpong.x - 11,
+      y: pingpong.y + 18,
+      facing: "right",
+      pose: "paddle",
+      path: via(acc, pingpong.y + 28, pingpong.x - 11, pingpong.y + 18),
+      activity: "playing ping-pong",
+    });
+    b.spot({
+      id: "pingpong-r",
+      kind: "pingpong",
+      group: "lounge",
+      x: pingpong.x + ppW + 11,
+      y: pingpong.y + 18,
+      facing: "left",
+      pose: "paddle",
+      path: via(acc, pingpong.y + 28, pingpong.x + ppW + 11, pingpong.y + 18),
+      activity: "playing ping-pong",
+    });
   }
   if (r.w >= 150) arcade = buildArcade(b, r.x + r.w - 26, r.y - 4, via(acc, r.y + 58, r.x + r.w - 14, r.y + 54));
   if (r.h >= 70) {
@@ -1071,7 +1286,17 @@ export function buildGames(b: Builder, r: Rect, acc: Access): { pingpong: Rect |
     for (const [i, bx] of [r.x + 22, r.x + r.w - 22].entries()) {
       b.prop(`beanbag-${i + 1}`, i ? "beanbag-pink" : "beanbag-blue", bx - 13, by - 10, by - 6);
       b.poke(`beanbag-${i + 1}`, "beanbag", { x: bx - 13, y: by - 10, w: 26, h: 14 });
-      b.spot({ id: `beanbag-${i + 1}`, kind: "beanbag", group: "nap", x: bx, y: by, facing: "front", pose: "nap", path: via(acc, by - 16, bx, by), activity: "napping" });
+      b.spot({
+        id: `beanbag-${i + 1}`,
+        kind: "beanbag",
+        group: "nap",
+        x: bx,
+        y: by,
+        facing: "front",
+        pose: "nap",
+        path: via(acc, by - 16, bx, by),
+        activity: "napping",
+      });
     }
   }
   return { pingpong, arcade };
@@ -1097,7 +1322,11 @@ export function buildArcade(b: Builder, x: number, y: number, path: Point[]): Re
 /** A cabinet at x against the top edge of an open room, reached straight down from the hallway above it. */
 export function arcadeFromAbove(b: Builder, x: number, top: number, hallY: number): Rect | null {
   const y = top + 2;
-  return buildArcade(b, x, y, [{ x: x - 8, y: hallY, c: true }, { x: x - 8, y: y + 58 }, { x: x + 12, y: y + 58 }]);
+  return buildArcade(b, x, y, [
+    { x: x - 8, y: hallY, c: true },
+    { x: x - 8, y: y + 58 },
+    { x: x + 12, y: y + 58 },
+  ]);
 }
 
 export function buildLibrary(b: Builder, r: Rect, acc: Access): void {
@@ -1110,7 +1339,17 @@ export function buildLibrary(b: Builder, r: Rect, acc: Access): void {
   for (let i = 0; i < chairs; i++) {
     const cx = r.x + Math.round(((i + 0.5) * r.w) / chairs);
     b.prop(`lib-chair-${i}`, "armchair", cx - 14, chairY - 24, chairY - 8);
-    b.spot({ id: `library-${i}`, kind: "armchair", group: i === chairs - 1 ? "nap" : "lounge", x: cx, y: chairY, facing: "front", pose: i === chairs - 1 ? "nap" : "read", path: via(acc, chairY + 8, cx, chairY), activity: i === chairs - 1 ? "dozing off in the library" : "reading in the library" });
+    b.spot({
+      id: `library-${i}`,
+      kind: "armchair",
+      group: i === chairs - 1 ? "nap" : "lounge",
+      x: cx,
+      y: chairY,
+      facing: "front",
+      pose: i === chairs - 1 ? "nap" : "read",
+      path: via(acc, chairY + 8, cx, chairY),
+      activity: i === chairs - 1 ? "dozing off in the library" : "reading in the library",
+    });
   }
   if (chairs > 1) b.prop("lib-table", "library-table", r.x + Math.round(r.w / 2) - 16, chairY - 26, chairY - 10);
   b.plant("LARGE_PLANT", r.x - 4, r.y);
@@ -1275,7 +1514,10 @@ export function utilities(b: Builder, H: number, x: number, hallY: number, aisle
   b.prop("bin", "bin", x + 54, H - 18, H - 3);
   b.poke("bin", "bin", { x: x + 54, y: H - 18, w: 16, h: 16 });
   const downX = aisleX ?? x + 8;
-  const path: Point[] = [{ x: downX, y: hallY, c: true }, { x: downX, y: H - 2 }];
+  const path: Point[] = [
+    { x: downX, y: hallY, c: true },
+    { x: downX, y: H - 2 },
+  ];
   if (downX !== x + 8) path.push({ x: x + 8, y: H - 2 });
   b.spot({ id: "cooler", kind: "cooler", group: "break", x: x + 8, y: H - 2, facing: "back", pose: "cup", path, activity: "chatting at the water cooler" });
 }
@@ -1565,7 +1807,10 @@ export function eventSpots(area: Rect, net: Network, count: number, layoutKind: 
       y,
       facing: x < cx ? "right" : "left",
       pose: "stand",
-      path: [{ x, y: hall, c: true }, { x, y }],
+      path: [
+        { x, y: hall, c: true },
+        { x, y },
+      ],
       activity: "at the office event",
     });
   }

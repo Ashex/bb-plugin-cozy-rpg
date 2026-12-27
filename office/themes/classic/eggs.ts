@@ -57,7 +57,12 @@ const sill = (w: Rect): Rect => ({ x: w.x, y: w.y + w.h, w: w.w, h: 4 });
 
 export function clickables(L: Layout): SceneryClickable[] {
   bind(L);
-  const out: SceneryClickable[] = L.wall.windows.map((w, i) => ({ id: `egg-sill-${i}`, rect: sill(w), hover: "A window sill. Something squeaks outside.", secret: true }));
+  const out: SceneryClickable[] = L.wall.windows.map((w, i) => ({
+    id: `egg-sill-${i}`,
+    rect: sill(w),
+    hover: "A window sill. Something squeaks outside.",
+    secret: true,
+  }));
   const b = boxAt(L);
   if (b) out.push({ id: "egg-lost", rect: b, hover: "A battered box: LOST + FOUND", secret: true });
   return out;
@@ -85,11 +90,17 @@ function startWasher(act: SceneryActions, win: number): string | null {
   washer = { t0: act.t, win };
   lastEgg = act.t;
   const x = w.x + w.w / 2;
-  chorus(act, x, w.y + w.h + 30, [
-    [3, pick(["Is he… waving at me?", "Oh hey, the window guy!", "We're on the ninth floor!"])],
-    [6.5, pick(["Wave back. Be polite.", "Give him a thumbs up."]), "boss"],
-    [10.6, pick(["That pigeon has no respect.", "Did a pigeon just land on him?", "He didn't even flinch!"]), 1],
-  ], 200);
+  chorus(
+    act,
+    x,
+    w.y + w.h + 30,
+    [
+      [3, pick(["Is he… waving at me?", "Oh hey, the window guy!", "We're on the ninth floor!"])],
+      [6.5, pick(["Wave back. Be polite.", "Give him a thumbs up."]), "boss"],
+      [10.6, pick(["That pigeon has no respect.", "Did a pigeon just land on him?", "He didn't even flinch!"]), 1],
+    ],
+    200,
+  );
   return "egg-squeak";
 }
 
@@ -100,21 +111,29 @@ const ITEMS: { make: () => HTMLCanvasElement; line: string }[] = [
   { make: () => trophySprite(), line: "\"World's okayest coder.\" …That's mine." },
   { make: () => tubSprite(), line: "Whose tupperware is this? It's humming." },
   { make: () => umbrellaSprite(), line: "So that's where all the umbrellas went." },
-  { make: () => mugSprite(), line: "\"I survived the reorg.\" Twice, actually." },
+  { make: () => mugSprite(), line: '"I survived the reorg." Twice, actually.' },
   { make: () => skateSprite(), line: "Who roller-skates to the office?" },
 ];
 
 function openBox(act: SceneryActions): string | null {
   const b = boxAt(act.L);
   if (!b || found) return null;
-  const order = ITEMS.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 4);
+  const order = ITEMS.map((_, i) => i)
+    .sort(() => Math.random() - 0.5)
+    .slice(0, 4);
   found = { t0: act.t, items: order };
   lastEgg = act.t;
-  chorus(act, b.x + 8, b.y + 8, [
-    [0.8, pick(["The lost and found!", "Oh no. Who opened the box?"])],
-    ...order.map((it, k) => [2.2 + k * 2.6, ITEMS[it]!.line, k] as const),
-    [14, "Everyone, take your things home. Please.", "boss"],
-  ], 220);
+  chorus(
+    act,
+    b.x + 8,
+    b.y + 8,
+    [
+      [0.8, pick(["The lost and found!", "Oh no. Who opened the box?"])],
+      ...order.map((it, k) => [2.2 + k * 2.6, ITEMS[it]!.line, k] as const),
+      [14, "Everyone, take your things home. Please.", "boss"],
+    ],
+    220,
+  );
   return "egg-rummage";
 }
 
@@ -217,12 +236,18 @@ const washerSprite = () =>
   });
 
 const pigeonSprite = (wing: number) =>
-  sprite(`pigeon-${wing}`, 7, 5, (g) => {
-    g.rect(1, 2, 5, 2, "#8a8e9a").rect(4, 1, 2, 2, "#6a6e7a").set(6, 2, "#e8a066").set(4, 1, "#7fbf9a");
-    if (wing === 0) g.rect(1, 0, 3, 2, "#a8acb8");
-    else if (wing === 1) g.rect(1, 4, 3, 1, "#a8acb8");
-    else g.set(2, 4, "#e8a066").set(4, 4, "#e8a066");
-  }, false);
+  sprite(
+    `pigeon-${wing}`,
+    7,
+    5,
+    (g) => {
+      g.rect(1, 2, 5, 2, "#8a8e9a").rect(4, 1, 2, 2, "#6a6e7a").set(6, 2, "#e8a066").set(4, 1, "#7fbf9a");
+      if (wing === 0) g.rect(1, 0, 3, 2, "#a8acb8");
+      else if (wing === 1) g.rect(1, 4, 3, 1, "#a8acb8");
+      else g.set(2, 4, "#e8a066").set(4, 4, "#e8a066");
+    },
+    false,
+  );
 
 const boxSprite = (open: boolean) =>
   sprite(`box-${open}`, 16, 14, (g) => {
@@ -233,13 +258,19 @@ const boxSprite = (open: boolean) =>
     else g.rect(1, 2, 14, 2, "#a87a44").vline(8, 2, 3, "#e8d8a8");
   });
 
-const sockSprite = () => sprite("sock", 8, 7, (g) => g.rect(1, 0, 3, 5, "#e8e4f0").rect(1, 4, 6, 2, "#e8e4f0").rect(1, 1, 3, 1, "#e5544b").rect(5, 5, 2, 1, "#e5544b"));
+const sockSprite = () =>
+  sprite("sock", 8, 7, (g) => g.rect(1, 0, 3, 5, "#e8e4f0").rect(1, 4, 6, 2, "#e8e4f0").rect(1, 1, 3, 1, "#e5544b").rect(5, 5, 2, 1, "#e5544b"));
 const duckSprite = () => sprite("duck", 8, 7, (g) => g.rect(1, 3, 6, 3, "#ffd23a").rect(3, 0, 3, 3, "#ffd23a").set(6, 1, "#ff8a2a").set(4, 1, OUTLINE));
-const trophySprite = () => sprite("trophy", 7, 9, (g) => g.rect(1, 0, 5, 4, "#f2c43a").set(0, 1, "#d8a42a").set(6, 1, "#d8a42a").rect(3, 4, 1, 2, "#d8a42a").rect(1, 6, 5, 2, "#7a5a3a"));
+const trophySprite = () =>
+  sprite("trophy", 7, 9, (g) =>
+    g.rect(1, 0, 5, 4, "#f2c43a").set(0, 1, "#d8a42a").set(6, 1, "#d8a42a").rect(3, 4, 1, 2, "#d8a42a").rect(1, 6, 5, 2, "#7a5a3a"),
+  );
 const tubSprite = () => sprite("tub", 9, 6, (g) => g.rect(0, 0, 9, 2, "#3a74c4").rect(1, 2, 7, 3, "#9ad87a").set(3, 3, "#6aa84a").set(6, 3, "#c8e8a8"));
-const umbrellaSprite = () => sprite("umbrella", 10, 5, (g) => g.rect(0, 1, 9, 2, "#2e2c36").rect(1, 0, 6, 1, "#3a3a4a").vline(9, 1, 3, "#7a5a3a").set(8, 4, "#7a5a3a"));
+const umbrellaSprite = () =>
+  sprite("umbrella", 10, 5, (g) => g.rect(0, 1, 9, 2, "#2e2c36").rect(1, 0, 6, 1, "#3a3a4a").vline(9, 1, 3, "#7a5a3a").set(8, 4, "#7a5a3a"));
 const mugSprite = () => sprite("mug", 7, 7, (g) => g.rect(0, 1, 5, 5, "#f4f2ea").vline(5, 2, 3, "#d8d4cc").set(6, 3, "#d8d4cc").hline(1, 3, 3, "#e5544b"));
-const skateSprite = () => sprite("skate", 9, 8, (g) => g.rect(1, 0, 4, 4, "#ff6fa8").rect(1, 4, 7, 2, "#ff6fa8").set(2, 7, "#2e2c36").set(6, 7, "#2e2c36").set(4, 1, "#f4f2ea"));
+const skateSprite = () =>
+  sprite("skate", 9, 8, (g) => g.rect(1, 0, 4, 4, "#ff6fa8").rect(1, 4, 7, 2, "#ff6fa8").set(2, 7, "#2e2c36").set(6, 7, "#2e2c36").set(4, 1, "#f4f2ea"));
 
 // ------------------------------------------------------------------ sounds
 

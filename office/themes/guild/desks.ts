@@ -521,7 +521,9 @@ function drawStarChartScrolls(g: Grid, x: number, y: number, w: number): void {
   if (rw >= 8) {
     g.rect(rx, y + 1, rw, 10, P.parchHi).hline(rx, y + 10, rw, P.parchLo);
     g.rect(rx + 1, y + 2, rw - 2, 7, P.indigoNight);
-    g.set(rx + 3, y + 4, P.goldHi).set(rx + 6, y + 6, P.crystalGlint).set(rx + 9, y + 3, P.goldHi);
+    g.set(rx + 3, y + 4, P.goldHi)
+      .set(rx + 6, y + 6, P.crystalGlint)
+      .set(rx + 9, y + 3, P.goldHi);
     g.line(rx + 3, y + 4, rx + 6, y + 6, P.arcaneHi);
     if (rw >= 12) g.set(rx + 12, y + 7, P.arcaneGlint);
   }
@@ -651,15 +653,7 @@ function mirrorFrameFor(style: DeskStyle, variant: number): MirrorFrame {
  * finials & carved twin scroll feet — breaks the flat monitor-on-stand shape
  * completely while keeping `(sx, sy, sw, sh)` intact for live runes!).
  */
-function drawArchedMirrorFront(
-  g: Grid,
-  sx: number,
-  sy: number,
-  sw: number,
-  sh: number,
-  frame: MirrorFrame,
-  royalCrown = false,
-): void {
+function drawArchedMirrorFront(g: Grid, sx: number, sy: number, sw: number, sh: number, frame: MirrorFrame, royalCrown = false): void {
   const fx = Math.max(1, sx - 2);
   const fy = Math.max(2, sy - 2);
   const fw = Math.min(g.w - 2 - fx, sw + 4);
@@ -731,15 +725,7 @@ function drawArchedMirrorFront(
 }
 
 /** Matching ornate gothic-arched rear of a scrying mirror (north seats face us). */
-function drawArchedMirrorBack(
-  g: Grid,
-  fx: number,
-  fy: number,
-  fw: number,
-  fh: number,
-  frame: MirrorFrame,
-  royalCrown = false,
-): void {
+function drawArchedMirrorBack(g: Grid, fx: number, fy: number, fw: number, fh: number, frame: MirrorFrame, royalCrown = false): void {
   const cx = fx + Math.floor(fw / 2);
   const cr = CRYSTALS[frame.gem];
 
@@ -853,7 +839,9 @@ function drawAstrolabeMirrorBack(g: Grid, fx: number, fy: number, fw: number, fh
   g.vline(cx, fy + 4, fh - 8, P.goldLo);
   crystalShard(g, cx, cy, 3, 4, P.arcaneHi, P.arcaneMid, P.arcaneLo, P.arcaneGlint);
   // Crescent lunar apex
-  g.rect(cx - 4, fy - 2, 8, 3, P.goldMid).set(cx - 4, fy - 2, P.goldHi).set(cx + 3, fy - 2, P.goldHi);
+  g.rect(cx - 4, fy - 2, 8, 3, P.goldMid)
+    .set(cx - 4, fy - 2, P.goldHi)
+    .set(cx + 3, fy - 2, P.goldHi);
   // Curved cradle base
   const baseY = fy + fh;
   if (baseY + 7 < g.h) {
@@ -896,13 +884,7 @@ function drawVisionHolo(g: Grid, side: "north" | "south", style: DeskStyle): voi
  * monitors, keyboards, or mice!). Reuses `classic()` for exact logical `dx`,
  * `dy`, and `screens` so live runes render right inside every crystal surface.
  */
-export function guildScreen(
-  style: DeskStyle,
-  side: "north" | "south",
-  variant: number,
-  vision: boolean,
-  classic: () => Screen,
-): Screen {
+export function guildScreen(style: DeskStyle, side: "north" | "south", variant: number, vision: boolean, classic: () => Screen): Screen {
   const v = variant % 9;
   const front = side === "south";
 
@@ -1143,7 +1125,9 @@ export function guildSpeaker(classic: () => HTMLCanvasElement): HTMLCanvasElemen
     g.set(cx, 34, P.crystalHi);
 
     // Lower engraved gold diamond glyph.
-    g.set(cx, 42, P.goldHi).rect(cx - 1, 43, 3, 1, P.goldMid).set(cx, 44, P.goldLo);
+    g.set(cx, 42, P.goldHi)
+      .rect(cx - 1, 43, 3, 1, P.goldMid)
+      .set(cx, 44, P.goldLo);
 
     // Stepped sandstone & brass plinth base (y = 48..54).
     bevelRect(g, 2, 48, w - 4, 3, P.goldMid, P.goldHi, P.goldLo);

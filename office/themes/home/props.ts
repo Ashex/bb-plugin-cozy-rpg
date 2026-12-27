@@ -116,10 +116,13 @@ function hammock(seed: number): HTMLCanvasElement {
 /** The front wall of a home: a low wall in its outside color with the doorway; a railing for a balcony. */
 function frontWall(w: number, gap: number, seed: number, kind: "home" | "house" | "cottage" | "balcony" | "cafe"): HTMLCanvasElement {
   const f =
-    kind === "house" ? { wall: "#efe2c8", hi: "#fbf3e2", lo: "#c9b28a", brick: false }
-    : kind === "cottage" ? { wall: "#e9dcc4", hi: "#f4ead6", lo: "#8a5a3c", brick: false }
-    : kind === "cafe" ? { wall: "#2f5d50", hi: "#46806e", lo: "#173129", brick: false }
-    : FRONTS[seed % FRONTS.length]!;
+    kind === "house"
+      ? { wall: "#efe2c8", hi: "#fbf3e2", lo: "#c9b28a", brick: false }
+      : kind === "cottage"
+        ? { wall: "#e9dcc4", hi: "#f4ead6", lo: "#8a5a3c", brick: false }
+        : kind === "cafe"
+          ? { wall: "#2f5d50", hi: "#46806e", lo: "#173129", brick: false }
+          : FRONTS[seed % FRONTS.length]!;
   return sprite(`front-${kind}-${w}-${gap}-${seed % FRONTS.length}`, w, FRONT + 1, (g) => {
     if (kind === "balcony") {
       // A metal railing with a handrail; the plants show through.
@@ -168,7 +171,9 @@ function cafeBar(w: number): HTMLCanvasElement {
     g.rect(0, 5, w, 3, "#ece8e2").rect(0, 5, w, 1, "#faf8f4");
     g.rect(4, 0, 14, 6, "#cfd6dc").rect(5, 1, 12, 2, "#8e98a2").set(8, 4, "#3b2116").set(13, 4, "#3b2116");
     for (let x = 22; x < Math.min(w - 16, 46); x += 5) g.rect(x, 2, 3, 3, "#f6efe4").set(x + 1, 2, "#c58a52");
-    g.rect(w - 14, 0, 10, 5, "#f3d9b0").rect(w - 15, 4, 12, 1, "#cfd6dc").set(w - 10, 0, "#c4486a");
+    g.rect(w - 14, 0, 10, 5, "#f3d9b0")
+      .rect(w - 15, 4, 12, 1, "#cfd6dc")
+      .set(w - 10, 0, "#c4486a");
   });
 }
 

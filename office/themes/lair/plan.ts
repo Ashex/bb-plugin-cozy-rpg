@@ -88,7 +88,13 @@ function buildLair(b: Builder, r: Rect, hallY: number): Layout["boss"] {
       y: guestY,
       facing: "back",
       pose: "sit-back",
-      path: [{ x: doorX, y: hallY, c: true }, { x: doorX, y: r.y + r.h + 3 }, { x: doorX, y: lane }, { x, y: lane }, { x, y: guestY }],
+      path: [
+        { x: doorX, y: hallY, c: true },
+        { x: doorX, y: r.y + r.h + 3 },
+        { x: doorX, y: lane },
+        { x, y: lane },
+        { x, y: guestY },
+      ],
       activity: "going over a draft with you",
     });
     b.prop(`guest-chair-${i}`, "guest-chair", x - 8, guestY - 14, guestY + 2);
@@ -150,17 +156,47 @@ function buildDen(
   b.prop("coffee-table", "coffee-table", couchX + 22, couchY - 22, couchY - 10);
   const lane = couchY - 8;
   for (const [i, dx] of [20, 41, 62].entries()) {
-    b.spot({ id: `couch-${i + 1}`, kind: "couch", group: "lounge", x: couchX + dx, y: couchY + 13, facing: "back", pose: "sit-back", path: via(acc, lane, couchX + dx, couchY + 13), activity: "watching TV" });
+    b.spot({
+      id: `couch-${i + 1}`,
+      kind: "couch",
+      group: "lounge",
+      x: couchX + dx,
+      y: couchY + 13,
+      facing: "back",
+      pose: "sit-back",
+      path: via(acc, lane, couchX + dx, couchY + 13),
+      activity: "watching TV",
+    });
   }
   const px = r.x + 4;
   const py = couchY - 8;
   b.prop("piano", "piano", px, py, py + 30);
   b.poke("piano", "piano", { x: px, y: py, w: 30, h: 30 });
-  b.spot({ id: "piano", kind: "piano", group: "lounge", x: px + 15, y: py + 40, facing: "back", pose: "play", path: via(acc, py + 46, px + 15, py + 40), activity: "playing the piano" });
+  b.spot({
+    id: "piano",
+    kind: "piano",
+    group: "lounge",
+    x: px + 15,
+    y: py + 40,
+    facing: "back",
+    pose: "play",
+    path: via(acc, py + 46, px + 15, py + 40),
+    activity: "playing the piano",
+  });
   const fishtank: Rect = { x: r.x + r.w - 44, y: couchY - 14, w: 40, h: 24 };
   b.prop("fishtank-stand", "fishtank-stand", fishtank.x - 1, fishtank.y + 24, fishtank.y + 44);
   b.poke("fishtank", "fishtank", { x: fishtank.x, y: fishtank.y, w: 40, h: 44 });
-  b.spot({ id: "fishtank", kind: "fishtank", group: "lounge", x: fishtank.x + 20, y: fishtank.y + 54, facing: "back", pose: "stand", path: via(acc, fishtank.y + 58, fishtank.x + 20, fishtank.y + 54), activity: "watching the fish" });
+  b.spot({
+    id: "fishtank",
+    kind: "fishtank",
+    group: "lounge",
+    x: fishtank.x + 20,
+    y: fishtank.y + 54,
+    facing: "back",
+    pose: "stand",
+    path: via(acc, fishtank.y + 58, fishtank.x + 20, fishtank.y + 54),
+    activity: "watching the fish",
+  });
   // The arcade (or a potted palm) in the top left corner, a palm in the right one, when there's room beside the speakers.
   const left = speakers[0]!.x - 4 - r.x;
   let arcade: Rect | null = null;
@@ -176,7 +212,17 @@ function buildDen(
     for (const [i, bx] of [r.x + 20, r.x + r.w - 20].entries()) {
       b.prop(`beanbag-${i + 1}`, i ? "beanbag-pink" : "beanbag-blue", bx - 13, by - 10, by - 6);
       b.poke(`beanbag-${i + 1}`, "beanbag", { x: bx - 13, y: by - 10, w: 26, h: 14 });
-      b.spot({ id: `beanbag-${i + 1}`, kind: "beanbag", group: "nap", x: bx, y: by, facing: "front", pose: "nap", path: via(acc, by + 5, bx, by), activity: "napping" });
+      b.spot({
+        id: `beanbag-${i + 1}`,
+        kind: "beanbag",
+        group: "nap",
+        x: bx,
+        y: by,
+        facing: "front",
+        pose: "nap",
+        path: via(acc, by + 5, bx, by),
+        activity: "napping",
+      });
     }
   }
   return { tv, screen, speakers, couch, fishtank, arcade, corner };
@@ -190,7 +236,20 @@ function utilitiesAt(b: Builder, x: number, baseY: number, hallY: number): void 
   b.poke("printer", "printer", { x: x + 22, y: baseY - 26, w: 30, h: 26 });
   b.prop("bin", "bin", x + 54, baseY - 14, baseY + 1);
   b.poke("bin", "bin", { x: x + 54, y: baseY - 14, w: 16, h: 16 });
-  b.spot({ id: "cooler", kind: "cooler", group: "break", x: x + 8, y: baseY + 4, facing: "back", pose: "cup", path: [{ x: x + 8, y: hallY, c: true }, { x: x + 8, y: baseY + 4 }], activity: "chatting at the water cooler" });
+  b.spot({
+    id: "cooler",
+    kind: "cooler",
+    group: "break",
+    x: x + 8,
+    y: baseY + 4,
+    facing: "back",
+    pose: "cup",
+    path: [
+      { x: x + 8, y: hallY, c: true },
+      { x: x + 8, y: baseY + 4 },
+    ],
+    activity: "chatting at the water cooler",
+  });
 }
 
 /**
@@ -300,7 +359,12 @@ function wallsOf(L: Layout, plan: LairPlan): Rect[] {
   if (plan.variant === "portrait" && c) {
     // As the backdrop places them, on the ledge over the crater.
     const top = L.eventArea.y - 6;
-    for (const [bx, by] of [[4, c.y - 16], [L.W - 22, top + 4], [L.W - 18, c.y - 14]] as const) out.push({ x: bx, y: by, w: 18, h: 12 });
+    for (const [bx, by] of [
+      [4, c.y - 16],
+      [L.W - 22, top + 4],
+      [L.W - 18, c.y - 14],
+    ] as const)
+      out.push({ x: bx, y: by, w: 18, h: 12 });
   }
   return out;
 }
@@ -310,7 +374,16 @@ function windowsIn(x0: number, x1: number, y: number, h: number, avoid: [number,
   const out: Rect[] = [];
   let runs: [number, number][] = [[x0 + 8, x1 - 8]];
   for (const [a, z] of avoid) {
-    runs = runs.flatMap(([s, e]) => (z <= s || a >= e ? [[s, e] as [number, number]] : ([[s, a - 6], [z + 6, e]] as [number, number][]).filter(([p, q]) => q - p >= 30)));
+    runs = runs.flatMap(([s, e]) =>
+      z <= s || a >= e
+        ? [[s, e] as [number, number]]
+        : (
+            [
+              [s, a - 6],
+              [z + 6, e],
+            ] as [number, number][]
+          ).filter(([p, q]) => q - p >= 30),
+    );
   }
   for (const [s, e] of runs) {
     const len = e - s;
@@ -408,7 +481,15 @@ function tallPlan(W: number, H: number, threads: number): Layout | null {
   utilitiesAt(b, cx0 + 4, FB - 8, hy);
   const eventArea: Rect = { x: cx0 + 8, y: y0 + 4, w: pad.x - 6 - (cx0 + 8), h: Math.max(30, FB - 54 - (y0 + 4)) };
   arcadeAt(b, cx0 + cW - 30, y0 + 6, accR);
-  const fromHall = (x: number, y: number, facing: Facing): BaySpot => ({ x, y, facing, path: [{ x, y: hy, c: true }, { x, y }] });
+  const fromHall = (x: number, y: number, facing: Facing): BaySpot => ({
+    x,
+    y,
+    facing,
+    path: [
+      { x, y: hy, c: true },
+      { x, y },
+    ],
+  });
   const doors: Rect = { x: rx - 32, y: y0 + 8, w: 64, h: 28 };
   BAY_DOORS.add(doors);
   const bay: Bay = {
@@ -424,9 +505,29 @@ function tallPlan(W: number, H: number, threads: number): Layout | null {
       fromHall(pad.x - 10, base - 2, "right"),
       fromHall(pad.x - 10, base - 20, "right"),
       fromHall(pad.x - 26, base - 11, "right"),
-      { x: pad.x + pad.w + 10, y: base - 2, facing: "left", path: [{ x: a2, y: hy, c: true }, { x: a2, y: base - 2 }, { x: pad.x + pad.w + 10, y: base - 2 }] },
+      {
+        x: pad.x + pad.w + 10,
+        y: base - 2,
+        facing: "left",
+        path: [
+          { x: a2, y: hy, c: true },
+          { x: a2, y: base - 2 },
+          { x: pad.x + pad.w + 10, y: base - 2 },
+        ],
+      },
     ],
-    polish: [{ x: rx - fin - 6, y: base - 2, facing: "right", path: [{ x: pad.x - 10, y: hy, c: true }, { x: pad.x - 10, y: base - 2 }, { x: rx - fin - 6, y: base - 2 }] }],
+    polish: [
+      {
+        x: rx - fin - 6,
+        y: base - 2,
+        facing: "right",
+        path: [
+          { x: pad.x - 10, y: hy, c: true },
+          { x: pad.x - 10, y: base - 2 },
+          { x: rx - fin - 6, y: base - 2 },
+        ],
+      },
+    ],
     cup: { x: pad.x + 10, y: base - 4 },
   };
 
@@ -555,7 +656,15 @@ function modelInAntechamber(L: Layout): Bay | null {
   const h = clamp(base - r.y - 6, 60, 100);
   const w = rocketSize(h).w;
   const hall = L.net.halls.filter((y) => y < r.y).reduce((m, y) => Math.max(m, y), -Infinity);
-  const down = (sx: number, sy: number, facing: Facing): BaySpot => ({ x: sx, y: sy, facing, path: [{ x: sx, y: hall, c: true }, { x: sx, y: sy }] });
+  const down = (sx: number, sy: number, facing: Facing): BaySpot => ({
+    x: sx,
+    y: sy,
+    facing,
+    path: [
+      { x: sx, y: hall, c: true },
+      { x: sx, y: sy },
+    ],
+  });
   return miniBay(x, base, h, [down(x - w - 12, base - 2, "right"), down(x - w - 12, base - 18, "right")], [down(x - w / 2 - 6, base - 4, "right")], true);
 }
 
@@ -661,7 +770,15 @@ function portraitPlan(W: number, H: number, threads: number): Layout | null {
         const base = rect.y + rect.h - (full ? 12 : 10);
         const rh = clamp(rect.h - 18, 50, 150);
         const fin = rocketSize(rh).w / 2;
-        const down = (sx: number, sy: number): BaySpot => ({ x: sx, y: sy, facing: "right", path: [{ x: sx, y: above, c: true }, { x: sx, y: sy }] });
+        const down = (sx: number, sy: number): BaySpot => ({
+          x: sx,
+          y: sy,
+          facing: "right",
+          path: [
+            { x: sx, y: above, c: true },
+            { x: sx, y: sy },
+          ],
+        });
         if (full) {
           const pad: Rect = { x: rx - 50, y: base - 13, w: 100, h: 26 };
           bay = {
@@ -674,7 +791,18 @@ function portraitPlan(W: number, H: number, threads: number): Layout | null {
             bulkhead: null,
             doors: null,
             watch: [down(pad.x - 10, base - 2), down(pad.x - 10, base - 20), down(pad.x - 26, base - 11)],
-            polish: [{ x: rx - fin - 6, y: base - 2, facing: "right", path: [{ x: pad.x - 10, y: above, c: true }, { x: pad.x - 10, y: base - 2 }, { x: rx - fin - 6, y: base - 2 }] }],
+            polish: [
+              {
+                x: rx - fin - 6,
+                y: base - 2,
+                facing: "right",
+                path: [
+                  { x: pad.x - 10, y: above, c: true },
+                  { x: pad.x - 10, y: base - 2 },
+                  { x: rx - fin - 6, y: base - 2 },
+                ],
+              },
+            ],
             cup: { x: pad.x + 10, y: base - 4 },
           };
         } else {
@@ -737,7 +865,13 @@ function portraitPlan(W: number, H: number, threads: number): Layout | null {
     crater,
     rail: crater ? { y: FB + Math.round(EB * 0.55), station: Math.round(W / 2) } : null,
     hatch: hatchIn(ev, net),
-    railSpots: crater && ledge ? [{ x: aisleX - 40, y: FB - 3, aisle: aisleX, hall: net.halls[net.halls.length - 1]! }, { x: aisleX - 62, y: FB - 3, aisle: aisleX, hall: net.halls[net.halls.length - 1]! }] : [],
+    railSpots:
+      crater && ledge
+        ? [
+            { x: aisleX - 40, y: FB - 3, aisle: aisleX, hall: net.halls[net.halls.length - 1]! },
+            { x: aisleX - 62, y: FB - 3, aisle: aisleX, hall: net.halls[net.halls.length - 1]! },
+          ]
+        : [],
     button: buttonOf(boss.desk),
   };
   L.themeData = plan;
@@ -768,7 +902,13 @@ function buildLairTop(b: Builder, r: Rect, hallY: number): Layout["boss"] {
       y: guestY,
       facing: "back",
       pose: "sit-back",
-      path: [{ x: doorX, y: hallY, c: true }, { x: doorX, y: r.y - 3 }, { x: doorX, y: lane }, { x, y: lane }, { x, y: guestY }],
+      path: [
+        { x: doorX, y: hallY, c: true },
+        { x: doorX, y: r.y - 3 },
+        { x: doorX, y: lane },
+        { x, y: lane },
+        { x, y: guestY },
+      ],
       activity: "going over a draft with you",
     });
     b.prop(`guest-chair-${i}`, "guest-chair", x - 8, guestY - 14, guestY + 2);
@@ -789,4 +929,3 @@ export function lairPlan(W: number, H: number, opts: { threads: number; portrait
   if (opts.portrait) return portraitPlan(W, H, opts.threads);
   return tallPlan(W, H, opts.threads) ?? shortPlan(W, H, opts.threads);
 }
-

@@ -87,7 +87,10 @@ function drawFire(ctx: Ctx, box: Rect, t: number, boost: number): void {
   const hmax = box.h - 5;
   for (let i = 0; i < n; i++) {
     const cx = bx + 7 + Math.round((i * (w - 14)) / Math.max(1, n - 1));
-    const hh = Math.min(hmax, Math.round((7 + 3 * Math.sin(t * 7 + i * 1.7) + 2.5 * Math.sin(t * 11.3 + i * 2.9)) * (1 + boost * 0.7) * (i === 0 || i === n - 1 ? 0.7 : 1)));
+    const hh = Math.min(
+      hmax,
+      Math.round((7 + 3 * Math.sin(t * 7 + i * 1.7) + 2.5 * Math.sin(t * 11.3 + i * 2.9)) * (1 + boost * 0.7) * (i === 0 || i === n - 1 ? 0.7 : 1)),
+    );
     for (let j = 0; j < hh; j++) {
       const k = j / Math.max(1, hh);
       const half = Math.max(0, Math.round((1 - k) * 2.6 + Math.sin(t * 9 + j + i) * 0.4));
@@ -406,7 +409,8 @@ function bulbs(L: Layout): { x: number; y: number; drop: number }[] {
       for (let x0 = seg.x0 + 6; x0 < seg.x1 - 6; x0 += 100) {
         const x1 = Math.min(seg.x1 - 6, x0 + 100);
         if (x1 - x0 < 30) continue;
-        for (let x = x0; x < x1; x++) if ((x - x0) % 10 === 5) out.push({ x, y: (p?.top ?? 0) + 4 + Math.round(Math.sin(((x - x0) / (x1 - x0)) * Math.PI) * 2), drop: ((x * 7) % 3) + 1 });
+        for (let x = x0; x < x1; x++)
+          if ((x - x0) % 10 === 5) out.push({ x, y: (p?.top ?? 0) + 4 + Math.round(Math.sin(((x - x0) / (x1 - x0)) * Math.PI) * 2), drop: ((x * 7) % 3) + 1 });
       }
     }
     return out;
@@ -502,4 +506,3 @@ export function doorOpen(ctx: Ctx, d: Rect, info: PaintInfo): boolean {
   }
   return true;
 }
-

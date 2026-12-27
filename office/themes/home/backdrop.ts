@@ -164,7 +164,8 @@ function shopLot(ctx: Ctx, lot: Lot): void {
   const top = r.y + 14;
   const roof = r.h - 14 - 30;
   rect(ctx, r.x, top, r.w, roof, "#8d8a86");
-  for (let i = 0; i < (r.w * roof) / 12; i++) rect(ctx, r.x + Math.floor(h2(lot.seed, i) * r.w), top + Math.floor(h2(i, lot.seed) * roof), 1, 1, i % 2 ? "#a19e99" : "#7b7874");
+  for (let i = 0; i < (r.w * roof) / 12; i++)
+    rect(ctx, r.x + Math.floor(h2(lot.seed, i) * r.w), top + Math.floor(h2(i, lot.seed) * roof), 1, 1, i % 2 ? "#a19e99" : "#7b7874");
   rect(ctx, r.x, top, r.w, 2, "#6e6b67");
   rect(ctx, r.x, top + roof - 3, r.w, 3, "#6e6b67");
   const g = new Grid(14, 10);
@@ -235,7 +236,8 @@ function parkLot(ctx: Ctx, d: HomeData): void {
   const l = d.lawn;
   const path = (r: Rect) => {
     rect(ctx, r.x, r.y, r.w, r.h, "#d8ccb0");
-    for (let i = 0; i < (r.w * r.h) / 10; i++) rect(ctx, r.x + Math.floor(h2(i, r.x) * r.w), r.y + Math.floor(h2(r.y, i) * r.h), 1, 1, i % 2 ? "#cbbd9e" : "#e2d8c0");
+    for (let i = 0; i < (r.w * r.h) / 10; i++)
+      rect(ctx, r.x + Math.floor(h2(i, r.x) * r.w), r.y + Math.floor(h2(r.y, i) * r.h), 1, 1, i % 2 ? "#cbbd9e" : "#e2d8c0");
   };
   path({ x: l.x - 4, y: l.y - 4, w: l.w + 8, h: 3 });
   path({ x: l.x - 4, y: l.y + l.h + 1, w: l.w + 8, h: 3 });
@@ -265,10 +267,12 @@ function floorOf(ctx: Ctx, r: Rect, kind: (typeof FLOORS)[number], seed: number)
       return;
     case "carpet":
       rect(ctx, r.x, r.y, r.w, r.h, "#b9a68a");
-      for (let i = 0; i < (r.w * r.h) / 8; i++) rect(ctx, r.x + Math.floor(h2(seed, i) * r.w), r.y + Math.floor(h2(i, seed) * r.h), 1, 1, i % 2 ? "#c7b598" : "#ab977a");
+      for (let i = 0; i < (r.w * r.h) / 8; i++)
+        rect(ctx, r.x + Math.floor(h2(seed, i) * r.w), r.y + Math.floor(h2(i, seed) * r.h), 1, 1, i % 2 ? "#c7b598" : "#ab977a");
       return;
     default: {
-      const [a, b, line] = kind === "pale" ? [C.pale, "#d8bf94", C.paleLo] : kind === "walnut" ? [C.walnut, "#93613f", C.walnutLo] : [C.oak, "#c39260", C.oakLo];
+      const [a, b, line] =
+        kind === "pale" ? [C.pale, "#d8bf94", C.paleLo] : kind === "walnut" ? [C.walnut, "#93613f", C.walnutLo] : [C.oak, "#c39260", C.oakLo];
       for (let y = r.y, row = 0; y < r.y + r.h; y += 6, row++) {
         rect(ctx, r.x, y, r.w, Math.min(6, r.y + r.h - y), row % 2 ? a : b);
         rect(ctx, r.x, y + 5, r.w, 1, line);
@@ -283,7 +287,8 @@ function wallpaper(ctx: Ctx, r: Rect, seed: number): void {
   const p = PAPERS[seed % PAPERS.length]!;
   rect(ctx, r.x, r.y, r.w, r.h, p.base);
   if (p.kind === "stripe") for (let x = r.x + 2; x < r.x + r.w; x += 6) rect(ctx, x, r.y, 2, r.h - 3, p.pattern);
-  else if (p.kind === "dot") for (let y = r.y + 2; y < r.y + r.h - 4; y += 4) for (let x = r.x + 2 + ((y >> 2) % 2) * 2; x < r.x + r.w - 1; x += 5) rect(ctx, x, y, 1, 1, p.pattern);
+  else if (p.kind === "dot")
+    for (let y = r.y + 2; y < r.y + r.h - 4; y += 4) for (let x = r.x + 2 + ((y >> 2) % 2) * 2; x < r.x + r.w - 1; x += 5) rect(ctx, x, y, 1, 1, p.pattern);
   else if (p.kind === "check") for (let y = r.y; y < r.y + r.h - 3; y += 5) rect(ctx, r.x, y, r.w, 1, p.pattern);
   rect(ctx, r.x, r.y + r.h - 3, r.w, 2, C.baseboard);
   rect(ctx, r.x, r.y + r.h - 1, r.w, 1, shade(p.base, -0.25));
@@ -481,7 +486,7 @@ function shopfronts(ctx: Ctx, L: Layout): void {
   for (let i = 0; i < edges.length; i += 2) {
     const x0 = edges[i]!;
     const x1 = edges[i + 1]!;
-    for (let x = x0; x < x1; ) {
+    for (let x = x0; x < x1;) {
       const left = x1 - x;
       const w = left < 150 ? left : Math.min(left - 60, 72 + Math.floor(h2(n, 5) * 48));
       building(ctx, L, x, w, n++, busy);
@@ -506,15 +511,16 @@ function building(ctx: Ctx, L: Layout, x: number, w: number, n: number, busy: [n
   const free = (a: number, b: number) => !busy.some(([p, q]) => a < q && b > p);
   // Upper windows with flower boxes, where nothing's mounted on the wall (two floors on tall fronts).
   const floors = d >= 70 ? [4, 28] : [4];
-  for (const fy of floors) for (let wx = x + 6; wx + 10 <= x + w - 4; wx += 16) {
-    if (!free(wx - 2, wx + 12)) continue;
-    const g = new Grid(12, 14);
-    g.rect(1, 1, 10, 10, C.white).rect(2, 2, 8, 8, "#9cc8e0").rect(2, 2, 8, 2, "#c0e2f2").rect(6, 2, 1, 8, C.white);
-    g.rect(0, 10, 12, 3, "#8a5a3c");
-    g.outline(OUTLINE);
-    if (h2(n, wx) < 0.6) g.set(2, 9, "#e86a8a").set(5, 9, "#f2c14e").set(8, 9, "#e86a8a").set(3, 9, C.leaf).set(7, 9, C.leaf);
-    paint(ctx, g, wx - 1, fy);
-  }
+  for (const fy of floors)
+    for (let wx = x + 6; wx + 10 <= x + w - 4; wx += 16) {
+      if (!free(wx - 2, wx + 12)) continue;
+      const g = new Grid(12, 14);
+      g.rect(1, 1, 10, 10, C.white).rect(2, 2, 8, 8, "#9cc8e0").rect(2, 2, 8, 2, "#c0e2f2").rect(6, 2, 1, 8, C.white);
+      g.rect(0, 10, 12, 3, "#8a5a3c");
+      g.outline(OUTLINE);
+      if (h2(n, wx) < 0.6) g.set(2, 9, "#e86a8a").set(5, 9, "#f2c14e").set(8, 9, "#e86a8a").set(3, 9, C.leaf).set(7, 9, C.leaf);
+      paint(ctx, g, wx - 1, fy);
+    }
   // The shop at street level: an awning, a window, a door, a sign.
   const sy = d - 22;
   if (free(x + 4, x + w - 4) || w >= 60) {

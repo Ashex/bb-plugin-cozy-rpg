@@ -396,7 +396,17 @@ const wadeY = (p: Rect, f: number) => Math.round(p.y + clamp(p.h * f, 13, p.h - 
 function inPool(L: Layout, p: Rect, x: number, y: number, facing: Facing, activity: string, pose: GatherSpot["pose"] = "stand"): GatherSpot {
   const hall = hallAbove(L, p.y);
   const px = Math.round(x);
-  return { x: px, y, facing, pose, activity, path: [{ x: px, y: hall, c: true }, { x: px, y }] };
+  return {
+    x: px,
+    y,
+    facing,
+    pose,
+    activity,
+    path: [
+      { x: px, y: hall, c: true },
+      { x: px, y },
+    ],
+  };
 }
 
 function clickPool(p: Rect, act: SceneryActions): string | null {
@@ -413,7 +423,12 @@ function clickPool(p: Rect, act: SceneryActions): string | null {
     const A = SHOW.activity;
     let spots: GatherSpot[];
     if (kind === "noodles") spots = [inPool(L, p, xs(0.38), wadeY(p, 0.62), "right", A.noodles), inPool(L, p, xs(0.62), wadeY(p, 0.62), "left", A.noodles)];
-    else if (kind === "ball") spots = [inPool(L, p, xs(0.25), wadeY(p, 0.5), "right", A.ball), inPool(L, p, xs(0.75), wadeY(p, 0.5), "left", A.ball), inPool(L, p, xs(0.5), wadeY(p, 0.85), "back", A.ball)];
+    else if (kind === "ball")
+      spots = [
+        inPool(L, p, xs(0.25), wadeY(p, 0.5), "right", A.ball),
+        inPool(L, p, xs(0.75), wadeY(p, 0.5), "left", A.ball),
+        inPool(L, p, xs(0.5), wadeY(p, 0.85), "back", A.ball),
+      ];
     else if (kind === "float") spots = [inPool(L, p, xs(0.3 + Math.random() * 0.4), wadeY(p, 0.62), "front", A.float, "nap")];
     else spots = [inPool(L, p, xs(0.2), wadeY(p, 0.6), "right", A.cannon), inPool(L, p, xs(0.8), wadeY(p, 0.6), "left", A.cannon)];
     const stay = kind === "float" ? 15 : kind === "cannon" ? 7 : 12;
@@ -486,7 +501,20 @@ function clickTower(tw: Point, act: SceneryActions): string {
   const sea = planOf(act.L)?.sea;
   const area = { x: tw.x - 14, y: tw.y - 51, w: 30, h: 52 };
   const busy = running(["whistle", "binoculars", "rescue"], area, t);
-  const kind = busy ? "whistle" : weighted<Kind>(sea ? [["whistle", 3], ["binoculars", 2], ["rescue", 3]] : [["whistle", 3], ["binoculars", 2]]);
+  const kind = busy
+    ? "whistle"
+    : weighted<Kind>(
+        sea
+          ? [
+              ["whistle", 3],
+              ["binoculars", 2],
+              ["rescue", 3],
+            ]
+          : [
+              ["whistle", 3],
+              ["binoculars", 2],
+            ],
+      );
   if (kind === "rescue" && sea) {
     const fx = clamp(tw.x + (Math.random() < 0.5 ? -44 : 52), 16, act.L.W - 16);
     add({ kind, t0: t, dur: 7.4, x: tw.x, y: tw.y, dir: fx < tw.x ? -1 : 1, area, to: { x: fx, y: sea.y, hit: false } });
@@ -511,7 +539,17 @@ function clickFire(f: Point, act: SceneryActions): string {
   if (!running(["uke", "marsh"], area, t) && Math.random() < 0.75) {
     const kind = act.night > 0.4 ? (Math.random() < 0.6 ? "uke" : "marsh") : Math.random() < 0.5 ? "uke" : "marsh";
     const hall = nearestHall(act.L, f.y);
-    const at = (x: number, y: number, facing: Facing): GatherSpot => ({ x, y, facing, pose: "stand", activity: SHOW.activity[kind], path: [{ x, y: hall, c: true }, { x, y }] });
+    const at = (x: number, y: number, facing: Facing): GatherSpot => ({
+      x,
+      y,
+      facing,
+      pose: "stand",
+      activity: SHOW.activity[kind],
+      path: [
+        { x, y: hall, c: true },
+        { x, y },
+      ],
+    });
     // Either side of the fire, and one behind it, facing us over the flames.
     const spots = [at(f.x - 20, f.y + 3, "right"), at(f.x + 19, f.y + 3, "left"), at(f.x - 1, f.y - 7, "front")];
     const g = act.gather(spots, kind === "uke" ? 17 : 14, cues(SHOW[kind]), 2);
@@ -539,7 +577,17 @@ function clickBeach(act: SceneryActions): string {
       ["frisbee", 2],
     ]);
     const hall = nearestHall(L, A.y);
-    const at = (x: number, y: number, facing: Facing): GatherSpot => ({ x: Math.round(x), y: Math.round(y), facing, pose: "stand", activity: SHOW.activity[kind], path: [{ x: Math.round(x), y: hall, c: true }, { x: Math.round(x), y: Math.round(y) }] });
+    const at = (x: number, y: number, facing: Facing): GatherSpot => ({
+      x: Math.round(x),
+      y: Math.round(y),
+      facing,
+      pose: "stand",
+      activity: SHOW.activity[kind],
+      path: [
+        { x: Math.round(x), y: hall, c: true },
+        { x: Math.round(x), y: Math.round(y) },
+      ],
+    });
     // Not right on top of the bonfire or under the lifeguard tower.
     const P = planOf(L);
     const lo = A.x + 28;
@@ -569,7 +617,16 @@ function clickBeach(act: SceneryActions): string {
   const y = clamp(Math.round(act.at.y), B.y + 8, B.y + B.h - 4);
   const who = act.near(x, y, 70)[0];
   if (who && Math.random() < 0.6) {
-    add({ kind: "gull", t0: t, dur: 3.4, x: Math.round(who.x), y: Math.round(who.y), dir: who.x > L.W / 2 ? -1 : 1, area: B, to: { x: Math.round(who.x), y: Math.round(who.y - 27), hit: true } });
+    add({
+      kind: "gull",
+      t0: t,
+      dur: 3.4,
+      x: Math.round(who.x),
+      y: Math.round(who.y),
+      dir: who.x > L.W / 2 ? -1 : 1,
+      area: B,
+      to: { x: Math.round(who.x), y: Math.round(who.y - 27), hit: true },
+    });
     act.say(who.id, pick(SHOW.fries), 2.4, 1.2);
     return "beach-gull";
   }
@@ -686,9 +743,13 @@ const dolphin = (tilt: number) =>
   spr(`click-dolphin-${tilt}`, 12, 7, (g) => {
     for (let x = 0; x < 11; x++) {
       const y = 3 + Math.round(((x - 5) * tilt) / 5);
-      g.set(x, y, "#5a7f9a").set(x, y - 1, x > 1 && x < 9 ? "#7fa0b8" : null).set(x, y + 1, x > 2 && x < 8 ? "#c8dce6" : null);
+      g.set(x, y, "#5a7f9a")
+        .set(x, y - 1, x > 1 && x < 9 ? "#7fa0b8" : null)
+        .set(x, y + 1, x > 2 && x < 8 ? "#c8dce6" : null);
     }
-    g.set(5, 1 - tilt, "#5a7f9a").set(0, 2 + tilt, "#4a6a84").set(0, 4 + tilt, "#4a6a84");
+    g.set(5, 1 - tilt, "#5a7f9a")
+      .set(0, 2 + tilt, "#4a6a84")
+      .set(0, 4 + tilt, "#4a6a84");
     g.set(8, 2 + tilt, OUTLINE);
   });
 
@@ -919,8 +980,7 @@ function cannonball(ctx: Ctx, s: Show, k: number, t: number, out: Drawable[]): v
             ctx.fillRect(jx + 6, wy - ch - 2, 4, 2);
           }
           splash(ctx, jx + 8, wy, q, 28, 11);
-        }
-        else if (k < 5.4) {
+        } else if (k < 5.4) {
           ctx.drawImage(head(), Math.round(jx + 8 - 4 + (k - 2.3) * 3), wy - 5 + (Math.floor(t * 2) % 2));
           ctx.fillStyle = "rgba(220,250,255,0.85)";
           ctx.fillRect(Math.round(jx + 3 + (k - 2.3) * 3), wy, 10, 1);
@@ -1027,7 +1087,15 @@ function castleSprite(stage: number): HTMLCanvasElement {
     }
     g.ellipse(11, 13, 9, 2.4, sand);
     g.rect(3, 12, 16, 1, hi);
-    if (stage >= 1) g.rect(3, 7, 4, 6, sand).rect(15, 7, 4, 6, sand).rect(3, 7, 4, 1, hi).rect(15, 7, 4, 1, hi).set(3, 6, sand).set(6, 6, sand).set(15, 6, sand).set(18, 6, sand);
+    if (stage >= 1)
+      g.rect(3, 7, 4, 6, sand)
+        .rect(15, 7, 4, 6, sand)
+        .rect(3, 7, 4, 1, hi)
+        .rect(15, 7, 4, 1, hi)
+        .set(3, 6, sand)
+        .set(6, 6, sand)
+        .set(15, 6, sand)
+        .set(18, 6, sand);
     if (stage >= 2) g.rect(8, 4, 6, 9, sand).rect(8, 4, 6, 1, hi).set(8, 3, sand).set(10, 3, sand).set(13, 3, sand).rect(10, 9, 2, 4, "#8a6a3a");
     if (stage >= 3) g.vline(11, 0, 4, "#8a6a3a").rect(12, 0, 3, 2, C.coral).set(5, 9, lo).set(17, 9, lo);
   });

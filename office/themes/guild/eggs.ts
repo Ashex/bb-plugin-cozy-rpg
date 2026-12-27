@@ -37,7 +37,7 @@ const easeInOutCubic = (u: number): number => {
   const x = Math.max(0, Math.min(1, u));
   return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
 };
-const pick = <T,>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)]!;
+const pick = <T>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)]!;
 
 const MIMIC_LINES = ["Ha! A friendly Mimic!", "Wait — did that chest just wink?!", "Free gil!", "No bite, all sparkle!"] as const;
 const SPRITE_LINES = ["Did you see that starlight wisp?!", "A good omen for the quest!", "Catch it — pure aether!"] as const;
@@ -45,8 +45,7 @@ const BEACON_LINES = ["Airship inbound!", "Clear the sky-dock!", "Fresh cargo fr
 
 // ------------------------------------------------------------------ safe placement across all 8 sizes
 
-const overlaps = (a: Rect, b: Rect, pad = 0): boolean =>
-  a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+const overlaps = (a: Rect, b: Rect, pad = 0): boolean => a.x < b.x + b.w + pad && b.x < a.x + a.w + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
 
 function clampRect(L: Layout, r: Rect): Rect {
   const x = Math.max(2, Math.min(L.W - r.w - 2, Math.round(r.x)));

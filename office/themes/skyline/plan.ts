@@ -84,7 +84,13 @@ function buildCornerOffice(b: Builder, r: Rect, hallY: number): Layout["boss"] {
       y: guestY,
       facing: "back",
       pose: "sit-back",
-      path: [{ x: doorX, y: hallY, c: true }, { x: doorX, y: r.y + r.h + 3 }, { x: doorX, y: lane }, { x, y: lane }, { x, y: guestY }],
+      path: [
+        { x: doorX, y: hallY, c: true },
+        { x: doorX, y: r.y + r.h + 3 },
+        { x: doorX, y: lane },
+        { x, y: lane },
+        { x, y: guestY },
+      ],
       activity: "going over a draft with you",
     });
     b.prop(`guest-chair-${i}`, "guest-chair", x - 8, guestY - 14, guestY + 2);
@@ -110,7 +116,20 @@ function utilitiesAt(b: Builder, x: number, baseY: number, hallY: number): void 
   b.poke("printer", "printer", { x: x + 22, y: baseY - 26, w: 30, h: 26 });
   b.prop("bin", "bin", x + 54, baseY - 14, baseY + 1);
   b.poke("bin", "bin", { x: x + 54, y: baseY - 14, w: 16, h: 16 });
-  b.spot({ id: "cooler", kind: "cooler", group: "break", x: x + 8, y: baseY + 4, facing: "back", pose: "cup", path: [{ x: x + 8, y: hallY, c: true }, { x: x + 8, y: baseY + 4 }], activity: "chatting at the water cooler" });
+  b.spot({
+    id: "cooler",
+    kind: "cooler",
+    group: "break",
+    x: x + 8,
+    y: baseY + 4,
+    facing: "back",
+    pose: "cup",
+    path: [
+      { x: x + 8, y: hallY, c: true },
+      { x: x + 8, y: baseY + 4 },
+    ],
+    activity: "chatting at the water cooler",
+  });
 }
 
 /** The terrace out to the building's edge: a glass balustrade, the fire table, a hot tub, loungers by the rail; returns the event area. */
@@ -126,7 +145,17 @@ function buildTerrace(b: Builder, r: Rect, plan: SkyPlan, acc: Access, opts: { r
   for (let i = 0; i < loungers; i++) {
     const y = deck.y + 30 + i * 34;
     plan.loungers.push({ x: lx, y });
-    b.spot({ id: `lounger-${i + 1}`, kind: "bench", group: "nap", x: lx, y, facing: "front", pose: "nap", path: via(acc, y + 8, lx, y), activity: "dozing on a sun lounger" });
+    b.spot({
+      id: `lounger-${i + 1}`,
+      kind: "bench",
+      group: "nap",
+      x: lx,
+      y,
+      facing: "front",
+      pose: "nap",
+      path: via(acc, y + 8, lx, y),
+      activity: "dozing on a sun lounger",
+    });
   }
   // The fire table at the top of the deck, a hot tub under it.
   const fireW = Math.min(56, deck.w - 70);
@@ -139,7 +168,17 @@ function buildTerrace(b: Builder, r: Rect, plan: SkyPlan, acc: Access, opts: { r
     for (const [i, dx] of [12, 31].entries()) {
       const sx = tub.x + dx;
       const sy = tub.y + 22;
-      b.spot({ id: `hot-tub-${i + 1}`, kind: "bench", group: "lounge", x: sx, y: sy, facing: "front", pose: "sit-front", path: via(acc, tub.y + tub.h + 6, sx, sy), activity: "soaking in the hot tub" });
+      b.spot({
+        id: `hot-tub-${i + 1}`,
+        kind: "bench",
+        group: "lounge",
+        x: sx,
+        y: sy,
+        facing: "front",
+        pose: "sit-front",
+        path: via(acc, tub.y + tub.h + 6, sx, sy),
+        activity: "soaking in the hot tub",
+      });
     }
     areaX = tub.x + tub.w + 8;
   }
@@ -174,7 +213,16 @@ function windowsIn(x0: number, x1: number, y: number, h: number, avoid: [number,
   const out: Rect[] = [];
   let runs: [number, number][] = [[x0 + 8, x1 - 8]];
   for (const [a, z] of avoid) {
-    runs = runs.flatMap(([s, e]) => (z <= s || a >= e ? [[s, e] as [number, number]] : ([[s, a - 6], [z + 6, e]] as [number, number][]).filter(([p, q]) => q - p >= 30)));
+    runs = runs.flatMap(([s, e]) =>
+      z <= s || a >= e
+        ? [[s, e] as [number, number]]
+        : (
+            [
+              [s, a - 6],
+              [z + 6, e],
+            ] as [number, number][]
+          ).filter(([p, q]) => q - p >= 30),
+    );
   }
   for (const [s, e] of runs) {
     const len = e - s;
@@ -377,7 +425,11 @@ function cutDoors(L: Layout, plan: SkyPlan): void {
   const lane = ev.y + ev.h + 2;
   const segs: [{ x: number; y: number }, { x: number; y: number }][] = [];
   for (const s of L.spots) for (let i = 1; i < s.path.length; i++) segs.push([s.path[i - 1]!, s.path[i]!]);
-  for (const x of L.net.aisles) segs.push([{ x, y: lane }, { x: ev.x + ev.w, y: lane }]);
+  for (const x of L.net.aisles)
+    segs.push([
+      { x, y: lane },
+      { x: ev.x + ev.w, y: lane },
+    ]);
   const side = plan.terraceSide;
   if (side) {
     for (const [a, z] of segs) {
@@ -568,7 +620,13 @@ function portraitPlan(W: number, H: number, threads: number): Layout | null {
         break;
       }
       case "terrace":
-        eventArea = buildTerrace(b, { x: E, y: rect.y, w: W - 2 * E, h: FB - rect.y }, plan, { hallY: above, aisleX }, { right: E > 0, left: E > 0, bottom: true });
+        eventArea = buildTerrace(
+          b,
+          { x: E, y: rect.y, w: W - 2 * E, h: FB - rect.y },
+          plan,
+          { hallY: above, aisleX },
+          { right: E > 0, left: E > 0, bottom: true },
+        );
         plan.terraceWall = { x0: E, x1: W - E, y: rect.y - 4, gaps: [[aisleX - 22, aisleX + 8]] };
         break;
     }
@@ -640,7 +698,13 @@ function buildBossTop(b: Builder, r: Rect, hallY: number): Layout["boss"] {
       y: guestY,
       facing: "back",
       pose: "sit-back",
-      path: [{ x: doorX, y: hallY, c: true }, { x: doorX, y: r.y - 3 }, { x: doorX, y: lane }, { x, y: lane }, { x, y: guestY }],
+      path: [
+        { x: doorX, y: hallY, c: true },
+        { x: doorX, y: r.y - 3 },
+        { x: doorX, y: lane },
+        { x, y: lane },
+        { x, y: guestY },
+      ],
       activity: "going over a draft with you",
     });
     b.prop(`guest-chair-${i}`, "guest-chair", x - 8, guestY - 14, guestY + 2);
@@ -667,7 +731,17 @@ export function skylinePlan(W: number, H: number, opts: { threads: number; portr
 /** The runs of [a, b) left once the gaps are taken out. */
 function minus(a: number, b: number, gaps: [number, number][]): [number, number][] {
   let runs: [number, number][] = [[a, b]];
-  for (const [g0, g1] of gaps) runs = runs.flatMap(([s, e]): [number, number][] => (g1 <= s || g0 >= e ? [[s, e]] : ([[s, g0], [g1, e]] as [number, number][]).filter(([p, q]) => q > p)));
+  for (const [g0, g1] of gaps)
+    runs = runs.flatMap(([s, e]): [number, number][] =>
+      g1 <= s || g0 >= e
+        ? [[s, e]]
+        : (
+            [
+              [s, g0],
+              [g1, e],
+            ] as [number, number][]
+          ).filter(([p, q]) => q > p),
+    );
   return runs;
 }
 
@@ -700,4 +774,3 @@ function wallsOf(L: Layout, p: SkyPlan): Rect[] {
   for (const q of terracePoles(L)) out.push({ x: q.x - 3, y: q.y - 4, w: 7, h: 6 });
   return out;
 }
-

@@ -12,7 +12,22 @@ import { clickDecor, clickLights, clickOverlay, hasActiveMerchantChat, merchantW
 import { critterDecor, critterLights, critterOverlay } from "./critters.ts";
 import { eggDecor, eggOverlay } from "./eggs.ts";
 import { guildFigure } from "./figures.ts";
-import { AWNINGS, bevelRect, CRYSTALS, crystalShard, draw2x, Grid, hiRes, markRes, OUTLINE, P, RES, sprite2x, type AwningTone, type CrystalTone } from "./kit.ts";
+import {
+  AWNINGS,
+  bevelRect,
+  CRYSTALS,
+  crystalShard,
+  draw2x,
+  Grid,
+  hiRes,
+  markRes,
+  OUTLINE,
+  P,
+  RES,
+  sprite2x,
+  type AwningTone,
+  type CrystalTone,
+} from "./kit.ts";
 import { planOf, type GuildCrystal, type GuildMerchant, type GuildNook, type GuildPlan, type GuildStall, type StallKind } from "./plan.ts";
 
 type Ctx = CanvasRenderingContext2D;
@@ -24,8 +39,7 @@ const smoothstep = (u: number): number => {
 };
 
 /** Organic flicker driven by two detuned sines (non-integer frequency ratio). */
-const flameFlicker = (t: number, phase: number): number =>
-  0.78 + 0.14 * Math.sin(t * 6.7 + phase) + 0.08 * Math.sin(t * 14.3 + phase * 2.13);
+const flameFlicker = (t: number, phase: number): number => 0.78 + 0.14 * Math.sin(t * 6.7 + phase) + 0.08 * Math.sin(t * 14.3 + phase * 2.13);
 
 // ------------------------------------------------------------------ crisp integer-pixel plotters (no anti-aliased vector strokes)
 
@@ -249,7 +263,12 @@ function plazaMedallionSprite(rx: number, ry: number): HTMLCanvasElement {
   // Intercardinal carved stone/bronze compass rays (NE, SE, SW, NW).
   const diagX = Math.round(rx2 * 0.56);
   const diagY = Math.round(ry2 * 0.56);
-  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+  for (const [sx, sy] of [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ] as const) {
     g.line(cx, cy, cx + sx * diagX, cy + sy * diagY, P.goldLo);
     g.line(cx + sx, cy, cx + sx * Math.max(1, diagX - 2), cy + sy * Math.max(1, diagY - 1), P.stoneMid);
     g.line(cx, cy + sy, cx + sx * Math.max(1, diagX - 2), cy + sy * Math.max(1, diagY - 1), P.goldMid);
@@ -525,9 +544,7 @@ export function guildUnderlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
         const nx = Math.round(cx2 + Math.cos(ang) * rx2);
         const ny = Math.round(cy2 + Math.sin(ang) * ry2);
         const nodeBright = 0.55 + 0.45 * Math.sin(t * 2.7 + i * 1.3);
-        c.fillStyle = i % 2 === 0
-          ? `rgba(232,255,255,${(nodeBright * pulse).toFixed(3)})`
-          : `rgba(244,217,255,${(nodeBright * pulse).toFixed(3)})`;
+        c.fillStyle = i % 2 === 0 ? `rgba(232,255,255,${(nodeBright * pulse).toFixed(3)})` : `rgba(244,217,255,${(nodeBright * pulse).toFixed(3)})`;
         c.fillRect(nx - 1, ny - 1, 3, 3);
       }
     });
@@ -608,9 +625,7 @@ function drawStarlightFountain(ctx: Ctx, f: GuildPlan["fountain"], info: PaintIn
       const sx = Math.round((f.x + Math.cos(ang) * 7.5) * 2);
       const sy = Math.round((f.y - 22 + bob + Math.sin(ang) * 3.2) * 2);
       const tw = 0.45 + 0.55 * Math.sin(t * 4.8 + i * 1.9);
-      c.fillStyle = i % 2 === 0
-        ? `rgba(232,255,255,${tw.toFixed(3)})`
-        : `rgba(255,241,168,${tw.toFixed(3)})`;
+      c.fillStyle = i % 2 === 0 ? `rgba(232,255,255,${tw.toFixed(3)})` : `rgba(255,241,168,${tw.toFixed(3)})`;
       c.fillRect(sx, sy, 2, 2);
     }
     const sweep = (t * 0.65) % 2.4;
@@ -675,9 +690,7 @@ function drawMarketStall(ctx: Ctx, stall: GuildStall, t: number): void {
       if (sw <= 0) continue;
       const isColor = i % 2 === 0;
       // Organic wind ripple on each scallop (detuned sines staggered across scallops & stalls).
-      const ripple = Math.round(
-        Math.sin(t * 2.6 + phase + i * 0.72) * 0.75 + Math.sin(t * 5.9 + phase * 1.4 + i * 1.35) * 0.4,
-      );
+      const ripple = Math.round(Math.sin(t * 2.6 + phase + i * 0.72) * 0.75 + Math.sin(t * 5.9 + phase * 1.4 + i * 1.35) * 0.4);
 
       // Sloped awning roof strip.
       c.fillStyle = isColor ? ramp.hi : ramp.stripeHi;
@@ -785,7 +798,7 @@ function merchantFrameAt(m: GuildMerchant, idx: number, t: number): MerchantFram
         const u = smoothstep((cycle - 4.5) / 2.7);
         x = lo + (hi - lo) * u;
         facing = "right";
-        pose = (`walk${Math.floor(t * 5) % 4}` as CharPose);
+        pose = `walk${Math.floor(t * 5) % 4}` as CharPose;
       } else if (cycle < 12) {
         x = hi;
         pose = cycle < 9.5 ? "cup" : "stand";
@@ -794,7 +807,7 @@ function merchantFrameAt(m: GuildMerchant, idx: number, t: number): MerchantFram
         const u = smoothstep((cycle - 12) / 2.7);
         x = hi - (hi - lo) * u;
         facing = "left";
-        pose = (`walk${Math.floor(t * 5) % 4}` as CharPose);
+        pose = `walk${Math.floor(t * 5) % 4}` as CharPose;
       } else {
         x = lo;
         pose = "stand";
@@ -1054,8 +1067,7 @@ export function guildWallLights(ctx: Ctx, L: Layout, info: WallLightsInfo, glow:
   const t = info.t;
   const night = info.party ? Math.max(info.night, 0.72) : info.night;
   const lit = night > 0.18 || info.party;
-  const isDead = (l: ArcadeLantern) =>
-    info.brokenBulbX !== null && Math.abs(l.x - info.brokenBulbX) <= 12 && Math.floor(t * 9) % 7 !== 0;
+  const isDead = (l: ArcadeLantern) => info.brokenBulbX !== null && Math.abs(l.x - info.brokenBulbX) <= 12 && Math.floor(t * 9) % 7 !== 0;
 
   if (!glow) {
     // Draped iron garland cord, fluttering triangular guild pennants & brass lanterns.
@@ -1112,11 +1124,7 @@ export function guildWallLights(ctx: Ctx, L: Layout, info: WallLightsInfo, glow:
   const partyColors = ["255,204,112", "124,242,255", "242,138,224", "134,242,174"] as const;
   lanterns.forEach((l, i) => {
     if (isDead(l)) return;
-    const k = info.party
-      ? (i + Math.floor(t * 5)) % 3 === 0
-        ? 1.0
-        : 0.45
-      : flameFlicker(t, i * 2.13);
+    const k = info.party ? ((i + Math.floor(t * 5)) % 3 === 0 ? 1.0 : 0.45) : flameFlicker(t, i * 2.13);
     const rgb = info.party ? partyColors[i % partyColors.length]! : "255,196,104";
     const g = ctx.createRadialGradient(l.x + 0.5, l.y + 4, 0, l.x + 0.5, l.y + 4, 11);
     g.addColorStop(0, `rgba(${rgb},${(0.54 * k * night).toFixed(3)})`);
@@ -1246,7 +1254,7 @@ export function guildLights(L: Layout, info: PaintInfo): Light[] {
 
   // 3. Craft Stalls: warm amber-gold candle & scrying pools every same-row stall pair (capped at 8).
   let stallLights = 0;
-  for (let si = 0; si < plan.stalls.length && stallLights < 8; ) {
+  for (let si = 0; si < plan.stalls.length && stallLights < 8;) {
     const a = plan.stalls[si]!;
     const b = plan.stalls[si + 1];
     const paired = b !== undefined && Math.abs(b.y - a.y) < 4 && Math.abs(b.x - (a.x + a.w)) <= 8;
@@ -1266,39 +1274,18 @@ export function guildLights(L: Layout, info: PaintInfo): Light[] {
     const hearthK = flameFlicker(t, 5.41);
     out.push([tav.x + tav.w * 0.72, tav.y + Math.min(34, tav.h * 0.5), 44, 0.62 * hearthK * dusk, "#ffa854", 0.26 * hearthK * dusk]);
   } else {
-    out.push([
-      tav.x + tav.w * 0.48,
-      tav.y + Math.min(24, tav.h * 0.45),
-      clamp(tav.w * 0.46, 44, 60),
-      0.7 * tavK * dusk,
-      "#ffb860",
-      0.32 * tavK * dusk,
-    ]);
+    out.push([tav.x + tav.w * 0.48, tav.y + Math.min(24, tav.h * 0.45), clamp(tav.w * 0.46, 44, 60), 0.7 * tavK * dusk, "#ffb860", 0.32 * tavK * dusk]);
   }
 
   // 5. War-Table Pavilion: warm brass map-table lamp glow.
   const wr = plan.warRoom;
   const wrK = 0.88 + 0.08 * Math.sin(t * 2.4 + 0.8) + 0.04 * Math.sin(t * 5.7);
-  out.push([
-    wr.x + wr.w * 0.48,
-    wr.y + wr.h * 0.56,
-    clamp(Math.min(wr.w, wr.h) * 0.48, 44, 62),
-    0.66 * wrK * dusk,
-    "#ffd07a",
-    0.28 * wrK * dusk,
-  ]);
+  out.push([wr.x + wr.w * 0.48, wr.y + wr.h * 0.56, clamp(Math.min(wr.w, wr.h) * 0.48, 44, 62), 0.66 * wrK * dusk, "#ffd07a", 0.28 * wrK * dusk]);
 
   // 6. Herald Alcove: cozy reception lantern glow.
   const wait = L.waiting;
   const waitK = flameFlicker(t, 4.13);
-  out.push([
-    wait.x + wait.w * 0.48,
-    wait.y + Math.min(38, wait.h * 0.45),
-    clamp(wait.w * 0.38, 44, 60),
-    0.64 * waitK * dusk,
-    "#ffc672",
-    0.28 * waitK * dusk,
-  ]);
+  out.push([wait.x + wait.w * 0.48, wait.y + Math.min(38, wait.h * 0.45), clamp(wait.w * 0.38, 44, 60), 0.64 * waitK * dusk, "#ffc672", 0.28 * waitK * dusk]);
   if (wait.w >= 170) {
     const bellK = flameFlicker(t, 6.29);
     out.push([wait.x + wait.w - 22, wait.y + 18, 36, 0.58 * bellK * dusk, "#ffd484", 0.24 * bellK * dusk]);
@@ -1307,14 +1294,7 @@ export function guildLights(L: Layout, info: PaintInfo): Light[] {
   // 7. Guildmaster Pavilion: warm golden brazier & command desk glow.
   const bp = plan.bossPavilion;
   const bpK = flameFlicker(t, 2.71);
-  out.push([
-    bp.x + bp.w * 0.52,
-    bp.y + bp.h * 0.42,
-    clamp(Math.min(bp.w, bp.h) * 0.52, 46, 64),
-    0.72 * bpK * dusk,
-    "#ffce70",
-    0.32 * bpK * dusk,
-  ]);
+  out.push([bp.x + bp.w * 0.52, bp.y + bp.h * 0.42, clamp(Math.min(bp.w, bp.h) * 0.52, 46, 64), 0.72 * bpK * dusk, "#ffce70", 0.32 * bpK * dusk]);
 
   // 8. Central Starlight Aether Fountain cyan-turquoise bloom.
   const f = plan.fountain;
@@ -1394,7 +1374,7 @@ export function guildFishTank(ctx: Ctx, tank: Rect, info: FishTankInfo): boolean
     for (let px = 2; px < w2 - 4; px += 6) {
       const col = pebbles[(px / 6) % pebbles.length]!;
       c.fillStyle = col;
-      c.fillRect(x2 + px, bedY + ((px % 12 === 0) ? 0 : 1), 4, 3);
+      c.fillRect(x2 + px, bedY + (px % 12 === 0 ? 0 : 1), 4, 3);
       if (col === P.crystalMid) {
         c.fillStyle = P.crystalGlint;
         c.fillRect(x2 + px + 1, bedY + 1, 2, 1);
@@ -1406,9 +1386,7 @@ export function guildFishTank(ctx: Ctx, tank: Rect, info: FishTankInfo): boolean
     for (const [ri, rx] of reedXs.entries()) {
       const rh = ri % 2 === 0 ? Math.min(20, h2 - 10) : Math.min(14, h2 - 12);
       for (let j = 0; j < rh; j++) {
-        const sway = Math.round(
-          (Math.sin(t * 1.45 + j * 0.25 + ri * 1.7) * 0.7 + Math.sin(t * 3.1 + j * 0.15 + ri) * 0.3) * (j / rh) * 3,
-        );
+        const sway = Math.round((Math.sin(t * 1.45 + j * 0.25 + ri * 1.7) * 0.7 + Math.sin(t * 3.1 + j * 0.15 + ri) * 0.3) * (j / rh) * 3);
         c.fillStyle = j % 4 === 0 ? P.leafHi : P.leafMid;
         c.fillRect(x2 + rx + sway, bedY - 1 - j, 2, 1);
       }

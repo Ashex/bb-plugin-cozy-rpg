@@ -199,7 +199,23 @@ function packSprite(view: "back" | "side", base: string, band: string): HTMLCanv
 const HELD = new Set<CharPose>(["present", "present-plan", "read"]);
 const SEATED = new Set<CharPose>(["type0", "type1", "slump", "sit-back", "nap", "read"]);
 const UPRIGHT = new Set<CharPose>(["stand", "walk0", "walk1", "walk2", "walk3", "mope"]);
-const STANDING = new Set<CharPose>(["stand", "walk0", "walk1", "walk2", "walk3", "raise", "cheer", "cup", "draw0", "draw1", "paddle0", "paddle1", "putt0", "putt1", "mope"]);
+const STANDING = new Set<CharPose>([
+  "stand",
+  "walk0",
+  "walk1",
+  "walk2",
+  "walk3",
+  "raise",
+  "cheer",
+  "cup",
+  "draw0",
+  "draw1",
+  "paddle0",
+  "paddle1",
+  "putt0",
+  "putt1",
+  "mope",
+]);
 const PATCHES = [P.orange, P.tealHi, P.white, P.amber];
 
 /** Shades of the captain's coat, worked out once per color. */
@@ -224,19 +240,36 @@ function hands(pose: CharPose, bt: number, back: boolean): [number, number, numb
     case "type0":
     case "type1": {
       const lift = pose === "type1" ? 1 : 0;
-      return back ? [] : [[5, bt + 4 - lift, 2, 1], [11, bt + 3 + lift, 2, 1]];
+      return back
+        ? []
+        : [
+            [5, bt + 4 - lift, 2, 1],
+            [11, bt + 3 + lift, 2, 1],
+          ];
     }
     case "raise":
-      return [[4, bt + 4, 1, 2], [15, bt - 5, 1, 4]];
+      return [
+        [4, bt + 4, 1, 2],
+        [15, bt - 5, 1, 4],
+      ];
     case "cheer":
-      return [[2, bt - 5, 1, 4], [15, bt - 5, 1, 4]];
+      return [
+        [2, bt - 5, 1, 4],
+        [15, bt - 5, 1, 4],
+      ];
     case "present":
     case "present-plan":
-      return [[4, bt + 3, 1, 1], [13, bt + 3, 1, 1]];
+      return [
+        [4, bt + 3, 1, 1],
+        [13, bt + 3, 1, 1],
+      ];
     case "draw0":
     case "draw1": {
       const r = pose === "draw1" ? 1 : 0;
-      return [[4, bt + 4, 1, 2], [14 + r, bt - 5 + r, 1, 4]];
+      return [
+        [4, bt + 4, 1, 2],
+        [14 + r, bt - 5 + r, 1, 4],
+      ];
     }
     case "putt0":
     case "putt1":
@@ -244,16 +277,33 @@ function hands(pose: CharPose, bt: number, back: boolean): [number, number, numb
     case "arcade0":
     case "arcade1": {
       const k = pose === "arcade1" ? 1 : 0;
-      return [[4, bt + 3 + k, 1, 1], [13, bt + 4 - k, 1, 1]];
+      return [
+        [4, bt + 3 + k, 1, 1],
+        [13, bt + 4 - k, 1, 1],
+      ];
     }
     case "cup":
-      return back ? [[13, bt + 4, 1, 2], [3, bt + 3, 2, 1]] : [[4, bt + 4, 1, 2], [12, bt + 3, 2, 1]];
+      return back
+        ? [
+            [13, bt + 4, 1, 2],
+            [3, bt + 3, 2, 1],
+          ]
+        : [
+            [4, bt + 4, 1, 2],
+            [12, bt + 3, 2, 1],
+          ];
     case "read":
-      return [[4, bt + 4, 1, 1], [13, bt + 4, 1, 1]];
+      return [
+        [4, bt + 4, 1, 1],
+        [13, bt + 4, 1, 1],
+      ];
     case "paddle0":
     case "paddle1": {
       const s = pose === "paddle1" ? 1 : 0;
-      return [[4, bt + 4, 1, 2], [14, bt + 2 - s, 1, 2]];
+      return [
+        [4, bt + 4, 1, 2],
+        [14, bt + 2 - s, 1, 2],
+      ];
     }
     case "nap":
       return [[6, bt + 5, 6, 1]];
@@ -262,12 +312,19 @@ function hands(pose: CharPose, bt: number, back: boolean): [number, number, numb
       return [];
     default: {
       const swing = pose === "walk1" ? 1 : pose === "walk3" ? -1 : 0;
-      return [[4, bt + 4 + Math.max(0, swing), 1, 1], [13, bt + 4 + Math.max(0, -swing), 1, 1]];
+      return [
+        [4, bt + 4 + Math.max(0, swing), 1, 1],
+        [13, bt + 4 + Math.max(0, -swing), 1, 1],
+      ];
     }
   }
 }
 
-export function shipDress(ctx: CanvasRenderingContext2D, a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look }, t: number): void {
+export function shipDress(
+  ctx: CanvasRenderingContext2D,
+  a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look },
+  t: number,
+): void {
   const suit = SUITS.get(a.look.key);
   if (!suit) return;
   const flip = a.facing === "left";
@@ -420,7 +477,11 @@ function helmetCarried(px: (col: number, row: number, w: number, h: number, colo
   px(1, 21, 4, 1, P.panelMid);
 }
 
-export function shipDressVisitor(ctx: CanvasRenderingContext2D, v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look }, t: number): void {
+export function shipDressVisitor(
+  ctx: CanvasRenderingContext2D,
+  v: { x: number; y: number; facing: Facing; pose: CharPose; kind: VisitorKind; look?: Look },
+  t: number,
+): void {
   const bob = v.pose === "walk1" || v.pose === "walk3" ? -1 : 0;
   const flip = v.facing === "left";
   const back = v.facing === "back";

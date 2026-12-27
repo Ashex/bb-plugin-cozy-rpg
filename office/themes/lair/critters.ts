@@ -132,7 +132,11 @@ export function lairDrone(): HTMLCanvasElement {
 // ------------------------------------------------------------------ the shark tank
 
 /** The lounge tank: a small shark on patrol, piranhas, a sunken chest and a rubber duck. */
-export function lairFishTank(ctx: CanvasRenderingContext2D, tank: Rect, info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean }): boolean {
+export function lairFishTank(
+  ctx: CanvasRenderingContext2D,
+  tank: Rect,
+  info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean },
+): boolean {
   const { x, y, w, h } = tank;
   const t = info.t;
   ctx.fillStyle = OUTLINE;
@@ -163,7 +167,11 @@ export function lairFishTank(ctx: CanvasRenderingContext2D, tank: Rect, info: Pa
   ctx.fillRect(x + w - 12, y + h - 5, 7, 1);
   ctx.fillStyle = C.brassHi;
   ctx.fillRect(x + w - 9, y + h - 6, 1, 1);
-  for (const [sx, hgt] of [[9, 12], [12, 8], [26, 10]] as const) {
+  for (const [sx, hgt] of [
+    [9, 12],
+    [12, 8],
+    [26, 10],
+  ] as const) {
     for (let j = 0; j < hgt; j++) {
       const off = Math.round(Math.sin(t * 1.3 + j * 0.5 + sx) * (j / hgt) * 1.5);
       ctx.fillStyle = j % 3 ? "#3f8a4a" : "#63b05e";

@@ -94,7 +94,12 @@ export function startupClickables(L: Layout): SceneryClickable[] {
   if (hr) out.push({ id: "hammock", rect: hr, hover: W.hover.hammock });
   const door = plan?.garage?.door;
   // The door in the side wall and the end of the driveway in front of it.
-  if (door) out.push({ id: "garage", rect: { x: Math.max(0, door.x - 14), y: door.y, w: door.x - Math.max(0, door.x - 14) + door.w, h: door.h }, hover: W.hover.garage });
+  if (door)
+    out.push({
+      id: "garage",
+      rect: { x: Math.max(0, door.x - 14), y: door.y, w: door.x - Math.max(0, door.x - 14) + door.w, h: door.h },
+      hover: W.hover.garage,
+    });
   const pr = pyramidRect(L);
   if (pr) out.push({ id: "pyramid", rect: pr, hover: W.hover.pyramid });
   const ct = coffeeTableOf(L);
@@ -145,9 +150,19 @@ function yardPath(L: Layout, x: number, y: number): Point[] {
   const yd = planOf(L)!.yard!;
   const { hallY, aisleX } = yd.access;
   const side = L.net.aisles.find((a) => a >= yd.r.x - 1 && a < yd.pool.x - 10);
-  if (side !== undefined && x < yd.pool.x - 4) return [{ x: side, y: hallY, c: true }, { x: side, y }, { x, y }];
+  if (side !== undefined && x < yd.pool.x - 4)
+    return [
+      { x: side, y: hallY, c: true },
+      { x: side, y },
+      { x, y },
+    ];
   const lane = yd.pool.y + yd.pool.h + 9;
-  return [{ x: aisleX, y: hallY, c: true }, { x: aisleX, y: lane }, { x, y: lane }, { x, y }];
+  return [
+    { x: aisleX, y: hallY, c: true },
+    { x: aisleX, y: lane },
+    { x, y: lane },
+    { x, y },
+  ];
 }
 
 function clickGrill(act: SceneryActions): string | null {
@@ -180,7 +195,18 @@ function clickPool(act: SceneryActions): string | null {
   if (!yd) return null;
   const p = yd.pool;
   const busy = dip && !dip.g.done;
-  const kind = weighted<"cannonball" | "float" | "dip">(busy ? [["cannonball", 2], ["float", 1]] : [["cannonball", 3], ["float", 2], ["dip", 2]]);
+  const kind = weighted<"cannonball" | "float" | "dip">(
+    busy
+      ? [
+          ["cannonball", 2],
+          ["float", 1],
+        ]
+      : [
+          ["cannonball", 3],
+          ["float", 2],
+          ["dip", 2],
+        ],
+  );
   if (kind === "dip") {
     // Feet in the water along the near edge.
     const y = p.y + p.h + 3;
@@ -250,7 +276,11 @@ export function rehearsalSpots(L: Layout): GatherSpot[] {
     facing,
     pose,
     activity,
-    path: [{ x: way.x, y: way.hallY, c: true }, { x: way.x, y }, { x, y }],
+    path: [
+      { x: way.x, y: way.hallY, c: true },
+      { x: way.x, y },
+      { x, y },
+    ],
   });
   return [
     at(x0 + 30, top + 30, "right", "throw", "rehearsing the demo-day pitch"),
@@ -271,7 +301,11 @@ function clickPyramid(act: SceneryActions): string | null {
   if (coffee) {
     const y = Math.max(k.y + 32, pyramidAt(act.L)!.floor - 16);
     const x = r.x + 6;
-    g = act.gather([{ x, y, facing: "front", pose: "stand", activity: "rebuilding the can pyramid", path: [coffee.path[0]!, { x: coffee.path[1]!.x, y }, { x, y }] }], 7, cues(W.restack));
+    g = act.gather(
+      [{ x, y, facing: "front", pose: "stand", activity: "rebuilding the can pyramid", path: [coffee.path[0]!, { x: coffee.path[1]!.x, y }, { x, y }] }],
+      7,
+      cues(W.restack),
+    );
   }
   fall = { t0: act.t, restack: g ?? undefined };
   if (!g) mutter(act, r.x + 6, r.y + 20, W.collapse, 0.9, 120);
@@ -328,16 +362,22 @@ function clickBunk(act: SceneryActions): string | null {
 // ------------------------------------------------------------------ sprites
 
 const canSprite = (c: string, lying: boolean) =>
-  sprite(`can-${c}-${lying}`, lying ? 5 : 4, lying ? 4 : 5, (g) => {
-    if (lying) {
-      g.rect(0, 1, 4, 3, c);
-      g.rect(0, 1, 1, 3, "#e6e9ee");
-      g.rect(1, 1, 3, 1, "#ffffff");
-    } else {
-      g.rect(0, 0, 3, 4, c);
-      g.rect(0, 0, 3, 1, "#e6e9ee");
-    }
-  }, false);
+  sprite(
+    `can-${c}-${lying}`,
+    lying ? 5 : 4,
+    lying ? 4 : 5,
+    (g) => {
+      if (lying) {
+        g.rect(0, 1, 4, 3, c);
+        g.rect(0, 1, 1, 3, "#e6e9ee");
+        g.rect(1, 1, 3, 1, "#ffffff");
+      } else {
+        g.rect(0, 0, 3, 4, c);
+        g.rect(0, 0, 3, 1, "#e6e9ee");
+      }
+    },
+    false,
+  );
 
 const pizzaFloat = () =>
   sprite("float", 18, 14, (g) => {
@@ -499,18 +539,19 @@ export function clickDecor(ctx: Ctx, L: Layout, info: PaintInfo): Drawable[] {
   return out;
 }
 
-const lidUp = () => sprite("grill-open", 24, 26, (g) => {
-  g.line(7, 17, 4, 24, C.steelDk).line(13, 17, 16, 24, C.steelDk).vline(10, 17, 7, C.steelDk);
-  g.ellipse(10, 15, 7, 4, "#c4342a");
-  g.ellipse(10, 14, 7, 3, "#2e2c36");
-  for (const x of [6, 10, 14]) g.rect(x - 1, 13, 3, 2, "#6a3a2a");
-  g.ellipse(10, 6, 7, 5, "#c4342a");
-  g.ellipse(9, 4, 4, 2, "#e85a4a");
-  g.rect(9, 0, 3, 2, C.black);
-  g.rect(17, 12, 6, 3, C.fence).rect(17, 12, 6, 1, C.fenceHi);
-  g.vline(18, 15, 8, C.fenceLo).vline(22, 15, 8, C.fenceLo);
-  g.rect(18, 10, 4, 2, "#e8c080");
-});
+const lidUp = () =>
+  sprite("grill-open", 24, 26, (g) => {
+    g.line(7, 17, 4, 24, C.steelDk).line(13, 17, 16, 24, C.steelDk).vline(10, 17, 7, C.steelDk);
+    g.ellipse(10, 15, 7, 4, "#c4342a");
+    g.ellipse(10, 14, 7, 3, "#2e2c36");
+    for (const x of [6, 10, 14]) g.rect(x - 1, 13, 3, 2, "#6a3a2a");
+    g.ellipse(10, 6, 7, 5, "#c4342a");
+    g.ellipse(9, 4, 4, 2, "#e85a4a");
+    g.rect(9, 0, 3, 2, C.black);
+    g.rect(17, 12, 6, 3, C.fence).rect(17, 12, 6, 1, C.fenceHi);
+    g.vline(18, 15, 8, C.fenceLo).vline(22, 15, 8, C.fenceLo);
+    g.rect(18, 10, 4, 2, "#e8c080");
+  });
 
 /** Above everything: smoke, the splash, Zzz, the hammock flipping, the stuck door's sparks. */
 export function clickOverlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
@@ -574,7 +615,7 @@ export function clickOverlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
     const k = t - bunk.t0;
     if (bunk.kind === "snore" && k < 9) {
       for (let i = 0; i < 3; i++) {
-        const q = ((k * 0.45) + i / 3) % 1;
+        const q = (k * 0.45 + i / 3) % 1;
         ctx.globalAlpha = 1 - q;
         const z = sprite(`z-${i}`, 5, 5, (g) => {
           g.rect(0, 0, 4, 1, "#f4f4ff").set(2, 1, "#f4f4ff").set(1, 2, "#f4f4ff").rect(0, 3, 4, 1, "#f4f4ff");
@@ -616,4 +657,3 @@ export function clickLights(L: Layout, info: PaintInfo): Light[] {
   void info;
   return out;
 }
-

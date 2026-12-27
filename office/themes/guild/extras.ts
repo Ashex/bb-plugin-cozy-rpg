@@ -33,16 +33,7 @@ function diamondPip(c: Ctx, cx: number, cy: number, hi: string, mid: string, lo:
 }
 
 /** Crisp 2× potion flask for the open Frost Pantry & Apothecary Showcase. */
-function drawFlask2x(
-  c: Ctx,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  hi: string,
-  mid: string,
-  lo: string,
-): void {
+function drawFlask2x(c: Ctx, x: number, y: number, w: number, h: number, hi: string, mid: string, lo: string): void {
   const cx = x + Math.floor(w / 2);
   // Dark indigo-plum silhouette outline
   px(c, cx - 2, y, 4, 3, OUTLINE);
@@ -193,11 +184,7 @@ export function guildPropExtras(
 }
 
 // 1. War-Table Strategy Map, Wax-Sealed Strategist Notes & Tactical Crystal Tokens
-function drawStrategyTableExtras(
-  ctx: Ctx,
-  p: { x: number; y: number; w: number; h: number },
-  state: PropExtrasState,
-): void {
+function drawStrategyTableExtras(ctx: Ctx, p: { x: number; y: number; w: number; h: number }, state: PropExtrasState): void {
   if (state.meeting.around === 0) return;
   const px0 = Math.round(p.x * 2);
   const py0 = Math.round(p.y * 2);
@@ -321,11 +308,7 @@ function drawStrategyTableExtras(
 }
 
 // 2. Phantasy Star Grand Starlight Core Monolith (NO literal "AI" text!)
-function drawStarlightCoreExtras(
-  ctx: Ctx,
-  p: { id: string; x: number; y: number; w: number; h: number },
-  state: PropExtrasState,
-): void {
+function drawStarlightCoreExtras(ctx: Ctx, p: { id: string; x: number; y: number; w: number; h: number }, state: PropExtrasState): void {
   const px0 = Math.round(p.x * 2);
   const py0 = Math.round(p.y * 2);
   const t = state.t;
@@ -402,11 +385,7 @@ function drawStarlightCoreExtras(
 }
 
 // 3. Aether Conduit Pillar Crystal Cells
-function drawConduitPillarExtras(
-  ctx: Ctx,
-  p: { id: string; x: number; y: number; w: number; h: number },
-  state: PropExtrasState,
-): void {
+function drawConduitPillarExtras(ctx: Ctx, p: { id: string; x: number; y: number; w: number; h: number }, state: PropExtrasState): void {
   const px0 = Math.round(p.x * 2);
   const py0 = Math.round(p.y * 2);
   const t = state.t;
@@ -453,11 +432,7 @@ function drawConduitPillarExtras(
 }
 
 // 4. Open Frost-Crystal Provision Larder (NO white plastic fridge interior!)
-function drawFrostPantryExtras(
-  ctx: Ctx,
-  p: { x: number; y: number; w: number; h: number },
-  state: PropExtrasState,
-): void {
+function drawFrostPantryExtras(ctx: Ctx, p: { x: number; y: number; w: number; h: number }, state: PropExtrasState): void {
   if (state.animLeft("fridge") <= 0) return;
   const px0 = Math.round(p.x * 2);
   const py0 = Math.round(p.y * 2);
@@ -545,11 +520,7 @@ function drawFrostPantryExtras(
 }
 
 // 5. Copper Kettle Embers & Stone Hearth Brick Oven Firelight
-function drawHearthAndKettleExtras(
-  ctx: Ctx,
-  p: { x: number; y: number; w: number; h: number },
-  state: PropExtrasState,
-): void {
+function drawHearthAndKettleExtras(ctx: Ctx, p: { x: number; y: number; w: number; h: number }, state: PropExtrasState): void {
   const kettleLeft = state.animLeft("kettle");
   const ovenLeft = state.animLeft("microwave");
   if (kettleLeft <= 0 && (p.w < 100 || ovenLeft <= 0)) return;
@@ -624,11 +595,7 @@ function drawHearthAndKettleExtras(
 }
 
 // 6. Gilded Apothecary Elixir Showcase Shimmer & Dropping Potion Flask
-function drawApothecaryShowcaseExtras(
-  ctx: Ctx,
-  p: { x: number; y: number; w: number; h: number },
-  state: PropExtrasState,
-): void {
+function drawApothecaryShowcaseExtras(ctx: Ctx, p: { x: number; y: number; w: number; h: number }, state: PropExtrasState): void {
   const px0 = Math.round(p.x * 2);
   const py0 = Math.round(p.y * 2);
   const t = state.t;
@@ -678,11 +645,7 @@ function drawApothecaryShowcaseExtras(
 }
 
 // 7. Clockwork Scribe Loom — Gold-Trimmed Illuminated Scroll Rolling Upward
-function drawScribePressExtras(
-  ctx: Ctx,
-  p: { x: number; y: number; w: number; h: number },
-  state: PropExtrasState,
-): void {
+function drawScribePressExtras(ctx: Ctx, p: { x: number; y: number; w: number; h: number }, state: PropExtrasState): void {
   const left = state.animLeft("printer");
   if (left <= 0) return;
 
@@ -729,11 +692,7 @@ function drawScribePressExtras(
 }
 
 // 8. Guildmaster Throne-Desk — Wax-Sealed Guild Decrees & Animated Golden-Feathered Quill
-function drawGuildmasterDeskExtras(
-  ctx: Ctx,
-  p: { x: number; y: number; w: number; h: number },
-  state: PropExtrasState,
-): void {
+function drawGuildmasterDeskExtras(ctx: Ctx, p: { x: number; y: number; w: number; h: number }, state: PropExtrasState): void {
   if (!state.bossGuest) return;
   const px0 = Math.round(p.x * 2);
   const py0 = Math.round(p.y * 2);

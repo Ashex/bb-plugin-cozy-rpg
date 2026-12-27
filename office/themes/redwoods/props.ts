@@ -18,7 +18,10 @@ function books(g: Grid, x0: number, x1: number, base: number, seed: number): voi
     const c = BOOKS[Math.floor(r() * BOOKS.length)]!;
     if (r() < 0.12 && x + 3 < x1) {
       // A leaning book
-      g.set(x, base - 1, c).set(x + 1, base - 2, c).set(x + 2, base - 3, c).set(x + 1, base - 1, shade(c, -0.2));
+      g.set(x, base - 1, c)
+        .set(x + 1, base - 2, c)
+        .set(x + 2, base - 3, c)
+        .set(x + 1, base - 1, shade(c, -0.2));
       x += 4;
       continue;
     }
@@ -93,7 +96,10 @@ function couch(): HTMLCanvasElement {
     // Seen from behind, like the classic couch: the backrest log is nearest.
     hlog(g, 4, 12, 76, 10, 21, true);
     // Stump legs
-    for (const x of [9, 71]) g.rect(x, 22, 4, 4, C.barkMid).rect(x, 22, 1, 4, C.barkHi).rect(x + 3, 22, 1, 4, C.bark);
+    for (const x of [9, 71])
+      g.rect(x, 22, 4, 4, C.barkMid)
+        .rect(x, 22, 1, 4, C.barkHi)
+        .rect(x + 3, 22, 1, 4, C.bark);
     hlog(g, 2, 3, 80, 10, 23, true);
     // Posts holding the backrest
     for (const x of [8, 40, 72]) g.rect(x, 1, 3, 3, C.logLo).set(x, 1, C.logHi);
@@ -104,7 +110,10 @@ function couch(): HTMLCanvasElement {
     for (let x = 66; x < 77; x += 2) g.set(x, 17, C.cream);
     // Knit throw in the middle
     g.rect(28, 3, 9, 7, "#3f6b5a");
-    for (let x = 28; x < 37; x += 2) g.set(x, 4, "#5a8a74").set(x + 1, 6, "#5a8a74").set(x, 8, "#5a8a74");
+    for (let x = 28; x < 37; x += 2)
+      g.set(x, 4, "#5a8a74")
+        .set(x + 1, 6, "#5a8a74")
+        .set(x, 8, "#5a8a74");
     g.rect(28, 10, 9, 1, "#2f5040");
   });
 }
@@ -134,7 +143,8 @@ function fireRing(): HTMLCanvasElement {
       [18, 9],
       [23, 8],
       [14, 6],
-    ] as const) g.set(x, y, C.ember);
+    ] as const)
+      g.set(x, y, C.ember);
     g.set(19, 8, C.flame).set(16, 7, C.flame);
   });
 }
@@ -206,12 +216,18 @@ function tvFrame(w: number, h: number, standing: boolean): HTMLCanvasElement {
       [2, h - 1],
       [w - 1, h - 1],
     ] as const) {
-      g.set(x - 1, y - 1, C.canvasHi).set(x, y, C.canvasHi).set(x + 1, y + 1, C.canvasHi).set(x + 1, y - 1, C.canvas).set(x - 1, y + 1, C.canvas);
+      g.set(x - 1, y - 1, C.canvasHi)
+        .set(x, y, C.canvasHi)
+        .set(x + 1, y + 1, C.canvasHi)
+        .set(x + 1, y - 1, C.canvas)
+        .set(x - 1, y + 1, C.canvas);
     }
     g.set(w - 5, h - 1, "#7ae08a");
     if (standing) {
       for (const x of [6, w - 7]) {
-        g.rect(x, h + 1, 3, 20, C.barkMid).rect(x, h + 1, 1, 20, C.barkHi).rect(x + 2, h + 1, 1, 20, C.bark);
+        g.rect(x, h + 1, 3, 20, C.barkMid)
+          .rect(x, h + 1, 1, 20, C.barkHi)
+          .rect(x + 2, h + 1, 1, 20, C.bark);
       }
       // A crate of firewood and blankets between the posts
       g.rect(12, h + 6, w - 22, 13, C.log);
@@ -238,7 +254,8 @@ function beanbagMoss(): HTMLCanvasElement {
       [14, 11],
       [9, 7],
       [20, 11],
-    ] as const) g.set(x, y, C.mossDk);
+    ] as const)
+      g.set(x, y, C.mossDk);
     g.set(16, 5, "#f4f0dc").set(8, 10, "#f4f0dc").set(19, 9, "#f2d24a");
   });
 }
@@ -291,7 +308,8 @@ function kitchenCounter(w: number): HTMLCanvasElement {
       [36, 8],
       [34, 9],
       [37, 5],
-    ] as const) g.set(x, y, C.enamelSpeck);
+    ] as const)
+      g.set(x, y, C.enamelSpeck);
     g.rect(33, 2, 5, 2, C.iron).set(35, 1, C.ironHi);
     g.set(40, 7, C.blueEnamel).set(41, 6, C.blueEnamel);
     g.set(32, 5, "#6a94bc");
@@ -300,7 +318,10 @@ function kitchenCounter(w: number): HTMLCanvasElement {
       g.rect(46, top + 1, 14, 5, "#e8eef0");
       g.rect(46, top + 1, 14, 1, C.blueEnamel);
       g.rect(47, top + 2, 12, 3, "#b9c8d0");
-      g.rect(52, top - 6, 2, 7, C.iron).rect(51, top - 7, 4, 2, C.ironHi).line(54, top - 7, 58, top - 9, C.iron).set(50, top - 3, C.iron);
+      g.rect(52, top - 6, 2, 7, C.iron)
+        .rect(51, top - 7, 4, 2, C.ironHi)
+        .line(54, top - 7, 58, top - 9, C.iron)
+        .set(50, top - 3, C.iron);
     }
     // A little camp oven where the microwave goes
     if (w >= 100) {
@@ -308,7 +329,9 @@ function kitchenCounter(w: number): HTMLCanvasElement {
       g.rect(w - 26, 0, 22, 1, "#4a6a5a");
       g.rect(w - 24, 2, 13, 10, "#22302a");
       g.rect(w - 23, 3, 3, 2, "#4a5a52");
-      g.rect(w - 9, 3, 3, 8, "#1e2a24").set(w - 8, 4, "#7ae08a").set(w - 8, 7, C.brass);
+      g.rect(w - 9, 3, 3, 8, "#1e2a24")
+        .set(w - 8, 4, "#7ae08a")
+        .set(w - 8, 7, C.brass);
       g.rect(w - 25, 12, 1, 2, C.iron).rect(w - 6, 12, 1, 2, C.iron);
     }
     // Enamel mugs
@@ -410,7 +433,11 @@ function island(w: number): HTMLCanvasElement {
     const bx = w - 20;
     g.ellipse(bx, 6, 4.5, 2.4, "#e8eef0");
     g.rect(bx - 4, 6, 9, 1, C.blueEnamel);
-    g.set(bx - 2, 5, "#c4383f").set(bx, 4, "#d9a531").set(bx + 2, 5, "#86c97f").set(bx - 1, 6, "#c4383f").set(bx + 1, 6, "#c4383f");
+    g.set(bx - 2, 5, "#c4383f")
+      .set(bx, 4, "#d9a531")
+      .set(bx + 2, 5, "#86c97f")
+      .set(bx - 1, 6, "#c4383f")
+      .set(bx + 1, 6, "#c4383f");
     lanternAt(g, w - 10, 1);
   });
 }
@@ -495,7 +522,10 @@ function whiteboard(w: number): HTMLCanvasElement {
     g.line(4, 37, 2, 44, C.barkMid).line(5, 37, 3, 44, C.barkHi);
     g.line(w - 3, 37, w - 1, 44, C.barkMid).line(w - 4, 37, w - 2, 44, C.bark);
     // Rope lashings at the top corners
-    g.set(2, 2, C.canvasHi).set(3, 3, C.canvasHi).set(w - 1, 2, C.canvasHi).set(w - 2, 3, C.canvasHi);
+    g.set(2, 2, C.canvasHi)
+      .set(3, 3, C.canvasHi)
+      .set(w - 1, 2, C.canvasHi)
+      .set(w - 2, 3, C.canvasHi);
   });
 }
 
@@ -700,7 +730,8 @@ function bossChair(): HTMLCanvasElement {
       [15, 6],
       [9, 10],
       [13, 10],
-    ] as const) g.set(x, y, "#5e2e18");
+    ] as const)
+      g.set(x, y, "#5e2e18");
     g.rrect(5, 0, 12, 6, C.wool, 2).rect(6, 1, 9, 1, C.cream).set(8, 4, C.canvasLo).set(13, 3, C.canvasLo);
     g.rect(1, 12, 3, 8, C.log).rect(18, 12, 3, 8, C.log);
     g.rect(10, 19, 2, 4, C.logDk).rect(5, 23, 12, 1, C.logDk);
@@ -714,7 +745,8 @@ function guestChair(): HTMLCanvasElement {
 function dogBed(): HTMLCanvasElement {
   return sprite("dog-bed", 26, 14, (g) => {
     g.ellipse(12.5, 7, 11.5, 5.5, C.plaidDk);
-    for (let x = 1; x < 25; x++) for (let y = 1; y < 13; y++) if (g.get(x, y) && (Math.floor(x / 2) + Math.floor(y / 2)) % 2) g.set(x, y, x % 4 < 2 ? C.plaidBk : C.plaid);
+    for (let x = 1; x < 25; x++)
+      for (let y = 1; y < 13; y++) if (g.get(x, y) && (Math.floor(x / 2) + Math.floor(y / 2)) % 2) g.set(x, y, x % 4 < 2 ? C.plaidBk : C.plaid);
     g.ellipse(12.5, 7.5, 8.5, 3.5, C.wool);
     g.ellipse(12, 7, 5, 2, C.cream);
     g.set(10, 6, "#ffffff").set(15, 8, "#ffffff");
@@ -939,7 +971,9 @@ function planter(w: number): HTMLCanvasElement {
     // Pale mushrooms (they glow at night) where the light goes.
     for (let k = 0, x = 10; x < w - 6; k++, x += 34) {
       const mx = x + ((k * 5) % 9);
-      g.rect(mx - 1, 10, 3, 1, "#cfeee0").set(mx, 9, "#e8fff4").set(mx, 11, C.cream);
+      g.rect(mx - 1, 10, 3, 1, "#cfeee0")
+        .set(mx, 9, "#e8fff4")
+        .set(mx, 11, C.cream);
       g.set(mx + 3, 11, "#cfeee0").set(mx + 3, 12, C.cream);
     }
     g.outline(OUTLINE);

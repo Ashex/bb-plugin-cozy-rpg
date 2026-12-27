@@ -10,10 +10,20 @@ import { propFloor, through } from "./walkways.ts";
 import { World, type WorldThread } from "./world.ts";
 
 // Just enough of a canvas for the world to paint into nothing.
-const ctx: object = new Proxy({}, {
-  get: (_, k) => (k === "getImageData" || k === "createImageData" ? () => ({ data: new Uint8ClampedArray(4) }) : k === "measureText" ? () => ({ width: 0 }) : k === "canvas" ? undefined : () => ctx),
-  set: () => true,
-});
+const ctx: object = new Proxy(
+  {},
+  {
+    get: (_, k) =>
+      k === "getImageData" || k === "createImageData"
+        ? () => ({ data: new Uint8ClampedArray(4) })
+        : k === "measureText"
+          ? () => ({ width: 0 })
+          : k === "canvas"
+            ? undefined
+            : () => ctx,
+    set: () => true,
+  },
+);
 (globalThis as { document?: unknown }).document ??= {
   createElement: () => ({ width: 0, height: 0, getContext: () => ctx }),
 };
@@ -56,16 +66,46 @@ test("they run to and from the desk; a stroll from the coffee to the couch is a 
   assert.ok(agents.get("t0")!.path.length > 0 && agents.get("t0")!.pace > 2);
   world.sync([thread(0), thread(1)], true);
   // t0 needs you: off to the waiting room. t1 is done for now: a coffee. Both leave the desk at a run.
-  world.sync([{ ...thread(0), mood: "needs-you", spotId: "wait-0-0-n0" }, { ...thread(1), mood: "idle", spotId: "coffee" }], false);
+  world.sync(
+    [
+      { ...thread(0), mood: "needs-you", spotId: "wait-0-0-n0" },
+      { ...thread(1), mood: "idle", spotId: "coffee" },
+    ],
+    false,
+  );
   assert.ok(agents.get("t0")!.path.length > 0 && agents.get("t0")!.pace > 2);
   assert.ok(agents.get("t1")!.path.length > 0 && agents.get("t1")!.pace > 2);
   // From the coffee to the couch: a stroll.
-  world.sync([{ ...thread(0), mood: "needs-you", spotId: "wait-0-0-n0" }, { ...thread(1), mood: "idle", spotId: "coffee" }], true);
-  world.sync([{ ...thread(0), mood: "needs-you", spotId: "wait-0-0-n0" }, { ...thread(1), mood: "idle", spotId: "couch-1" }], false);
+  world.sync(
+    [
+      { ...thread(0), mood: "needs-you", spotId: "wait-0-0-n0" },
+      { ...thread(1), mood: "idle", spotId: "coffee" },
+    ],
+    true,
+  );
+  world.sync(
+    [
+      { ...thread(0), mood: "needs-you", spotId: "wait-0-0-n0" },
+      { ...thread(1), mood: "idle", spotId: "couch-1" },
+    ],
+    false,
+  );
   assert.ok(agents.get("t1")!.path.length > 0 && agents.get("t1")!.pace === 1);
   // You start writing to t1: it runs over to your office.
-  world.sync([{ ...thread(0), mood: "needs-you", spotId: "wait-0-0-n0" }, { ...thread(1), mood: "idle", spotId: "couch-1" }], true);
-  world.sync([{ ...thread(0), mood: "needs-you", spotId: "wait-0-0-n0" }, { ...thread(1), mood: "drafting", spotId: "boss-guest-0" }], false);
+  world.sync(
+    [
+      { ...thread(0), mood: "needs-you", spotId: "wait-0-0-n0" },
+      { ...thread(1), mood: "idle", spotId: "couch-1" },
+    ],
+    true,
+  );
+  world.sync(
+    [
+      { ...thread(0), mood: "needs-you", spotId: "wait-0-0-n0" },
+      { ...thread(1), mood: "drafting", spotId: "boss-guest-0" },
+    ],
+    false,
+  );
   assert.ok(agents.get("t1")!.path.length > 0 && agents.get("t1")!.pace > 2);
 });
 
@@ -80,7 +120,10 @@ test("a show's spot can send them back another way: gliding fast along its point
   };
   const hall = L.net.halls[0]!;
   const spot = { x: 200, y: hall, facing: "front", pose: "stand", activity: "skiing", path: [{ x: 200, y: hall, c: true }] };
-  const glide = [{ x: 240, y: hall }, { x: 280, y: hall }];
+  const glide = [
+    { x: 240, y: hall },
+    { x: 280, y: hall },
+  ];
   const g = w.gather([{ ...spot, leave: { glide, pace: 2, walk: [{ x: 300, y: hall, c: true }] } }], 1, [], 1)!;
   assert.deepEqual(g.ids, ["t0"]);
   const a = w.agents.get("t0")!;
@@ -99,7 +142,12 @@ test("a show's spot can send them back another way: gliding fast along its point
 
 test("to the server room, the printer and the coffee and cooler chats, nobody walks through the kitchen", () => {
   const guild = THEMES.find((t) => t.id === "guild")!;
-  for (const [w, h] of [[540, 355], [666, 474], [720, 474], [390, 844]] as const) {
+  for (const [w, h] of [
+    [540, 355],
+    [666, 474],
+    [720, 474],
+    [390, 844],
+  ] as const) {
     const size = layoutSize(w, h, guild.minSize);
     for (const L of [guild.layout!(size.W, size.H, { threads: 12, portrait: size.portrait })!, buildLayout(w, h, { threads: 12 })]) {
       const world = new World(() => {});
@@ -112,7 +160,11 @@ test("to the server room, the printer and the coffee and cooler chats, nobody wa
       const ways: [string, Point[]][] = [["the server room", w1.serverSpot("s", "")!.path]];
       for (const kind of ["coffee", "cooler"]) for (const s of w1.huddleSpots(kind, 1, 3, []) ?? []) ways.push([s.id, s.path]);
       for (let i = 0; i < 80; i++) for (const j of w1.technicianJobs()) if (j.job.kind !== "pc") ways.push([`the ${j.job.kind}`, j.stop]);
-      if (L.byId.has("cooler")) assert.ok(ways.some(([what]) => what === "the printer"), "the technician sometimes sees to the printer");
+      if (L.byId.has("cooler"))
+        assert.ok(
+          ways.some(([what]) => what === "the printer"),
+          "the technician sometimes sees to the printer",
+        );
       check(L, ways, `${w}×${h}`);
     }
   }
@@ -130,7 +182,11 @@ test("to the server room, the printer and the coffee and cooler chats, nobody wa
   }
 });
 
-const testDid = (n: number) => `did:plc:${n.toString(32).padStart(24, "a").replace(/[0189]/g, "b")}`;
+const testDid = (n: number) =>
+  `did:plc:${n
+    .toString(32)
+    .padStart(24, "a")
+    .replace(/[0189]/g, "b")}`;
 
 test("companion pets only spawn on pet day, follow their owner to pending-decision spots, and swap on rotation", () => {
   resetParty();
@@ -185,7 +241,10 @@ test("companion pets only spawn on pet day, follow their owner to pending-decisi
   assert.equal(actorOf("t0"), m3.did);
   world.update(1 / 60);
   assert.equal(w.companionPets.get("t0")?.did, m3.did);
-  assert.ok(w.leavingPets.some((p) => p.did === m2.did), "rotated-out pet heads for the door");
+  assert.ok(
+    w.leavingPets.some((p) => p.did === m2.did),
+    "rotated-out pet heads for the door",
+  );
   for (let i = 0; i < 60 * 20; i++) world.update(1 / 60);
   assert.equal(w.leavingPets.length, 0, "rotated-out pet exited");
   assert.equal(w.companionPets.get("t0")?.did, m3.did);
@@ -262,7 +321,15 @@ function petDayOffice(L: Layout, n: number) {
   world.setLayout(L, "petday");
   const members = Array.from({ length: n }, (_, i) => ({ did: testDid(i + 2), handle: `m${i}.example`, displayName: `M${i}` }));
   setParty(null, members, 0);
-  const petOf = (m: (typeof members)[number]) => ({ did: m.did, handle: m.handle, name: "Mochi", form: "blob", color: "mint", spriteCid: null, animationSpeed: 200 });
+  const petOf = (m: (typeof members)[number]) => ({
+    did: m.did,
+    handle: m.handle,
+    name: "Mochi",
+    form: "blob",
+    color: "mint",
+    spriteCid: null,
+    animationSpeed: 200,
+  });
   setMutualPets(Object.fromEntries(members.map((m) => [m.did, petOf(m)])));
   const threads = Array.from({ length: n }, (_, i) => thread(i));
   world.sync(threads, true);

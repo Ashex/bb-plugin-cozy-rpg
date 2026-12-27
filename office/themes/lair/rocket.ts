@@ -47,7 +47,8 @@ function rocketSprite(h0: number): HTMLCanvasElement {
       const half = Math.max(1, Math.round((body / 2) * Math.sin((((j + 1) / noseH) * Math.PI) / 2)));
       const x0 = Math.round(cx - half);
       const x1 = Math.round(cx + half) - 1;
-      for (let x = x0; x <= x1; x++) g.set(x, oy + j, x - x0 < Math.max(1, Math.round(half * 0.45)) ? NOSE_HI : x1 - x < Math.max(1, Math.round(half * 0.35)) ? NOSE_LO : NOSE);
+      for (let x = x0; x <= x1; x++)
+        g.set(x, oy + j, x - x0 < Math.max(1, Math.round(half * 0.45)) ? NOSE_HI : x1 - x < Math.max(1, Math.round(half * 0.35)) ? NOSE_LO : NOSE);
     }
     const tip = Math.max(2, Math.round(3 * scale));
     for (let j = 0; j < tip; j++) for (let x = Math.round(cx - 1); x <= Math.round(cx); x++) g.set(x, oy + j, C.ink);
@@ -78,7 +79,9 @@ function rocketSprite(h0: number): HTMLCanvasElement {
     if (scale >= 0.7) {
       const ey = oy + Math.round(h * 0.62);
       for (let j = 0; j < Math.round(5 * scale); j++) for (let x = Math.round(cx - 1 - j); x <= Math.round(cx + j); x++) g.set(x, ey + j, C.rockHi);
-      g.set(Math.round(cx - 1), ey, C.lava).set(Math.round(cx), ey, C.lava).set(Math.round(cx - 1), ey - 1, C.lavaHot);
+      g.set(Math.round(cx - 1), ey, C.lava)
+        .set(Math.round(cx), ey, C.lava)
+        .set(Math.round(cx - 1), ey - 1, C.lavaHot);
     }
     // Fins: swept, in red, and the front one edge-on.
     const finBot = oy + h - 1;
@@ -111,7 +114,7 @@ function towerSprite(scale: 1 | 0.5, height: number): HTMLCanvasElement {
     for (let y = 6; y < height - 2; y += step) {
       for (let k = 0; k < step && y + k < height; k++) {
         const x = x0 + 1 + Math.round(((tw - 3) * k) / step);
-        g.set((Math.floor(y / step) % 2 ? x : x0 + tw - 2 - (x - x0 - 1)), y + k, C.hazardLo);
+        g.set(Math.floor(y / step) % 2 ? x : x0 + tw - 2 - (x - x0 - 1), y + k, C.hazardLo);
       }
     }
     for (let y = 14; y < height - 4; y += scale === 1 ? 26 : 18) hazardStripes(g, x0 - 1, y, tw + 2, 2);
@@ -151,7 +154,8 @@ export function paintBay(ctx: Ctx, bay: Bay): void {
   g.ellipse(p.w / 2 - 0.5, p.h / 2 - 0.5, p.w / 2 - 10, p.h / 2 - 6, "#6a6560");
   // Scorch marks, and the flame trench grate under the bell.
   g.ellipse(p.w / 2 - 0.5, p.h / 2 - 0.5, p.w * 0.22, p.h * 0.28, "#3a3436");
-  for (let x = Math.round(p.w * 0.3); x < p.w * 0.7; x += 2) for (let y = Math.round(p.h * 0.32); y < p.h * 0.68; y++) if (g.get(x, y) === "#3a3436") g.set(x, y, "#1f1b1f");
+  for (let x = Math.round(p.w * 0.3); x < p.w * 0.7; x += 2)
+    for (let y = Math.round(p.h * 0.32); y < p.h * 0.68; y++) if (g.get(x, y) === "#3a3436") g.set(x, y, "#1f1b1f");
   ctx.drawImage(g.toCanvas(), p.x, p.y);
   const bh = bay.bulkhead;
   if (bh) {
@@ -228,7 +232,13 @@ function liftOf(bay: Bay, t: number): { lift: number; dx: number; flame: number;
   if (tt < 8.6) return { lift: 0, dx: 0, flame: (tt - 8) / 0.6, smoke: 1, count: 0 };
   if (tt < 13) {
     const k = Math.min(1, (tt - 8.6) / 1.6);
-    return { lift: top * (1 - (1 - k) * (1 - k)) + Math.sin(tt * 5) * 1.5, dx: Math.sin(tt * 9) * 1.4 + Math.sin(tt * 3.1) * 1.2, flame: 0.9 + Math.sin(tt * 37) * 0.1, smoke: 0.8, count: null };
+    return {
+      lift: top * (1 - (1 - k) * (1 - k)) + Math.sin(tt * 5) * 1.5,
+      dx: Math.sin(tt * 9) * 1.4 + Math.sin(tt * 3.1) * 1.2,
+      flame: 0.9 + Math.sin(tt * 37) * 0.1,
+      smoke: 0.8,
+      count: null,
+    };
   }
   if (tt < 14.6) {
     // Sputtering, sinking back.
@@ -491,7 +501,12 @@ export function bayDecor(ctx: Ctx, L: Layout, bay: Bay, info: PaintInfo): Drawab
         const pt = t - polish.t0;
         for (let i = 0; i < 2; i++) {
           const ph = (pt * 0.9 + i * 0.5) % 1;
-          sparkle(ctx, x - s.body / 2 + 2 + ((i * 7 + Math.floor(pt)) % Math.max(3, s.body - 4)), Math.round(y - s.h * (0.2 + 0.6 * ((Math.floor(pt * 0.9 + i * 0.5) * 0.37) % 1))), Math.sin(ph * Math.PI));
+          sparkle(
+            ctx,
+            x - s.body / 2 + 2 + ((i * 7 + Math.floor(pt)) % Math.max(3, s.body - 4)),
+            Math.round(y - s.h * (0.2 + 0.6 * ((Math.floor(pt * 0.9 + i * 0.5) * 0.37) % 1))),
+            Math.sin(ph * Math.PI),
+          );
         }
       }
       // The countdown over the nose.
@@ -575,4 +590,3 @@ export function bayLights(bay: Bay, t: number): Light[] {
   if (ray && t - ray.t0 < 3.4) out.push([bay.x, bay.base - s.h, 24, 0.9, "#7cf0f0", 0.35]);
   return out;
 }
-

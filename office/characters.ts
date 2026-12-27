@@ -7,20 +7,7 @@ import type { Facing } from "./layout.ts";
 export const OUTLINE = "#2a1e2e";
 
 const SKINS = ["#ffdcc4", "#f6c7a4", "#e7b08a", "#c98a5e", "#9b6340", "#6e4630"];
-const HAIRS = [
-  "#2b1d16",
-  "#4a2f22",
-  "#6b4128",
-  "#9a5f34",
-  "#d7a24f",
-  "#efd37f",
-  "#b5432f",
-  "#3a3a4c",
-  "#8a5fd6",
-  "#3f8ad8",
-  "#e57aa8",
-  "#f2f2f2",
-];
+const HAIRS = ["#2b1d16", "#4a2f22", "#6b4128", "#9a5f34", "#d7a24f", "#efd37f", "#b5432f", "#3a3a4c", "#8a5fd6", "#3f8ad8", "#e57aa8", "#f2f2f2"];
 const PANTS = ["#3d4a6b", "#4f5d7f", "#5b4a3c", "#3a3a44", "#6c7f5a", "#7a5f8f"];
 const HAIR_STYLES = ["crop", "bob", "long", "spiky", "bun", "ponytail", "curly", "cap"] as const;
 /** The styles threads get at random, plus a buzz cut and bald (only you pick those, in the settings). */
@@ -67,7 +54,7 @@ export function wearsAtNeck(l: Look | undefined): boolean {
 
 export function lookFor(threadId: string, projectHue: number): Look {
   const r = rng(hash(threadId) || 7);
-  const pick = <T,>(xs: readonly T[]) => xs[Math.floor(r() * xs.length)]!;
+  const pick = <T>(xs: readonly T[]) => xs[Math.floor(r() * xs.length)]!;
   const skin = pick(SKINS);
   // Mostly natural hair colors, sometimes fun ones.
   const hair = r() < 0.78 ? pick(HAIRS.slice(0, 8)) : pick(HAIRS.slice(8));
@@ -75,8 +62,7 @@ export function lookFor(threadId: string, projectHue: number): Look {
   const shirt = hsl((projectHue + (r() - 0.5) * 18 + 360) % 360, 58, 60);
   const pants = pick(PANTS);
   const roll = r();
-  const accessory: Accessory =
-    roll < 0.24 ? "glasses" : roll < 0.4 ? "headphones" : roll < 0.5 ? "bow" : roll < 0.56 ? "beanie" : "none";
+  const accessory: Accessory = roll < 0.24 ? "glasses" : roll < 0.4 ? "headphones" : roll < 0.5 ? "bow" : roll < 0.56 ? "beanie" : "none";
   const accent = hsl(Math.floor(r() * 360), 70, 62);
   return {
     key: `${skin}${hair}${hairStyle}${shirt}${pants}${accessory}${accent}`,
@@ -168,17 +154,53 @@ export const EMBLEMS: Record<string, string[]> = {
 export function npcLook(kind: "boss" | "guard" | "janitor" | "technician" | "delivery"): Look {
   switch (kind) {
     case "boss":
-      return { key: "npc-boss", skin: "#f1c7a4", hair: "#4a2f22", hairStyle: "crop", shirt: "#2f3a5a", pants: "#2a2a34", accessory: "glasses", accent: "#e5484d" };
+      return {
+        key: "npc-boss",
+        skin: "#f1c7a4",
+        hair: "#4a2f22",
+        hairStyle: "crop",
+        shirt: "#2f3a5a",
+        pants: "#2a2a34",
+        accessory: "glasses",
+        accent: "#e5484d",
+      };
     case "guard":
       return { key: "npc-guard", skin: "#c98a5e", hair: "#2b1d16", hairStyle: "cap", shirt: "#3a4a6b", pants: "#2a2f40", accessory: "none", accent: "#2a2f40" };
     case "janitor":
-      return { key: "npc-janitor", skin: "#e7b08a", hair: "#6b4128", hairStyle: "cap", shirt: "#3e8e78", pants: "#2f6b5a", accessory: "none", accent: "#f2c14e" };
+      return {
+        key: "npc-janitor",
+        skin: "#e7b08a",
+        hair: "#6b4128",
+        hairStyle: "cap",
+        shirt: "#3e8e78",
+        pants: "#2f6b5a",
+        accessory: "none",
+        accent: "#f2c14e",
+      };
     case "delivery":
       // Cap and a bright courier jacket.
-      return { key: "npc-delivery", skin: "#b9805a", hair: "#e5484d", hairStyle: "cap", shirt: "#e5484d", pants: "#2a2f40", accessory: "none", accent: "#ffcf4a" };
+      return {
+        key: "npc-delivery",
+        skin: "#b9805a",
+        hair: "#e5484d",
+        hairStyle: "cap",
+        shirt: "#e5484d",
+        pants: "#2a2f40",
+        accessory: "none",
+        accent: "#ffcf4a",
+      };
     case "technician":
       // Hard hat and overalls.
-      return { key: "npc-technician", skin: "#d9a07a", hair: "#ffc83d", hairStyle: "cap", shirt: "#ff8a3d", pants: "#2f4f8f", accessory: "none", accent: "#ffc83d" };
+      return {
+        key: "npc-technician",
+        skin: "#d9a07a",
+        hair: "#ffc83d",
+        hairStyle: "cap",
+        shirt: "#ff8a3d",
+        pants: "#2f4f8f",
+        accessory: "none",
+        accent: "#ffc83d",
+      };
   }
 }
 
@@ -358,7 +380,9 @@ function buildChar({ look, facing, pose, expr, emblem, seated: onChair, short }:
       g.rect(armL, bodyTop + 1, 1, 2, sleeve);
       g.rect(armR, bodyTop + 1, 1, 2, sleeve);
       g.rect(tx - 1, bodyTop + 1, tw + 2, 6, "#3e7cc4");
-      g.rect(tx, bodyTop + 2, 4, 1, "#cfe6ff").rect(tx, bodyTop + 4, 6, 1, "#cfe6ff").rect(tx + 5, bodyTop + 2, 2, 2, "#cfe6ff");
+      g.rect(tx, bodyTop + 2, 4, 1, "#cfe6ff")
+        .rect(tx, bodyTop + 4, 6, 1, "#cfe6ff")
+        .rect(tx + 5, bodyTop + 2, 2, 2, "#cfe6ff");
       g.set(armL, bodyTop + 3, skin).set(armR, bodyTop + 3, skin);
       break;
     }
@@ -368,7 +392,10 @@ function buildChar({ look, facing, pose, expr, emblem, seated: onChair, short }:
       g.rect(armR, bodyTop + 1, 1, 2, sleeve);
       g.rect(tx - 1, bodyTop + 1, tw + 2, 6, "#fbfaf5");
       g.rect(tx, bodyTop + 2, 3, 1, "#c9c3b8").rect(tx, bodyTop + 4, 2, 1, "#c9c3b8");
-      g.set(tx + 4, bodyTop + 4, "#30a46c").set(tx + 5, bodyTop + 5, "#30a46c").set(tx + 6, bodyTop + 4, "#30a46c").set(tx + 7, bodyTop + 3, "#30a46c");
+      g.set(tx + 4, bodyTop + 4, "#30a46c")
+        .set(tx + 5, bodyTop + 5, "#30a46c")
+        .set(tx + 6, bodyTop + 4, "#30a46c")
+        .set(tx + 7, bodyTop + 3, "#30a46c");
       g.set(armL, bodyTop + 3, skin).set(armR, bodyTop + 3, skin);
       break;
     }
@@ -408,8 +435,12 @@ function buildChar({ look, facing, pose, expr, emblem, seated: onChair, short }:
     case "arcade1": {
       // Elbows out to the controls, one hand on the stick and one on the buttons, in turn.
       const k = pose === "arcade1" ? 1 : 0;
-      g.rect(armL, bodyTop + 1, 1, 2, sleeve).set(armL - 1, bodyTop + 2 + k, sleeve).set(armL, bodyTop + 3 + k, skin);
-      g.rect(armR, bodyTop + 1, 1, 2, sleeve).set(armR + 1, bodyTop + 3 - k, sleeve).set(armR, bodyTop + 4 - k, skin);
+      g.rect(armL, bodyTop + 1, 1, 2, sleeve)
+        .set(armL - 1, bodyTop + 2 + k, sleeve)
+        .set(armL, bodyTop + 3 + k, skin);
+      g.rect(armR, bodyTop + 1, 1, 2, sleeve)
+        .set(armR + 1, bodyTop + 3 - k, sleeve)
+        .set(armR, bodyTop + 4 - k, skin);
       break;
     }
     case "cup": {
@@ -537,7 +568,9 @@ function buildChar({ look, facing, pose, expr, emblem, seated: onChair, short }:
       case "spiky":
         gr.rrect(x, y, 12, 4, hair, 1);
         for (const sx of [0, 3, 6, 9]) {
-          gr.set(x + sx + 1, y - 1, hair).set(x + sx + 1, y - 2, hair).set(x + sx + 2, y - 1, hair);
+          gr.set(x + sx + 1, y - 1, hair)
+            .set(x + sx + 1, y - 2, hair)
+            .set(x + sx + 2, y - 1, hair);
         }
         gr.rect(x, y + 3, 2, 2, hair).rect(x + 10, y + 3, 2, 2, hair);
         gr.set(x + 4, y + 4, hair).set(x + 7, y + 4, hair);
@@ -562,8 +595,12 @@ function buildChar({ look, facing, pose, expr, emblem, seated: onChair, short }:
         // Keep the face clear under the curls (dark eyes vanish on dark hair).
         gr.rect(x + 1, y + 5, 10, 2, skin);
         gr.rect(x - 2, y + 4, 3, 4, hair).rect(x + 11, y + 4, 3, 4, hair);
-        gr.set(x + 2, y + 4, hair).set(x + 5, y + 4, hair).set(x + 8, y + 4, hair);
-        gr.set(x + 1, y, hairHi).set(x + 4, y - 1, hairHi).set(x + 8, y, hairHi);
+        gr.set(x + 2, y + 4, hair)
+          .set(x + 5, y + 4, hair)
+          .set(x + 8, y + 4, hair);
+        gr.set(x + 1, y, hairHi)
+          .set(x + 4, y - 1, hairHi)
+          .set(x + 8, y, hairHi);
         gr.set(x, y + 5, hairLo).set(x + 11, y + 5, hairLo);
         break;
       case "cap":
@@ -600,15 +637,7 @@ function buildChar({ look, facing, pose, expr, emblem, seated: onChair, short }:
     }
   }
 
-  function drawFace(
-    gr: Grid,
-    l: Look,
-    x: number,
-    y: number,
-    e: Expression,
-    isSide: boolean,
-    p: CharPose,
-  ): void {
+  function drawFace(gr: Grid, l: Look, x: number, y: number, e: Expression, isSide: boolean, p: CharPose): void {
     const eye = "#2a1e2e";
     const shift = isSide ? 1 : 0;
     const lx = x + 3 + shift;
@@ -618,8 +647,12 @@ function buildChar({ look, facing, pose, expr, emblem, seated: onChair, short }:
     if (closedEyes) {
       gr.rect(lx - 1, ey + 1, 2, 1, eye).rect(rx, ey + 1, 2, 1, eye);
     } else if (e === "happy") {
-      gr.set(lx - 1, ey + 1, eye).set(lx, ey, eye).set(lx + 1, ey + 1, eye);
-      gr.set(rx - 1, ey + 1, eye).set(rx, ey, eye).set(rx + 1, ey + 1, eye);
+      gr.set(lx - 1, ey + 1, eye)
+        .set(lx, ey, eye)
+        .set(lx + 1, ey + 1, eye);
+      gr.set(rx - 1, ey + 1, eye)
+        .set(rx, ey, eye)
+        .set(rx + 1, ey + 1, eye);
     } else if (e === "surprised") {
       gr.rect(lx - 1, ey, 2, 2, eye).rect(rx, ey, 2, 2, eye);
       gr.set(lx - 1, ey, "#ffffff").set(rx, ey, "#ffffff");
@@ -647,12 +680,18 @@ function buildChar({ look, facing, pose, expr, emblem, seated: onChair, short }:
     const wear = l.wear ?? [];
     if (wear.includes("freckles")) {
       const dot = shade(l.skin, -0.3);
-      gr.set(lx - 1, ey + 2, dot).set(lx + 1, ey + 3, dot).set(rx - 1, ey + 3, dot).set(rx + 1, ey + 2, dot);
+      gr.set(lx - 1, ey + 2, dot)
+        .set(lx + 1, ey + 3, dot)
+        .set(rx - 1, ey + 3, dot)
+        .set(rx + 1, ey + 2, dot);
     }
     if (wear.includes("beard")) {
       // Along the jaw and up to the ears, with room for the mouth.
       const h = l.hairStyle === "bald" ? shade(l.hair, -0.1) : l.hair;
-      gr.rect(x + 1, ey + 3, 10, 1, h).rect(x + 2, ey + 4, 8, 1, h).rect(x, ey, 1, 3, h).rect(x + 11, ey, 1, 3, h);
+      gr.rect(x + 1, ey + 3, 10, 1, h)
+        .rect(x + 2, ey + 4, 8, 1, h)
+        .rect(x, ey, 1, 3, h)
+        .rect(x + 11, ey, 1, 3, h);
       gr.rect(x + 4 + shift, ey + 2, 4, 1, h);
       gr.rect(x + 5 + shift, ey + 3, 2, 1, shade(l.skin, -0.25));
     }
@@ -709,21 +748,32 @@ function drawTop(g: Grid, top: Top, tx: number, by: number, h: number, back: boo
       g.rect(tx + 3, by, 2, 1, neck).rect(tx + 3, by + 1, 2, 1, skin);
       break;
     case "vneck":
-      g.rect(tx + 2, by, 4, 1, skin).set(tx + 3, by + 1, neck).set(tx + 4, by + 1, neck);
+      g.rect(tx + 2, by, 4, 1, skin)
+        .set(tx + 3, by + 1, neck)
+        .set(tx + 4, by + 1, neck);
       break;
     case "tee":
       g.rect(tx + 2, by, 4, 1, lo).rect(tx + 3, by, 2, 1, neck);
       break;
     case "polo":
       // Shirt-colored collar flaps and a buttoned placket.
-      g.set(tx + 2, by, hi).set(tx + 5, by, hi).rect(tx + 3, by, 2, 1, neck);
-      g.set(tx + 3, by + 1, lo).set(tx + 3, by + 2, white).set(tx + 3, by + 3, lo);
+      g.set(tx + 2, by, hi)
+        .set(tx + 5, by, hi)
+        .rect(tx + 3, by, 2, 1, neck);
+      g.set(tx + 3, by + 1, lo)
+        .set(tx + 3, by + 2, white)
+        .set(tx + 3, by + 3, lo);
       break;
     case "hoodie":
       // The hood bunched round the neck, drawstrings and the front pocket.
       g.rect(tx + 1, by, 6, 1, lo).rect(tx + 3, by, 2, 1, neck);
-      g.set(tx + 2, by + 1, white).set(tx + 5, by + 1, white).set(tx + 2, by + 2, white).set(tx + 5, by + 2, white);
-      g.rect(tx + 2, by + h - 3, 4, 1, lo).set(tx + 2, by + h - 2, lo).set(tx + 5, by + h - 2, lo);
+      g.set(tx + 2, by + 1, white)
+        .set(tx + 5, by + 1, white)
+        .set(tx + 2, by + 2, white)
+        .set(tx + 5, by + 2, white);
+      g.rect(tx + 2, by + h - 3, 4, 1, lo)
+        .set(tx + 2, by + h - 2, lo)
+        .set(tx + 5, by + h - 2, lo);
       break;
     case "turtleneck":
       g.rect(tx + 2, by, 4, 1, hi).rect(tx + 2, by + 1, 4, 1, shade(shirt, 0.12));
@@ -735,8 +785,12 @@ function drawTop(g: Grid, top: Top, tx: number, by: number, h: number, back: boo
       break;
     case "blazer":
       // Open lapels over a white tee.
-      g.rect(tx + 3, by, 2, h - 2, white).set(tx + 3, by, neck).set(tx + 4, by, neck);
-      g.rect(tx + 2, by, 1, 3, hi).rect(tx + 5, by, 1, 3, hi).set(tx + 2, by + h - 3, lo);
+      g.rect(tx + 3, by, 2, h - 2, white)
+        .set(tx + 3, by, neck)
+        .set(tx + 4, by, neck);
+      g.rect(tx + 2, by, 1, 3, hi)
+        .rect(tx + 5, by, 1, 3, hi)
+        .set(tx + 2, by + h - 3, lo);
       break;
   }
 }
@@ -750,9 +804,15 @@ function drawNeckWear(g: Grid, l: Look, tx: number, by: number, back: boolean): 
     if (!back) g.rect(tx + 5, by + 2, 1, 3, l.accent).set(tx + 5, by + 4, shade(l.accent, -0.2));
   }
   if (back) return;
-  if (wear.includes("necklace")) g.set(tx + 2, by, gold).set(tx + 5, by, gold).set(tx + 3, by + 1, gold).set(tx + 4, by + 2, gold);
+  if (wear.includes("necklace"))
+    g.set(tx + 2, by, gold)
+      .set(tx + 5, by, gold)
+      .set(tx + 3, by + 1, gold)
+      .set(tx + 4, by + 2, gold);
   if (wear.includes("lanyard")) {
-    g.rect(tx + 2, by, 1, 2, l.accent).rect(tx + 5, by, 1, 2, l.accent).rect(tx + 3, by + 2, 2, 1, l.accent);
+    g.rect(tx + 2, by, 1, 2, l.accent)
+      .rect(tx + 5, by, 1, 2, l.accent)
+      .rect(tx + 3, by + 2, 2, 1, l.accent);
     g.rect(tx + 3, by + 3, 2, 2, "#ffffff").set(tx + 4, by + 4, "#9ec5ea");
   }
   if (wear.includes("pin")) g.rect(tx + 6, by + 2, 1, 2, l.accent).set(tx + 6, by + 2, shade(l.accent, 0.45));
@@ -764,7 +824,9 @@ function drawHat(g: Grid, hat: Hat, color: string, x: number, y: number): void {
   const lo = shade(color, -0.25);
   switch (hat) {
     case "cap":
-      g.rrect(x, y - 1, 12, 5, color, 2).rect(x - 1, y + 3, 14, 1, lo).set(x + 5, y, shade(color, 0.35));
+      g.rrect(x, y - 1, 12, 5, color, 2)
+        .rect(x - 1, y + 3, 14, 1, lo)
+        .set(x + 5, y, shade(color, 0.35));
       break;
     case "beanie":
       g.rrect(x, y - 2, 12, 5, color, 2).rect(x - 1, y + 2, 14, 1, lo);
@@ -779,12 +841,16 @@ function drawHat(g: Grid, hat: Hat, color: string, x: number, y: number): void {
     }
     case "fedora": {
       const felt = "#4a3f3a";
-      g.rrect(x + 1, y - 3, 10, 4, felt, 1).set(x + 5, y - 3, null).set(x + 6, y - 3, null);
+      g.rrect(x + 1, y - 3, 10, 4, felt, 1)
+        .set(x + 5, y - 3, null)
+        .set(x + 6, y - 3, null);
       g.rect(x + 1, y, 10, 1, color).rect(x - 2, y + 1, 16, 1, shade(felt, -0.2));
       break;
     }
     case "beret":
-      g.ellipse(x + 5, y, 7, 2.2, color).rect(x - 1, y + 1, 13, 1, lo).set(x + 6, y - 3, color);
+      g.ellipse(x + 5, y, 7, 2.2, color)
+        .rect(x - 1, y + 1, 13, 1, lo)
+        .set(x + 6, y - 3, color);
       break;
   }
 }
@@ -793,14 +859,22 @@ function drawHat(g: Grid, hat: Hat, color: string, x: number, y: number): void {
 function drawHeadWear(g: Grid, l: Look, x: number, y: number, back: boolean): void {
   const wear = l.wear!;
   if (wear.includes("headphones")) {
-    g.rect(x + 1, y - 2, 10, 1, "#3b3b4a").set(x, y - 1, "#3b3b4a").set(x + 11, y - 1, "#3b3b4a");
+    g.rect(x + 1, y - 2, 10, 1, "#3b3b4a")
+      .set(x, y - 1, "#3b3b4a")
+      .set(x + 11, y - 1, "#3b3b4a");
     g.rect(x - 2, y + 3, 2, 4, l.accent).rect(x + 12, y + 3, 2, 4, l.accent);
   }
   if (back) return;
   if (wear.includes("earrings")) g.set(x - 1, y + 6, "#f2c14e").set(x + 12, y + 6, "#f2c14e");
-  if (wear.includes("bow")) g.rect(x + 8, y - 2, 2, 2, l.accent).rect(x + 11, y - 2, 2, 2, l.accent).set(x + 10, y - 1, shade(l.accent, -0.2));
+  if (wear.includes("bow"))
+    g.rect(x + 8, y - 2, 2, 2, l.accent)
+      .rect(x + 11, y - 2, 2, 2, l.accent)
+      .set(x + 10, y - 1, shade(l.accent, -0.2));
   if (wear.includes("flower")) {
-    g.set(x - 1, y + 1, "#ffd1e0").set(x - 2, y + 2, "#ffd1e0").set(x, y + 2, "#ffd1e0").set(x - 1, y + 3, "#ffd1e0");
+    g.set(x - 1, y + 1, "#ffd1e0")
+      .set(x - 2, y + 2, "#ffd1e0")
+      .set(x, y + 2, "#ffd1e0")
+      .set(x - 1, y + 3, "#ffd1e0");
     g.set(x - 1, y + 2, "#ffd84a");
   }
 }
@@ -863,7 +937,6 @@ export function catSprite(pose: CatPose, facing: "left" | "right", blink: boolea
     return facing === "left" ? g.flipped() : g;
   });
 }
-
 
 /** The office dog: a little corgi. */
 export type DogPose = "sit" | "walk0" | "walk1" | "loaf" | "wag0" | "wag1";

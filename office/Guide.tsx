@@ -205,11 +205,7 @@ export function Guide(props: {
     }
   }
   const ariaLabel =
-    props.theme?.id === "guild"
-      ? "Tour of the Starlight Bazaar"
-      : props.theme
-        ? relabel(props.theme, "Tour of the office")
-        : "Tour of the office";
+    props.theme?.id === "guild" ? "Tour of the Starlight Bazaar" : props.theme ? relabel(props.theme, "Tour of the office") : "Tour of the office";
   return (
     <div className="chq-guide" role="dialog" aria-modal="true" aria-label={ariaLabel} onClick={(e) => e.stopPropagation()}>
       <svg className="chq-guide-dim" width={width} height={height} aria-hidden>

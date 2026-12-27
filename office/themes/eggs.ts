@@ -42,7 +42,13 @@ export function bareWall(L: Layout, w: number, h: number, fromTop: number, towar
   const wl = L.wall;
   const cr = wl.clock.r + 3;
   const taken: Rect[] = [
-    wl.pinboard, wl.calendar, wl.status, wl.legendNote, L.tv, ...L.speakers, ...wl.windows,
+    wl.pinboard,
+    wl.calendar,
+    wl.status,
+    wl.legendNote,
+    L.tv,
+    ...L.speakers,
+    ...wl.windows,
     { x: wl.door.x - 4, y: 0, w: wl.door.w + 8, h: 999 },
     { x: wl.clock.x - cr, y: wl.clock.y - cr, w: cr * 2, h: cr * 2 },
     ...avoid,

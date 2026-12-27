@@ -82,7 +82,9 @@ function backLayer(x0: number, x1: number, d: number): Grid {
         if (r() < 0.75) g.set(gx, y, MID[3]!);
       }
     }
-    g.set(x - 1, d - 1, MID[2]!).set(x + tw, d - 1, MID[2]!).set(x - 1, d - 2, MID[0]!);
+    g.set(x - 1, d - 1, MID[2]!)
+      .set(x + tw, d - 1, MID[2]!)
+      .set(x - 1, d - 2, MID[0]!);
   }
   // Canopy overhead, with boughs hanging lower here and there
   for (let x = 0; x < w; x++) {
@@ -175,7 +177,8 @@ function trunkGrid(t: LineTrunk): { g: Grid; ox: number } {
       }
     }
     const r = rng(t.seed + 7);
-    for (let i = -flare; i < t.w + flare; i++) if (g.get(ox + i, gh - 3) && r() < 0.6) g.set(ox + i, gh - 3 - Math.floor(r() * 3), r() < 0.5 ? C.moss : C.mossHi);
+    for (let i = -flare; i < t.w + flare; i++)
+      if (g.get(ox + i, gh - 3) && r() < 0.6) g.set(ox + i, gh - 3 - Math.floor(r() * 3), r() < 0.5 ? C.moss : C.mossHi);
     if (t.w >= 12 && gh > 50 && r() < 0.7) {
       const fy = Math.floor(gh * (0.45 + r() * 0.2));
       g.rect(ox + t.w - 2, fy, 4, 1, "#e0b77e").rect(ox + t.w - 1, fy + 1, 3, 1, "#b58652");
@@ -188,9 +191,13 @@ function trunkGrid(t: LineTrunk): { g: Grid; ox: number } {
 }
 
 function birdhouse(g: Grid, x: number, y: number): void {
-  g.rect(x + 1, y + 3, 5, 6, C.log).rect(x + 1, y + 3, 1, 6, C.logHi).rect(x + 5, y + 3, 1, 6, C.logLo);
+  g.rect(x + 1, y + 3, 5, 6, C.log)
+    .rect(x + 1, y + 3, 1, 6, C.logHi)
+    .rect(x + 5, y + 3, 1, 6, C.logLo);
   for (let j = 0; j < 3; j++) g.rect(x + 3 - j - 1, y + j + 1, (j + 1) * 2 + 1, 1, j === 2 ? C.plaidDk : C.plaid);
-  g.set(x + 3, y + 5, OUTLINE).set(x + 3, y + 7, C.logDk).set(x + 4, y + 7, C.logDk);
+  g.set(x + 3, y + 5, OUTLINE)
+    .set(x + 3, y + 7, C.logDk)
+    .set(x + 4, y + 7, C.logDk);
 }
 
 /** The wall step: the treeline across the top of the camp. */
@@ -243,10 +250,17 @@ export function paintTreeline(ctx: Ctx, L: Layout): void {
         if (r() < 0.4) g.set(x + 2, s.depth - 2, "#c4453a").set(x - 2, s.depth - 1, "#c4453a");
       } else if (kind < 0.93) {
         // Trillium
-        g.set(x, s.depth, C.fern).set(x, s.depth - 1, C.fern).rect(x - 1, s.depth - 3, 3, 1, C.fernHi);
-        g.set(x, s.depth - 3, "#f4f0e4").set(x - 1, s.depth - 4, "#f4f0e4").set(x + 1, s.depth - 4, "#f4f0e4");
+        g.set(x, s.depth, C.fern)
+          .set(x, s.depth - 1, C.fern)
+          .rect(x - 1, s.depth - 3, 3, 1, C.fernHi);
+        g.set(x, s.depth - 3, "#f4f0e4")
+          .set(x - 1, s.depth - 4, "#f4f0e4")
+          .set(x + 1, s.depth - 4, "#f4f0e4");
       } else {
-        g.set(x, s.depth, "#e8d8b8").set(x, s.depth - 1, "#e8d8b8").rect(x - 1, s.depth - 3, 3, 2, "#c4453a").set(x, s.depth - 3, "#f4f0e4");
+        g.set(x, s.depth, "#e8d8b8")
+          .set(x, s.depth - 1, "#e8d8b8")
+          .rect(x - 1, s.depth - 3, 3, 2, "#c4453a")
+          .set(x, s.depth - 3, "#f4f0e4");
       }
     }
     blit(ctx, g.toCanvas(), s.x0, 0);
@@ -347,7 +361,9 @@ function trailView(w: number, h: number): HTMLCanvasElement {
       }
     }
     // Sunlight in a clearing at the end of the trail
-    g.ellipse(cx, vy - 1, 3, 2, "#9fbc94").ellipse(cx, vy - 1, 2, 1, "#cfe0b4").set(cx, vy - 1, "#eef2d0");
+    g.ellipse(cx, vy - 1, 3, 2, "#9fbc94")
+      .ellipse(cx, vy - 1, 2, 1, "#cfe0b4")
+      .set(cx, vy - 1, "#eef2d0");
     // The trail, narrowing into the distance
     for (let y = vy; y < h; y++) {
       const k = (y - vy) / (h - vy);
@@ -404,7 +420,13 @@ export function trailhead(ctx: Ctx, d: Rect): void {
   blit(ctx, lg.toCanvas(), d.x - 15, d.y - 6);
   // A lantern hanging under the lintel by the post.
   const ln = new Grid(7, 10);
-  ln.set(3, 0, C.iron).set(3, 1, C.iron).rect(2, 2, 3, 1, C.iron).rect(1, 3, 5, 5, C.iron).rect(2, 4, 3, 3, C.glass).set(3, 5, C.flameHi).rect(1, 8, 5, 1, C.iron);
+  ln.set(3, 0, C.iron)
+    .set(3, 1, C.iron)
+    .rect(2, 2, 3, 1, C.iron)
+    .rect(1, 3, 5, 5, C.iron)
+    .rect(2, 4, 3, 3, C.glass)
+    .set(3, 5, C.flameHi)
+    .rect(1, 8, 5, 1, C.iron);
   ln.outline(OUTLINE);
   blit(ctx, ln.toCanvas(), d.x + d.w - 6, d.y - 1);
   // The "+" sign: a carved plaque standing on the lintel.

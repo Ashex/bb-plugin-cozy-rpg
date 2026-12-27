@@ -30,7 +30,16 @@ export function startupNpc(kind: VisitorKind, classic: Look): Look {
       return { ...classic, key: `${classic.key}|startup`, shirt: "#3a3a44", pants: "#4a6a9a", accent: "#ff9a3d" };
     case "guard":
       // An investor swinging by: a pale blue button-down (the vest goes on top), chinos, salt-and-pepper.
-      return { ...classic, key: "startup-investor", shirt: "#a8c8e8", pants: "#c8b48a", hair: "#8a8278", hairStyle: "crop", accessory: "glasses", accent: "#2f3a52" };
+      return {
+        ...classic,
+        key: "startup-investor",
+        shirt: "#a8c8e8",
+        pants: "#c8b48a",
+        hair: "#8a8278",
+        hairStyle: "crop",
+        accessory: "glasses",
+        accent: "#2f3a52",
+      };
     case "janitor":
       // The cleaner, in teal scrubs.
       return { ...classic, key: "startup-cleaner", shirt: "#3fa8a0", pants: "#2f6b66", accent: "#f2c14e" };
@@ -71,7 +80,11 @@ function vest(ctx: Ctx, x: number, y: number, facing: Facing, bob: number, color
 }
 
 /** Vests, hoodie strings, a laptop under the arm on the way somewhere, or on the lap squeezed in somewhere. */
-export function startupDress(ctx: Ctx, a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look; spot?: string | null }, t: number): void {
+export function startupDress(
+  ctx: Ctx,
+  a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look; spot?: string | null },
+  t: number,
+): void {
   dressFor(ctx, a);
   laptopOnLap(ctx, a, t);
 }

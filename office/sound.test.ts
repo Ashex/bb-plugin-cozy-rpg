@@ -65,7 +65,10 @@ test("a sound held while audio is locked plays on the first unlock, once", async
 });
 
 test("a held sound that's no longer wanted, or muted since, isn't played", async () => {
-  for (const [wanted, on] of [[false, true], [true, false]] as const) {
+  for (const [wanted, on] of [
+    [false, true],
+    [true, false],
+  ] as const) {
     const audio = fakeAudio();
     const sound = new Sound();
     sound.unlock();

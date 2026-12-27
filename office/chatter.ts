@@ -110,13 +110,30 @@ const WEATHER_TALK: Partial<Record<WeatherKind, string[]>> = {
 };
 
 const NEWS_OPEN = ["Did you see this? “{t}”", "Wild headline: “{t}”", "Everyone's talking about “{t}”", "Reading “{t}” right now."];
-const NEWS_REPLY = ["The comments are something else.", "Yeah, wild times.", "Saw it. Not sure what to think.", "Bookmarked for later!", "We should try that.", "Hype, mostly."];
+const NEWS_REPLY = [
+  "The comments are something else.",
+  "Yeah, wild times.",
+  "Saw it. Not sure what to think.",
+  "Bookmarked for later!",
+  "We should try that.",
+  "Hype, mostly.",
+];
 
 const WORK_OPEN_RECAP = ["{r}", "{r}", "Just wrapped this up: {r}", "Guess what? {r}", "Update: {r}"];
 const WORK_OPEN_DONE = ["Finally done with “{t}”.", "Shipped “{t}”!", "“{t}” is ready for the boss."];
 const WORK_OPEN_ERROR = ["“{t}” blew up on me.", "Hit a wall on “{t}”.", "Ugh. “{t}” keeps failing."];
 const WORK_OPEN_IDLE = ["Took a break from “{t}”.", "Still thinking about “{t}”.", "{p} is keeping me busy."];
-const WORK_REPLY = ["Nice!", "Ooh, how?", "Ship it!", "Ha, classic.", "Same here.", "Teach me later?", "Respect.", "The boss will love that.", "Show the boss, {they}'ll love it."];
+const WORK_REPLY = [
+  "Nice!",
+  "Ooh, how?",
+  "Ship it!",
+  "Ha, classic.",
+  "Same here.",
+  "Teach me later?",
+  "Respect.",
+  "The boss will love that.",
+  "Show the boss, {they}'ll love it.",
+];
 const WORK_REPLY_ERROR = ["Want a second pair of eyes?", "Turn it off and on again?", "Coffee first, then debug.", "Been there."];
 const SMALL_REPLY = ["Ha, right?", "Totally.", "Not again…", "Don't get me started.", "Haha!", "Same.", "Tell me about it."];
 
@@ -182,8 +199,21 @@ const FOOD_TALK: Record<Food, string[]> = {
   ramen: ["Slurping is polite, right?", "This broth is everything.", "Careful, it's hot!", "Extra egg, best decision."],
 };
 
-const LUNCHBOX = ["Leftovers again. No regrets.", "Meal prep Sunday paid off.", "Homemade. Don't judge.", "My kid packed this. It's mostly crackers.", "Brought my own, but I'll take a slice."];
-const LUNCH = ["Best part of the day.", "Napkins, anyone?", "Who's buying next time?", "Lunch together is so nice.", "I'm going to need a nap after this.", "Should we do this every Friday?"];
+const LUNCHBOX = [
+  "Leftovers again. No regrets.",
+  "Meal prep Sunday paid off.",
+  "Homemade. Don't judge.",
+  "My kid packed this. It's mostly crackers.",
+  "Brought my own, but I'll take a slice.",
+];
+const LUNCH = [
+  "Best part of the day.",
+  "Napkins, anyone?",
+  "Who's buying next time?",
+  "Lunch together is so nice.",
+  "I'm going to need a nap after this.",
+  "Should we do this every Friday?",
+];
 const WAITING = ["Where's the food?", "I'm starving.", "Did someone order already?", "I can hear my stomach."];
 
 /** What the delivery person calls out. */

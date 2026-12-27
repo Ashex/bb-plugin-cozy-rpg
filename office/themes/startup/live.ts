@@ -58,7 +58,12 @@ export function startupWallLights(ctx: Ctx, L: Layout, info: WallLightsInfo, glo
       if (isDead(b)) continue;
       const k = info.party ? ((i + Math.floor(t * 6)) % 3 === 0 ? 1 : 0.3) : 0.75 + 0.25 * Math.sin(t * 1.1 + i * 2.3);
       const g = ctx.createRadialGradient(b.x + 0.5, b.y + 2, 0, b.x + 0.5, b.y + 2, 6);
-      g.addColorStop(0, `${b.color}${Math.round(110 * k * night).toString(16).padStart(2, "0")}`);
+      g.addColorStop(
+        0,
+        `${b.color}${Math.round(110 * k * night)
+          .toString(16)
+          .padStart(2, "0")}`,
+      );
       g.addColorStop(1, `${b.color}00`);
       ctx.fillStyle = g;
       ctx.fillRect(b.x - 6, b.y - 4, 13, 13);
@@ -92,7 +97,18 @@ function palmTrunk(): HTMLCanvasElement {
 function palmCrown(v: number): HTMLCanvasElement {
   return sprite(`palm-crown-${v}`, 50, 30, (g) => {
     // Fronds fanning out and drooping, each a spine with leaflets either side.
-    const fronds: [number, number][] = [[-23, 9], [-18, 17], [-9, 21], [9, 21], [18, 17], [23, 9], [-15, -3], [15, -3], [-3, -9], [5, 14]];
+    const fronds: [number, number][] = [
+      [-23, 9],
+      [-18, 17],
+      [-9, 21],
+      [9, 21],
+      [18, 17],
+      [23, 9],
+      [-15, -3],
+      [15, -3],
+      [-3, -9],
+      [5, 14],
+    ];
     for (const [i, [dx, dy]] of fronds.entries()) {
       const steps = 18;
       const c = (i + v) % 3 === 0 ? C.palmHi : (i + v) % 3 === 1 ? C.palm : C.palmLo;
@@ -142,7 +158,15 @@ function lemonTree(): HTMLCanvasElement {
     g.vline(13, 20, 13, C.trunkLo).vline(14, 22, 11, C.trunk);
     g.ellipse(13.5, 12, 12, 10, C.palm);
     g.ellipse(11, 9, 7, 5, C.palmHi);
-    for (const [x, y] of [[6, 12], [18, 8], [12, 17], [20, 15], [9, 5], [16, 13]] as const) g.rect(x, y, 2, 2, "#ffe14a").set(x, y, "#fff5a0");
+    for (const [x, y] of [
+      [6, 12],
+      [18, 8],
+      [12, 17],
+      [20, 15],
+      [9, 5],
+      [16, 13],
+    ] as const)
+      g.rect(x, y, 2, 2, "#ffe14a").set(x, y, "#fff5a0");
     g.rect(4, 31, 3, 2, "#ffe14a").rect(19, 32, 2, 2, "#e8c83a");
   });
 }
@@ -221,14 +245,25 @@ function workbench(): HTMLCanvasElement {
 
 function bike(): HTMLCanvasElement {
   // A road bike leaning on its kickstand (seen from the side).
-  return sprite("bike", 26, 16, (g) => {
-    g.ellipse(5, 10, 4.5, 4.5, "#2e2c36");
-    g.ellipse(5, 10, 3, 3, "#b8c0c8");
-    g.ellipse(20, 10, 4.5, 4.5, "#2e2c36");
-    g.ellipse(20, 10, 3, 3, "#b8c0c8");
-    g.line(5, 10, 11, 4, "#3fb5a8").line(11, 4, 18, 4, "#3fb5a8").line(11, 4, 13, 10, "#3fb5a8").line(13, 10, 5, 10, "#3fb5a8").line(18, 4, 20, 10, "#3fb5a8").line(13, 10, 18, 4, "#3fb5a8");
-    g.rect(9, 2, 4, 1, "#2e2c36").rect(17, 2, 3, 1, "#2e2c36").vline(18, 2, 2, "#3fb5a8");
-  }, false);
+  return sprite(
+    "bike",
+    26,
+    16,
+    (g) => {
+      g.ellipse(5, 10, 4.5, 4.5, "#2e2c36");
+      g.ellipse(5, 10, 3, 3, "#b8c0c8");
+      g.ellipse(20, 10, 4.5, 4.5, "#2e2c36");
+      g.ellipse(20, 10, 3, 3, "#b8c0c8");
+      g.line(5, 10, 11, 4, "#3fb5a8")
+        .line(11, 4, 18, 4, "#3fb5a8")
+        .line(11, 4, 13, 10, "#3fb5a8")
+        .line(13, 10, 5, 10, "#3fb5a8")
+        .line(18, 4, 20, 10, "#3fb5a8")
+        .line(13, 10, 18, 4, "#3fb5a8");
+      g.rect(9, 2, 4, 1, "#2e2c36").rect(17, 2, 3, 1, "#2e2c36").vline(18, 2, 2, "#3fb5a8");
+    },
+    false,
+  );
 }
 
 function surfboard(): HTMLCanvasElement {
@@ -251,10 +286,16 @@ function boxFan(): HTMLCanvasElement {
 }
 
 function fanBlades(): HTMLCanvasElement {
-  return sprite("fan-blur", 9, 9, (g) => {
-    g.ellipse(4, 4, 3.5, 3.5, "#c8ced4");
-    g.set(4, 4, "#4a4856");
-  }, false);
+  return sprite(
+    "fan-blur",
+    9,
+    9,
+    (g) => {
+      g.ellipse(4, 4, 3.5, 3.5, "#c8ced4");
+      g.set(4, 4, "#4a4856");
+    },
+    false,
+  );
 }
 
 function shoeBench(): HTMLCanvasElement {
@@ -264,7 +305,13 @@ function shoeBench(): HTMLCanvasElement {
     g.rect(1, 7, 38, 1, C.woodLo);
     g.rect(2, 8, 2, 6, C.woodDk).rect(36, 8, 2, 6, C.woodDk);
     g.rect(6, 1, 9, 2, "#5f7fa8").rect(7, 0, 6, 1, "#7f9fc8");
-    const shoes: [number, number, string][] = [[5, 10, "#f4f4f0"], [11, 11, "#e5544b"], [18, 10, "#2e2c36"], [24, 11, "#43d1f0"], [30, 10, "#ffd84a"]];
+    const shoes: [number, number, string][] = [
+      [5, 10, "#f4f4f0"],
+      [11, 11, "#e5544b"],
+      [18, 10, "#2e2c36"],
+      [24, 11, "#43d1f0"],
+      [30, 10, "#ffd84a"],
+    ];
     for (const [x, y, c] of shoes) g.rrect(x, y, 5, 3, c, 1).set(x + 1, y + 1, shade(c, -0.25));
   });
 }
@@ -272,7 +319,14 @@ function shoeBench(): HTMLCanvasElement {
 function shoePile(): HTMLCanvasElement {
   // Everyone's shoes by the door: sneakers, flip-flops, one boot.
   return sprite("shoes", 26, 10, (g) => {
-    const shoes: [number, number, string][] = [[1, 5, "#f4f4f0"], [6, 3, "#e5544b"], [11, 6, "#2e2c36"], [15, 2, "#43d1f0"], [19, 5, "#f4f4f0"], [8, 7, "#ffd84a"]];
+    const shoes: [number, number, string][] = [
+      [1, 5, "#f4f4f0"],
+      [6, 3, "#e5544b"],
+      [11, 6, "#2e2c36"],
+      [15, 2, "#43d1f0"],
+      [19, 5, "#f4f4f0"],
+      [8, 7, "#ffd84a"],
+    ];
     for (const [x, y, c] of shoes) {
       g.rrect(x, y, 6, 3, c, 1);
       g.set(x + 1, y + 1, shade(c, -0.25));
@@ -307,14 +361,20 @@ function packages(): HTMLCanvasElement {
 
 function scooter(): HTMLCanvasElement {
   // An electric scooter, lying where it was dropped.
-  return sprite("scooter", 24, 10, (g) => {
-    g.rect(3, 5, 16, 2, "#2e2c36");
-    g.ellipse(3, 7, 2, 2, "#1a1a22");
-    g.ellipse(20, 7, 2, 2, "#1a1a22");
-    g.line(19, 6, 22, 1, "#4a4856");
-    g.rect(20, 0, 4, 1, "#4a4856");
-    g.set(8, 5, C.lime).set(9, 5, C.lime);
-  }, false);
+  return sprite(
+    "scooter",
+    24,
+    10,
+    (g) => {
+      g.rect(3, 5, 16, 2, "#2e2c36");
+      g.ellipse(3, 7, 2, 2, "#1a1a22");
+      g.ellipse(20, 7, 2, 2, "#1a1a22");
+      g.line(19, 6, 22, 1, "#4a4856");
+      g.rect(20, 0, 4, 1, "#4a4856");
+      g.set(8, 5, C.lime).set(9, 5, C.lime);
+    },
+    false,
+  );
 }
 
 function rollingBoard(): HTMLCanvasElement {
@@ -353,8 +413,15 @@ function hackTable(): HTMLCanvasElement {
     g.rect(1, 4, 62, 1, C.woodHi);
     g.rect(1, 18, 62, 3, C.woodLo);
     g.rect(3, 21, 2, 6, C.woodDk).rect(59, 21, 2, 6, C.woodDk);
-    for (const [x, c] of [[4, STICKERS[0]], [22, STICKERS[2]], [44, STICKERS[4]]] as const) {
-      g.rect(x, 6, 11, 7, "#c9ced6").rect(x + 1, 7, 9, 4, "#2a3a5a").set(x + 2, 8, "#7fe0ff").rect(x + 3, 9, 4, 1, "#7a9ad0");
+    for (const [x, c] of [
+      [4, STICKERS[0]],
+      [22, STICKERS[2]],
+      [44, STICKERS[4]],
+    ] as const) {
+      g.rect(x, 6, 11, 7, "#c9ced6")
+        .rect(x + 1, 7, 9, 4, "#2a3a5a")
+        .set(x + 2, 8, "#7fe0ff")
+        .rect(x + 3, 9, 4, 1, "#7a9ad0");
       g.rect(x + 7, 12, 2, 1, c!);
     }
     g.ellipse(39, 14, 4, 2.5, "#e8b45a");
@@ -381,7 +448,7 @@ function pizzaTower(): HTMLCanvasElement {
   return sprite("pizzas", 18, 22, (g) => {
     for (let i = 0; i < 6; i++) {
       const y = 17 - i * 3;
-      const dx = (i * 3) % 4 - 1;
+      const dx = ((i * 3) % 4) - 1;
       g.rect(2 + dx, y, 14, 3, C.box);
       g.rect(2 + dx, y, 14, 1, C.boxHi);
       g.set(4 + dx, y + 1, "#c9483a");
@@ -419,14 +486,14 @@ function consoleOf(L: Layout): { x: number; y: number; w: number } | null {
   return { x: Math.round(L.tv.x + (L.tv.w - w) / 2), y: seg.depth - 4, w };
 }
 
-
 function spotsOf(L: Layout): Spots {
   return cached(`startup|spots|${L.W}x${L.H}|${L.spots.length}|${L.props.length}`, () => {
     const plan = planOf(L);
     const fp = floorPlan(L);
     const pick = (w: number, h: number, within: Rect | undefined, taken: Rect[]): Rect | null => {
       if (!within) return null;
-      for (const r of fp.find(w, h, 12, within)) if (!taken.some((t) => r.x < t.x + t.w + 4 && t.x < r.x + r.w + 4 && r.y < t.y + t.h + 4 && t.y < r.y + r.h + 4)) return r;
+      for (const r of fp.find(w, h, 12, within))
+        if (!taken.some((t) => r.x < t.x + t.w + 4 && t.x < r.x + r.w + 4 && r.y < t.y + t.h + 4 && t.y < r.y + r.h + 4)) return r;
       return null;
     };
     // Keep the floor clear where the demo-day rehearsal stands, and around the squeeze-ins' seats.
@@ -473,7 +540,24 @@ function spotsOf(L: Layout): Spots {
     // The crash pad: an air mattress wherever the living room has floor left.
     const lv = plan?.cells.find((c) => c.kind === "living")?.r;
     const crash = keep(pick(30, 16, lv ? { x: lv.x + 4, y: lv.y + 40, w: lv.w - 8, h: lv.h - 44 } : undefined, taken));
-    return { console: consoleOf(L), pyramid: pyramidAt(L), bench, bike: bk, surf, fans, board: wb, crash, recycling: bin2, hack, shoes, shoeBench: bench2, coats, packages: parcels, scooter: scoot, pizzas };
+    return {
+      console: consoleOf(L),
+      pyramid: pyramidAt(L),
+      bench,
+      bike: bk,
+      surf,
+      fans,
+      board: wb,
+      crash,
+      recycling: bin2,
+      hack,
+      shoes,
+      shoeBench: bench2,
+      coats,
+      packages: parcels,
+      scooter: scoot,
+      pizzas,
+    };
   });
 }
 
@@ -487,7 +571,7 @@ export function startupUnderlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
     const t = info.t;
     ctx.fillStyle = `rgba(255,255,255,${(0.22 - info.night * 0.1).toFixed(2)})`;
     for (let i = 0; i < Math.max(3, Math.round((pool.w * pool.h) / 260)); i++) {
-      const sx = pool.x + 3 + (ih(i, 11) + t * (3 + (i % 3))) % (pool.w - 8);
+      const sx = pool.x + 3 + ((ih(i, 11) + t * (3 + (i % 3))) % (pool.w - 8));
       const sy = pool.y + 5 + (ih(i, 12) % Math.max(1, pool.h - 8));
       const len = 2 + (i % 3);
       ctx.fillRect(Math.round(sx), Math.round(sy + Math.sin(t * 1.3 + i) * 1.2), len, 1);
@@ -652,8 +736,8 @@ export function startupOverlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
         ctx.fillStyle = "#ffffff";
         const n = Math.round((r.w * r.h) / 160);
         for (let i = 0; i < n; i++) {
-          const sx = r.x + (ih(i, 13) + Math.sin(t * 0.8 + i) * 6) % r.w;
-          const sy = r.y + (ih(i, 14) + t * (10 + (i % 5) * 3)) % r.h;
+          const sx = r.x + ((ih(i, 13) + Math.sin(t * 0.8 + i) * 6) % r.w);
+          const sy = r.y + ((ih(i, 14) + t * (10 + (i % 5) * 3)) % r.h);
           ctx.fillRect(Math.round(sx), Math.round(sy), i % 4 === 0 ? 2 : 1, i % 4 === 0 ? 2 : 1);
         }
       } else {
@@ -663,8 +747,8 @@ export function startupOverlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
         ctx.fillStyle = "rgba(200,220,245,0.55)";
         const n = Math.round((r.w * r.h) / (heavy ? 90 : 150));
         for (let i = 0; i < n; i++) {
-          const sx = r.x + (ih(i, 15) + t * (heavy ? 60 : 30)) % r.w;
-          const sy = r.y + (ih(i, 16) + t * (heavy ? 260 : 190)) % r.h;
+          const sx = r.x + ((ih(i, 15) + t * (heavy ? 60 : 30)) % r.w);
+          const sy = r.y + ((ih(i, 16) + t * (heavy ? 260 : 190)) % r.h);
           if (heavy) {
             // Driven sideways by the wind.
             ctx.fillRect(Math.round(sx), Math.round(sy), 1, 2);
@@ -739,7 +823,7 @@ function bistroBulbs(L: Layout): Point[] {
     const p = planOf(L)?.patio;
     if (!p) return [];
     const out: Point[] = [];
-    for (let x = p.x0 + 8; x < p.x1 - 6; x += 14) out.push({ x, y: p.y + 2 + Math.round(Math.sin(((x - p.x0) % 42) / 42 * Math.PI) * 3) });
+    for (let x = p.x0 + 8; x < p.x1 - 6; x += 14) out.push({ x, y: p.y + 2 + Math.round(Math.sin((((x - p.x0) % 42) / 42) * Math.PI) * 3) });
     return out;
   });
 }
@@ -771,4 +855,3 @@ function drawBistro(ctx: Ctx, L: Layout, info: PaintInfo): void {
     ctx.fillRect(b.x, b.y - 1, 2, 1);
   }
 }
-

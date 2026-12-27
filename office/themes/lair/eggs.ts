@@ -97,7 +97,17 @@ function startStrike(act: SceneryActions): string | null {
   const spots: GatherSpot[] = Array.from({ length: n }, (_, i) => {
     const x = x0 + i * 26;
     const y = Math.min(L.H - 4, hall + 10);
-    return { x, y, facing: "front" as Facing, pose: "stand" as const, activity: "on strike (politely)", path: [{ x, y: hall, c: true }, { x, y }] };
+    return {
+      x,
+      y,
+      facing: "front" as Facing,
+      pose: "stand" as const,
+      activity: "on strike (politely)",
+      path: [
+        { x, y: hall, c: true },
+        { x, y },
+      ],
+    };
   });
   const p = LINES.picket;
   const cues: GatherCue[] = [
@@ -347,7 +357,11 @@ export const EGG_SOUNDS: Record<string, SoundRecipe> = {
   "lair-chant": (k) => {
     for (let i = 0; i < 4; i++) {
       const s = i * 1.6;
-      for (const [dt, f] of [[0, 220], [0.22, 247], [0.44, 196]] as const) {
+      for (const [dt, f] of [
+        [0, 220],
+        [0.22, 247],
+        [0.44, 196],
+      ] as const) {
         k.tone(f, s + dt, 0.18, "sawtooth", 0.018, f * 0.92);
         k.noise(s + dt, 0.16, 0.02, 900);
       }

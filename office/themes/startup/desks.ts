@@ -84,7 +84,12 @@ export function startupDesk(style: DeskStyle): HTMLCanvasElement {
       case "gemini":
         // A sheet of plywood on milk crates.
         top(g, "#e0c08a", "#f0d4a4", "#c4a06a", "#a88450");
-        for (const [x, y] of [[8, 14], [30, 19], [40, 13]] as const) g.rect(x, y, 3, 1, "#c4a06a");
+        for (const [x, y] of [
+          [8, 14],
+          [30, 19],
+          [40, 13],
+        ] as const)
+          g.rect(x, y, 3, 1, "#c4a06a");
         legs(g, "crate");
         break;
       default:
@@ -182,4 +187,3 @@ export function startupSpeaker(): HTMLCanvasElement {
     for (let x = 2; x < 11; x += 3) g.vline(x, 21, 5, "#8a2a24");
   });
 }
-

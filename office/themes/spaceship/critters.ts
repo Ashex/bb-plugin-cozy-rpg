@@ -68,7 +68,9 @@ function robotDog(pose: DogPose, facing: "left" | "right", blink: boolean): HTML
       g.rect(6, 11, 2, 2, c.plateDk).rect(12, 11, 2, 2, c.plateDk);
       g.rect(5, 13, 3, 1, c.plate).rect(12, 13, 3, 1, c.plate);
       const wag = pose === "wag1" ? -1 : pose === "wag0" ? 1 : 0;
-      g.set(15, 11, c.joint).set(16, 10 + wag, c.joint).set(17, 9 + wag * 2, c.tip);
+      g.set(15, 11, c.joint)
+        .set(16, 10 + wag, c.joint)
+        .set(17, 9 + wag * 2, c.tip);
     } else {
       // Trotting (walk0, walk1), seen from the side.
       const step = pose === "walk1" ? 1 : 0;

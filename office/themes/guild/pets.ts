@@ -32,7 +32,9 @@ function carbuncleGem(g: Grid, cx: number, cy: number, bright = false): void {
   g.rect(cx - 1, cy - 2, 3, 5, P.goldLo);
   g.rect(cx - 2, cy - 1, 5, 3, P.goldMid);
   g.rect(cx - 1, cy - 1, 3, 3, P.emeraldMid);
-  g.set(cx, cy - 1, P.emeraldHi).set(cx - 1, cy, P.emeraldHi).set(cx, cy, bright ? P.crystalGlint : P.emeraldHi);
+  g.set(cx, cy - 1, P.emeraldHi)
+    .set(cx - 1, cy, P.emeraldHi)
+    .set(cx, cy, bright ? P.crystalGlint : P.emeraldHi);
   g.set(cx, cy + 1, P.emeraldLo);
 }
 
@@ -219,7 +221,9 @@ const CAT = {
 /** Paint Lyra's tiny golden-silver crescent brow mark centered at `(cx, cy)`. */
 function crescentBrow(g: Grid, cx: number, cy: number): void {
   g.set(cx - 1, cy - 1, P.goldHi).set(cx, cy - 1, CAT.silverHi);
-  g.set(cx - 1, cy, P.goldHi).set(cx - 1, cy + 1, P.goldMid).set(cx, cy + 1, P.goldHi);
+  g.set(cx - 1, cy, P.goldHi)
+    .set(cx - 1, cy + 1, P.goldMid)
+    .set(cx, cy + 1, P.goldHi);
 }
 
 /** Lyra (16×13 logical -> 32×26 at 2×): sleek twilight-indigo & silver-lavender starlit cat. */
@@ -313,7 +317,9 @@ function lyraSprite(pose: CatPose, facing: "left" | "right", blink: boolean): HT
         g.rect(2, 5 + bob, 3, 8, CAT.mid);
         g.rect(3, 3 + bob, 3, 3, CAT.hi);
         g.rect(4, 11 + bob, 3, 3, CAT.lo);
-        g.set(4, 3 + bob, CAT.silverHi).set(3, 2 + bob, P.crystalGlint).set(3, 8 + bob, P.crystalHi);
+        g.set(4, 3 + bob, CAT.silverHi)
+          .set(3, 2 + bob, P.crystalGlint)
+          .set(3, 8 + bob, P.crystalHi);
 
         // Lithe feline body.
         g.rrect(6, 11 + bob, 18, 8, CAT.mid, 3);
@@ -330,7 +336,10 @@ function lyraSprite(pose: CatPose, facing: "left" | "right", blink: boolean): HT
         // Crescent brow mark & luminous profile eye.
         crescentBrow(g, 25, 6 + bob);
         if (blink) g.hline(25, 9 + bob, 3, OUTLINE);
-        else g.rect(26, 8 + bob, 2, 3, CAT.eye).set(27, 8 + bob, OUTLINE).set(26, 8 + bob, "#ffffff");
+        else
+          g.rect(26, 8 + bob, 2, 3, CAT.eye)
+            .set(27, 8 + bob, OUTLINE)
+            .set(26, 8 + bob, "#ffffff");
         g.set(29, 10 + bob, P.blossomMid);
 
         // Collar & gold bell.
@@ -356,12 +365,7 @@ function lyraSprite(pose: CatPose, facing: "left" | "right", blink: boolean): HT
 }
 
 /** Starlight Bazaar familiar pets: Pippin the Carbuncle-Pup and Lyra the Astral Moon-Cat. */
-export function guildPet(
-  kind: "dog" | "cat",
-  pose: DogPose | CatPose,
-  facing: "left" | "right",
-  blink: boolean,
-): HTMLCanvasElement | null {
+export function guildPet(kind: "dog" | "cat", pose: DogPose | CatPose, facing: "left" | "right", blink: boolean): HTMLCanvasElement | null {
   return kind === "dog" ? pippinSprite(pose as DogPose, facing, blink) : lyraSprite(pose as CatPose, facing, blink);
 }
 

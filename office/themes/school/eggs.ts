@@ -90,7 +90,11 @@ export function eggTick(act: SceneryActions): void {
   if (hamsterOut(act.t) || plane || drill || !rarely(act.t, lastEgg)) return;
   const day = act.hour > 8 && act.hour < 16;
   const options: (() => string | null)[] = [() => escape(act)];
-  if (day) options.push(() => throwPlane(act), () => fireDrill(act));
+  if (day)
+    options.push(
+      () => throwPlane(act),
+      () => fireDrill(act),
+    );
   const sound = pick(options)();
   if (sound) act.play(sound);
 }
@@ -102,13 +106,19 @@ function escape(act: SceneryActions): string | null {
   HAMSTER.back = RUN;
   lastEgg = act.t;
   const y = corridorOf(act.L);
-  chorus(act, cage.x + 9, y, [
-    [0.8, pick(["PEANUT'S OUT!", "The hamster! The hamster's loose!"])],
-    [3, "He's heading for the cafeteria!", 1],
-    [5.2, "Everybody freeze. Nobody step on Peanut.", "boss"],
-    [8.6, pick(["He's so fast!", "Look at him go!"]), 2],
-    [17.5, pick(["He went back in all by himself.", "He just wanted a snack."]), 0],
-  ], 320);
+  chorus(
+    act,
+    cage.x + 9,
+    y,
+    [
+      [0.8, pick(["PEANUT'S OUT!", "The hamster! The hamster's loose!"])],
+      [3, "He's heading for the cafeteria!", 1],
+      [5.2, "Everybody freeze. Nobody step on Peanut.", "boss"],
+      [8.6, pick(["He's so fast!", "Look at him go!"]), 2],
+      [17.5, pick(["He went back in all by himself.", "He just wanted a snack."]), 0],
+    ],
+    320,
+  );
   return "egg-squeak";
 }
 
@@ -120,7 +130,7 @@ function throwPlane(act: SceneryActions): string | null {
   const near = act.near(p.x, p.y, 120)[0];
   if (near) act.say(near.id, pick(["Watch this!", "It's my best one yet."]), 2.2, 0.2);
   act.say("boss", "Who threw this?!", 2.4, FLIGHT + 0.3);
-  act.say("boss", "\"Can we have recess early?\" …Fine. Five minutes.", 3.6, FLIGHT + 3);
+  act.say("boss", '"Can we have recess early?" …Fine. Five minutes.', 3.6, FLIGHT + 3);
   const kid = act.near(p.x, p.y, 400)[1];
   if (kid) act.say(kid.id, "YAAAY!", 2, FLIGHT + 6.8);
   return "egg-whoosh";
@@ -132,7 +142,9 @@ function fireDrill(act: SceneryActions): string | null {
   drill = { t0: act.t };
   lastEgg = act.t;
   const all = act.near(f.x, f.y + 100, 1000);
-  all.slice(0, 5).forEach((p, i) => act.say(p.id, pick(["FIRE DRILL!", "Single file!", "Leave your bags!", "Walk, don't run!", "Is this a real one?!"]), 2, 0.6 + i * 0.4));
+  all
+    .slice(0, 5)
+    .forEach((p, i) => act.say(p.id, pick(["FIRE DRILL!", "Single file!", "Leave your bags!", "Walk, don't run!", "Is this a real one?!"]), 2, 0.6 + i * 0.4));
   act.say("boss", "Just a drill! Two minutes ten. Not bad!", 3, DRILL - 3.5);
   const w = all[1];
   if (w) act.say(w.id, "Who pulled it?", 2.2, DRILL - 0.2);
@@ -200,8 +212,8 @@ function hamsterPos(L: Layout, cage: Rect, k: number): { x: number; y: number; f
   if (k < 2) return { x: x0, y: y0 + (yc - y0) * ease(k / 2), face: dir };
   if (k < 9) return { x: x0 + (far - x0) * ((k - 2) / 7), y: yc + Math.sin(k * 6) * 4, face: dir };
   if (k < 10.5) return { x: far + Math.sin(k * 20), y: yc, face: (Math.floor(k * 4) % 2 ? 1 : -1) as 1 | -1 };
-  if (k < 17) return { x: far + (x0 - far) * ((k - 10.5) / 6.5), y: yc + Math.sin(k * 7) * 3, face: (-dir) as 1 | -1 };
-  return { x: x0, y: yc + (y0 - yc) * ease((k - 17) / 2.5), face: (-dir) as 1 | -1 };
+  if (k < 17) return { x: far + (x0 - far) * ((k - 10.5) / 6.5), y: yc + Math.sin(k * 7) * 3, face: -dir as 1 | -1 };
+  return { x: x0, y: yc + (y0 - yc) * ease((k - 17) / 2.5), face: -dir as 1 | -1 };
 }
 
 /** The airplane's flight: up over the room, a loop, a long glide down onto your desk. */
@@ -232,13 +244,17 @@ const noteSprite = () =>
 
 const pullSprite = (pulled: boolean) =>
   sprite(`egg-pull-${pulled}`, 7, 9, (g) => {
-    g.rect(0, 0, 7, 9, C.red).rect(1, 1, 5, 2, "#f4f2ea").rect(2, pulled ? 6 : 4, 3, 2, "#f4f2ea");
+    g.rect(0, 0, 7, 9, C.red)
+      .rect(1, 1, 5, 2, "#f4f2ea")
+      .rect(2, pulled ? 6 : 4, 3, 2, "#f4f2ea");
   });
 
 const peanut = (face: 1 | -1, step: number) =>
   sprite(`egg-peanut-${face}-${step}`, 7, 5, (g) => {
     // A round golden hamster, side on, legs a blur.
-    g.rect(1, 1, 5, 3, "#e8a050").rect(face > 0 ? 4 : 1, 1, 2, 2, "#f2c48a").set(face > 0 ? 6 : 0, 2, "#e8a050");
+    g.rect(1, 1, 5, 3, "#e8a050")
+      .rect(face > 0 ? 4 : 1, 1, 2, 2, "#f2c48a")
+      .set(face > 0 ? 6 : 0, 2, "#e8a050");
     g.set(face > 0 ? 5 : 1, 1, OUTLINE).set(face > 0 ? 6 : 0, 3, "#f2a0a8");
     g.set(step ? 2 : 3, 4, "#c47a3a").set(step ? 4 : 5, 4, "#c47a3a");
   });

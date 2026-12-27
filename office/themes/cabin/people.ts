@@ -98,7 +98,11 @@ function socks(px: Px, pose: CharPose, facing: Facing, top: string): void {
   }
 }
 
-export function dress(ctx: CanvasRenderingContext2D, a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look; spot?: string | null; id?: string }, t: number): void {
+export function dress(
+  ctx: CanvasRenderingContext2D,
+  a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look: Look; spot?: string | null; id?: string },
+  t: number,
+): void {
   // Squeezed in somewhere with a laptop on the lap.
   laptopOnLap(ctx, a, t);
   // On the chairlift: the chair round them.
@@ -219,4 +223,3 @@ export function dressVisitor(ctx: CanvasRenderingContext2D, v: { x: number; y: n
     }
   }
 }
-

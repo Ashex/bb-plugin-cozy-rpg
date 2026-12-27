@@ -78,8 +78,7 @@ export function usageCards(readings: readonly UsageReading[]): UsageCard[] {
       usedCents: w.cost?.usedUsdCents ?? null,
       limitCents: w.cost?.limitUsdCents ?? null,
     }));
-    const status: UsageCard["status"] =
-      usage === undefined || usage.status === "error" ? "error" : usage.status === "ok" ? "ok" : "signed-out";
+    const status: UsageCard["status"] = usage === undefined || usage.status === "error" ? "error" : usage.status === "ok" ? "ok" : "signed-out";
     const message = status === "signed-out" ? "Not signed in" : status === "error" ? (usage?.message ?? "Usage unavailable") : null;
     const plan = usage?.planLabel ?? null;
 
@@ -113,7 +112,12 @@ export function usageCards(readings: readonly UsageReading[]): UsageCard[] {
         return other && other.usedPercent > w.usedPercent ? other : w;
       });
     } else {
-      note = { card: { id: account ?? r.fallbackKey, title: r.label, providers: [r.label], plan, status, message, windows }, shapes: new Set(), claimed: false, lacking: null };
+      note = {
+        card: { id: account ?? r.fallbackKey, title: r.label, providers: [r.label], plan, status, message, windows },
+        shapes: new Set(),
+        claimed: false,
+        lacking: null,
+      };
       notes.push(note);
     }
     if (account) {

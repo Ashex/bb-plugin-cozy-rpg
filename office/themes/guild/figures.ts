@@ -5,18 +5,7 @@
 // the pixel density, `#181028` outline, and shading depth of 48×48 rpg.actor
 // sprites.
 
-import {
-  CHAR_H,
-  CHAR_W,
-  EMBLEMS,
-  type CharPose,
-  type CharSpec,
-  type Expression,
-  type Hat,
-  type Look,
-  type Pattern,
-  type Top,
-} from "../../characters.ts";
+import { CHAR_H, CHAR_W, EMBLEMS, type CharPose, type CharSpec, type Expression, type Hat, type Look, type Pattern, type Top } from "../../characters.ts";
 import { Grid, markRes, mix, parseColor, resOf, shade, SpriteCache } from "../../themekit.ts";
 import { OUTLINE, P, RES } from "./kit.ts";
 
@@ -125,13 +114,7 @@ function buildGuildFigure(spec: CharSpec): Grid {
 
   const back = facing === "back";
   const side = facing === "left" || facing === "right";
-  const seated =
-    onChair === true ||
-    pose === "type0" ||
-    pose === "type1" ||
-    pose === "slump" ||
-    pose === "sit-back" ||
-    pose === "read";
+  const seated = onChair === true || pose === "type0" || pose === "type1" || pose === "slump" || pose === "sit-back" || pose === "read";
 
   const bob = pose === "walk1" || pose === "walk3" || pose === "cheer" ? -2 : 0;
   const slump = pose === "slump" ? 4 : 0;
@@ -790,16 +773,7 @@ function drawHeadShape(g: Grid, r: Ramps, hx: number, hy: number, back: boolean,
   }
 }
 
-function drawFace(
-  g: Grid,
-  look: Look,
-  r: Ramps,
-  hx: number,
-  hy: number,
-  expr: Expression,
-  side: boolean,
-  pose: CharPose,
-): void {
+function drawFace(g: Grid, look: Look, r: Ramps, hx: number, hy: number, expr: Expression, side: boolean, pose: CharPose): void {
   const shift = side ? 3 : 0;
   const lx = hx + 5 + shift; // 14 front, 17 side
   const rx = hx + 14 + shift; // 23 front, 26 side
@@ -843,9 +817,13 @@ function drawFace(
     }
   } else if (expr === "happy") {
     // Cheerful curved ^ ^ eyes
-    g.set(lx - 1, ey + 2, OUTLINE).hline(lx, ey + 1, 2, OUTLINE).set(lx + 2, ey + 2, OUTLINE);
+    g.set(lx - 1, ey + 2, OUTLINE)
+      .hline(lx, ey + 1, 2, OUTLINE)
+      .set(lx + 2, ey + 2, OUTLINE);
     if (!side || rx < hx + 20) {
-      g.set(rx, ey + 2, OUTLINE).hline(rx + 1, ey + 1, 2, OUTLINE).set(rx + 3, ey + 2, OUTLINE);
+      g.set(rx, ey + 2, OUTLINE)
+        .hline(rx + 1, ey + 1, 2, OUTLINE)
+        .set(rx + 3, ey + 2, OUTLINE);
     }
   } else if (expr === "surprised") {
     g.rect(lx - 1, ey, 4, 4, OUTLINE);
@@ -930,15 +908,7 @@ function drawFace(
 
 // ------------------------------------------------------------------ hair & fantasy headwear
 
-function drawSquireHairAndCap(
-  g: Grid,
-  look: Look,
-  r: Ramps,
-  hx: number,
-  hy: number,
-  back: boolean,
-  side: boolean,
-): void {
+function drawSquireHairAndCap(g: Grid, look: Look, r: Ramps, hx: number, hy: number, back: boolean, side: boolean): void {
   // Compact feathered medieval herald cap in the squire's thread color (`look.accent`)!
   // Hair tufts peek below the turned-up gilded brim.
   if (back) {
@@ -1109,8 +1079,12 @@ function drawHair(g: Grid, look: Look, r: Ramps, hx: number, hy: number, back: b
       // Keep upper face crisp & clear under the ringlets
       g.rect(hx + 2, hy + 8, 18, 5, r.skinMid);
       g.rrect(hx - 3, hy + 6, 6, 10, r.hairMid, 2).rrect(hx + 19, hy + 6, 6, 10, r.hairMid, 2);
-      g.rect(hx + 4, hy + 7, 3, 2, r.hairMid).rect(hx + 10, hy + 7, 3, 2, r.hairMid).rect(hx + 16, hy + 7, 3, 2, r.hairMid);
-      g.rect(hx + 2, hy, 4, 2, r.hairHi).rect(hx + 9, hy - 2, 5, 2, r.hairHi).rect(hx + 16, hy, 4, 2, r.hairHi);
+      g.rect(hx + 4, hy + 7, 3, 2, r.hairMid)
+        .rect(hx + 10, hy + 7, 3, 2, r.hairMid)
+        .rect(hx + 16, hy + 7, 3, 2, r.hairMid);
+      g.rect(hx + 2, hy, 4, 2, r.hairHi)
+        .rect(hx + 9, hy - 2, 5, 2, r.hairHi)
+        .rect(hx + 16, hy, 4, 2, r.hairHi);
       g.set(hx - 1, hy + 13, r.hairLo).set(hx + 22, hy + 13, r.hairLo);
       break;
 
@@ -1122,16 +1096,7 @@ function drawHair(g: Grid, look: Look, r: Ramps, hx: number, hy: number, back: b
 }
 
 /** Fantasy medieval cap / Town Watch helm / Airship Courier cap (replaces baseball cap). */
-function drawFantasyCap(
-  g: Grid,
-  r: Ramps,
-  hx: number,
-  hy: number,
-  back: boolean,
-  side: boolean,
-  isGuard: boolean,
-  isCourier: boolean,
-): void {
+function drawFantasyCap(g: Grid, r: Ramps, hx: number, hy: number, back: boolean, side: boolean, isGuard: boolean, isCourier: boolean): void {
   if (isGuard) {
     // Town Watch polished steel basinet helm with gilded brow rim
     g.rrect(hx - 1, hy - 3, 24, 10, P.silverMid, 4);
@@ -1217,18 +1182,7 @@ function drawPattern2x(g: Grid, p: Pattern, x: number, y: number, w: number, h: 
   }
 }
 
-function drawTop2x(
-  g: Grid,
-  top: Top,
-  tx: number,
-  by: number,
-  tw: number,
-  h: number,
-  back: boolean,
-  side: boolean,
-  shirt: string,
-  r: Ramps,
-): void {
+function drawTop2x(g: Grid, top: Top, tx: number, by: number, tw: number, h: number, back: boolean, side: boolean, shirt: string, r: Ramps): void {
   const hi = shade(shirt, 0.28);
   const lo = shade(shirt, -0.24);
   const white = P.linenHi;
@@ -1257,7 +1211,9 @@ function drawTop2x(
     case "polo":
       g.rect(cx - 4, by, 3, 2, hi).rect(cx + 3, by, 3, 2, hi);
       g.rect(cx - 1, by, 4, 2, r.skinLo);
-      g.vline(cx, by + 2, 6, lo).set(cx, by + 4, white).set(cx, by + 6, white);
+      g.vline(cx, by + 2, 6, lo)
+        .set(cx, by + 4, white)
+        .set(cx, by + 6, white);
       break;
     case "hoodie":
       g.rect(tx + 2, by, tw - 4, 3, lo).rect(cx - 1, by, 4, 2, r.skinLo);
@@ -1279,16 +1235,7 @@ function drawTop2x(
   }
 }
 
-function drawNeckWear2x(
-  g: Grid,
-  look: Look,
-  r: Ramps,
-  tx: number,
-  tw: number,
-  by: number,
-  back: boolean,
-  side: boolean,
-): void {
+function drawNeckWear2x(g: Grid, look: Look, r: Ramps, tx: number, tw: number, by: number, back: boolean, side: boolean): void {
   const wear = look.wear!;
   const cx = side ? tx + tw - 5 : 19;
   if (wear.includes("scarf")) {

@@ -117,7 +117,14 @@ function arcade(): HTMLCanvasElement {
   g.rect(w - 1, 4, 2, h - 8, P.panelMid);
   // The marquee: a star field and a little orbit.
   g.rrect(3, 2, w - 4, 6, P.navy, 1);
-  for (const [x, y] of [[5, 3], [9, 5], [15, 3], [19, 6], [12, 4]] as const) g.set(x, y, "#ffffff");
+  for (const [x, y] of [
+    [5, 3],
+    [9, 5],
+    [15, 3],
+    [19, 6],
+    [12, 4],
+  ] as const)
+    g.set(x, y, "#ffffff");
   g.hline(6, 6, 13, P.tealHi).set(17, 5, P.amber).set(18, 5, P.amber);
   // The screen bezel.
   g.rect(2, 9, w - 2, 16, P.steelDk);
@@ -207,7 +214,13 @@ function target(): HTMLCanvasElement {
   g.ellipse(9.5, 9.5, 4, 4, P.panelHi);
   g.ellipse(9.5, 9.5, 2.5, 2.5, P.teal);
   g.ellipse(9.5, 9.5, 1, 1, P.cyan);
-  for (const [x, y] of [[9, 2], [9, 17], [2, 9], [17, 9]] as const) g.set(x, y, P.amber);
+  for (const [x, y] of [
+    [9, 2],
+    [9, 17],
+    [2, 9],
+    [17, 9],
+  ] as const)
+    g.set(x, y, P.amber);
   g.rect(9, 19, 2, 11, P.steel);
   g.vline(9, 19, 11, P.panelLo);
   g.rrect(4, 30, 12, 3, P.steelDk, 1);
@@ -244,7 +257,11 @@ function newsScreen(w: number, h: number, standing: boolean): HTMLCanvasElement 
     [1, h, 1, -1],
     [w, h, -1, -1],
   ] as const) {
-    g.set(x, y, P.orange).set(x + dx, y, P.orange).set(x + 2 * dx, y, P.orange).set(x, y + dy, P.orange).set(x, y + 2 * dy, P.orange);
+    g.set(x, y, P.orange)
+      .set(x + dx, y, P.orange)
+      .set(x + 2 * dx, y, P.orange)
+      .set(x, y + dy, P.orange)
+      .set(x, y + 2 * dy, P.orange);
   }
   g.set(w - 3, h - 1, P.mint).set(w - 5, h - 1, P.amber);
   if (standing) {
@@ -292,7 +309,9 @@ function counter(w: number): HTMLCanvasElement {
     g.rect(sink, top + 1, 16, 5, P.panelMid);
     g.rect(sink + 1, top + 2, 14, 3, P.panelLo);
     g.set(sink + 4, top + 3, P.waterHi);
-    g.rect(sink + 7, top - 4, 2, 5, P.steel).set(sink + 8, top - 4, P.panelLo).set(sink + 6, top - 4, P.steel);
+    g.rect(sink + 7, top - 4, 2, 5, P.steel)
+      .set(sink + 8, top - 4, P.panelLo)
+      .set(sink + 6, top - 4, P.steel);
   }
   // The food warmer.
   if (w >= 100) {
@@ -301,7 +320,9 @@ function counter(w: number): HTMLCanvasElement {
     g.rect(w - 24, 2, 13, 10, P.steelDeep);
     g.rect(w - 23, 3, 3, 1, P.steel);
     g.rect(w - 9, 3, 3, 8, P.void);
-    g.set(w - 8, 4, P.amber).set(w - 8, 6, P.steel).set(w - 8, 8, P.steel);
+    g.set(w - 8, 4, P.amber)
+      .set(w - 8, 6, P.steel)
+      .set(w - 8, 8, P.steel);
   }
   // A mug and a squeeze tube on the counter.
   if (w >= 100) g.rect(w - 34, top - 4, 3, 4, P.teal).set(w - 31, top - 3, P.teal);
@@ -475,7 +496,6 @@ function seatFront(): HTMLCanvasElement {
   return done(g);
 }
 
-
 function slateRack(): HTMLCanvasElement {
   // A rack of data slates and rolled star charts for the bridge's corner.
   const g = new Grid(18, 28);
@@ -513,20 +533,28 @@ function roomFront(w: number, gapX: number, kind: string | undefined): HTMLCanva
     if (inGap(x)) continue;
     g.set(x, 0, P.steelDk).set(x, 1, P.panel);
     for (let y = 2; y < 8; y++) g.set(x, y, glass);
-    g.set(x, 8, P.panelMid).set(x, 9, kind === "server" ? (Math.floor(x / 2) % 2 ? P.steelDeep : P.hazard) : P.steel).set(x, 10, P.steelDeep);
+    g.set(x, 8, P.panelMid)
+      .set(x, 9, kind === "server" ? (Math.floor(x / 2) % 2 ? P.steelDeep : P.hazard) : P.steel)
+      .set(x, 10, P.steelDeep);
   }
   if (kind === "boss") {
     // The bridge's rear bulkhead: warm beige panels with a burgundy band and a soft light strip.
     for (let x = 0; x < w; x++) {
       if (inGap(x)) continue;
-      g.set(x, 1, BR.beigeHi).set(x, 2, BR.beige).set(x, 3, x % 6 ? BR.beige : BR.beigeLo).set(x, 4, BR.beige);
+      g.set(x, 1, BR.beigeHi)
+        .set(x, 2, BR.beige)
+        .set(x, 3, x % 6 ? BR.beige : BR.beigeLo)
+        .set(x, 4, BR.beige);
       g.set(x, 5, BR.wineHi).set(x, 6, BR.wine).set(x, 7, BR.beigeLo);
       if (x % 8 === 3) g.set(x, 3, "#ffe8b8");
     }
   }
   // Posts, glints and running lights.
   for (let x = 6; x < w; x += 24) {
-    if (!inGap(x) && !inGap(x + 2) && kind !== "boss") g.set(x, 3, "#ffffffcc").set(x + 1, 4, "#ffffffcc").set(x + 2, 5, "#ffffffaa");
+    if (!inGap(x) && !inGap(x + 2) && kind !== "boss")
+      g.set(x, 3, "#ffffffcc")
+        .set(x + 1, 4, "#ffffffcc")
+        .set(x + 2, 5, "#ffffffaa");
     if (!inGap(x + 12) && kind !== "boss") {
       g.vline(x + 12, 1, 8, P.panelMid);
       g.set(x + 12, 9, kind === "server" ? P.red : P.cyan);
@@ -559,7 +587,6 @@ function lightColumn(): HTMLCanvasElement {
   return done(g);
 }
 
-
 // The bridge: warm beige panels, burgundy upholstery, a wood-capped rail.
 const BR = {
   beige: "#d8c4a2",
@@ -572,7 +599,6 @@ const BR = {
   woodHi: "#c8955f",
   woodLo: "#7a5236",
 };
-
 
 /** A first officer's chair from behind (16×32, the back at rows 7..18 over the sitter's lower body). */
 function officerBack(): HTMLCanvasElement {
@@ -601,7 +627,9 @@ function bridgeRail(w: number): HTMLCanvasElement {
   const capAt = (x: number) => Math.round(5 * (1 - ((x - mid) / mid) ** 2));
   for (let x = 1; x < W - 1; x++) {
     const y = capAt(x);
-    g.set(x, y, BR.woodHi).set(x, y + 1, BR.wood).set(x, y + 2, BR.woodLo);
+    g.set(x, y, BR.woodHi)
+      .set(x, y + 1, BR.wood)
+      .set(x, y + 2, BR.woodLo);
     for (let j = y + 3; j < y + 10; j++) g.set(x, j, j === y + 3 ? BR.beigeHi : BR.beige);
     g.set(x, y + 10, BR.beigeLo);
     // A segmented light strip along the panel.
@@ -623,7 +651,6 @@ function bridgeRail(w: number): HTMLCanvasElement {
   g.hline(cx - 14, 16, 28, BR.beigeLo);
   return done(g);
 }
-
 
 function chargePad(): HTMLCanvasElement {
   // The robot dog's charging pad: a round dock with a glowing ring.
@@ -678,7 +705,9 @@ function holoGreen(w: number): HTMLCanvasElement {
   g.hline(2, 10, w - 4, "#2a6a40");
   for (let x = 3; x < w - 3; x += 6) g.set(x, 1, P.cyan);
   g.rect(9, 3, 1, 6, "#d8f8e8");
-  g.rect(w - 13, 5, 5, 3, "#122a1a").rect(w - 12, 5, 3, 1, "#081810").rect(w - 13, 8, 5, 1, "#7ff0c4");
+  g.rect(w - 13, 5, 5, 3, "#122a1a")
+    .rect(w - 12, 5, 3, 1, "#081810")
+    .rect(w - 13, 8, 5, 1, "#7ff0c4");
   return done(g);
 }
 
@@ -691,7 +720,9 @@ function cradle(): HTMLCanvasElement {
   g.rect(1, 8, 14, 2, P.steelDk).rect(1, 8, 14, 1, P.steel);
   for (const x of [5, 7, 9]) {
     g.vline(x, 2, 4, "#87909c");
-    g.rect(x, 6, 2, 2, "#c9d1da").set(x, 6, "#ffffff").set(x + 1, 7, "#8d96a3");
+    g.rect(x, 6, 2, 2, "#c9d1da")
+      .set(x, 6, "#ffffff")
+      .set(x + 1, 7, "#8d96a3");
   }
   g.outline(OUTLINE, { skip: [air, "#87909c"] });
   for (let y = 2; y < 8; y++) for (let x = 2; x < 14; x++) if (g.get(x, y) === air) g.set(x, y, null);
@@ -834,7 +865,10 @@ function hydroTrough(w: number): HTMLCanvasElement {
     if (kind === 3) {
       // A tomato vine on a stake.
       g.vline(x, 2 + h, 9 - h, P.leafLo);
-      g.set(x - 1, 4 + h, P.leaf).set(x + 1, 6 + h, P.leaf).set(x - 1, 8 + h, P.leafHi).set(x + 1, 3 + h, P.leafHi);
+      g.set(x - 1, 4 + h, P.leaf)
+        .set(x + 1, 6 + h, P.leaf)
+        .set(x - 1, 8 + h, P.leafHi)
+        .set(x + 1, 3 + h, P.leafHi);
       g.rect(x + 1, 5 + h, 2, 2, "#e5484d").set(x + 1, 5 + h, "#ff8a7a");
       g.rect(x - 2, 8 + h, 2, 2, "#e5484d");
       continue;
@@ -845,7 +879,10 @@ function hydroTrough(w: number): HTMLCanvasElement {
     g.set(x - 1, 6, shade(col, 0.3)).set(x + 1, 7, shade(col, 0.2));
     g.vline(x, 7, 3, shade(col, -0.3));
     // Frilly edges on the lettuce, a leaf hanging over the rim.
-    if (kind === 0) g.set(x - 3, 7, col).set(x + 3, 6, col).set(x - 2, 5, col);
+    if (kind === 0)
+      g.set(x - 3, 7, col)
+        .set(x + 3, 6, col)
+        .set(x - 2, 5, col);
     g.set(x + 2, 11, shade(col, -0.1)).set(x + 3, 12, shade(col, -0.1));
   }
   g.rect(1, 11, w - 2, 8, P.panel);
@@ -969,7 +1006,15 @@ function plantBubble(): HTMLCanvasElement {
   g.ellipse(4, 9, 2.5, 3, P.leaf);
   g.ellipse(11.5, 7.5, 2.5, 3.5, P.leafLo);
   g.ellipse(8, 5, 2.5, 3, P.leaf);
-  for (const [x, y] of [[6, 12], [7, 16], [4, 8], [11, 6], [8, 4], [10, 14]] as const) g.set(x, y, shade(P.leaf, 0.35));
+  for (const [x, y] of [
+    [6, 12],
+    [7, 16],
+    [4, 8],
+    [11, 6],
+    [8, 4],
+    [10, 14],
+  ] as const)
+    g.set(x, y, shade(P.leaf, 0.35));
   g.set(8, 2, "#ff9fd0").set(4, 6, "#ff9fd0").set(12, 4, "#ff9fd0").set(10, 11, "#ffc8e8");
   pod(g, 8, 20, 12, 31);
   return done(g);
@@ -998,11 +1043,20 @@ function bigTree(): HTMLCanvasElement {
     for (let k = 0.3; k < 1; k += 0.17) {
       const px = Math.round(16 + (x - 16) * k);
       const py = Math.round(30 + (y - 30) * k);
-      g.set(px, py - 1, shade(col, 0.15)).set(px + (x < 16 ? -1 : 1), py, col).set(px, py + 1, shade(col, -0.1));
+      g.set(px, py - 1, shade(col, 0.15))
+        .set(px + (x < 16 ? -1 : 1), py, col)
+        .set(px, py + 1, shade(col, -0.1));
     }
   }
   g.vline(16, 20, 12, "#6b5a3a").vline(15, 22, 10, "#806a48");
-  for (const [x, y] of [[9, 9], [23, 10], [16, 6], [5, 16], [27, 15]] as const) g.set(x, y, P.cyan);
+  for (const [x, y] of [
+    [9, 9],
+    [23, 10],
+    [16, 6],
+    [5, 16],
+    [27, 15],
+  ] as const)
+    g.set(x, y, P.cyan);
   // The pod and its tube.
   g.rrect(7, 33, 18, 14, P.panel, 3);
   g.rect(7, 33, 18, 2, P.panelHi);
@@ -1031,7 +1085,12 @@ function hangingPod(): HTMLCanvasElement {
   g.rrect(3, 6, 10, 7, P.panel, 2);
   g.hline(4, 6, 8, P.panelHi);
   g.hline(3, 9, 10, P.teal);
-  for (const [x, len] of [[4, 18], [6, 24], [9, 21], [12, 15]] as const) {
+  for (const [x, len] of [
+    [4, 18],
+    [6, 24],
+    [9, 21],
+    [12, 15],
+  ] as const) {
     for (let j = 0; j < len; j++) g.set(x + Math.round(Math.sin(j * 0.5 + x) * 1.2), 12 + j, j % 3 === 0 ? P.leafHi : P.leaf);
     g.set(x, 12 + len, P.cyan);
   }

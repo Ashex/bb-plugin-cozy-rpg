@@ -46,7 +46,11 @@ test("from the cabin sofa to the hearth is a few steps, not a lap of the lodge",
   const aisle = L.net.aisles.reduce((b, a) => (Math.abs(a - x) < Math.abs(b - x) ? a : b));
   const hall = L.net.halls.find((h) => h > sofa.y) ?? L.net.halls[0]!;
   const w: Walker = { x: sofa.x, y: sofa.y, path: [], approach: [...sofa.path], facing: "front", walked: 0 };
-  w.path = route(w, L.net, [{ x: aisle, y: hall, c: true }, { x: aisle, y }, { x, y }]);
+  w.path = route(w, L.net, [
+    { x: aisle, y: hall, c: true },
+    { x: aisle, y },
+    { x, y },
+  ]);
   const straight = Math.hypot(x - sofa.x, y - sofa.y);
   assert.ok(length(w, w.path) < straight * 1.6, `walks ${Math.round(length(w, w.path))} px for ${Math.round(straight)} px`);
   walk(w);
@@ -88,7 +92,13 @@ test("across open floor: only where a floor plan lists its walls, and never thro
   };
   const key = (s: { a: Point; b: Point }) => `${s.a.x},${s.a.y},${s.b.x},${s.b.y}`;
   for (const theme of THEMES) {
-    for (const [w, h] of [[700, 497], [1100, 480], [600, 698], [390, 844], [900, 420]] as const) {
+    for (const [w, h] of [
+      [700, 497],
+      [1100, 480],
+      [600, 698],
+      [390, 844],
+      [900, 420],
+    ] as const) {
       const size = layoutSize(w, h);
       const L = theme.layout?.(size.W, size.H, { threads: 12, portrait: size.portrait }) ?? buildLayout(w, h, { threads: 12 });
       const plain = { ...L, walls: undefined, net: { ...L.net } };
@@ -102,7 +112,8 @@ test("across open floor: only where a floor plan lists its walls, and never thro
         continue;
       }
       const walled = L.rooms.filter((r) => r.walls).map((r) => r.rect);
-      for (const s of added) for (const r of [...L.walls, ...walled]) assert.ok(!hits(s.a, s.b, r), `${theme.id}: ${key(s)} cuts through ${JSON.stringify(r)} at ${w}×${h}`);
+      for (const s of added)
+        for (const r of [...L.walls, ...walled]) assert.ok(!hits(s.a, s.b, r), `${theme.id}: ${key(s)} cuts through ${JSON.stringify(r)} at ${w}×${h}`);
     }
   }
   // The classic office and the cabin list theirs and get some.
@@ -144,7 +155,9 @@ function walksThroughFurniture(L: Layout): string[] {
     const r = p.kind === "glass-front" || p.kind === "dog-bed" ? null : propFloor(p);
     return r ? [{ id: p.id, kind: p.kind as string, r }] : [];
   });
-  for (const p of L.plants) if (p.sprite !== "HANGING_PLANT") solid.push({ id: `plant at ${p.x},${p.y}`, kind: "plant", r: { x: p.x + 3, y: p.z - 10, w: p.sprite === "LARGE_PLANT" ? 26 : 10, h: 10 } });
+  for (const p of L.plants)
+    if (p.sprite !== "HANGING_PLANT")
+      solid.push({ id: `plant at ${p.x},${p.y}`, kind: "plant", r: { x: p.x + 3, y: p.z - 10, w: p.sprite === "LARGE_PLANT" ? 26 : 10, h: 10 } });
   const you = { ...L.spots[0]!, id: "your chair", x: L.boss.seat.x, y: L.boss.seat.y, path: L.boss.way! };
   const spots: Spot[] = [...L.spots, you];
   const out: string[] = [];
@@ -174,7 +187,13 @@ function walksThroughFurniture(L: Layout): string[] {
 for (const id of ["guild", "classic"]) {
   const theme = THEMES.find((t) => t.id === id)!;
   test(`${theme.name}: nobody walks through furniture, from anywhere to anywhere`, () => {
-    for (const [w, h] of [[540, 355], [666, 474], [720, 474], [900, 420], [390, 844]] as const) {
+    for (const [w, h] of [
+      [540, 355],
+      [666, 474],
+      [720, 474],
+      [900, 420],
+      [390, 844],
+    ] as const) {
       for (const threads of [8, 20]) {
         const size = layoutSize(w, h, theme.minSize);
         const L = theme.layout?.(size.W, size.H, { threads, portrait: size.portrait }) ?? buildLayout(w, h, { threads });
@@ -188,8 +207,21 @@ for (const id of ["guild", "classic"]) {
 test("stepping across to the walkway alongside goes round furniture between the two", () => {
   // Up from a seat, left along a lane, over, and back right along the next one.
   const seat = { x: 100, y: 80 };
-  const path = [{ x: 100, y: 60 }, { x: 0, y: 60 }, { x: 0, y: 40 }, { x: 160, y: 40 }];
-  assert.deepEqual(shortcut(seat, path, []), [{ x: 100, y: 60 }, { x: 100, y: 40 }, { x: 160, y: 40 }], "straight over open floor");
+  const path = [
+    { x: 100, y: 60 },
+    { x: 0, y: 60 },
+    { x: 0, y: 40 },
+    { x: 160, y: 40 },
+  ];
+  assert.deepEqual(
+    shortcut(seat, path, []),
+    [
+      { x: 100, y: 60 },
+      { x: 100, y: 40 },
+      { x: 160, y: 40 },
+    ],
+    "straight over open floor",
+  );
   const table = { x: 85, y: 45, w: 40, h: 10 };
   const round = shortcut(seat, path, [], [table]);
   assert.ok(length(seat, round) < length(seat, path), "still a shortcut");

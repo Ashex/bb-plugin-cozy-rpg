@@ -11,7 +11,16 @@ import { homeData } from "./plan.ts";
 
 type Ctx = CanvasRenderingContext2D;
 
-const DOOR_LINES = ["Coming!", "One sec, I'm on a call", "Who's there?", "Just leave it at the door, thanks!", "Is that the pizza?", "I'm in my pajamas…", "Be right down!", "Not today, thanks!"];
+const DOOR_LINES = [
+  "Coming!",
+  "One sec, I'm on a call",
+  "Who's there?",
+  "Just leave it at the door, thanks!",
+  "Is that the pizza?",
+  "I'm in my pajamas…",
+  "Be right down!",
+  "Not today, thanks!",
+];
 const HONK_LINES = ["Hey!", "Easy there", "Some of us are on a call!", "Beep beep yourself", "Was that you?"];
 
 let gnomeAt = -99;
@@ -41,7 +50,8 @@ export function homeClickables(L: Layout): SceneryClickable[] {
   if (!d) return [];
   const out: SceneryClickable[] = [];
   for (const u of d.units) out.push({ id: `door-${u.index}`, rect: { x: u.doorX - 6, y: u.rect.y + u.rect.h - 8, w: 12, h: 12 }, hover: "Ring the doorbell" });
-  for (const [i, r] of d.rows.entries()) out.push({ id: `honk-${i}`, rect: { x: 0, y: r.street.y + 11, w: L.W, h: r.street.h - 19 }, hover: "The street · honk at the traffic" });
+  for (const [i, r] of d.rows.entries())
+    out.push({ id: `honk-${i}`, rect: { x: 0, y: r.street.y + 11, w: L.W, h: r.street.h - 19 }, hover: "The street · honk at the traffic" });
   const g = gnomePos(L);
   if (g) out.push({ id: "egg-gnome", rect: { x: g.x - 4, y: g.y - 10, w: 8, h: 11 }, hover: "A garden gnome", secret: true });
   const m = manhole(L);
@@ -116,14 +126,24 @@ export function homeClickDecor(ctx: Ctx, L: Layout, info: PaintInfo): Drawable[]
 }
 
 /** The pond in your garden: water, lily pads, the fish going round. */
-export function homeFishTank(ctx: Ctx, tank: { x: number; y: number; w: number; h: number }, info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean }): boolean {
-  const g = sprite(`pond-${tank.w}x${tank.h}`, tank.w, tank.h, (gr) => {
-    gr.ellipse(tank.w / 2 - 0.5, tank.h / 2 - 0.5, tank.w / 2 - 0.5, tank.h / 2 - 0.5, "#9c968c");
-    gr.ellipse(tank.w / 2 - 0.5, tank.h / 2 - 0.5, tank.w / 2 - 3, tank.h / 2 - 3, "#4f9cc0");
-    gr.ellipse(tank.w / 2 - 3, tank.h / 2 - 3, tank.w / 2 - 9, tank.h / 2 - 8, "#65b2d4");
-    gr.ellipse(8, tank.h - 9, 3, 2, C.leafHi).set(8, tank.h - 9, "#3a7a3a");
-    gr.ellipse(tank.w - 10, 8, 3, 2, C.leafHi).set(tank.w - 9, 7, "#f2a7c0");
-  }, false);
+export function homeFishTank(
+  ctx: Ctx,
+  tank: { x: number; y: number; w: number; h: number },
+  info: PaintInfo & { fish: { x: number; y: number; dir: 1 | -1; color: string; phase: number }[]; feeding: boolean },
+): boolean {
+  const g = sprite(
+    `pond-${tank.w}x${tank.h}`,
+    tank.w,
+    tank.h,
+    (gr) => {
+      gr.ellipse(tank.w / 2 - 0.5, tank.h / 2 - 0.5, tank.w / 2 - 0.5, tank.h / 2 - 0.5, "#9c968c");
+      gr.ellipse(tank.w / 2 - 0.5, tank.h / 2 - 0.5, tank.w / 2 - 3, tank.h / 2 - 3, "#4f9cc0");
+      gr.ellipse(tank.w / 2 - 3, tank.h / 2 - 3, tank.w / 2 - 9, tank.h / 2 - 8, "#65b2d4");
+      gr.ellipse(8, tank.h - 9, 3, 2, C.leafHi).set(8, tank.h - 9, "#3a7a3a");
+      gr.ellipse(tank.w - 10, 8, 3, 2, C.leafHi).set(tank.w - 9, 7, "#f2a7c0");
+    },
+    false,
+  );
   ctx.drawImage(g, tank.x, tank.y);
   for (const f of info.fish) {
     const x = Math.round(Math.min(tank.x + tank.w - 8, Math.max(tank.x + 5, f.x)));

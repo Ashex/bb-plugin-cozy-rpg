@@ -169,21 +169,53 @@ const ALL_WEAR = [...FACE_WEAR, ...EXTRA_WEAR].map((w) => w.id);
 export function readYou(raw: unknown): You {
   const o = (raw && typeof raw === "object" ? raw : {}) as Partial<Record<keyof You | "glasses", unknown>>;
   const oneOf = <T>(v: unknown, list: readonly T[], fallback: T): T => (list.includes(v as T) ? (v as T) : fallback);
-  const figure = oneOf(o.figure, FIGURES.map((f) => f.id), DEFAULT_YOU.figure);
+  const figure = oneOf(
+    o.figure,
+    FIGURES.map((f) => f.id),
+    DEFAULT_YOU.figure,
+  );
   let wear = Array.isArray(o.wear) ? ALL_WEAR.filter((w) => (o.wear as unknown[]).includes(w)) : DEFAULT_YOU.wear.filter((w) => w !== "glasses");
   if (!Array.isArray(o.wear) && (typeof o.glasses === "boolean" ? o.glasses : DEFAULT_YOU.wear.includes("glasses"))) wear = ["glasses", ...wear];
   return {
     figure,
-    pronouns: oneOf(o.pronouns, PRONOUNS.map((p) => p.id), DEFAULT_YOU.pronouns),
-    skin: oneOf(o.skin, SKIN_TONES.map((c) => c.color), DEFAULT_YOU.skin),
-    hair: oneOf(o.hair, HAIR_COLORS.map((c) => c.color), DEFAULT_YOU.hair),
-    hairStyle: oneOf(o.hairStyle, HAIR_STYLES.map((h) => h.id), DEFAULT_YOU.hairStyle),
+    pronouns: oneOf(
+      o.pronouns,
+      PRONOUNS.map((p) => p.id),
+      DEFAULT_YOU.pronouns,
+    ),
+    skin: oneOf(
+      o.skin,
+      SKIN_TONES.map((c) => c.color),
+      DEFAULT_YOU.skin,
+    ),
+    hair: oneOf(
+      o.hair,
+      HAIR_COLORS.map((c) => c.color),
+      DEFAULT_YOU.hair,
+    ),
+    hairStyle: oneOf(
+      o.hairStyle,
+      HAIR_STYLES.map((h) => h.id),
+      DEFAULT_YOU.hairStyle,
+    ),
     // Before tops were their own pick, the figure chose the neckline.
-    top: oneOf(o.top, TOPS.map((t) => t.id), FIGURES.find((f) => f.id === figure)!.top),
+    top: oneOf(
+      o.top,
+      TOPS.map((t) => t.id),
+      FIGURES.find((f) => f.id === figure)!.top,
+    ),
     shirt: oneOf(o.shirt, [null, ...SHIRT_COLORS.map((c) => c.color)], DEFAULT_YOU.shirt),
-    pattern: oneOf(o.pattern, PATTERNS.map((p) => p.id), DEFAULT_YOU.pattern),
+    pattern: oneOf(
+      o.pattern,
+      PATTERNS.map((p) => p.id),
+      DEFAULT_YOU.pattern,
+    ),
     accent: oneOf(o.accent, [null, ...ACCENTS.map((c) => c.color)], DEFAULT_YOU.accent),
-    hat: oneOf(o.hat, HATS.map((h) => h.id), DEFAULT_YOU.hat),
+    hat: oneOf(
+      o.hat,
+      HATS.map((h) => h.id),
+      DEFAULT_YOU.hat,
+    ),
     wear,
   };
 }
@@ -235,7 +267,19 @@ export function youLook(you: You): Look {
   };
   if (isClassic(you)) return look;
   // The key names the sprite in the character cache: the classic boss keeps its own.
-  const key = [CLASSIC.key, you.figure, you.skin, you.hair, you.hairStyle, you.top, you.shirt ?? "-", you.pattern, you.accent ?? "-", you.hat ?? "-", you.wear.join("+")].join("|");
+  const key = [
+    CLASSIC.key,
+    you.figure,
+    you.skin,
+    you.hair,
+    you.hairStyle,
+    you.top,
+    you.shirt ?? "-",
+    you.pattern,
+    you.accent ?? "-",
+    you.hat ?? "-",
+    you.wear.join("+"),
+  ].join("|");
   return { ...look, key };
 }
 

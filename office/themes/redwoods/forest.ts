@@ -341,7 +341,8 @@ export function forestItems(ctx: Ctx, L: Layout, night = 0, t = 0): Drawable[] {
         },
       });
     }
-    if (festoon(L)) items.push({ z: L.H + 1, draw: () => ropeItem.ctx && ropeItem.L && drawFestoon(ropeItem.ctx, ropeItem.L, ropeItem.night, ropeItem.t, false) });
+    if (festoon(L))
+      items.push({ z: L.H + 1, draw: () => ropeItem.ctx && ropeItem.L && drawFestoon(ropeItem.ctx, ropeItem.L, ropeItem.night, ropeItem.t, false) });
     return items;
   });
   ropeItem.ctx = ctx;

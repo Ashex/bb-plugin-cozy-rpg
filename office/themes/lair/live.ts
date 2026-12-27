@@ -96,7 +96,10 @@ const railSprite = (w: number) =>
     for (let x = 2; x < w; x += 16) {
       g.rect(x, 3, 2, 7, C.steelLo);
       g.set(x, 3, C.steelHi);
-      g.set(x + 2, 3, OUTLINE).set(x + 2, 4, OUTLINE).set(x - 1, 3, OUTLINE).set(x - 1, 4, OUTLINE);
+      g.set(x + 2, 3, OUTLINE)
+        .set(x + 2, 4, OUTLINE)
+        .set(x - 1, 3, OUTLINE)
+        .set(x - 1, 4, OUTLINE);
     }
     return g.toCanvas();
   });
@@ -259,7 +262,12 @@ export function lairWallLights(ctx: Ctx, L: Layout, info: WallLightsInfo, glow: 
     if (glow) {
       if (!on) return;
       const g = ctx.createRadialGradient(x + 1, 10, 0, x + 1, 10, 9);
-      g.addColorStop(0, `${color}${Math.round(110 * night).toString(16).padStart(2, "0")}`);
+      g.addColorStop(
+        0,
+        `${color}${Math.round(110 * night)
+          .toString(16)
+          .padStart(2, "0")}`,
+      );
       g.addColorStop(1, `${color}00`);
       ctx.fillStyle = g;
       ctx.fillRect(x - 8, 2, 18, 18);

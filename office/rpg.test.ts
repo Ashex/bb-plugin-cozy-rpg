@@ -29,7 +29,11 @@ import { expireMutualPets, hasMutualPetEntry, mutualPetOf, officePet, petVersion
 import { createMutualPetCache } from "./rpg/mutualPetCache.ts";
 import { DEFAULT_PET_DAY, isPetDay, localDateKey, petDayChipTitle, petDayHint, petDayOf, petDayToAnnounce, resolvePetDay } from "./rpg/petDay.ts";
 
-const did = (n: number) => `did:plc:${n.toString(32).padStart(24, "a").replace(/[018 9]/g, "b")}`;
+const did = (n: number) =>
+  `did:plc:${n
+    .toString(32)
+    .padStart(24, "a")
+    .replace(/[018 9]/g, "b")}`;
 const ME = did(1);
 
 /** A fetch that answers from a table of URL prefixes, and notes what was asked. */
@@ -103,16 +107,39 @@ test("mutuals are follows with a sprite who follow back", async () => {
   const net = canned({
     [`${APPVIEW}/xrpc/app.bsky.graph.getFollows`]: (u) =>
       u.searchParams.get("cursor")
-        ? { follows: [{ did: did(4), handle: "d.example" }, { did: "not-a-did", handle: "x" }] }
-        : { follows: [{ did: did(2), handle: "b.example", displayName: " Bee " }, { did: did(3), handle: "c.example" }, { did: did(2), handle: "b.example" }], cursor: "next" },
+        ? {
+            follows: [
+              { did: did(4), handle: "d.example" },
+              { did: "not-a-did", handle: "x" },
+            ],
+          }
+        : {
+            follows: [
+              { did: did(2), handle: "b.example", displayName: " Bee " },
+              { did: did(3), handle: "c.example" },
+              { did: did(2), handle: "b.example" },
+            ],
+            cursor: "next",
+          },
     [`${APPVIEW}/xrpc/app.bsky.graph.getRelationships`]: (u) => {
       const others = u.searchParams.getAll("others");
       relationshipCalls.push(others);
       return {
-        relationships: others.map((o) => ({ did: o, following: `at://${ME}/app.bsky.graph.follow/1`, ...(o === did(2) ? { followedBy: `at://${o}/app.bsky.graph.follow/1` } : {}) })),
+        relationships: others.map((o) => ({
+          did: o,
+          following: `at://${ME}/app.bsky.graph.follow/1`,
+          ...(o === did(2) ? { followedBy: `at://${o}/app.bsky.graph.follow/1` } : {}),
+        })),
       };
     },
-    [`${RPG_ACTOR}/api/actors`]: () => ({ actors: [{ did: did(2), hasSprite: true }, { did: did(3), hasSprite: true }, { did: did(4), hasSprite: false }, { did: did(5), hasSprite: true }] }),
+    [`${RPG_ACTOR}/api/actors`]: () => ({
+      actors: [
+        { did: did(2), hasSprite: true },
+        { did: did(3), hasSprite: true },
+        { did: did(4), hasSprite: false },
+        { did: did(5), hasSprite: true },
+      ],
+    }),
   });
   assert.deepEqual(await fetchMutualActors(net.fetcher, ME), [{ did: did(2), handle: "b.example", displayName: "Bee" }]);
   // Only sprite holders were asked about, each once.
@@ -127,12 +154,17 @@ test("relationships are asked 30 at a time", async () => {
       return { relationships: [] };
     },
   });
-  await fetchFollowedBy(net.fetcher, ME, Array.from({ length: 65 }, (_, i) => did(100 + i)));
+  await fetchFollowedBy(
+    net.fetcher,
+    ME,
+    Array.from({ length: 65 }, (_, i) => did(100 + i)),
+  );
   assert.deepEqual(sizes, [30, 30, 5]);
 });
 
 test("a sprite is a walk sheet or nothing", async () => {
-  const sheet = (body: Uint8Array | string, status = 200) => canned({ [`${RPG_ACTOR}/api/sprite/normalized`]: () => new Response(body as BodyInit, { status }) }).fetcher;
+  const sheet = (body: Uint8Array | string, status = 200) =>
+    canned({ [`${RPG_ACTOR}/api/sprite/normalized`]: () => new Response(body as BodyInit, { status }) }).fetcher;
   assert.deepEqual(pngSize(png(144, 192)), { w: 144, h: 192 });
   assert.equal(pngSize(new TextEncoder().encode("<html>an error page, long enough to hold a header</html>")), null);
   assert.equal((await fetchSprite(sheet(png(144, 192)), ME))?.length, 33);
@@ -165,7 +197,10 @@ test("each party member plays one thread, the same one every time", () => {
   assert.equal(new Set(cast).size, 3);
   assert.ok(cast.every((d) => d !== null && d !== ME));
   // Asked again, and in another order after starting over: the same casting for a thread on its own.
-  assert.deepEqual(["t1", "t2", "t3"].map((t) => actorOf(t)), cast);
+  assert.deepEqual(
+    ["t1", "t2", "t3"].map((t) => actorOf(t)),
+    cast,
+  );
   const first = actorOf("t1");
   resetParty();
   setParty(ME, [member(4), member(3), member(2)]);
@@ -229,13 +264,27 @@ test("resolvePds resolves did:plc and did:web and requires https", async () => {
 
   // Reject did:web with paths, backslashes, or local/private hosts.
   const none = canned({});
-  for (const badDid of ["did:web:alice.example:users:alice", "did:web:alice.example:%2e%2e", "did:web:alice.example%5cevil.example", "did:web:localhost", "did:web:foo.local"]) {
+  for (const badDid of [
+    "did:web:alice.example:users:alice",
+    "did:web:alice.example:%2e%2e",
+    "did:web:alice.example%5cevil.example",
+    "did:web:localhost",
+    "did:web:foo.local",
+  ]) {
     assert.equal(await resolvePds(none.fetcher, badDid), null, badDid);
   }
   assert.deepEqual(none.asked, []);
 
   // Reject private/loopback/link-local HTTPS serviceEndpoints.
-  for (const badEndpoint of ["https://127.0.0.1", "https://10.0.0.1", "https://192.168.1.1", "https://172.16.0.1", "https://169.254.169.254", "https://localhost", "https://[::1]"]) {
+  for (const badEndpoint of [
+    "https://127.0.0.1",
+    "https://10.0.0.1",
+    "https://192.168.1.1",
+    "https://172.16.0.1",
+    "https://169.254.169.254",
+    "https://localhost",
+    "https://[::1]",
+  ]) {
     const priv = canned({
       [`${PLC_DIRECTORY}/${ME}`]: () => ({
         service: [{ id: "#atproto_pds", serviceEndpoint: badEndpoint }],
@@ -388,7 +437,10 @@ test("rotationEpoch rotates active thread casting across mutuals and tracks cast
   const epoch0 = ["t1", "t2", "t3", "t4"].map((id) => actorOf(id));
   assert.equal(castDids().length, 4);
   // Same epoch stays deterministic.
-  assert.deepEqual(["t1", "t2", "t3", "t4"].map((id) => actorOf(id)), epoch0);
+  assert.deepEqual(
+    ["t1", "t2", "t3", "t4"].map((id) => actorOf(id)),
+    epoch0,
+  );
 
   // Advancing rotationEpoch clears the cast, bumps partyVersion, and changes at least one assignment.
   setParty(ME, members, 1);
@@ -503,7 +555,10 @@ test("the pet day copy only promises mutuals' pets when mutuals play the threads
   assert.equal(petDayHint("fri", "mutuals", false), "Every Friday, cast mutuals with an atmochi.pet bring them in.");
   assert.equal(petDayHint("fri", "mutuals", true), "Today is Bring Your Pet to Work Day! Cast mutuals with an atmochi.pet bring them in.");
   assert.equal(petDayHint("fri", "generic", false), "Every Friday is announced, but with generic adventurers no mutuals' pets come: pick Mutuals for that.");
-  assert.equal(petDayHint("fri", "generic", true), "Today is Bring Your Pet to Work Day! With generic adventurers no mutuals' pets come: pick Mutuals for that.");
+  assert.equal(
+    petDayHint("fri", "generic", true),
+    "Today is Bring Your Pet to Work Day! With generic adventurers no mutuals' pets come: pick Mutuals for that.",
+  );
   assert.equal(petDayHint("off", "generic", false), petDayHint("off", "mutuals", false));
   assert.equal(petDayChipTitle("tue", "mutuals"), "Mutuals bring their atmochi.pet every Tuesday");
   assert.match(petDayChipTitle("tue", "generic"), /every Tuesday \(no mutuals' pets/);

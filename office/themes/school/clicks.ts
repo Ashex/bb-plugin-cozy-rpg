@@ -58,7 +58,14 @@ function lunchLine(L: Layout): GatherSpot[] {
   for (let i = 0; i < 3; i++) {
     const x = coffee.x + 46 + i * 14;
     if (fridge && x > fridge.x - 8) break;
-    out.push({ x, y: coffee.y, facing: "back", pose: "stand", activity: CLICKS.activity.lunch, path: [...coffee.path.slice(0, -2), { x, y: lane }, { x, y: coffee.y }] });
+    out.push({
+      x,
+      y: coffee.y,
+      facing: "back",
+      pose: "stand",
+      activity: CLICKS.activity.lunch,
+      path: [...coffee.path.slice(0, -2), { x, y: lane }, { x, y: coffee.y }],
+    });
   }
   return out;
 }
@@ -163,7 +170,14 @@ function addFx(f: Fx): void {
   if (fx.length > 10) fx.shift();
 }
 
-function start(act: SceneryActions, kind: ShowKind, spots: GatherSpot[], seconds: number, lines: readonly (readonly [number, number, string, string?])[], min = 1): boolean {
+function start(
+  act: SceneryActions,
+  kind: ShowKind,
+  spots: GatherSpot[],
+  seconds: number,
+  lines: readonly (readonly [number, number, string, string?])[],
+  min = 1,
+): boolean {
   if (busyShow()) return false;
   const g = act.gather(spots, seconds, cues(lines), min);
   if (!g) return false;
@@ -226,7 +240,17 @@ function clickBell(act: SceneryActions, P: SchoolPlan | null): string {
       const x0 = clamp(Math.round(L.W * 0.3), 30, L.W - 90);
       const spots: GatherSpot[] = [0, 1, 2, 3, 4].map((i) => {
         const x = x0 + i * 13;
-        return { x, y: hall + 4, facing: "left" as Facing, pose: "stand" as const, activity: CLICKS.activity.line, path: [{ x, y: hall, c: true }, { x, y: hall + 4 }] };
+        return {
+          x,
+          y: hall + 4,
+          facing: "left" as Facing,
+          pose: "stand" as const,
+          activity: CLICKS.activity.line,
+          path: [
+            { x, y: hall, c: true },
+            { x, y: hall + 4 },
+          ],
+        };
       });
       if (start(act, "line", spots, 10, CLICKS.line, 2)) return "sch-bell";
     }
@@ -247,7 +271,13 @@ function clickField(act: SceneryActions, P: SchoolPlan): string | null {
   if (!P.field || E.y < (P.yard?.y ?? Infinity)) return null;
   const night = act.night > 0.5;
   if (night) {
-    const spots: GatherSpot[] = [0.3, 0.5, 0.7].map((k, i) => ({ x: Math.round(E.x + E.w * k), y: Math.round(E.y + E.h * (i === 1 ? 0.45 : 0.6)), facing: "back" as Facing, pose: "sit-back" as const, activity: CLICKS.activity.stars }));
+    const spots: GatherSpot[] = [0.3, 0.5, 0.7].map((k, i) => ({
+      x: Math.round(E.x + E.w * k),
+      y: Math.round(E.y + E.h * (i === 1 ? 0.45 : 0.6)),
+      facing: "back" as Facing,
+      pose: "sit-back" as const,
+      activity: CLICKS.activity.stars,
+    }));
     if (start(act, "stars", spots, 14, CLICKS.stars)) return "crickets";
   } else if (Math.random() < 0.7) {
     const y = Math.round(E.y + E.h * 0.62);
@@ -275,7 +305,20 @@ function swingSeats(P: SchoolPlan): GatherSpot[] {
   const walk = P.walk!;
   const y = s.y + s.h - 4;
   const lane = s.x + s.w + 4;
-  return [9, 21].map((dx) => ({ x: s.x + dx, y, facing: "front" as Facing, pose: "sit-front" as const, lift: 4, activity: CLICKS.activity.swing, path: [{ x: lane, y: walk, c: true }, { x: lane, y: y + 4 }, { x: s.x + dx, y: y + 4 }, { x: s.x + dx, y }] }));
+  return [9, 21].map((dx) => ({
+    x: s.x + dx,
+    y,
+    facing: "front" as Facing,
+    pose: "sit-front" as const,
+    lift: 4,
+    activity: CLICKS.activity.swing,
+    path: [
+      { x: lane, y: walk, c: true },
+      { x: lane, y: y + 4 },
+      { x: s.x + dx, y: y + 4 },
+      { x: s.x + dx, y },
+    ],
+  }));
 }
 
 function clickSwings(act: SceneryActions, P: SchoolPlan): string | null {
@@ -307,7 +350,19 @@ function clickSandbox(act: SceneryActions, P: SchoolPlan): string | null {
   if (!sb) return null;
   const y = Math.min(sb.y + sb.h + 7, act.L.H - 5);
   const ax = cornerAisle(P);
-  const spots: GatherSpot[] = [12, 28].map((dx) => ({ x: sb.x + dx, y, facing: "back" as Facing, pose: "sit-back" as const, activity: CLICKS.activity.sandbox, path: [{ x: ax, y: P.walk!, c: true }, { x: ax, y: y + 2 }, { x: sb.x + dx, y: y + 2 }, { x: sb.x + dx, y }] }));
+  const spots: GatherSpot[] = [12, 28].map((dx) => ({
+    x: sb.x + dx,
+    y,
+    facing: "back" as Facing,
+    pose: "sit-back" as const,
+    activity: CLICKS.activity.sandbox,
+    path: [
+      { x: ax, y: P.walk!, c: true },
+      { x: ax, y: y + 2 },
+      { x: sb.x + dx, y: y + 2 },
+      { x: sb.x + dx, y },
+    ],
+  }));
   if (!start(act, "sandbox", spots, 13, CLICKS.sandbox)) return null;
   castle = { x: sb.x + 13, y: sb.y + 4, t0: Infinity, until: Infinity };
   return "sch-sand";
@@ -318,7 +373,12 @@ function clickGames(act: SceneryActions, P: SchoolPlan, four: boolean): string |
   const play = playParts(P);
   const ax = cornerAisle(P);
   const walk = P.walk!;
-  const via = (x: number, y: number) => [{ x: ax, y: walk, c: true }, { x: ax, y: y + 4 }, { x, y: y + 4 }, { x, y }];
+  const via = (x: number, y: number) => [
+    { x: ax, y: walk, c: true },
+    { x: ax, y: y + 4 },
+    { x, y: y + 4 },
+    { x, y },
+  ];
   const f = play.four;
   if (f && four) {
     const s = f.s;
@@ -333,7 +393,14 @@ function clickGames(act: SceneryActions, P: SchoolPlan, four: boolean): string |
   }
   const h = play.hop;
   if (!h) return null;
-  const spots: GatherSpot[] = [6, 14].map((dy) => ({ x: h.x - 6, y: h.y + dy, facing: "right" as Facing, pose: "stand" as const, activity: CLICKS.activity.hop, path: via(h.x - 6, h.y + dy) }));
+  const spots: GatherSpot[] = [6, 14].map((dy) => ({
+    x: h.x - 6,
+    y: h.y + dy,
+    facing: "right" as Facing,
+    pose: "stand" as const,
+    activity: CLICKS.activity.hop,
+    path: via(h.x - 6, h.y + dy),
+  }));
   return start(act, "hop", spots, 10, CLICKS.hop) ? "sch-bounce" : null;
 }
 
@@ -345,7 +412,19 @@ function clickTree(act: SceneryActions, P: SchoolPlan, i: number): string | null
   const sx = tree.x + 30;
   const sy = tree.y + 52;
   if (act.night < 0.5 && Math.random() < 0.6) {
-    const spot: GatherSpot = { x: sx, y: sy, facing: "left", pose: "stand", activity: CLICKS.activity.apple, path: [{ x: lane, y: P.walk!, c: true }, { x: lane, y: sy + 4 }, { x: sx, y: sy + 4 }, { x: sx, y: sy }] };
+    const spot: GatherSpot = {
+      x: sx,
+      y: sy,
+      facing: "left",
+      pose: "stand",
+      activity: CLICKS.activity.apple,
+      path: [
+        { x: lane, y: P.walk!, c: true },
+        { x: lane, y: sy + 4 },
+        { x: sx, y: sy + 4 },
+        { x: sx, y: sy },
+      ],
+    };
     if (start(act, "apple", [spot], 6, CLICKS.apple)) return "sch-rustle";
   }
   // An apple drops: on whoever's under the tree, or into the grass.
@@ -371,7 +450,17 @@ function clickLocker(act: SceneryActions, i: number): string | null {
   const floor = (seg?.depth ?? item.y + item.h) + 5;
   const stuffed = Math.random() < 0.55;
   const cx = item.x + 4 + j * 7;
-  addFx({ kind: stuffed ? "stuffed" : "jam", t0: act.t, dur: stuffed ? 4.6 : 1.5, x: item.x + 1 + j * 7, y: item.y + 1, dir: cx < act.L.W / 2 ? 1 : -1, to: { x: cx, y: floor }, item, j });
+  addFx({
+    kind: stuffed ? "stuffed" : "jam",
+    t0: act.t,
+    dur: stuffed ? 4.6 : 1.5,
+    x: item.x + 1 + j * 7,
+    y: item.y + 1,
+    dir: cx < act.L.W / 2 ? 1 : -1,
+    to: { x: cx, y: floor },
+    item,
+    j,
+  });
   const who = act.near(cx, floor + 10, 80)[0];
   if (who) act.say(who.id, pick(stuffed ? CLICKS.stuffed : CLICKS.jam), 2.6, stuffed ? 0.8 : 0.4);
   return stuffed ? "sch-clang" : "sch-rattle";
@@ -396,22 +485,28 @@ function basketball(): HTMLCanvasElement {
 
 /** The sand castle in stages: a mound, towers, a moat, a flag. */
 function castleSprite(stage: number): HTMLCanvasElement {
-  return sprite(`castle-${stage}`, 16, 14, (g) => {
-    const sand = "#d9b874";
-    const lo = "#b8964f";
-    if (stage >= 3) g.ellipse(7.5, 10, 7.5, 3.2, "#7fc4e8");
-    g.rect(3, 7, 10, 5, sand);
-    g.rect(3, 11, 10, 1, lo);
-    if (stage >= 2) {
-      g.rect(2, 4, 3, 7, sand).rect(11, 4, 3, 7, sand);
-      g.set(2, 3, sand).set(4, 3, sand).set(11, 3, sand).set(13, 3, sand);
-      g.rect(7, 9, 2, 3, lo);
-    }
-    if (stage >= 4) {
-      g.vline(8, 1, 6, "#6b7280");
-      g.rect(9, 1, 3, 2, C.red);
-    }
-  }, ["#6b7280"]);
+  return sprite(
+    `castle-${stage}`,
+    16,
+    14,
+    (g) => {
+      const sand = "#d9b874";
+      const lo = "#b8964f";
+      if (stage >= 3) g.ellipse(7.5, 10, 7.5, 3.2, "#7fc4e8");
+      g.rect(3, 7, 10, 5, sand);
+      g.rect(3, 11, 10, 1, lo);
+      if (stage >= 2) {
+        g.rect(2, 4, 3, 7, sand).rect(11, 4, 3, 7, sand);
+        g.set(2, 3, sand).set(4, 3, sand).set(11, 3, sand).set(13, 3, sand);
+        g.rect(7, 9, 2, 3, lo);
+      }
+      if (stage >= 4) {
+        g.vline(8, 1, 6, "#6b7280");
+        g.rect(9, 1, 3, 2, C.red);
+      }
+    },
+    ["#6b7280"],
+  );
 }
 
 /** The yellow school bus, front to the left (60×22). */
@@ -512,15 +607,26 @@ export function clickItems(ctx: Ctx, L: Layout, info: PaintInfo): Drawable[] {
         if (!h) break;
         const turn = Math.floor(k / 2.5);
         const q = Math.min(1, (k % 2.5) / 0.5);
-        const squares = [[4, 4], [12, 4], [20, 0], [20, 8], [28, 4], [36, 0], [36, 8]];
+        const squares = [
+          [4, 4],
+          [12, 4],
+          [20, 0],
+          [20, 8],
+          [28, 4],
+          [36, 0],
+          [36, 8],
+        ];
         const [sx, sy] = squares[turn % squares.length]!;
         const p = arc({ x: h.x - 4, y: h.y + 2 }, { x: h.x + sx, y: h.y + sy }, q, 6);
-        out.push({ z: h.y + 12, draw: () => {
-          ctx.fillStyle = OUTLINE;
-          ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, 3, 3);
-          ctx.fillStyle = "#c9c3b8";
-          ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
-        } });
+        out.push({
+          z: h.y + 12,
+          draw: () => {
+            ctx.fillStyle = OUTLINE;
+            ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, 3, 3);
+            ctx.fillStyle = "#c9c3b8";
+            ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+          },
+        });
         break;
       }
       case "swing":
@@ -530,12 +636,16 @@ export function clickItems(ctx: Ctx, L: Layout, info: PaintInfo): Drawable[] {
         break;
       case "apple": {
         const sp = s.spots[0]!;
-        if (s.g.present[0] && k > 1.2) out.push({ z: sp.y + 0.8, draw: () => {
-          ctx.fillStyle = OUTLINE;
-          ctx.fillRect(sp.x - 9, sp.y - 16, 4, 4);
-          ctx.fillStyle = k > 2.6 ? "#f4efe6" : "#e5544b";
-          ctx.fillRect(sp.x - 8, sp.y - 15, 2, 2);
-        } });
+        if (s.g.present[0] && k > 1.2)
+          out.push({
+            z: sp.y + 0.8,
+            draw: () => {
+              ctx.fillStyle = OUTLINE;
+              ctx.fillRect(sp.x - 9, sp.y - 16, 4, 4);
+              ctx.fillStyle = k > 2.6 ? "#f4efe6" : "#e5544b";
+              ctx.fillRect(sp.x - 8, sp.y - 15, 2, 2);
+            },
+          });
         break;
       }
       case "lunch":
@@ -543,27 +653,34 @@ export function clickItems(ctx: Ctx, L: Layout, info: PaintInfo): Drawable[] {
         s.spots.forEach((sp, i) => {
           if (i >= s.g.size || !s.g.present[i]) return;
           const food = k > 1.5 + i * 2.3;
-          out.push({ z: sp.y + 0.8, draw: () => {
-            ctx.fillStyle = OUTLINE;
-            ctx.fillRect(sp.x + 3, sp.y - 13, 9, 4);
-            ctx.fillStyle = C.orange;
-            ctx.fillRect(sp.x + 4, sp.y - 12, 7, 2);
-            if (food) {
-              ctx.fillStyle = "#f2c14e";
-              ctx.fillRect(sp.x + 5, sp.y - 13, 2, 2);
-              ctx.fillStyle = "#ffffff";
-              ctx.fillRect(sp.x + 9, sp.y - 14, 1, 2);
-            }
-          } });
+          out.push({
+            z: sp.y + 0.8,
+            draw: () => {
+              ctx.fillStyle = OUTLINE;
+              ctx.fillRect(sp.x + 3, sp.y - 13, 9, 4);
+              ctx.fillStyle = C.orange;
+              ctx.fillRect(sp.x + 4, sp.y - 12, 7, 2);
+              if (food) {
+                ctx.fillStyle = "#f2c14e";
+                ctx.fillRect(sp.x + 5, sp.y - 13, 2, 2);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(sp.x + 9, sp.y - 14, 1, 2);
+              }
+            },
+          });
         });
         break;
       case "story": {
         // The reader turns the pages of a picture book now and then.
         const sp = s.spots[0]!;
-        if (s.g.present[0] && Math.floor(k / 3) % 2 === 1 && k % 3 < 0.25) out.push({ z: sp.y + 0.8, draw: () => {
-          ctx.fillStyle = "#fbfaf3";
-          ctx.fillRect(sp.x, sp.y - 13, 1, 4);
-        } });
+        if (s.g.present[0] && Math.floor(k / 3) % 2 === 1 && k % 3 < 0.25)
+          out.push({
+            z: sp.y + 0.8,
+            draw: () => {
+              ctx.fillStyle = "#fbfaf3";
+              ctx.fillRect(sp.x, sp.y - 13, 1, 4);
+            },
+          });
         break;
       }
       case "sandbox":
@@ -674,11 +791,14 @@ function fxItem(ctx: Ctx, L: Layout, f: Fx, k: number, t: number): Drawable | nu
         y = f.y + 28 + (4 - Math.abs(Math.sin(q * Math.PI * 2)) * (6 - q * 5));
       }
       const fade = Math.min(1, (f.dur - k) / 0.4);
-      return { z: f.y + 36, draw: () => {
-        ctx.globalAlpha = fade;
-        bounceBall(ctx, x, y, f.y + 34, C.blue);
-        ctx.globalAlpha = 1;
-      } };
+      return {
+        z: f.y + 36,
+        draw: () => {
+          ctx.globalAlpha = fade;
+          bounceBall(ctx, x, y, f.y + 34, C.blue);
+          ctx.globalAlpha = 1;
+        },
+      };
     }
     case "fence": {
       const q = k / f.dur;
@@ -703,34 +823,40 @@ function fxItem(ctx: Ctx, L: Layout, f: Fx, k: number, t: number): Drawable | nu
       }
       const stars = to.head === true && k > fall && k < fall + 0.8;
       const fade = Math.min(1, (f.dur - k) / 0.5);
-      return { z: (to.head ? to.y + 27 : to.y) + 1, draw: () => {
-        ctx.globalAlpha = fade;
-        ctx.fillStyle = OUTLINE;
-        ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 5, 5);
-        ctx.fillStyle = "#e5544b";
-        ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
-        ctx.fillStyle = "#5cb860";
-        ctx.fillRect(Math.round(x), Math.round(y) - 3, 1, 1);
-        ctx.globalAlpha = 1;
-        if (stars) {
-          ctx.fillStyle = "#ffd84a";
-          for (let i = 0; i < 3; i++) {
-            const a = t * 6 + i * 2.1;
-            ctx.fillRect(Math.round(to.x + Math.cos(a) * 6), Math.round(to.y - 2 + Math.sin(a) * 2), 1, 1);
+      return {
+        z: (to.head ? to.y + 27 : to.y) + 1,
+        draw: () => {
+          ctx.globalAlpha = fade;
+          ctx.fillStyle = OUTLINE;
+          ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 5, 5);
+          ctx.fillStyle = "#e5544b";
+          ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
+          ctx.fillStyle = "#5cb860";
+          ctx.fillRect(Math.round(x), Math.round(y) - 3, 1, 1);
+          ctx.globalAlpha = 1;
+          if (stars) {
+            ctx.fillStyle = "#ffd84a";
+            for (let i = 0; i < 3; i++) {
+              const a = t * 6 + i * 2.1;
+              ctx.fillRect(Math.round(to.x + Math.cos(a) * 6), Math.round(to.y - 2 + Math.sin(a) * 2), 1, 1);
+            }
           }
-        }
-      } };
+        },
+      };
     }
     case "jam": {
       // The door rattles in its frame.
       const off = Math.floor(t * 20) % 2 ? 1 : -1;
-      return { z: f.to!.y - 4, draw: () => {
-        ctx.fillStyle = "rgba(255,255,255,0.8)";
-        ctx.fillRect(f.x - 2 + off, f.y + 8, 1, 3);
-        ctx.fillRect(f.x + 7 + off, f.y + 14, 1, 3);
-        ctx.fillRect(f.x - 2 - off, f.y + 18, 1, 2);
-        if (k < 1) drawPixelText(ctx, "!", f.x + 2, f.y - 7, C.red);
-      } };
+      return {
+        z: f.to!.y - 4,
+        draw: () => {
+          ctx.fillStyle = "rgba(255,255,255,0.8)";
+          ctx.fillRect(f.x - 2 + off, f.y + 8, 1, 3);
+          ctx.fillRect(f.x + 7 + off, f.y + 14, 1, 3);
+          ctx.fillRect(f.x - 2 - off, f.y + 18, 1, 2);
+          if (k < 1) drawPixelText(ctx, "!", f.x + 2, f.y - 7, C.red);
+        },
+      };
     }
     case "stuffed":
       return { z: f.to!.y + 1, draw: () => stuffedLocker(ctx, f, k) };
@@ -810,8 +936,8 @@ export function clickOverlay(ctx: Ctx, L: Layout, info: PaintInfo): void {
     for (let i = 0; i < 12; i++) {
       const on = Math.sin(t * 2.2 + i * 1.9) > 0.3;
       if (!on) continue;
-      const x = E.x + ((i * 37 + Math.sin(t * 0.4 + i) * 14) % E.w + E.w) % E.w;
-      const y = E.y + ((i * 23 + Math.cos(t * 0.5 + i) * 8) % E.h + E.h) % E.h;
+      const x = E.x + ((((i * 37 + Math.sin(t * 0.4 + i) * 14) % E.w) + E.w) % E.w);
+      const y = E.y + ((((i * 23 + Math.cos(t * 0.5 + i) * 8) % E.h) + E.h) % E.h);
       ctx.fillStyle = "rgba(255,240,140,0.35)";
       ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3);
       ctx.fillStyle = "#fff6b0";

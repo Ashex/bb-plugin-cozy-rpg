@@ -59,7 +59,7 @@ function parquet(ctx: CanvasRenderingContext2D, r: Rect, seed: number): void {
   const rr = rng(seed);
   rect(ctx, r.x, r.y, r.w, r.h, "#7a5e3e");
   for (let y = r.y; y < r.y + r.h; y += 4) {
-    for (let x = r.x + ((y - r.y) / 4) % 2 * 4; x < r.x + r.w; x += 8) {
+    for (let x = r.x + (((y - r.y) / 4) % 2) * 4; x < r.x + r.w; x += 8) {
       const c = rr() < 0.5 ? "#86683f" : "#7d6040";
       rect(ctx, x, y, Math.min(4, r.x + r.w - x), Math.min(4, r.y + r.h - y), c);
       rect(ctx, x, y, 1, Math.min(4, r.y + r.h - y), "#5e4630");
@@ -211,7 +211,10 @@ export function paintCells(ctx: CanvasRenderingContext2D, L: Layout): boolean {
       ctx.fillStyle = "rgba(30,20,10,0.3)";
       ctx.fillRect(sx - 3, sy + sh + 3, 31, 3);
     }
-    for (const [x, y] of [[r.x + 2, r.y + 1], [r.x + r.w - 8, r.y + 1]] as const) {
+    for (const [x, y] of [
+      [r.x + 2, r.y + 1],
+      [r.x + r.w - 8, r.y + 1],
+    ] as const) {
       rect(ctx, x, y, 6, 6, "#bdb08c");
       rect(ctx, x, y, 6, 1, "#d6cdb0");
       rect(ctx, x + 5, y, 1, 6, "#8f8466");
@@ -347,7 +350,10 @@ export function partitions(ctx: CanvasRenderingContext2D, L: Layout): void {
     const edge = (horizontal: boolean, at: number, from: number, to: number) => gapsOf(crossings(L, plan, horizontal, at, from, to));
     if (c.sides.t || c.sides.b) {
       // Bottom walls stand on the room's edge with their face out over the corridor's margin.
-      for (const [on, y] of [[c.sides.t, r.y], [c.sides.b, r.y + r.h + 1]] as const) {
+      for (const [on, y] of [
+        [c.sides.t, r.y],
+        [c.sides.b, r.y + r.h + 1],
+      ] as const) {
         if (!on) continue;
         const gaps = edge(true, y, r.x, r.x + r.w);
         for (const [a, b] of runs(r.x, r.x + r.w, gaps)) hWall(ctx, a, b, y, seed + y);
@@ -357,7 +363,10 @@ export function partitions(ctx: CanvasRenderingContext2D, L: Layout): void {
         }
       }
     }
-    for (const [on, x] of [[c.sides.l, r.x + 1], [c.sides.r, r.x + r.w - 2]] as const) {
+    for (const [on, x] of [
+      [c.sides.l, r.x + 1],
+      [c.sides.r, r.x + r.w - 2],
+    ] as const) {
       if (!on) continue;
       const gaps = edge(false, x, r.y, r.y + r.h);
       for (const [a, b] of runs(r.y + (c.sides.t ? 2 : 0), r.y + r.h - (c.sides.b ? 1 : 4), gaps)) vWall(ctx, x, a, b, seed + x);
@@ -375,4 +384,3 @@ export function cellAt(L: Layout, x: number, y: number): Cell | null {
   if (!plan) return null;
   return plan.cells.find((c) => x >= c.r.x && x < c.r.x + c.r.w && y >= c.r.y && y < c.r.y + c.r.h) ?? null;
 }
-

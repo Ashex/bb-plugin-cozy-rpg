@@ -44,7 +44,11 @@ export function neonNpc(kind: VisitorKind, l: Look): Look {
 
 const NO_HEM = new Set<CharPose>(["present", "present-plan", "read", "nap"]);
 
-export function neonDress(ctx: CanvasRenderingContext2D, a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look?: Look }, t: number): void {
+export function neonDress(
+  ctx: CanvasRenderingContext2D,
+  a: { x: number; y: number; facing: Facing; pose: CharPose; seed: number; seated: boolean; look?: Look },
+  t: number,
+): void {
   const kind = a.seed % 5;
   if (kind === 4) return;
   const bob = a.pose === "walk1" || a.pose === "walk3" ? -1 : 0;

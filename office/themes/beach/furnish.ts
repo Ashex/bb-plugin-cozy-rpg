@@ -62,7 +62,13 @@ function plantSprite(sprite: PlantPlacement["sprite"]): HTMLCanvasElement | null
         blade(g, 10, 21, 1, -0.6, 4, 1.5, C.palm, C.palmHi);
         // The flower: a green beak, orange crest, blue tongue.
         g.rect(10, 9, 4, 1, "#4a6a46").set(14, 9, "#4a6a46").set(9, 10, "#4a6a46");
-        g.set(11, 8, "#ff8a3d").set(12, 7, "#ffb347").set(12, 8, "#ff8a3d").set(13, 6, "#ff8a3d").set(11, 6, "#ffb347").set(13, 8, "#4a7be0").set(14, 8, "#4a7be0");
+        g.set(11, 8, "#ff8a3d")
+          .set(12, 7, "#ffb347")
+          .set(12, 8, "#ff8a3d")
+          .set(13, 6, "#ff8a3d")
+          .set(11, 6, "#ffb347")
+          .set(13, 8, "#4a7be0")
+          .set(14, 8, "#4a7be0");
         g.rrect(4, 23, 8, 8, C.white, 1);
         g.rect(4, 25, 8, 2, C.aqua);
         g.rect(4, 23, 8, 1, C.washShade);
@@ -98,7 +104,9 @@ function plantSprite(sprite: PlantPlacement["sprite"]): HTMLCanvasElement | null
             }
           }
         }
-        g.set(cx, cy, C.coconut).set(cx - 1, cy + 1, C.coconut).set(cx + 1, cy + 1, C.coconutHi);
+        g.set(cx, cy, C.coconut)
+          .set(cx - 1, cy + 1, C.coconut)
+          .set(cx + 1, cy + 1, C.coconutHi);
         g.rrect(9, 36, 14, 11, C.rattan, 2);
         weave(g, 9, 37, 14, 10, C.rattan, C.rattanLo);
         g.rect(9, 36, 14, 1, C.rattanHi);

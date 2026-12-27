@@ -58,7 +58,11 @@ export function saunaHut(w: number, snowy: boolean): HTMLCanvasElement {
       for (let x = cx - half; x <= cx + half; x++) g.set(x, y, (x - cx) % 3 === 0 ? C.pineLo : C.pine);
     }
     for (let y = 20; y < 41; y++) g.rect(3, y, W - 6, 1, (y - 20) % 4 === 3 ? C.pineDk : (y - 20) % 4 === 0 ? C.pineHi : C.pine);
-    for (let y = 21; y < 41; y += 4) g.set(2, y, C.pineHi).set(W - 3, y, C.pineLo).set(1, y + 1, C.pine).set(W - 2, y + 1, C.pineLo);
+    for (let y = 21; y < 41; y += 4)
+      g.set(2, y, C.pineHi)
+        .set(W - 3, y, C.pineLo)
+        .set(1, y + 1, C.pine)
+        .set(W - 2, y + 1, C.pineLo);
     // The door with a little glowing window, the handle; a window in the gable.
     g.rrect(cx - 6, 24, 12, 17, C.beam, 1);
     g.rect(cx - 5, 25, 10, 1, C.beamHi);
@@ -71,7 +75,7 @@ export function saunaHut(w: number, snowy: boolean): HTMLCanvasElement {
     g.rect(1, 41, W - 2, 3, C.beamDk);
     if (snowy) {
       for (let y = 0; y < 5; y++) {
-        const half = Math.min(cx, 6 + Math.round((y * 3) * 1.05));
+        const half = Math.min(cx, 6 + Math.round(y * 3 * 1.05));
         g.rect(cx - half, 2 + y * 3, half * 2, 2, C.snow);
       }
       g.rect(3, 19, W - 6, 1, C.snowShade);
@@ -101,7 +105,9 @@ export function skiRack(wide: boolean): HTMLCanvasElement {
     for (let i = 0; i < W / 7; i++) {
       const x = 1 + i * 7;
       const c = cols[(i * 2) % cols.length]!;
-      g.rect(x, 2, 2, 26, c).set(x, 1, c).set(x + 1, 0, c);
+      g.rect(x, 2, 2, 26, c)
+        .set(x, 1, c)
+        .set(x + 1, 0, c);
       g.vline(x, 4, 22, "#ffffff55");
       g.rect(x + 3, 3, 2, 25, cols[(i * 2 + 1) % cols.length]!).set(x + 4, 2, cols[(i * 2 + 1) % cols.length]!);
       g.rect(x + 5, 6, 1, 22, "#8d949e").set(x + 5, 5, C.iron);
@@ -206,4 +212,3 @@ export function towelGuy(frame: number, skin: string): HTMLCanvasElement {
     g.set(3, 2, OUTLINE).set(5, 2, OUTLINE);
   });
 }
-

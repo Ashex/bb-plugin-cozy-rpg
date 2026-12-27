@@ -84,7 +84,15 @@ function clayTiles(ctx: Ctx, r: Rect): void {
 }
 
 /** A woven wool rug: a knit border band, then a sparse motif ("diamonds", "bands" across, or a "medallion"). */
-function woolRug(ctx: Ctx, r: Rect, base: string, edge: string, motif: string, accent: string, kind: "diamonds" | "bands" | "medallion" | "plain" = "diamonds"): void {
+function woolRug(
+  ctx: Ctx,
+  r: Rect,
+  base: string,
+  edge: string,
+  motif: string,
+  accent: string,
+  kind: "diamonds" | "bands" | "medallion" | "plain" = "diamonds",
+): void {
   const g = new Grid(r.w, r.h);
   g.rect(0, 0, r.w, r.h, edge);
   g.rect(2, 2, r.w - 4, r.h - 4, base);
@@ -93,7 +101,11 @@ function woolRug(ctx: Ctx, r: Rect, base: string, edge: string, motif: string, a
     knitBand(g, 3, r.h - 6, r.w - 6, base, accent);
   }
   const diamond = (x: number, y: number, c: string, dot: string) => {
-    g.set(x + 2, y, c).rect(x + 1, y + 1, 3, 1, c).rect(x, y + 2, 5, 1, c).rect(x + 1, y + 3, 3, 1, c).set(x + 2, y + 4, c);
+    g.set(x + 2, y, c)
+      .rect(x + 1, y + 1, 3, 1, c)
+      .rect(x, y + 2, 5, 1, c)
+      .rect(x + 1, y + 3, 3, 1, c)
+      .set(x + 2, y + 4, c);
     g.set(x + 2, y + 2, dot);
   };
   if (kind === "diamonds") {
@@ -237,8 +249,8 @@ function deckWall(ctx: Ctx, p: CabinPlan): void {
     for (let y = w.y0; y < w.y1; y++) {
       if (open(y)) continue;
       rect(ctx, x - 1, y, 7, 1, OUTLINE);
-      const log = ((y - w.y0) % 6) < 5;
-      rect(ctx, x, y, 5, 1, log ? (((y - w.y0) % 6) < 2 ? C.beamHi : C.beam) : C.beamDk);
+      const log = (y - w.y0) % 6 < 5;
+      rect(ctx, x, y, 5, 1, log ? ((y - w.y0) % 6 < 2 ? C.beamHi : C.beam) : C.beamDk);
     }
     for (const [a, z] of w.gaps) {
       // Door frames and a snowy threshold.
@@ -272,7 +284,8 @@ function timberSegment(ctx: Ctx, sg: WallSegment, top: number): void {
   const d = sg.depth;
   const w = sg.x1 - sg.x0;
   rect(ctx, sg.x0, top, w, d - top, C.plaster);
-  for (let i = 0; i < (w * (d - top)) / 70; i++) rect(ctx, sg.x0 + Math.floor(h2(i, sg.x0) * w), top + 4 + Math.floor(h2(i, 77) * (d - top - 20)), 2, 1, C.plasterLo);
+  for (let i = 0; i < (w * (d - top)) / 70; i++)
+    rect(ctx, sg.x0 + Math.floor(h2(i, sg.x0) * w), top + 4 + Math.floor(h2(i, 77) * (d - top - 20)), 2, 1, C.plasterLo);
   // The ceiling beam and the rail over the plinth.
   rect(ctx, sg.x0, top, w, 3, C.beamDk);
   rect(ctx, sg.x0, top + 3, w, 1, C.beam);
@@ -306,7 +319,8 @@ function chimneySegment(ctx: Ctx, sg: WallSegment, p: CabinPlan, L: Layout): voi
   // The firebox: firebrick inside, sooty and arched, an iron grate.
   g.rect(bx - 2, by - 2, f.box.w + 4, f.box.h + 2, C.stoneDk);
   g.rrect(bx, by, f.box.w, f.box.h, "#3a1e18", 3);
-  for (let y = by + 3; y < by + f.box.h - 4; y += 3) for (let x = bx + 2 + (((y - by) / 3) % 2 ? 2 : 0); x < bx + f.box.w - 3; x += 5) g.rect(x, y, 4, 2, "#5a2a1e");
+  for (let y = by + 3; y < by + f.box.h - 4; y += 3)
+    for (let x = bx + 2 + (((y - by) / 3) % 2 ? 2 : 0); x < bx + f.box.w - 3; x += 5) g.rect(x, y, 4, 2, "#5a2a1e");
   g.rect(bx + 2, by, f.box.w - 4, 3, C.soot);
   g.rect(bx + 1, by + 1, f.box.w - 2, 1, "#120c0c");
   g.rect(bx + 3, by + f.box.h - 4, f.box.w - 6, 1, C.iron);
@@ -315,14 +329,22 @@ function chimneySegment(ctx: Ctx, sg: WallSegment, p: CabinPlan, L: Layout): voi
   // The mantel: a thick larch beam on stone corbels.
   const m = { ...f.mantel, y: f.mantel.y - top };
   const mx = m.x - sg.x0;
-  g.rect(mx, m.y, m.w, m.h, C.beam).rect(mx, m.y, m.w, 1, C.beamHi).rect(mx, m.y + m.h - 1, m.w, 1, C.beamDk);
+  g.rect(mx, m.y, m.w, m.h, C.beam)
+    .rect(mx, m.y, m.w, 1, C.beamHi)
+    .rect(mx, m.y + m.h - 1, m.w, 1, C.beamDk);
   g.rect(mx + 2, m.y + m.h, 4, 3, C.stoneLo).rect(mx + m.w - 6, m.y + m.h, 4, 3, C.stoneLo);
   for (let x = mx; x < mx + m.w; x++) g.set(x, m.y - 1, OUTLINE);
   // On the mantel: two candles, a copper jug, a little carved ibex.
   g.rect(mx + 4, m.y - 4, 2, 3, C.cream).set(mx + 4, m.y - 5, C.fire2);
   g.rect(mx + 8, m.y - 3, 2, 2, C.cream).set(mx + 8, m.y - 4, C.fire2);
-  g.rect(mx + m.w - 12, m.y - 4, 4, 3, C.copper).set(mx + m.w - 12, m.y - 4, C.copperHi).set(mx + m.w - 8, m.y - 3, C.copperLo);
-  g.rect(mx + m.w - 6, m.y - 2, 3, 1, C.pineDk).set(mx + m.w - 6, m.y - 1, C.pineDk).set(mx + m.w - 4, m.y - 1, C.pineDk).set(mx + m.w - 3, m.y - 3, C.pineDk).set(mx + m.w - 3, m.y - 4, C.pineDeep);
+  g.rect(mx + m.w - 12, m.y - 4, 4, 3, C.copper)
+    .set(mx + m.w - 12, m.y - 4, C.copperHi)
+    .set(mx + m.w - 8, m.y - 3, C.copperLo);
+  g.rect(mx + m.w - 6, m.y - 2, 3, 1, C.pineDk)
+    .set(mx + m.w - 6, m.y - 1, C.pineDk)
+    .set(mx + m.w - 4, m.y - 1, C.pineDk)
+    .set(mx + m.w - 3, m.y - 3, C.pineDk)
+    .set(mx + m.w - 3, m.y - 4, C.pineDeep);
   paint(ctx, g, sg.x0, top);
   ctx.fillStyle = "rgba(40,24,20,0.25)";
   ctx.fillRect(sg.x0, sg.depth, w, 3);
@@ -381,7 +403,12 @@ function wallGear(ctx: Ctx, L: Layout, p: CabinPlan): void {
       const g = new Grid(14, d - p.top - 22);
       const h = d - p.top - 22;
       if (kind === "skis") {
-        g.rect(3, 4, 2, h - 6, "#9a5a32").rect(8, 4, 2, h - 6, "#9a5a32").set(3, 3, "#9a5a32").set(4, 2, "#9a5a32").set(8, 3, "#9a5a32").set(9, 2, "#9a5a32");
+        g.rect(3, 4, 2, h - 6, "#9a5a32")
+          .rect(8, 4, 2, h - 6, "#9a5a32")
+          .set(3, 3, "#9a5a32")
+          .set(4, 2, "#9a5a32")
+          .set(8, 3, "#9a5a32")
+          .set(9, 2, "#9a5a32");
         g.rect(2, Math.floor(h / 2), 9, 2, C.iron);
         g.vline(4, 6, h - 10, "#c07a48").vline(9, 6, h - 10, "#c07a48");
       } else if (kind === "axe") {
@@ -452,7 +479,9 @@ function roomFloor(ctx: Ctx, room: Room, L: Layout): void {
     }
     case "server": {
       // The cold room: pale frosted tiles.
-      for (let y = r.y; y < r.y + r.h; y += 6) for (let x = r.x; x < r.x + r.w; x += 6) rect(ctx, x, y, Math.min(6, r.x + r.w - x), Math.min(6, r.y + r.h - y), ((x - r.x) / 6 + (y - r.y) / 6) % 2 ? "#c9dbe6" : "#d8e7f0");
+      for (let y = r.y; y < r.y + r.h; y += 6)
+        for (let x = r.x; x < r.x + r.w; x += 6)
+          rect(ctx, x, y, Math.min(6, r.x + r.w - x), Math.min(6, r.y + r.h - y), ((x - r.x) / 6 + (y - r.y) / 6) % 2 ? "#c9dbe6" : "#d8e7f0");
       for (let i = 0; i < r.w / 3; i++) rect(ctx, r.x + Math.floor(h2(i, 5) * r.w), r.y + Math.floor(h2(i, 6) * r.h), 1, 1, "#ffffff");
       rect(ctx, r.x, r.y + r.h - 2, r.w, 2, C.iceDk);
       break;
@@ -625,14 +654,19 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
     g.rect(0, 0, w + 6, 3, F).rect(0, 0, w + 6, 1, C.beamHi);
     g.rect(0, 0, 3, h + 4, F).rect(w + 3, 0, 3, h + 4, F);
     g.vline(1, 1, h + 3, C.beamHi);
-    g.rect(0, h + 3, w + 6, 3, C.pine).rect(0, h + 3, w + 6, 1, C.pineHi).rect(0, h + 5, w + 6, 1, C.pineDk);
+    g.rect(0, h + 3, w + 6, 3, C.pine)
+      .rect(0, h + 3, w + 6, 1, C.pineHi)
+      .rect(0, h + 5, w + 6, 1, C.pineDk);
     const ty = Math.round(h * 0.28) + 2;
     g.rect(3, ty, w, 1, F);
     g.rect(3 + Math.floor(w / 2), ty, 1, h + 3 - ty, F);
     g.outline(OUTLINE);
     for (let j = 3; j < h + 3; j++) for (let i = 3; i < w + 3; i++) if (j !== ty && i !== 3 + Math.floor(w / 2)) g.set(i, j, null);
     // Little wool curtains tied back at the sides.
-    for (const [cx, dir] of [[3, 1], [w + 2, -1]] as const) {
+    for (const [cx, dir] of [
+      [3, 1],
+      [w + 2, -1],
+    ] as const) {
       for (let j = 3; j < h + 1; j++) {
         const k = j < ty + 4 ? 2 : j < h - 6 ? 1 : 2;
         for (let i = 0; i < k; i++) g.set(cx + i * dir, j, j % 4 === 0 ? C.redLo : C.red);
@@ -650,7 +684,13 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
     g.rect(3, 3, w, h, "#c69863");
     for (let i = 0; i < 300; i++) g.set(3 + ((i * 37) % w), 3 + ((i * 53 + (i >> 3)) % h), i % 3 ? "#b6895a" : "#d6a874");
     // Pegs in the corners.
-    for (const [px, py] of [[1, 1], [w + 3, 1], [1, h + 3], [w + 3, h + 3]] as const) g.rect(px, py, 2, 2, C.pineHi);
+    for (const [px, py] of [
+      [1, 1],
+      [w + 3, 1],
+      [1, h + 3],
+      [w + 3, h + 3],
+    ] as const)
+      g.rect(px, py, 2, 2, C.pineHi);
     g.outline(OUTLINE);
     paint(ctx, g, x - 3, y - 3);
   },
@@ -688,7 +728,10 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
     g.rect(7, 13, d.w - 6, 7, C.beamDk).rect(8, 14, d.w - 8, 5, "#cfe6f5");
     g.set(10, 15, "#ffffff");
     const hx = Math.floor(d.w / 2) + 3;
-    g.set(hx - 1, 25, C.beamDk).set(hx + 1, 25, C.beamDk).rect(hx - 1, 26, 3, 1, C.beamDk).set(hx, 27, C.beamDk);
+    g.set(hx - 1, 25, C.beamDk)
+      .set(hx + 1, 25, C.beamDk)
+      .rect(hx - 1, 26, 3, 1, C.beamDk)
+      .set(hx, 27, C.beamDk);
     g.rect(d.w, 29, 2, 3, C.brass);
     g.outline(OUTLINE);
     paint(ctx, g, d.x - 4, d.y - 3);
@@ -703,7 +746,10 @@ export const BACKGROUND: Partial<BackgroundSteps> = {
     g.rect(1, 1, n.w, n.h, "#f6e8b8");
     g.rect(1, 1, n.w, 2, "#e8d08a");
     const qx = Math.floor(n.w / 2) - 1;
-    g.rect(qx, 4, 3, 1, C.beamDk).set(qx + 2, 5, C.beamDk).set(qx + 1, 6, C.beamDk).set(qx + 1, 8, C.beamDk);
+    g.rect(qx, 4, 3, 1, C.beamDk)
+      .set(qx + 2, 5, C.beamDk)
+      .set(qx + 1, 6, C.beamDk)
+      .set(qx + 1, 8, C.beamDk);
     g.outline(OUTLINE);
     paint(ctx, g, n.x - 1, n.y - 1);
     rect(ctx, n.x + Math.floor(n.w / 2), n.y, 2, 2, C.red);

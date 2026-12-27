@@ -272,13 +272,7 @@ export const CRYSTALS: Record<CrystalTone, CrystalRamp> = {
 };
 
 /** Build and cache a 2× (32-bit) Grid sprite from logical dimensions `lw × lh`. */
-export function sprite2x(
-  key: string,
-  lw: number,
-  lh: number,
-  draw: (g: Grid, w: number, h: number) => void,
-  outline = true,
-): HTMLCanvasElement {
+export function sprite2x(key: string, lw: number, lh: number, draw: (g: Grid, w: number, h: number) => void, outline = true): HTMLCanvasElement {
   return cached(`guild|2x|${key}`, () => {
     const w = Math.max(1, Math.round(lw * RES));
     const h = Math.max(1, Math.round(lh * RES));
@@ -293,12 +287,7 @@ export function sprite2x(
  * Build and cache a 2× (32-bit) Grid sprite matching a classic sprite's logical
  * footprint (`classic().width × classic().height` at native scale).
  */
-export function sized2x(
-  key: string,
-  classic: () => HTMLCanvasElement,
-  draw: (g: Grid, w: number, h: number) => void,
-  outline = true,
-): HTMLCanvasElement {
+export function sized2x(key: string, classic: () => HTMLCanvasElement, draw: (g: Grid, w: number, h: number) => void, outline = true): HTMLCanvasElement {
   return cached(`guild|2x|${key}`, () => {
     const ref = classic();
     const k = resOf(ref);
@@ -317,16 +306,7 @@ export function h2(a: number, b: number): number {
 }
 
 /** Crisp 32-bit bevelled rectangle: base fill with 1px top/left highlight and bottom/right shade. */
-export function bevelRect(
-  g: Grid,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  base: string,
-  hi: string,
-  lo: string,
-): void {
+export function bevelRect(g: Grid, x: number, y: number, w: number, h: number, base: string, hi: string, lo: string): void {
   const rx = Math.round(x);
   const ry = Math.round(y);
   const rw = Math.round(w);
@@ -342,15 +322,7 @@ export function bevelRect(
 }
 
 /** Subtle 16/32-bit 1px checkerboard dither rectangle alternating `a` and `b`. */
-export function ditherRect(
-  g: Grid,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  a: string,
-  b: string,
-): void {
+export function ditherRect(g: Grid, x: number, y: number, w: number, h: number, a: string, b: string): void {
   const rx = Math.round(x);
   const ry = Math.round(y);
   const rw = Math.round(w);
@@ -367,17 +339,7 @@ export function ditherRect(
  * `(rx, ry)`: lit upper-left bevel (`hi`), mid body (`mid`), shadowed lower-right
  * bevel (`lo`), and a crisp specular ridge spark (`glint`).
  */
-export function crystalShard(
-  g: Grid,
-  cx: number,
-  cy: number,
-  rx: number,
-  ry: number,
-  hi: string,
-  mid: string,
-  lo: string,
-  glint?: string,
-): void {
+export function crystalShard(g: Grid, cx: number, cy: number, rx: number, ry: number, hi: string, mid: string, lo: string, glint?: string): void {
   if (rx <= 0 || ry <= 0) return;
   const spec = glint ?? mix(hi, "#ffffff", 0.55);
   const y0 = Math.floor(cy - ry);

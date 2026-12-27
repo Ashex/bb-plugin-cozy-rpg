@@ -109,7 +109,11 @@ function rug(ctx: CanvasRenderingContext2D, r: Rect, field: string, border: stri
   for (let y = 4; y < r.h - 4; y += 3) g.set(4, y, motif).set(r.w - 5, y + 1, motif);
   for (let y = 9; y < r.h - 8; y += 8) {
     for (let x = 10 + ((y / 8) % 2 ? 4 : 0); x < r.w - 9; x += 8) {
-      g.set(x, y - 1, motif).set(x - 1, y, motif).set(x + 1, y, motif).set(x, y + 1, motif).set(x, y, C.cream);
+      g.set(x, y - 1, motif)
+        .set(x - 1, y, motif)
+        .set(x + 1, y, motif)
+        .set(x, y + 1, motif)
+        .set(x, y, C.cream);
     }
   }
   for (let y = 1; y < r.h - 1; y += 2) g.set(0, y, C.cream).set(r.w - 1, y, C.cream);
@@ -187,7 +191,7 @@ function piazzaFloor(ctx: CanvasRenderingContext2D, plan: CafePlan): void {
   const P = plan.piazza!;
   pixels(ctx, P, (x, y) => {
     // Fans of small setts.
-    const fx = ((x % 16) + 16) % 16 - 8;
+    const fx = (((x % 16) + 16) % 16) - 8;
     const fy = ((y % 12) + 12) % 12;
     const r = Math.round(Math.hypot(fx, fy));
     if (r % 3 === 2) return "#9c958a";
@@ -286,7 +290,11 @@ function trailing(ctx: CanvasRenderingContext2D, x: number, y: number, len: numb
   rect(ctx, x + 1, y + 1, 5, 1, "#de9068");
   rect(ctx, x - 1, y - 2, 9, 3, C.leaf);
   rect(ctx, x + 1, y - 3, 3, 1, C.leafHi);
-  for (const [dx, l] of [[0, len], [4, len - 4], [7, len - 2]] as const) {
+  for (const [dx, l] of [
+    [0, len],
+    [4, len - 4],
+    [7, len - 2],
+  ] as const) {
     for (let k = 0; k < l; k++) {
       const vx = x + dx + (((k + seed) >> 2) % 2 ? 1 : 0);
       rect(ctx, vx, y + 4 + k, 1, 1, k % 3 === 0 ? C.leafHi : C.leaf);
@@ -322,7 +330,9 @@ function fireplace(ctx: CanvasRenderingContext2D, f: Rect, d: number): void {
   brickInto(g, 0, 0, f.w + 12, d, f.x, 9, true);
   const fx = 6;
   const fy = f.y;
-  g.rect(fx - 4, fy - 4, f.w + 8, 4, C.oakHi).hline(fx - 4, fy - 4, f.w + 8, "#d9a46e").hline(fx - 4, fy - 1, f.w + 8, C.oakDk);
+  g.rect(fx - 4, fy - 4, f.w + 8, 4, C.oakHi)
+    .hline(fx - 4, fy - 4, f.w + 8, "#d9a46e")
+    .hline(fx - 4, fy - 1, f.w + 8, C.oakDk);
   g.rect(fx + 2, fy, f.w - 4, d - fy, "#9a958c").rect(fx + 2, fy, f.w - 4, 1, "#b5b0a6");
   g.rect(fx + 8, fy + 6, f.w - 16, d - fy - 8, "#1b1416").rect(fx + 8, fy + 6, f.w - 16, 2, "#2a2024");
   for (let y = fy + 9; y < d - 4; y += 3) for (let xx = fx + 10 + (y % 2 ? 2 : 0); xx < fx + f.w - 10; xx += 5) g.set(xx, y, "#3a2622");
@@ -383,7 +393,10 @@ function mezzanine(ctx: CanvasRenderingContext2D, plan: CafePlan, L: Layout): vo
   // The riser: walnut panels.
   const g = new Grid(x1 - x0, 16);
   g.rect(0, 0, x1 - x0, 16, C.walnut);
-  for (let x = 2; x + 20 < x1 - x0; x += 24) g.rect(x, 4, 20, 9, C.walnutLo).rect(x + 1, 5, 18, 7, C.walnut).hline(x + 1, 5, 18, C.walnutHi);
+  for (let x = 2; x + 20 < x1 - x0; x += 24)
+    g.rect(x, 4, 20, 9, C.walnutLo)
+      .rect(x + 1, 5, 18, 7, C.walnut)
+      .hline(x + 1, 5, 18, C.walnutHi);
   g.hline(0, 15, x1 - x0, C.walnutDk);
   paint(ctx, g, x0, e);
   // Sockets over the wall counter.
@@ -401,7 +414,10 @@ function mezzanine(ctx: CanvasRenderingContext2D, plan: CafePlan, L: Layout): vo
     if (Math.abs(x - st.x) <= 13) continue;
     if ((x - x0) % 5 === 0) rect(ctx, x, e - 6, 1, 7, C.walnutDk);
   }
-  for (const [a, b] of [[x0, st.x - 13], [st.x + 14, x1]] as const) {
+  for (const [a, b] of [
+    [x0, st.x - 13],
+    [st.x + 14, x1],
+  ] as const) {
     if (b <= a) continue;
     rect(ctx, a, e - 8, b - a, 3, OUTLINE);
     rect(ctx, a, e - 8, b - a, 2, C.walnutHi);
@@ -463,7 +479,7 @@ function facade(ctx: CanvasRenderingContext2D, plan: CafePlan, L: Layout): void 
   }
   spans.push([from, x1 - 4]);
   for (const [a, b] of spans) {
-    for (let wx = a; wx + 30 <= b; ) {
+    for (let wx = a; wx + 30 <= b;) {
       const ww = Math.min(60, b - wx);
       if (ww < 30) break;
       const lx = wx - x;
@@ -474,8 +490,11 @@ function facade(ctx: CanvasRenderingContext2D, plan: CafePlan, L: Layout): void 
       g.rect(lx + 2, 15, ww - 4, 2, "#5a5462");
       for (let i = 0; i < 3; i++) g.set(lx + 5 + i * 9, wb - 4 - i * 2, "#6e6878").set(lx + 6 + i * 9, wb - 5 - i * 2, "#6e6878");
       g.vline(lx + Math.floor(ww / 2), 15, wb - 17, C.green);
-      g.rect(lx + 1, wb, ww - 2, 4, C.terra).hline(lx + 1, wb, ww - 2, "#de9068").hline(lx + 1, wb + 3, ww - 2, C.terraLo);
-      for (let i = 2; i < ww - 2; i += 3) g.set(lx + i, wb - 1, i % 2 ? C.leaf : C.leafHi).set(lx + i, wb - 2, i % 6 === 2 ? "#e5484d" : i % 6 === 5 ? C.chalkPink : C.leaf);
+      g.rect(lx + 1, wb, ww - 2, 4, C.terra)
+        .hline(lx + 1, wb, ww - 2, "#de9068")
+        .hline(lx + 1, wb + 3, ww - 2, C.terraLo);
+      for (let i = 2; i < ww - 2; i += 3)
+        g.set(lx + i, wb - 1, i % 2 ? C.leaf : C.leafHi).set(lx + i, wb - 2, i % 6 === 2 ? "#e5484d" : i % 6 === 5 ? C.chalkPink : C.leaf);
       wx += ww + 8;
     }
   }
@@ -537,14 +556,19 @@ function menuBoard(ctx: CanvasRenderingContext2D, m: Rect, i: number): void {
 function backCounter(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
   const g = new Grid(w, h);
   g.rect(0, 6, w, h - 6, C.walnut).hline(0, 6, w, C.walnutHi);
-  for (let xx = 3; xx + 14 < w; xx += 18) g.rect(xx, 9, 14, h - 12, C.walnutLo).rect(xx + 1, 10, 12, h - 14, C.walnut).set(xx + 7, 12, C.brass);
+  for (let xx = 3; xx + 14 < w; xx += 18)
+    g.rect(xx, 9, 14, h - 12, C.walnutLo)
+      .rect(xx + 1, 10, 12, h - 14, C.walnut)
+      .set(xx + 7, 12, C.brass);
   g.rect(0, 2, w, 5, C.marble).hline(0, 2, w, C.marbleHi).hline(0, 6, w, C.marbleLo);
   // Things on it.
   for (let xx = 6, i = 0; xx < w - 10; i++) {
     const k = h2(i, 21);
     if (k < 0.3) {
       // Milk jugs (steel).
-      g.rect(xx, -2 + 4, 4, 4, C.chromeLo).rect(xx, 0 + 2, 4, 1, C.chromeHi).set(xx + 4, 3, C.chromeLo);
+      g.rect(xx, -2 + 4, 4, 4, C.chromeLo)
+        .rect(xx, 0 + 2, 4, 1, C.chromeHi)
+        .set(xx + 4, 3, C.chromeLo);
       xx += 8;
     } else if (k < 0.5) {
       // A stack of to-go cups.
@@ -699,7 +723,10 @@ function legend(ctx: CanvasRenderingContext2D, n: Rect): void {
   g.rect(1, 1, n.w, 2, C.chalkYellow);
   for (let x = 1; x < n.w + 1; x += 2) g.set(x, n.h, C.paperLo);
   const qx = Math.floor(n.w / 2) - 1;
-  g.rect(qx, 4, 3, 1, C.walnutDk).set(qx + 2, 5, C.walnutDk).set(qx + 1, 6, C.walnutDk).set(qx + 1, 8, C.walnutDk);
+  g.rect(qx, 4, 3, 1, C.walnutDk)
+    .set(qx + 2, 5, C.walnutDk)
+    .set(qx + 1, 6, C.walnutDk)
+    .set(qx + 1, 8, C.walnutDk);
   g.outline(OUTLINE);
   paint(ctx, g, n.x - 1, n.y - 1);
   rect(ctx, n.x + Math.floor(n.w / 2), n.y, 2, 2, C.copper);

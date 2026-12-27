@@ -143,7 +143,12 @@ function deckFloor(ctx: CanvasRenderingContext2D, L: Layout, plan: LairPlan): vo
         y += rnd() < 0.4 ? (rnd() < 0.5 ? 1 : -1) : 0;
       }
     }
-    for (const [bx, by] of [[4, r.y + r.h - 16], [r.w - 22, r.y + 4], [r.w - 18, r.y + r.h - 14]] as const) boulder(ctx, bx, by);
+    for (const [bx, by] of [
+      [4, r.y + r.h - 16],
+      [r.w - 22, r.y + 4],
+      [r.w - 18, r.y + r.h - 14],
+    ] as const)
+      boulder(ctx, bx, by);
     rect(ctx, 0, r.y, r.w, 1, "#6b6366");
   } else if (plan.variant === "tall") {
     // The concourse: a steel deck in plates, a painted border.
@@ -164,7 +169,8 @@ function deckFloor(ctx: CanvasRenderingContext2D, L: Layout, plan: LairPlan): vo
       [r.x, r.y + r.h - 1, r.w, 1],
       [r.x, r.y, 1, r.h],
       [r.x + r.w - 1, r.y, 1, r.h],
-    ] as const) rect(ctx, x, y, w, h, C.hazard);
+    ] as const)
+      rect(ctx, x, y, w, h, C.hazard);
   }
   hatchClosed(ctx, plan.hatch);
 }
@@ -185,7 +191,13 @@ function hatchClosed(ctx: CanvasRenderingContext2D, h: Rect): void {
   g.rect(2, 2, h.w, h.h, C.steelLo);
   g.rect(2, 2, h.w, 1, C.steelHi);
   g.rect(2 + Math.floor(h.w / 2), 2, 1, h.h, C.steelDk);
-  for (const [x, y] of [[4, 4], [h.w - 1, 4], [4, h.h - 1], [h.w - 1, h.h - 1]] as const) g.set(x, y, C.rivet);
+  for (const [x, y] of [
+    [4, 4],
+    [h.w - 1, 4],
+    [4, h.h - 1],
+    [h.w - 1, h.h - 1],
+  ] as const)
+    g.set(x, y, C.rivet);
   // A recessed ring pull on each leaf.
   g.set(Math.floor(h.w / 2) - 3, Math.floor(h.h / 2) + 2, C.steelDk).set(Math.floor(h.w / 2) + 5, Math.floor(h.h / 2) + 2, C.steelDk);
   paint(ctx, g, h.x - 2, h.y - 2);
@@ -250,7 +262,10 @@ function rug(ctx: CanvasRenderingContext2D, r: Rect, edge: string, base: string,
   const g = new Grid(r.w, r.h);
   g.rrect(0, 0, r.w, r.h, edge, round);
   g.rrect(2, 2, r.w - 4, r.h - 4, base, Math.max(1, round - 1));
-  g.rect(4, 4, r.w - 8, 1, line).rect(4, r.h - 5, r.w - 8, 1, line).rect(4, 4, 1, r.h - 8, line).rect(r.w - 5, 4, 1, r.h - 8, line);
+  g.rect(4, 4, r.w - 8, 1, line)
+    .rect(4, r.h - 5, r.w - 8, 1, line)
+    .rect(4, 4, 1, r.h - 8, line)
+    .rect(r.w - 5, 4, 1, r.h - 8, line);
   for (let y = 7; y < r.h - 7; y += 3) for (let x = 7 + ((y / 3) % 2 ? 2 : 0); x < r.w - 7; x += 4) g.set(x, y, fleck);
   paint(ctx, g, r.x, r.y);
 }
@@ -263,7 +278,8 @@ function roomFloor(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
       rect(ctx, r.x, r.y, r.w, r.h, "#2c3448");
       for (let y = r.y + 2; y < r.y + r.h; y += 4) for (let x = r.x + ((y / 4) % 2 ? 2 : 0); x < r.x + r.w; x += 4) rect(ctx, x, y, 1, 1, "#343d53");
       const table = L.props.find((p) => p.kind === "meeting-table" && p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h);
-      if (table) rug(ctx, { x: table.x - 12, y: table.y - 18, w: 92, h: Math.min(78, r.y + r.h - (table.y - 18) - 4) }, C.brassLo, "#3a2a40", C.brass, "#4a3650", 2);
+      if (table)
+        rug(ctx, { x: table.x - 12, y: table.y - 18, w: 92, h: Math.min(78, r.y + r.h - (table.y - 18) - 4) }, C.brassLo, "#3a2a40", C.brass, "#4a3650", 2);
       break;
     }
     case "boss": {
@@ -288,7 +304,8 @@ function roomFloor(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
     case "server": {
       // The reactor room: grating over a cold blue glow.
       rect(ctx, r.x, r.y, r.w, r.h, "#14262c");
-      for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (x % 3 === 0 || y % 3 === 0) rect(ctx, x, y, 1, 1, (x + y) % 5 ? "#39444c" : "#48545d");
+      for (let y = r.y; y < r.y + r.h; y++)
+        for (let x = r.x; x < r.x + r.w; x++) if (x % 3 === 0 || y % 3 === 0) rect(ctx, x, y, 1, 1, (x + y) % 5 ? "#39444c" : "#48545d");
       rect(ctx, r.x, r.y + r.h - 2, r.w, 1, "#7cf0d0");
       rect(ctx, r.x, r.y + r.h - 1, r.w, 1, "#2e8a7a");
       break;
@@ -344,7 +361,7 @@ function roomWalls(ctx: CanvasRenderingContext2D, room: Room, L: Layout): void {
     for (let y = top + 6; y < r.y + r.h; y += 14) rect(ctx, x + 1, y, 1, 1, frameHi);
   }
   if (!atWall) {
-    const gap = room.doorSide === "top" ? room.doorX ?? -1 : -1;
+    const gap = room.doorSide === "top" ? (room.doorX ?? -1) : -1;
     for (let x = r.x - 2; x < r.x + r.w + 1; x++) {
       if (gap >= 0 && x >= gap - 9 && x < gap + 9) continue;
       rect(ctx, x, r.y - 8, 1, 1, OUTLINE);
@@ -460,7 +477,13 @@ function worldMap(ctx: CanvasRenderingContext2D, m: Rect): void {
   g.rect(0, 0, m.w + 6, m.h + 6, C.steelDk);
   g.rect(1, 1, m.w + 4, 1, C.steelHi);
   g.rect(1, m.h + 4, m.w + 4, 1, C.ink);
-  for (const [x, y] of [[1, 1], [m.w + 4, 1], [1, m.h + 4], [m.w + 4, m.h + 4]] as const) g.set(x, y, C.rivet);
+  for (const [x, y] of [
+    [1, 1],
+    [m.w + 4, 1],
+    [1, m.h + 4],
+    [m.w + 4, m.h + 4],
+  ] as const)
+    g.set(x, y, C.rivet);
   g.outline(OUTLINE);
   paint(ctx, g, m.x - 3, m.y - 3);
   rect(ctx, m.x, m.y, m.w, m.h, C.screen);
@@ -510,7 +533,7 @@ function tapeComputer(ctx: CanvasRenderingContext2D, t: Rect): void {
   g.rect(3, 4, t.w - 6, 16, "#3a3438");
   // Buttons and lamps below.
   g.rect(2, 24, t.w - 4, 6, C.ink);
-  for (let x = 3; x < t.w - 3; x += 3) g.set(x, 26, [C.glowRed, C.glowAmber, C.glowGreen, C.white][(x / 3) % 4 | 0]!);
+  for (let x = 3; x < t.w - 3; x += 3) g.set(x, 26, [C.glowRed, C.glowAmber, C.glowGreen, C.white][((x / 3) % 4) | 0]!);
   g.rect(3, 32, t.w - 6, 2, C.creamLo);
   g.rect(3, 36, t.w - 6, 1, C.creamLo);
   g.rect(3, 39, t.w - 6, 1, C.creamLo);
@@ -572,7 +595,13 @@ function pinboard(ctx: CanvasRenderingContext2D, r: Rect): void {
   g.rect(1, h, w, 1, C.steelDk);
   g.rect(3, 3, w - 4, h - 4, "#a7784a");
   for (let i = 0; i < (w * h) / 4; i++) g.set(3 + ((i * 37) % (w - 4)), 3 + ((i * 53 + (i >> 3)) % (h - 4)), i % 3 ? "#9a6c40" : "#b88a58");
-  for (const [px, py] of [[2, 2], [w - 1, 2], [2, h - 1], [w - 1, h - 1]] as const) g.set(px, py, C.rivet);
+  for (const [px, py] of [
+    [2, 2],
+    [w - 1, 2],
+    [2, h - 1],
+    [w - 1, h - 1],
+  ] as const)
+    g.set(px, py, C.rivet);
   g.outline(OUTLINE);
   paint(ctx, g, x - 1, y - 1);
 }
@@ -626,7 +655,10 @@ function legend(ctx: CanvasRenderingContext2D, n: Rect): void {
   g.rect(1, 1, n.w, n.h, "#fbf3c4");
   g.rect(1, 1, n.w, 2, "#f1e39a");
   const qx = Math.floor(n.w / 2) - 1;
-  g.rect(qx, 4, 3, 1, "#3a3a40").set(qx + 2, 5, "#3a3a40").set(qx + 1, 6, "#3a3a40").set(qx + 1, 8, "#3a3a40");
+  g.rect(qx, 4, 3, 1, "#3a3a40")
+    .set(qx + 2, 5, "#3a3a40")
+    .set(qx + 1, 6, "#3a3a40")
+    .set(qx + 1, 8, "#3a3a40");
   g.outline(OUTLINE);
   paint(ctx, g, n.x - 1, n.y - 1);
   rect(ctx, n.x + Math.floor(n.w / 2), n.y, 2, 2, C.velvet);

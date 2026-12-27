@@ -175,7 +175,12 @@ function buildMudroom(b: Builder, r: Rect, hallY: number, aisleX: number, below:
       y,
       facing: "front",
       pose: "sit-front",
-      path: [{ x: aisleX, y: hallY, c: true }, { x: aisleX, y: lane }, { x, y: lane }, { x, y }],
+      path: [
+        { x: aisleX, y: hallY, c: true },
+        { x: aisleX, y: lane },
+        { x, y: lane },
+        { x, y },
+      ],
       activity: "waiting for you",
       lift: 3,
     });
@@ -213,7 +218,17 @@ function utilitiesAt(b: Builder, x: number, baseY: number, approach: Point[]): v
   b.poke("printer", "printer", { x: x + 22, y: baseY - 26, w: 30, h: 26 });
   b.prop("bin", "bin", x + 54, baseY - 14, baseY + 1);
   b.poke("bin", "bin", { x: x + 54, y: baseY - 14, w: 16, h: 16 });
-  b.spot({ id: "cooler", kind: "cooler", group: "break", x: x + 8, y: baseY + 4, facing: "back", pose: "cup", path: [...approach, { x: x + 8, y: baseY + 4 }], activity: "chatting at the water cooler" });
+  b.spot({
+    id: "cooler",
+    kind: "cooler",
+    group: "break",
+    x: x + 8,
+    y: baseY + 4,
+    facing: "back",
+    pose: "cup",
+    path: [...approach, { x: x + 8, y: baseY + 4 }],
+    activity: "chatting at the water cooler",
+  });
 }
 
 /**
@@ -236,7 +251,12 @@ function buildStudy(b: Builder, r: Rect, hallY: number, plan: CabinPlan): Layout
   const doorX = r.x + 16;
   b.rooms.push({ kind: "boss", rect: r, walls: "wood", doorX, doorSide: "top" });
   const deskW = 60;
-  const desk: Rect = { x: r.x + clamp(Math.round(r.w * 0.2), 30, Math.round((r.w - deskW) / 2) + 8), y: r.y + Math.min(30, Math.round(r.h * 0.26)), w: deskW, h: 26 };
+  const desk: Rect = {
+    x: r.x + clamp(Math.round(r.w * 0.2), 30, Math.round((r.w - deskW) / 2) + 8),
+    y: r.y + Math.min(30, Math.round(r.h * 0.26)),
+    w: deskW,
+    h: 26,
+  };
   const seat = { x: desk.x + deskW / 2, y: desk.y + 4 };
   b.prop("boss-chair", "boss-chair", seat.x - 10, desk.y - 22, desk.y - 1);
   b.prop("boss-desk", "boss-desk", desk.x, desk.y, desk.y + 22, deskW);
@@ -256,7 +276,15 @@ function buildStudy(b: Builder, r: Rect, hallY: number, plan: CabinPlan): Layout
       y: guestY,
       facing: "back",
       pose: "sit-back",
-      path: [{ x: doorX, y: hallY, c: true }, { x: doorX, y: r.y - 3 }, { x: doorX, y: r.y + 2 }, { x: side, y: r.y + 2 }, { x: side, y: lane }, { x, y: lane }, { x, y: guestY }],
+      path: [
+        { x: doorX, y: hallY, c: true },
+        { x: doorX, y: r.y - 3 },
+        { x: doorX, y: r.y + 2 },
+        { x: side, y: r.y + 2 },
+        { x: side, y: lane },
+        { x, y: lane },
+        { x, y: guestY },
+      ],
       activity: "going over a draft with you",
     });
     b.prop(`guest-chair-${i}`, "guest-chair", x - 8, guestY - 14, guestY + 2);
@@ -300,7 +328,17 @@ function kitchenArcade(b: Builder, k: Rect, acc: Access, bottom: number): void {
 /** Deck chairs on the deck: nappers under wool blankets. */
 function deckChair(b: Builder, plan: CabinPlan, i: number, x: number, y: number, acc: Access, laneY: number): void {
   plan.chairs.push({ x, y });
-  b.spot({ id: `deckchair-${i}`, kind: "bench", group: "nap", x, y, facing: "front", pose: "nap", path: via(acc, laneY, x, y), activity: "dozing in a deck chair" });
+  b.spot({
+    id: `deckchair-${i}`,
+    kind: "bench",
+    group: "nap",
+    x,
+    y,
+    facing: "front",
+    pose: "nap",
+    path: via(acc, laneY, x, y),
+    activity: "dozing in a deck chair",
+  });
 }
 
 /** Windows along a stretch of wall, avoiding fixtures: as wide as they fit, 8 px posts between. */
@@ -308,7 +346,16 @@ function windowsIn(x0: number, x1: number, y: number, h: number, avoid: [number,
   const out: Rect[] = [];
   let runs: [number, number][] = [[x0 + 6, x1 - 6]];
   for (const [a, z] of avoid) {
-    runs = runs.flatMap(([s, e]) => (z <= s || a >= e ? [[s, e] as [number, number]] : ([[s, a - 4], [z + 4, e]] as [number, number][]).filter(([p, q]) => q - p >= 34)));
+    runs = runs.flatMap(([s, e]) =>
+      z <= s || a >= e
+        ? [[s, e] as [number, number]]
+        : (
+            [
+              [s, a - 4],
+              [z + 4, e],
+            ] as [number, number][]
+          ).filter(([p, q]) => q - p >= 34),
+    );
   }
   for (const [s, e] of runs) {
     const len = e - s;
@@ -321,7 +368,12 @@ function windowsIn(x0: number, x1: number, y: number, h: number, avoid: [number,
 }
 
 /** The chimney's geometry for a TV of tvW at the center x, the wall's top at `top`; the wall there is DC deep. */
-function chimneyAt(cx: number, tvW: number, tvH: number, top = 0): { DC: number; chimney: Rect; wallTv: Rect; box: Rect; mantel: Rect; hearth: Rect; woodpile: Rect } {
+function chimneyAt(
+  cx: number,
+  tvW: number,
+  tvH: number,
+  top = 0,
+): { DC: number; chimney: Rect; wallTv: Rect; box: Rect; mantel: Rect; hearth: Rect; woodpile: Rect } {
   const DC = top + tvH + 36;
   const cw = tvW + 40;
   const x0 = Math.round(cx - cw / 2);
@@ -381,8 +433,16 @@ function cutDoors(L: Layout, plan: CabinPlan): void {
   const vertical = w.x0 === w.x1;
   const segs: [Point, Point][] = [];
   for (const s of L.spots) for (let i = 1; i < s.path.length; i++) segs.push([s.path[i - 1]!, s.path[i]!]);
-  for (const hy of L.net.halls) segs.push([{ x: 0, y: hy }, { x: L.W, y: hy }]);
-  for (const ax of L.net.aisles) segs.push([{ x: ax, y: 0 }, { x: ax, y: L.H }]);
+  for (const hy of L.net.halls)
+    segs.push([
+      { x: 0, y: hy },
+      { x: L.W, y: hy },
+    ]);
+  for (const ax of L.net.aisles)
+    segs.push([
+      { x: ax, y: 0 },
+      { x: ax, y: L.H },
+    ]);
   for (const [a, z] of segs) {
     if (vertical) {
       if (a.y !== z.y || a.y < w.y0 || a.y > w.y1) continue;
@@ -574,8 +634,16 @@ function walkHome(p: CabinPlan, from: Point, hall: number): Point[] {
   const mid = (g: [number, number]) => Math.round((g[0] + g[1]) / 2);
   const at = vertical ? from.y : from.x;
   const g = w.gaps.reduce((b, q) => (Math.abs(mid(q) - at) < Math.abs(mid(b) - at) ? q : b));
-  if (vertical) return [{ x: from.x, y: mid(g) }, { x: w.x0 + 2, y: mid(g) }];
-  return [{ x: from.x, y: hall }, { x: mid(g), y: hall }, { x: mid(g), y: w.y0 + 2 }];
+  if (vertical)
+    return [
+      { x: from.x, y: mid(g) },
+      { x: w.x0 + 2, y: mid(g) },
+    ];
+  return [
+    { x: from.x, y: hall },
+    { x: mid(g), y: hall },
+    { x: mid(g), y: w.y0 + 2 },
+  ];
 }
 
 function widePlan(W: number, H: number, threads: number): Layout {
@@ -880,7 +948,10 @@ function widePlan(W: number, H: number, threads: number): Layout {
   });
   dressWall(L, plan, segments, a1, D);
   // The guard's rounds: the lodge's hallway, and the deck.
-  L.patrol = [{ x: X0 + 6, y: hy, c: true }, { x: XI - 8, y: hy, c: true }];
+  L.patrol = [
+    { x: X0 + 6, y: hy, c: true },
+    { x: XI - 8, y: hy, c: true },
+  ];
   if (plan.deck && plan.deckSide === "east") L.patrol.push({ x: plan.deck.x + plan.deck.w - 10, y: hy, c: true });
   if (front) L.patrol.push({ x: XI - 12, y: halls[1]!, c: true }, { x: ML + 12, y: halls[1]!, c: true });
   cutDoors(L, plan);
@@ -901,7 +972,16 @@ function widePlan(W: number, H: number, threads: number): Layout {
   // Then the rocks and pines, round everything (the stumps out in the snow too).
   keep.push(...plan.nooks.map((n) => ({ x: n.x - 10, y: n.y - 24, w: 20, h: 28 })));
   const streamBand = t.stream ? [{ x: Math.round(ML * 0.25) - 4, y: 0, w: Math.round(ML * 0.4) + 8, h: H }] : [];
-  scatter(t, [{ x: 2, y: hillTop + 4, w: ML - 6, h: hillBottom - hillTop - 6 }, ...(east ? [{ x: W - B + 2, y: D + 4, w: B - 4, h: H - D - 8 }] : [{ x: XI + 4, y: hillTop + 4, w: W - XI - 6, h: hillBottom - hillTop - 6 }]), ...(front ? [{ x: 2, y: yardTop + 6, w: W - 4, h: yardH - 8 }] : [])], [...keep, ...streamBand], W * 31 + H);
+  scatter(
+    t,
+    [
+      { x: 2, y: hillTop + 4, w: ML - 6, h: hillBottom - hillTop - 6 },
+      ...(east ? [{ x: W - B + 2, y: D + 4, w: B - 4, h: H - D - 8 }] : [{ x: XI + 4, y: hillTop + 4, w: W - XI - 6, h: hillBottom - hillTop - 6 }]),
+      ...(front ? [{ x: 2, y: yardTop + 6, w: W - 4, h: yardH - 8 }] : []),
+    ],
+    [...keep, ...streamBand],
+    W * 31 + H,
+  );
 
   L.themeData = plan;
   L.walls = wallsOf(plan);
@@ -910,27 +990,51 @@ function widePlan(W: number, H: number, threads: number): Layout {
 }
 
 /** Where the busy ones squeeze in, in the order they fill. */
-function cabinZones(L: Layout, plan: CabinPlan, r: { great: Rect; mud: Rect; kitchen: Rect; library: Rect | null; hall: number; a1: number; a2: number }): Zone[] {
+function cabinZones(
+  L: Layout,
+  plan: CabinPlan,
+  r: { great: Rect; mud: Rect; kitchen: Rect; library: Rect | null; hall: number; a1: number; a2: number },
+): Zone[] {
   const out: Zone[] = [];
   const f = plan.fire;
   const near = (x: number) => L.net.aisles.reduce((b, a) => (Math.abs(a - x) < Math.abs(b - x) ? a : b));
   // Sheepskins on the hearth, either side of the fire.
   const hy = f.hearth.y + 15;
   const hall = (y: number) => L.net.halls.reduce((b, h) => (h > y && (b < y || h < b) ? h : b), L.net.halls[L.net.halls.length - 1]!);
-  out.push({ at: [f.box.x - 10, f.box.x + f.box.w + 10, f.box.x - 30, f.box.x + f.box.w + 30].map((x) => ({ x, y: hy })), seat: "sheepskin", entry: { x: r.a1, y: hall(hy) }, lane: hy, max: 4, open: true });
+  out.push({
+    at: [f.box.x - 10, f.box.x + f.box.w + 10, f.box.x - 30, f.box.x + f.box.w + 30].map((x) => ({ x, y: hy })),
+    seat: "sheepskin",
+    entry: { x: r.a1, y: hall(hy) },
+    lane: hy,
+    max: 4,
+    open: true,
+  });
   // The window seat along the great room's floor below the sofa.
   const c = L.couch;
   out.push({ at: row(r.great.x + 14, r.great.x + r.great.w - 14, c.y + c.h + 26), seat: "seat", entry: { x: near(r.great.x), y: hall(c.y) }, max: 6 });
   // The boot bench: the mudroom's free floor.
-  for (const y of [r.mud.y + 70, r.mud.y + 100]) out.push({ at: row(r.mud.x + 14, r.mud.x + r.mud.w - 14, y), seat: "boots", entry: { x: r.a1, y: hall(y) }, max: 6 });
+  for (const y of [r.mud.y + 70, r.mud.y + 100])
+    out.push({ at: row(r.mud.x + 14, r.mud.x + r.mud.w - 14, y), seat: "boots", entry: { x: r.a1, y: hall(y) }, max: 6 });
   // Kitchen stools by the table.
   const stool = L.byId.get("stool-0");
   if (stool && stool.path.length >= 3) {
     const lane = stool.path[1]!.y;
-    out.push({ at: [lane - 4, lane + 20].flatMap((y) => row(r.kitchen.x + 12, r.kitchen.x + r.kitchen.w - 12, y, 22)), seat: "stool", entry: stool.path[0]!, lane, max: 4 });
+    out.push({
+      at: [lane - 4, lane + 20].flatMap((y) => row(r.kitchen.x + 12, r.kitchen.x + r.kitchen.w - 12, y, 22)),
+      seat: "stool",
+      entry: stool.path[0]!,
+      lane,
+      max: 4,
+    });
   }
   // Knitted poufs in the reading loft.
-  if (r.library) out.push({ at: row(r.library.x + 14, r.library.x + r.library.w - 14, r.library.y + r.library.h - 6), seat: "pouf", entry: { x: near(r.library.x + r.library.w / 2), y: hall(r.library.y) }, max: 6 });
+  if (r.library)
+    out.push({
+      at: row(r.library.x + 14, r.library.x + r.library.w - 14, r.library.y + r.library.h - 6),
+      seat: "pouf",
+      entry: { x: near(r.library.x + r.library.w / 2), y: hall(r.library.y) },
+      max: 6,
+    });
   // Log stumps out on the deck, clear of the get-togethers.
   const d = plan.deck;
   if (d) {
@@ -941,9 +1045,11 @@ function cabinZones(L: Layout, plan: CabinPlan, r: { great: Rect; mud: Rect; kit
       const yard = plan.yard ?? { x: 0, y: d.y, w: L.W, h: L.H - d.y };
       const rows = [d.y + d.h - 10, d.y + d.h - 36, hall2 + 40, hall2 + 66];
       if (plan.yard) rows.push(L.H - 10);
-      for (const y of rows) out.push({ at: row(yard.x + 14, yard.x + yard.w - 14, y, 22), seat: "stump", entry: { x: near(d.x + d.w / 2), y: hall2 }, lane: y + 5, avoid });
+      for (const y of rows)
+        out.push({ at: row(yard.x + 14, yard.x + yard.w - 14, y, 22), seat: "stump", entry: { x: near(d.x + d.w / 2), y: hall2 }, lane: y + 5, avoid });
     } else {
-      for (let y = d.y + 30; y < d.y + d.h - 8; y += 28) out.push({ at: row(d.x + 14, d.x + d.w - 14, y, 22), seat: "stump", entry: { x: d.x + Math.round(d.w / 2), y: r.hall }, lane: y + 5, avoid });
+      for (let y = d.y + 30; y < d.y + d.h - 8; y += 28)
+        out.push({ at: row(d.x + 14, d.x + d.w - 14, y, 22), seat: "stump", entry: { x: d.x + Math.round(d.w / 2), y: r.hall }, lane: y + 5, avoid });
     }
   }
   return out;
@@ -1061,7 +1167,14 @@ function portraitPlan(W: number, H: number, threads: number): Layout | null {
       case "great": {
         great = rect;
         // The cabinet stands by the piano unless the ski room has it.
-        tvParts = buildGreatRoom(b, rect, acc, ch.wallTv, !rows.some((r) => r.kind === "games" || r.kind === "library" || r.kind === "deck"), !rows.some((r) => r.kind === "games"));
+        tvParts = buildGreatRoom(
+          b,
+          rect,
+          acc,
+          ch.wallTv,
+          !rows.some((r) => r.kind === "games" || r.kind === "library" || r.kind === "deck"),
+          !rows.some((r) => r.kind === "games"),
+        );
         break;
       }
       case "pods":
@@ -1101,7 +1214,10 @@ function portraitPlan(W: number, H: number, threads: number): Layout | null {
           if (sw >= 56) buildServerRoom(b, { x: mud.x + 82, y: sTop, w: sw, h: Math.min(48, room - 2) });
           // Down the mudroom's left wall to the barrel in the corner.
           const base = mud.y + mud.h - 2;
-          utilitiesAt(b, mud.x + 10, base, [{ x: mud.x + 3, y: hallY, c: true }, { x: mud.x + 3, y: base + 4 }]);
+          utilitiesAt(b, mud.x + 10, base, [
+            { x: mud.x + 3, y: hallY, c: true },
+            { x: mud.x + 3, y: base + 4 },
+          ]);
         }
         break;
       }
@@ -1160,9 +1276,21 @@ function portraitPlan(W: number, H: number, threads: number): Layout | null {
   const hillBottom = plan.deck ? plan.deck.y - 3 : H;
   if (M >= 16) {
     t.logs = { x: M - 13, y: Math.round(gr.y + 20), w: 12, h: 44 };
-    scatter(t, [{ x: 1, y: MT + 4, w: M - 3, h: hillBottom - MT - 6 }, { x: W - M + 2, y: MT + 4, w: M - 3, h: hillBottom - MT - 6 }], [{ x: M - 16, y: t.logs.y - 4, w: 16, h: t.logs.h + 8 }], W * 17 + H);
+    scatter(
+      t,
+      [
+        { x: 1, y: MT + 4, w: M - 3, h: hillBottom - MT - 6 },
+        { x: W - M + 2, y: MT + 4, w: M - 3, h: hillBottom - MT - 6 },
+      ],
+      [{ x: M - 16, y: t.logs.y - 4, w: 16, h: t.logs.h + 8 }],
+      W * 17 + H,
+    );
   }
-  plan.nooks = squeezeIn(L, cabinZones(L, plan, { great: gr, mud: mud as Rect, kitchen: kitchen as Rect, library, hall: net.halls[0]!, a1: aisleX, a2: aisleX }), threads - L.desks.length);
+  plan.nooks = squeezeIn(
+    L,
+    cabinZones(L, plan, { great: gr, mud: mud as Rect, kitchen: kitchen as Rect, library, hall: net.halls[0]!, a1: aisleX, a2: aisleX }),
+    threads - L.desks.length,
+  );
   L.themeData = plan;
   L.walls = wallsOf(plan);
   if (plan.deck) L.words = { "in the lounge": "on the sun deck" };

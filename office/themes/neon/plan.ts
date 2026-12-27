@@ -333,7 +333,8 @@ function neonWide(W: number, H: number, threads: number): Layout {
   const loungeFloor: Rect = { x: lounge.x + 16, y: couch.y + couch.h + 4, w: lounge.w - 32, h: Math.max(26, loungeFree) };
   // On the arcade deck, parties gather below the ping-pong table.
   const deck = games !== null && arcadeDeck ? (games as Rect) : null;
-  const eventArea = loungeFree >= 70 || games === null ? loungeFloor : deck && deck.h >= 70 ? { x: deck.x + 30, y: deck.y + 40, w: deck.w - 60, h: deck.h - 40 } : games;
+  const eventArea =
+    loungeFree >= 70 || games === null ? loungeFloor : deck && deck.h >= 70 ? { x: deck.x + 30, y: deck.y + 40, w: deck.w - 60, h: deck.h - 40 } : games;
   const L = finish(b, W, H, false, segments, net, {
     meeting,
     whiteboard,
@@ -473,7 +474,13 @@ function neonPortrait(W: number, H: number, threads: number): Layout {
     lamp,
   });
   const loungeHall = plan.find((p) => p.row.kind === "lounge")?.hallY;
-  L.themeData = { neon: true, streets: net.halls.map((hy) => ({ y: hy, half: Math.floor(gap / 2), main: hy === loungeHall })), bollards: [], lanterns: [], carts: [] } satisfies NeonPlan;
+  L.themeData = {
+    neon: true,
+    streets: net.halls.map((hy) => ({ y: hy, half: Math.floor(gap / 2), main: hy === loungeHall })),
+    bollards: [],
+    lanterns: [],
+    carts: [],
+  } satisfies NeonPlan;
   return L;
 }
 
@@ -544,7 +551,8 @@ function dress(L: Layout, portrait: boolean): Layout {
   // Things standing in or over the street: tall props at its edge, the vault door.
   const keepOut: [number, number, number, number][] = [];
   for (const p of L.props) {
-    if (["vending", "fridge", "espresso", "arcade", "reception", "library-shelf", "whiteboard", "kitchen-counter"].includes(p.kind)) keepOut.push([p.x - 4, p.x + (p.w ?? 26) + 4, p.y - 4, p.y + 50]);
+    if (["vending", "fridge", "espresso", "arcade", "reception", "library-shelf", "whiteboard", "kitchen-counter"].includes(p.kind))
+      keepOut.push([p.x - 4, p.x + (p.w ?? 26) + 4, p.y - 4, p.y + 50]);
   }
   for (const r of L.rooms) if (r.kind === "boss" && r.doorX !== undefined) keepOut.push([r.doorX - 12, r.doorX + 30, r.rect.y - 24, r.rect.y + 4]);
   const clearAt = (x: number, y: number) =>
@@ -580,7 +588,8 @@ function dress(L: Layout, portrait: boolean): Layout {
       const step = portrait ? 96 : 118;
       for (let x = 46; x < L.W - 36; x += step) {
         const lx = x + ((x * 7) % 19);
-        if (!L.net.aisles.some((ax) => Math.abs(ax - lx - 5) < 22) && !plan.carts.some((c) => lx > c.x - 14 && lx < c.x + 36)) plan.lanterns.push({ x: lx, y0: st.y - st.half - 8, y1: st.y + st.half - 4, lean: 10 });
+        if (!L.net.aisles.some((ax) => Math.abs(ax - lx - 5) < 22) && !plan.carts.some((c) => lx > c.x - 14 && lx < c.x + 36))
+          plan.lanterns.push({ x: lx, y0: st.y - st.half - 8, y1: st.y + st.half - 4, lean: 10 });
       }
     }
   }
@@ -590,7 +599,8 @@ function dress(L: Layout, portrait: boolean): Layout {
   plan.bits = [];
   const crossingsAt = (y: number, x0: number, x1: number) => {
     const xs: number[] = [];
-    for (const [sx, y0, y1] of segs) if (y1 >= 0 && sx >= x0 - 2 && sx <= x1 + 2 && y >= y0 - 2 && y <= y1 + 2 && !xs.some((q) => Math.abs(q - sx) < 12)) xs.push(sx);
+    for (const [sx, y0, y1] of segs)
+      if (y1 >= 0 && sx >= x0 - 2 && sx <= x1 + 2 && y >= y0 - 2 && y <= y1 + 2 && !xs.some((q) => Math.abs(q - sx) < 12)) xs.push(sx);
     return xs.sort((a, c) => a - c);
   };
   for (const room of L.rooms) {
@@ -607,7 +617,17 @@ function dress(L: Layout, portrait: boolean): Layout {
       const def = FRONT_SIGNS[room.kind];
       if (!def) continue;
       const y = side === "top" ? st.y + st.half + 4 : st.y - st.half - 4;
-      plan.fronts.push({ kind: room.kind, x0: r.x, x1: r.x + r.w, y, side, sign: def[0], color: def[1], gaps: crossingsAt(y + (side === "top" ? 6 : -6), r.x, r.x + r.w), main: st.main });
+      plan.fronts.push({
+        kind: room.kind,
+        x0: r.x,
+        x1: r.x + r.w,
+        y,
+        side,
+        sign: def[0],
+        color: def[1],
+        gaps: crossingsAt(y + (side === "top" ? 6 : -6), r.x, r.x + r.w),
+        main: st.main,
+      });
     }
   }
   // Sandwich boards on the sidewalk in front of the shops across the street.
@@ -617,7 +637,9 @@ function dress(L: Layout, portrait: boolean): Layout {
     if (!st || st.half < 12) continue;
     const want = (f.x0 + f.x1) / 2 - 8;
     for (let d = 0; d < 60; d += 4) {
-      const x = [want + d, want - d].find((c) => c > f.x0 + 4 && c + 16 < f.x1 - 4 && clearAt(c, f.y + 3) && clearAt(c + 16, f.y + 3) && !plan.lanterns.some((l) => Math.abs(l.x - c - 8) < 14));
+      const x = [want + d, want - d].find(
+        (c) => c > f.x0 + 4 && c + 16 < f.x1 - 4 && clearAt(c, f.y + 3) && clearAt(c + 16, f.y + 3) && !plan.lanterns.some((l) => Math.abs(l.x - c - 8) < 14),
+      );
       if (x !== undefined) {
         plan.bits.push({ kind: "aframe", x: Math.round(x), y: f.y + 4, text: f.sign, color: f.color });
         break;
@@ -632,7 +654,8 @@ function dress(L: Layout, portrait: boolean): Layout {
     const mid = L.W / 2;
     let bx = Math.round(mid - 22);
     for (const s2 of plan.lanterns) if (bx + 48 > s2.x - 4 && bx < s2.x + 18) bx = s2.x + 22;
-    if (st.half >= 15 && bx + 44 < L.W - 6 && !L.net.aisles.some((ax) => bx < ax + 14 && bx + 44 > ax - 14)) plan.bits.push({ kind: "billboard", x: bx, y: st.y - 9 });
+    if (st.half >= 15 && bx + 44 < L.W - 6 && !L.net.aisles.some((ax) => bx < ax + 14 && bx + 44 > ax - 14))
+      plan.bits.push({ kind: "billboard", x: bx, y: st.y - 9 });
   }
   // The alley: AC units on the backs of the buildings, a dumpster, a parked hover-bike.
   const alley = plan.streets.find((q) => !q.main && q.half <= 12);
@@ -645,7 +668,8 @@ function dress(L: Layout, portrait: boolean): Layout {
         if (!f.gaps.some((g) => Math.abs(g - x) < 16)) plan.bits.push({ kind: "ac", x, y: f.y });
       }
     }
-    const usable = (x: number, w: number) => clearAt(x, alley.y + alley.half + 2) && clearAt(x + w, alley.y + alley.half + 2) && !plan.carts.some((c) => Math.abs(c.x - x) < 40);
+    const usable = (x: number, w: number) =>
+      clearAt(x, alley.y + alley.half + 2) && clearAt(x + w, alley.y + alley.half + 2) && !plan.carts.some((c) => Math.abs(c.x - x) < 40);
     let placed = 0;
     for (let x = 30; x < L.W - 40 && placed < 2; x += 6) {
       if (!usable(x, 26)) continue;
@@ -682,7 +706,12 @@ function wallsOf(L: Layout, plan: NeonPlan): Rect[] {
   for (const room of L.rooms) {
     if (!BORDERED.has(room.kind)) continue;
     const r = room.rect;
-    out.push({ x: r.x, y: r.y, w: r.w, h: 3 }, { x: r.x, y: r.y + r.h - 3, w: r.w, h: 3 }, { x: r.x, y: r.y, w: 3, h: r.h }, { x: r.x + r.w - 3, y: r.y, w: 3, h: r.h });
+    out.push(
+      { x: r.x, y: r.y, w: r.w, h: 3 },
+      { x: r.x, y: r.y + r.h - 3, w: r.w, h: 3 },
+      { x: r.x, y: r.y, w: 3, h: r.h },
+      { x: r.x + r.w - 3, y: r.y, w: 3, h: r.h },
+    );
   }
   for (const b of plan.bollards) out.push({ x: b.x - 2, y: b.y - 6, w: 4, h: 9 });
   for (const c of plan.carts) out.push({ x: c.x, y: c.y - 12, w: 26, h: 13 });
@@ -694,6 +723,7 @@ function wallsOf(L: Layout, plan: NeonPlan): Rect[] {
 export function onAWay(L: Layout, r: Rect): boolean {
   if (!walkwaysOf(L.net)) learnWalkways(L);
   return (walkwaysOf(L.net) ?? []).some(
-    ({ a: p, b: q }) => r.x < Math.max(p.x, q.x) + 8 && r.x + r.w > Math.min(p.x, q.x) - 8 && r.y < Math.max(p.y, q.y) + 4 && r.y + r.h > Math.min(p.y, q.y) - 8,
+    ({ a: p, b: q }) =>
+      r.x < Math.max(p.x, q.x) + 8 && r.x + r.w > Math.min(p.x, q.x) - 8 && r.y < Math.max(p.y, q.y) + 4 && r.y + r.h > Math.min(p.y, q.y) - 8,
   );
 }
