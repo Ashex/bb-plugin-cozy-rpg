@@ -37,6 +37,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test office/*.test.ts",
     "build": "bb plugin build",
+    "format": "prettier --write \"**/*.ts\" \"**/*.tsx\" \"**/*.css\"",
+    "format:check": "prettier --check \"**/*.ts\" \"**/*.tsx\" \"**/*.css\"",
     "preview": "deno bundle --quiet --config preview/deno.json --platform=browser --format=iife -o preview/dist/main.js preview/main.tsx"
   },
   "bb": {
@@ -90,6 +92,7 @@
     "clsx": "^2.1.1",
     "cron-parser": "^5.5.0",
     "hono": "^4.11.9",
+    "prettier": "3.10.3",
     "sonner": "^1.7.4",
     "tailwind-merge": "^3.7.0",
     "typescript": "^5.7.0",

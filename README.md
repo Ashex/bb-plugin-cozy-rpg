@@ -252,8 +252,12 @@ stays on your screen; `workTalk false` turns it off.
 npm ci
 npm run typecheck
 npm test
+npm run format
 bb plugin build . && bb plugin reload cozy-rpg
 ```
+
+The code is formatted with [Prettier](https://prettier.io) at 160 columns (`.prettierrc`);
+`npm run format` writes it and `npm run format:check` only reports.
 
 `npm run preview` (needs [Deno](https://deno.com)) builds a standalone page with
 made-up threads. Open `preview/index.html` in a browser and add parameters, for

@@ -1,0 +1,9 @@
+# Build output and dependencies.
+dist/
+preview/dist/
+node_modules/
+
+# Machine-written: the npm lockfile, and the sprite sheets that scripts/embed-*.py
+# generate (a single line of one is tens of thousands of characters).
+package-lock.json
+*.generated.ts
