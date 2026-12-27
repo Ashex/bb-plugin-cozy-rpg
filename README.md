@@ -83,6 +83,7 @@ command line:
 ```sh
 bb plugin config cozy-rpg set rpgHandle alice.bsky.social
 bb plugin config cozy-rpg set rpgCrew mutuals   # or generic
+bb plugin config cozy-rpg set petDay fri        # sun … sat, or off
 ```
 
 - **`rpgHandle`** is your AT Protocol handle or DID. You appear as your
@@ -92,6 +93,19 @@ bb plugin config cozy-rpg set rpgCrew mutuals   # or generic
   people you follow who follow you back and have a sprite. Each plays one
   thread, and built-in 32-bit adventurers play the rest. `generic` uses only
   the built-in adventurers.
+
+Every 18 hours the office rereads your mutuals and recasts your threads, so
+different people turn up.
+
+### Bring your pet to work day
+
+On one day a week (**`petDay`**, Friday unless you pick another in
+**Atmosphere**, or `off`), every cast mutual with an
+atmochi.pet brings it in. The pet walks in by the door,
+keeps beside its owner wherever they go, and likes being clicked. A banner with
+confetti and a fanfare announces the day once, and the TV's TODAY card names
+it. When the day ends the pets head home. Your own atmochi stays in your office
+every day.
 
 Hover someone to see who plays them. Everything is public, read-only data:
 there is no sign-in, and nothing is written.
@@ -179,6 +193,7 @@ bb plugin config cozy-rpg set newsSource lobsters  # change one
 | --- | --- | --- |
 | `rpgHandle` | empty | Your AT Protocol handle or DID |
 | `rpgCrew` | `mutuals` | Who plays your threads: `mutuals` or `generic` |
+| `petDay` | `fri` | Bring your pet to work day: `sun` … `sat`, or `off` |
 | `techNews` | `true` | Tech headlines on the TV |
 | `newsSource` | `standard` | Where the headlines come from (below) |
 | `newsFeed` | empty | An `https://` RSS or Atom feed, for `newsSource custom` |
@@ -211,6 +226,9 @@ It makes these outside requests. None needs an account or a key.
 | `public.api.bsky.app` | Your handle, profile, follows and mutuals | With `rpgHandle` set; cached 30 minutes |
 | Your handle's own domain | Finds your DID when the Bluesky AppView doesn't know the handle | Only as a fallback |
 | `rpg.actor` | The character list and sprites | With `rpgHandle` set; sprites cached 6 hours |
+| `plc.directory` (or a `did:web` account's domain) | Finds where an account's records are kept | For your atmochi.pet, and for cast mutuals on pet day; cached up to 6 hours |
+| Those accounts' own data servers (PDS) | `atmochi.pet` records and walk sheets | The same; mutuals' records cached up to 6 hours, sheets 6 hours |
+| `cdn.bsky.app` | An atmochi walk sheet the data server doesn't give | Only as a fallback |
 | `standard-reader.app` | Trending headlines | With the default `newsSource`; at most every 20 minutes, or 5 after a failure |
 | `api.open-meteo.com` | Weather, for a location rounded to about a kilometer | With `weather` on; at most every 15 minutes |
 | `get.geojs.io` | Your approximate location, from your IP address | With `weather` on and no `weatherPlace`; at most every 6 hours |

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Bring your pet to work day**: on Fridays (or the day you pick under **Atmosphere**, or `off`), every cast mutual with an atmochi.pet brings it in. It walks in by the door, keeps beside its owner from room to room, and can be hovered and petted. New setting: `petDay`.
+- **Pet day announcement**: once per local day, a banner with confetti and a fanfare; the TV's TODAY card names the day.
+- **The cast rotates**: every 18 hours your mutuals are reread and your threads are recast, so different characters (and their pets) turn up.
+
 ## 0.8.1
 
 - **One pinboard note per quota, across machines**: a provider read on several machines (Antigravity Provider + on each of yours) shows one note instead of one per machine. A usage source that names no account is recognized by its readings: the same windows resetting at the same moments, one of them off the quarter-hour. Accounts a source names keep a note each, whatever their windows do.

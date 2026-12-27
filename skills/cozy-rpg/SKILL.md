@@ -1,6 +1,6 @@
 ---
 name: cozy-rpg
-description: What the Cozy RPG guild hall panel shows and how to configure it. Use when the user asks about the Cozy RPG office or guild hall, their rpg.actor character or party, why a character sits somewhere, its usage pinboard, TV channels, or its sounds.
+description: What the Cozy RPG guild hall panel shows and how to configure it. Use when the user asks about the Cozy RPG office or guild hall, their rpg.actor character or party, why a character sits somewhere, its usage pinboard, TV channels, its sounds, or Bring Your Pet to Work Day.
 ---
 
 # Cozy RPG
@@ -158,7 +158,9 @@ weather.
   channel names it, e.g. "TECH ▸ LOBSTERS"), and INBOX (newest items from the Work
   Dashboard plugin, if installed). Click the TV to switch channels; click a
   headline to open it.
-- The TV announces a running office event on the HQ NEWS channel.
+- The TV announces a running office event on the HQ NEWS channel (its TODAY
+  card); with none running, that card names Bring Your Pet to Work Day on
+  pet day.
 - The gear at the top right (or either speaker next to the TV) opens the
   settings: sound on/off, volume and ambient sounds (background life such as
   agents brewing coffee), the office buddy, you (the boss) and the scenery.
@@ -182,6 +184,10 @@ did last). `weatherPlace` sets the weather's place: a city or
 `latitude,longitude`; empty means your approximate location from your IP
 address (via geojs.io).
 
+`petDay` is the weekday of Bring Your Pet to Work Day: `sun`, `mon`, `tue`,
+`wed`, `thu`, `fri` (the default), `sat` or `off`. It can also be picked under
+the gear → **Atmosphere**. The day is the user's local calendar day.
+
 `newsSource` picks the TECH channel's source: `standard` (Standard
 Reader (Trending), `standard-reader.app`, the default), `hn` (Hacker News),
 `lobsters`, `techmeme`, `verge` (The Verge), `ars` (Ars Technica),
@@ -204,13 +210,30 @@ data; nobody signs in and nothing is written.
   **You → Customize**.
 - **Your threads** (`rpgCrew`): `mutuals` casts each thread as a mutual's
   character: people the handle follows who follow back and have an rpg.actor
-  sprite. One character plays one thread (the same one every time); with more
-  threads than mutuals the rest are generic adventurers. `generic` uses the
-  built-in figures for every thread. Hover someone to see who plays them.
+  sprite. One character plays one thread; with more threads than mutuals the
+  rest are generic adventurers. `generic` uses the built-in figures for every
+  thread. Hover someone to see who plays them.
+- **Rotation**: every 18 hours the mutuals are reread and threads are recast,
+  so a thread keeps its character for that long and may get another after. The
+  office notices within 30 minutes.
+- **Bring Your Pet to Work Day** (`petDay`): on that day every cast mutual
+  with a `dev.arigonzalez.atmochi.pet` (`self`) record brings their atmochi.
+  It comes in by the door, keeps beside their character (following between
+  rooms, a step behind), shows its name and owner on hover, and can be clicked
+  (hearts, a hop, a chirp). It leaves by the door when the day ends, when its
+  thread goes, or when the thread is recast. A banner with confetti and a
+  fanfare announces the day once per local day, per browser; the fanfare
+  follows the sound setting and reduced motion drops the confetti. With
+  `rpgCrew generic` the day is announced but no mutuals' pets come. A pet
+  added while the office is open may not show until the next rotation. The
+  user's own atmochi stays in their office every day.
 - **Where it comes from**: the handle resolves through the public Bluesky
   AppView (`public.api.bsky.app`) or the handle's own domain; follows and
   relationships come from the same AppView; the sprite list and walk sheets
   from `rpg.actor`'s public API. The plugin's server fetches them
-  (cached: the party for 30 minutes, sheets for 6 hours).
+  (cached: the party for 30 minutes, sheets for 6 hours). Atmochi records and
+  sheets come from each account's own data server, found through
+  `plc.directory` (or a `did:web` domain), with `cdn.bsky.app` as a fallback
+  for sheets.
 - **Starlight Bazaar** is the 32-bit fantasy marketplace scenery made for it (the default, featuring Boco the Chocobo, Mog/Stiltz/Kupo the Moogles, the Moogle Tent, Pippin, and Lyra); the party
   shows in every scenery.
