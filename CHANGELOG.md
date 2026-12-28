@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.1
 
 - **No look editor for an rpg.actor character**: while your handle has a sprite, **You → Customize…** and the figure chips are hidden, and the editor closes if the party arrives while it's open. The character wears what it has equipped; **You** keeps only your pronouns.
 
