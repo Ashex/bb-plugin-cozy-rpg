@@ -89,6 +89,9 @@ bb plugin config cozy-rpg set petDay fri        # sun … sat, or off
 - **`rpgHandle`** is your AT Protocol handle or DID. You appear as your
   `actor.rpg.sprite` character with whatever it has equipped. Without a handle
   or a sprite, you are the built-in figure from **You → Customize…**.
+- **The look editor** (**You → Customize…**) stays hidden while you have a
+  sprite: your character wears what it has equipped at rpg.actor, and **You**
+  keeps only your pronouns.
 - **`rpgCrew`** decides who plays your threads. `mutuals` (the default) casts
   people you follow who follow you back and have a sprite. Each plays one
   thread, and built-in 32-bit adventurers play the rest. `generic` uses only

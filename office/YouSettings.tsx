@@ -1,6 +1,8 @@
 // You in the settings: a compact row (a small preview, the figure, and a
 // button to customize) and the look editor it opens, with a big live preview
-// of you as the current scenery dresses you, front and back.
+// of you as the current scenery dresses you, front and back. While your
+// rpg.actor character plays you, you wear what it has equipped: the row keeps
+// only your pronouns, and the editor stays shut.
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CHAR_H, CHAR_W, type Expression, type Wear } from "./characters.ts";
@@ -34,6 +36,12 @@ type Update = (update: (you: You) => You) => void;
 /** Re-render when the party or one of its sheets changes. */
 export function usePartyVersion(): number {
   return useSyncExternalStore(onPartyChange, partyVersion, partyVersion);
+}
+
+/** Your rpg.actor character while the party gives you one (null: the built-in figure), re-rendering when that changes. */
+export function useYouActor(): string | null {
+  usePartyVersion();
+  return youActor();
 }
 
 /** Blinks now and then, like the office. */
@@ -139,17 +147,34 @@ function Swatches(props: {
   );
 }
 
-/** The compact "You" row in the settings: a small preview, the figure, and Customize. */
+/**
+ * The compact "You" row in the settings: a small preview, the figure, and Customize. While your
+ * rpg.actor character plays you, the look is theirs: only your pronouns remain, since the office's
+ * words about you still use them.
+ */
 export function YouRow(props: { you: You; theme: Theme; onChange: Update; onCustomize: () => void }) {
   const blink = useBlink();
+  const actor = useYouActor();
   return (
     <div className="chq-you-row">
       <YouPreview you={props.you} theme={props.theme} facing="front" scale={2} blink={blink} label={relabel(props.theme, "How you look in the office")} />
       <div className="chq-you-who">
-        <Choices label="Figure" value={props.you.figure} options={FIGURES} onPick={(f) => props.onChange((y) => withFigure(y, f))} />
-        <button type="button" className="chq-you-more" onClick={props.onCustomize}>
-          Customize…
-        </button>
+        {actor ? (
+          <>
+            <span className="chq-you-sub">
+              Played by your rpg.actor character, with what it has equipped: change your look at rpg.actor. Pronouns are set here: the office's words about you
+              use them.
+            </span>
+            <Choices label="Pronouns" value={props.you.pronouns} options={PRONOUNS} onPick={(pronouns) => props.onChange((y) => ({ ...y, pronouns }))} />
+          </>
+        ) : (
+          <>
+            <Choices label="Figure" value={props.you.figure} options={FIGURES} onPick={(f) => props.onChange((y) => withFigure(y, f))} />
+            <button type="button" className="chq-you-more" onClick={props.onCustomize}>
+              Customize…
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

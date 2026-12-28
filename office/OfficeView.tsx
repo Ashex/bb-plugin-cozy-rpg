@@ -42,7 +42,7 @@ import { readYou, withPronouns, type You } from "./you.ts";
 import { PartyRow } from "./rpg/PartySettings.tsx";
 import { keepCast, memberOf } from "./rpg/party.ts";
 import { petDayToAnnounce, resolvePetDay } from "./rpg/petDay.ts";
-import { LookEditor, YouRow } from "./YouSettings.tsx";
+import { LookEditor, useYouActor, YouRow } from "./YouSettings.tsx";
 import { Cabinet } from "./arcade/Cabinet.tsx";
 import { agentRect, Guide, guideSteps } from "./Guide.tsx";
 import { RpgCorners, RpgPointer } from "./RpgChrome.tsx";
@@ -447,11 +447,14 @@ export function OfficeView(input: OfficeProps) {
   const theme = themeById(debug.scenery ?? sceneryId);
   // You, the boss: your look and pronouns, kept per browser like the scenery.
   const [you, setYou] = useState<You>(() => readYou(readJson<unknown>(`${storageKey}:you`, null)));
-  // The look editor, opened from the settings (which wait behind it).
+  // The look editor, opened from the settings (which wait behind it). While your rpg.actor character
+  // plays you it has nothing to change: it isn't opened, and closes if the party arrives while it's up.
   const [lookOpen, setLookOpen] = useState(false);
+  const actor = useYouActor();
+  const editing = lookOpen && actor === null;
   useEffect(() => {
-    if (!settingsOpen) setLookOpen(false);
-  }, [settingsOpen]);
+    if (!settingsOpen || actor) setLookOpen(false);
+  }, [settingsOpen, actor]);
   useEffect(() => {
     writeJson(`${storageKey}:you`, you);
     world.setYou(you);
@@ -1343,8 +1346,8 @@ export function OfficeView(input: OfficeProps) {
                   </button>
                 </div>
               ) : null}
-              {settingsOpen && lookOpen ? <LookEditor you={you} theme={theme} onChange={setYou} onClose={() => setLookOpen(false)} /> : null}
-              {settingsOpen && !lookOpen ? (
+              {settingsOpen && editing ? <LookEditor you={you} theme={theme} onChange={setYou} onClose={() => setLookOpen(false)} /> : null}
+              {settingsOpen && !editing ? (
                 <SettingsPanel
                   prefs={prefs}
                   you={you}

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **No look editor for an rpg.actor character**: while your handle has a sprite, **You → Customize…** and the figure chips are hidden, and the editor closes if the party arrives while it's open. The character wears what it has equipped; **You** keeps only your pronouns.
+
 ## 0.9.0
 
 - **Bring your pet to work day**: on Fridays (or the day you pick under **Atmosphere**, or `off`), every cast mutual with an atmochi.pet brings it in. It walks in by the door, keeps beside its owner from room to room, and can be hovered and petted. New setting: `petDay`.

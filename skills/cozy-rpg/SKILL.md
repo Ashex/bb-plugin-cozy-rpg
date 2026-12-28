@@ -171,7 +171,9 @@ weather.
   T-shirt, polo, hoodie, turtleneck, sweater, blazer…) with a color and
   pattern, a hat, glasses, freckles, a beard, and extras (headphones,
   earrings, necklace, nose stud, scarf, lanyard, pin, hair bow, flower).
-  Every scenery dresses you its own way and keeps what you picked. The
+  Every scenery dresses you its own way and keeps what you picked. While an
+  rpg.actor character plays you, **Customize…** and the figure are hidden
+  (see [The party](#the-party-rpgactor)). The
   **Names** button next to the gear toggles name tags.
 
 ## Settings
@@ -206,8 +208,10 @@ data; nobody signs in and nothing is written.
 - **You**: set your AT Protocol handle (or DID) under the gear →
   **Atmosphere**, or with `bb settings` (`rpgHandle`). You are drawn from your
   `actor.rpg.sprite` walk sheet, with whatever you have equipped composed in.
-  Without a handle, or without a sprite, you are the built-in figure from
-  **You → Customize**.
+  - **Your look**: without a handle, or without a sprite, you are the built-in
+    figure from **You → Customize**. With a sprite, that editor and the figure
+    chips are hidden: the character wears what it has equipped, and **You**
+    keeps only your pronouns.
 - **Your threads** (`rpgCrew`): `mutuals` casts each thread as a mutual's
   character: people the handle follows who follow back and have an rpg.actor
   sprite. One character plays one thread; with more threads than mutuals the
